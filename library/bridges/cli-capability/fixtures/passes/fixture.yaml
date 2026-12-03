@@ -1,0 +1,4 @@
+description: >-
+  A stable command that implements an active capability passes. Commands that are not
+  stable may implement any capability, or none yet.
+expect: []

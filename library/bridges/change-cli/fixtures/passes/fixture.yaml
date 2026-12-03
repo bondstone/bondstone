@@ -1,0 +1,4 @@
+description: >-
+  A fixed bug that delivers an experimental command passes, and so does an open bug
+  that delivers a command that is built.
+expect: []

@@ -1,0 +1,8 @@
+description: >-
+  A removed requirement cannot become active again, nor a deprecated capability. A
+  planned requirement may become active or removed.
+message: |
+  Bring back sharing and export, build archiving, drop renaming
+expect:
+  - { rule: history.step, node: REQ-HAB-002, severity: error }
+  - { rule: history.step, node: CAP-export, severity: error }

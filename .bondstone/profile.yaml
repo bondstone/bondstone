@@ -1,0 +1,50 @@
+# The active profile: only what the engine reads so far. The full profile, which this
+# one grows into build by build, is .bondstone/profile.full.yaml.
+#
+# The first build reads no presets, adapters or installed libraries. So the packs and
+# bridges of starter-cli are named one by one, and they come from copies of the
+# library's manifests and templates in .bondstone/packs and .bondstone/bridges, which
+# must stay equal to library/. This shows any difference:
+#   for c in .bondstone/packs/* .bondstone/bridges/*; do
+#     diff -r -x fixtures "library/${c#.bondstone/}" "$c"; done
+# The build that reads installed libraries deletes the copies, since a component of the
+# repository would win over the library's.
+engine: ^1.0
+target: bondstone-v01
+packs: [adr@^1.0, capability@^1.0, cli@^1.0, release@^1.0, bug@^1.0]
+bridges:
+  - adr-capability@^1.0
+  - change-capability@^1.0
+  - change-adr@^1.0
+  - cli-capability@^1.0
+  - change-cli@^1.0
+  - bug-capability@^1.0
+  - release-change@^1.0
+managed: [docs]
+not-documents:
+  # The design and the format reference are not documents of a type; they quote ids,
+  # documents and tags of other repositories as examples.
+  - docs/design.md
+  - docs/format.md
+
+code:
+  include: ["**"]
+  exclude:
+    # Fixtures, the example and test data are repositories or files of their own: their
+    # tags name ids that this repository does not have.
+    - "**/fixtures/**"
+    - example/**
+    - "**/testdata/**"
+    - docs/design.md
+    - docs/format.md
+    # Not code: documents and templates, the configuration of bondstone and of the
+    # tools that work on this repository, and the scripts that drive its development.
+    - "**/*.md"
+    - .bondstone/**
+    - .specify/**
+    - .claude/**
+    - specs/**
+    - scripts/**
+    - .github/**
+    - .git*
+    - LICENSE

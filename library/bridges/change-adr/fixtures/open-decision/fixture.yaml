@@ -1,0 +1,6 @@
+description: >-
+  A fixed bug that rests on a proposed decision fails, and so does one that rests on a
+  rejected decision.
+expect:
+  - { rule: change-adr/decided, node: BUG-001, severity: error, detail: ADR-001 }
+  - { rule: change-adr/decided, node: BUG-002, severity: error, detail: ADR-002 }

@@ -1,0 +1,44 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Changes are decided by decisions, so that no change is finished on a decision that is
+  still open or was rejected. Works on the role change, whichever pack or tool records
+  the changes.
+requires:
+  packs: [adr@^1.0]
+  roles: [change]
+
+links:
+  decided-by:
+    description: >-
+      A decision that this change rests on: a choice made for it, or one it follows that
+      a reviewer should know. Written in the change. Record a new choice with bondstone
+      new adr before naming it here.
+    from: { role: change }
+    to: adr
+    inverse: decides
+
+rules:
+  decided:
+    description: >-
+      A finished change rests on no decision that is still proposed or was rejected.
+      Deprecated and superseded decisions are history: a change that was finished on
+      them stays valid, whenever that happened.
+    select: { role: change, finished: true }
+    require: { link: decided-by, all: { status: [accepted, deprecated, superseded] } }
+    hint: >-
+      {node} is finished but rests on {target}, which is not accepted. If {target} is
+      still proposed, ask the user whether to accept it. If so, first give it what an
+      accepted decision needs, as bondstone explain adr lists it, such as its
+      alternatives; then accept it in this change with bondstone status {target}
+      accepted, which is allowed in the change that proposes it too. If {target} was
+      rejected, remove it from decided-by in {node} and name the decision that was taken
+      instead.
+
+views:
+  changes:
+    file: docs/adr/changes.md
+    title: Changes and the decisions they rest on
+    layout: table
+    select: { role: change }
+    columns: [id, title, status, decided-by]

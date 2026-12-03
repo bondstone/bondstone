@@ -1,0 +1,7 @@
+description: >-
+  A bug that becomes fixed in this change warns on the capability it modifies when that
+  capability did not change.
+message: |
+  Count a completion after midnight for the new day
+expect:
+  - { rule: change-capability/capabilities-updated, node: CAP-habits, severity: warn }

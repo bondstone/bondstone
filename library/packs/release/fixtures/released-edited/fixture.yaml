@@ -1,0 +1,7 @@
+description: >-
+  A released version cannot be edited any more, while the planned one that is released
+  in the same change may be: its date, status and highlights change together.
+message: |
+  Release 1.1.0 and plan 1.2.0
+expect:
+  - { rule: history.immutable, node: 1.0.0, severity: error }

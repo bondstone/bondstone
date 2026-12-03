@@ -1,0 +1,5 @@
+description: >-
+  Capabilities in every status pass: an active one whose active requirements are tagged,
+  with one planned requirement already tagged and one removed; a draft one with planned
+  requirements that depends on it; and a deprecated one whose requirement is removed.
+expect: []

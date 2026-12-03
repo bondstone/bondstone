@@ -1,0 +1,7 @@
+description: >-
+  A new release must start as planned: one that appears as released fails, so the
+  version to release next is always planned in an earlier change.
+message: |
+  Release 1.1.0
+expect:
+  - { rule: history.new-status, node: 1.1.0, severity: error }

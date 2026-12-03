@@ -1,0 +1,42 @@
+# The full profile of this repository, which bondstone does not read: it reads only
+# .bondstone/profile.yaml. Each build moves into the active profile what the engine can
+# read from then on, until the two are the same and this file is deleted.
+#
+# starter-cli and the Spec Kit adapter come from the installed library, pinned by
+# bondstone update. Its two rules are raised to errors.
+engine: ^1.0
+target: bondstone-v01
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+not-documents:
+  # The design and the format reference are not documents of a type; they quote ids,
+  # documents and tags of other repositories as examples.
+  - docs/design.md
+  - docs/format.md
+
+code:
+  include: ["**"]
+  exclude:
+    # Fixtures, the example and test data are repositories or files of their own: their
+    # tags name ids that this repository does not have.
+    - "**/fixtures/**"
+    - example/**
+    - "**/testdata/**"
+    - docs/design.md
+    - docs/format.md
+    # Not code: documents and templates, the configuration of bondstone and of the
+    # tools that work on this repository, and the scripts that drive its development.
+    - "**/*.md"
+    - .bondstone/**
+    - .specify/**
+    - .claude/**
+    - specs/**
+    - scripts/**
+    - .github/**
+    - .git*
+    - LICENSE
+
+severities:
+  starter-cli/change-recorded: error
+  starter-cli/references-updated: error

@@ -1,0 +1,4 @@
+description: >-
+  A released version that includes only fixed bugs passes, and so does a planned one
+  that also lists an open bug. A rejected bug needs no release.
+expect: []

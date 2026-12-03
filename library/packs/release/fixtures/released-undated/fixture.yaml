@@ -1,0 +1,3 @@
+description: A released version without a date fails.
+expect:
+  - { rule: release/released-dated, node: 1.0.0, severity: error, detail: date }

@@ -1,0 +1,7 @@
+engine: ^1.0
+target: main
+packs: [cli@^1.0, capability@^1.0]
+bridges: [cli-capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]

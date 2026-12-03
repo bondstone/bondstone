@@ -1,0 +1,12 @@
+description: >-
+  One trailer Spec-Impact exempts a change to code that changes no behaviour from every
+  rule that asks for a changed spec, change record or reference; each exempted
+  violation is listed as info.
+message: |
+  Rename the parameter store to habits
+
+  Spec-Impact: none (rename of a parameter, no behaviour change)
+expect:
+  - { rule: starter/living-specs-updated, node: CAP-habits, severity: info, suppressed: exempted }
+  - { rule: starter-cli/change-recorded, severity: info, suppressed: exempted }
+  - { rule: starter-cli/references-updated, node: CMD-add, severity: info, suppressed: exempted }

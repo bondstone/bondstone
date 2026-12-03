@@ -1,0 +1,6 @@
+description: >-
+  A change may record a decision as accepted and fix a bug that rests on it: the review
+  of the change is the review of the decision.
+message: |
+  Count a day from 04:00 to 04:00
+expect: []

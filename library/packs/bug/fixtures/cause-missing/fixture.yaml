@@ -1,0 +1,7 @@
+description: >-
+  A fixed and a rejected bug that do not say what the spec said fail; an open one need
+  not say it yet. A cause that is not one of the three fails too.
+expect:
+  - { rule: bug/cause-stated, node: BUG-002, severity: error, detail: cause }
+  - { rule: bug/cause-stated, node: BUG-003, severity: error, detail: cause }
+  - { rule: field.invalid, node: BUG-004, severity: error, detail: cause }

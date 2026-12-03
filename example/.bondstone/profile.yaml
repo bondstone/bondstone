@@ -1,0 +1,34 @@
+# The example of section 17 of docs/design.md: a solo habit tracker. adr, capability and
+# adr-capability come from the installed library; their pins come once bondstone update
+# exists. discovery and discovery-capability are this repository's own.
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0, discovery@^1.0]
+bridges: [adr-capability@^1.0, discovery-capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+
+rules:
+  specs-updated:
+    kind: diff
+    description: >-
+      A change to code updates the living specs whose requirements are tagged in that
+      code, so that they still say what the app does.
+    severity: warn
+    on: { code: true }
+    require: { traced: { role: living-spec } }
+    exempt: Spec-Impact
+    hint: >-
+      Code tagged for {node} changed. Update {node} in this change so that it says what
+      the code does now. If the behaviour did not change, as in a rename, a move or a
+      reformat, ask the user whether the commit may carry the trailer "Spec-Impact:
+      <reason>".
+
+waivers:
+  - rule: discovery-capability/realised
+    node: CAP-habits
+    until: 2027-12-31
+    reason: >-
+      Habit tracking was built before the app had any discovery, so no solution led to
+      it. Inventing one after the fact would mislead.

@@ -1,0 +1,6 @@
+description: >-
+  A released version that includes an open bug fails, and so does one that includes a
+  rejected bug, which is not finished either.
+expect:
+  - { rule: release-change/released-finished, node: 1.0.0, severity: error, detail: BUG-002 }
+  - { rule: release-change/released-finished, node: 1.0.0, severity: error, detail: BUG-004 }

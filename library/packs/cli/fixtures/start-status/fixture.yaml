@@ -1,0 +1,7 @@
+description: >-
+  A new command may start as planned or experimental, but not as stable, even with its
+  code and machine output in place.
+message: |
+  Add log and export
+expect:
+  - { rule: history.new-status, node: CMD-export, severity: error }

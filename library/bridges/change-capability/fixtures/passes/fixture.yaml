@@ -1,0 +1,5 @@
+description: >-
+  A fixed bug that modifies a capability and delivers an active, tagged requirement
+  passes, and so does one that delivers a requirement removed since. An open bug may
+  deliver a requirement that is not built.
+expect: []

@@ -1,0 +1,8 @@
+description: >-
+  A fixed bug cannot be opened again, nor a rejected one fixed; a bug that comes back is
+  a new record. An open bug may be fixed.
+message: |
+  Revisit bugs on midnight, reminders and silent mode
+expect:
+  - { rule: history.step, node: BUG-002, severity: error }
+  - { rule: history.step, node: BUG-003, severity: error }

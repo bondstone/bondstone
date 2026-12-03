@@ -1,0 +1,5 @@
+description: >-
+  A fixed bug that names no capability and no requirement warns; an open one need not
+  name any yet.
+expect:
+  - { rule: change-capability/names-something, node: BUG-001, severity: warn }

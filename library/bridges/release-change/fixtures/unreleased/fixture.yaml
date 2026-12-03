@@ -1,0 +1,4 @@
+description: >-
+  A fixed bug that no release includes warns; an open one need not be in a release yet.
+expect:
+  - { rule: release-change/change-released, node: BUG-001, severity: warn, detail: included-in }

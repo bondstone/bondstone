@@ -1,0 +1,6 @@
+description: >-
+  An open bug that delivers a planned command whose code is already tagged warns, with
+  the fix that moves the command on; the command itself warns too.
+expect:
+  - { rule: change-cli/built-moved-on, node: BUG-002, severity: warn, detail: CMD-export }
+  - { rule: cli/planned-untagged, node: CMD-export, severity: warn }

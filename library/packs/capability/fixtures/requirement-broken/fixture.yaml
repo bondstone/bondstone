@@ -1,0 +1,6 @@
+description: >-
+  A requirement without normative wording and one without a scenario fail. A heading
+  "Scenario" at a level other than four is no scenario.
+expect:
+  - { rule: capability/normative, node: REQ-REM-001, severity: error }
+  - { rule: capability/scenario, node: REQ-REM-002, severity: error }

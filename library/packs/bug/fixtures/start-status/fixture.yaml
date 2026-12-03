@@ -1,0 +1,7 @@
+description: >-
+  A new bug may be recorded as open, or as fixed in the change that fixes it, but not as
+  rejected: a report is rejected only after it was open.
+message: |
+  Record bugs on midnight and silent mode
+expect:
+  - { rule: history.new-status, node: BUG-003, severity: error }
