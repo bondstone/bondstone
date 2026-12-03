@@ -1,50 +1,24 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Bondstone Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+They decide the cases this document does not cover.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
-
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
-
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
-
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
-
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
-
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+1. **The engine knows no methodology.** It never mentions a specific method such as ADR. It sees typed documents, links and rules.
+2. **Methods are packs, and packs know neither each other nor any tool.** Everything that connects two packs (links, hand-off rules, views across packs) lives in a **bridge**. Everything that concerns another tool lives in an **adapter**.
+3. **No shared ontology.** Mechanical behaviour comes from engine-defined **traits**. Generic meaning comes from **roles**, which bridges, adapters and profiles assign to concrete types.
+4. **The repository owns its rules.** Packs, bridges, adapters, presets, overrides and waivers are in the repository, or pinned by it. They are reviewed like code.
+5. **The gate is deterministic.** The same commit gives the same result on every machine with the same engine version. A check uses no network and no model. Besides the repository it depends on the base it is compared with and on today's date in UTC, which decides whether a waiver has expired. A run can be given both. Line endings never count: bondstone reads, compares and fingerprints text as if every line ended in LF, writes views with LF, and keeps the line endings of a file it edits. A byte-order mark never counts either, and a file it edits keeps it. Documents and configuration are UTF-8; a file in another encoding cannot be read.
+6. **Living docs are edited in place; git is the history.** Per-change records are optional: one method among others, not part of the engine.
+7. **Derived content is generated, never written.** Views come from the documents and the configuration, and the check fails on a stale one.
+8. **Every diagnostic is actionable.** It names a rule and a location, with a hint, and with a command when one command fixes it.
+9. **Exemptions are explicit and visible.** A waiver has a reason and an expiry date, an exemption sits in the commit history, and a known violation stays listed in every run.
+10. **Strict by default, loosened by the profile.** Unknown fields and untyped documents in managed folders are errors until the profile lowers those rules. A reference to something that does not exist is an error in the configuration too.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Accepted decisions bind every plan. A plan that needs another choice proposes a decision that supersedes the old one.
+- Behaviour is written in capabilities only. Features name requirements and never repeat them.
+- Where a capability or a decision disagrees with docs/design.md, the capability or the decision wins.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
