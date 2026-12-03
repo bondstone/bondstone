@@ -1,0 +1,21 @@
+---
+description: "Record a choice worth keeping as a decision, link it, and accept it when the user agrees."
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+The input names one or more choices. Run after `__SPECKIT_COMMAND_PLAN__`, the choices are those the plan made: read `plan.md` and `research.md` in the feature folder that `.specify/feature.json` names.
+
+## Steps
+
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `adr` pack, say so and stop.
+2. **Sort out the choices.** Read the description of the type `adr` and the decisions that exist. Keep a choice only when a later reader could not understand it from the code alone: a choice between real alternatives, with a cost. Drop one that an accepted decision already records. When a choice goes against an accepted decision, it replaces that decision: ask the user, and supersede it on yes.
+3. **Ask** at most three questions that only the user can answer, such as which alternative was really considered.
+4. **Record** each kept choice as a new `adr`, `proposed`, with its context, the decision, its consequences and the alternatives not taken, as the template says.
+5. **Link it,** where the profile uses those links: under `decided-by` in the spec's frontmatter of the feature it was made for, if there is one, and under `constrained-by` in each capability it constrains.
+6. **Accept it only when the user agrees**, in this change or later: `accepted`, with its alternatives written. Once accepted it is immutable except for its status and owner. A decision that stays proposed is asked about again by `__SPECKIT_COMMAND_BONDSTONE_FINISH__`.
+7. **Check**, and **report** the decisions recorded, dropped and still proposed. After a plan, the next step is `__SPECKIT_COMMAND_TASKS__`.

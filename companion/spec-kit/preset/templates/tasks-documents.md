@@ -1,0 +1,23 @@
+
+**Purpose**: Improvements that affect multiple user stories
+
+- [ ] TXXX [P] Documentation updates in docs/
+- [ ] TXXX Code cleanup and refactoring
+- [ ] TXXX Performance optimization across all stories
+- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
+- [ ] TXXX Security hardening
+- [ ] TXXX Run quickstart.md validation
+
+---
+
+## Phase N+1: Documents (always last)
+
+**Purpose**: The living docs say what was built. One task per node that the frontmatter of spec.md names; the bondstone finish command runs after the last task and is no task itself.
+
+- [ ] TXXX Tag the code that implements REQ-XXX-001 with a comment `bondstone: REQ-XXX-001` above it, in src/[file]
+- [ ] TXXX Activate REQ-XXX-001 in docs/capabilities/CAP-xxx.md, and CAP-xxx if it is a draft
+- [ ] TXXX Update CAP-xxx so that it says what was built: requirements and scenarios changed in this feature
+- [ ] TXXX Update the reference docs/cli/CMD-xxx.md to match the code, and move CMD-xxx to experimental
+
+---
+

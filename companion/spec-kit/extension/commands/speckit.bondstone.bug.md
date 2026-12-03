@@ -1,0 +1,25 @@
+---
+description: "Reproduce, record and fix a bug, and sharpen the spec that let it through."
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+The input describes the bug: what goes wrong and what was expected. If it is empty, ask for it.
+
+## Steps
+
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `bug` pack, say so and stop.
+2. **Find out what is there.** The requirements that cover the behaviour, the code tagged for them, and the bugs recorded already. A wish for behaviour that no requirement promises and users cannot rightly expect is no bug: say so, and go to `__SPECKIT_COMMAND_BONDSTONE_DESIGN__`.
+3. **Reproduce** it with a failing test, or say that it was not reproduced and what was tried.
+4. **Record** it as a new `bug`, `open`, with its symptom and reproduction, as the template says.
+5. **Find the requirement.** Was the spec silent, wrong or right?
+   - Silent: no requirement covers the behaviour. Add one, active since this change builds it, with the scenario that would have caught the bug.
+   - Wrong: a requirement asks for the wrong thing. Ask the user what is right, then change the requirement and its scenario in place.
+   - Right: the code broke a requirement that is right. Add the scenario that would have caught the bug; if one exists already, ask the user whether the commit may carry the trailer `Spec-Impact: [<requirement id>] <reason>`.
+   Name the requirement under `delivers` in the bug, and its capability under `modifies` when its text changed.
+6. **Fix** the code until the test passes. Tag the fixed code for the requirement if it is not tagged.
+7. **Close** the record: `fixed`, with `cause: silent`, `wrong` or `right`. Then run `__SPECKIT_COMMAND_BONDSTONE_FINISH__` for the bug.

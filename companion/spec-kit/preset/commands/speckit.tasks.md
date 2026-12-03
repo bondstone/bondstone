@@ -1,0 +1,9 @@
+## Bondstone: the documents phase
+
+When `.bondstone/profile.yaml` exists, tasks.md ends with the Documents phase of the template, after the Polish phase, also when the other sample phases are replaced. Its tasks come from the frontmatter of spec.md, one for each node:
+
+- each requirement under `delivers`: tag the code that implements it, unless an earlier task does; then activate it, or mark it removed when its code goes, together with its capability if that is still a draft;
+- each capability under `modifies`: update its text so that it says what was built;
+- each command under `delivers-commands`: update its reference to match the code, and move it from planned to experimental.
+
+How a status moves and how code is tagged is in `.specify/extensions/bondstone/by-hand.md`. Decisions are accepted by `__SPECKIT_COMMAND_BONDSTONE_FINISH__` once the user agrees, and finish is no task: it runs after the last task is ticked.

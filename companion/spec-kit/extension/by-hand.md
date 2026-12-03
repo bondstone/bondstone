@@ -1,0 +1,71 @@
+# Bondstone by hand
+
+The bondstone commands read this file. No `bondstone` command exists yet, so each step below says what the command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
+
+## Where things are
+
+- **The profile** is `.bondstone/profile.yaml`; only this file counts. It names the components it uses under `packs`, `bridges`, `adapters` and `extends` (presets, whose components and rules count as well), and adds rules, severities and waivers of its own. `target` is the target branch.
+- **A component** named `x` is the folder `.bondstone/packs/x/` (or `bridges`, `adapters`, `presets`) in the repository, else in the library it comes from. Its manifest is `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml`.
+- **A type** is declared in a pack or an adapter: its `description` says when to write one, `id` and `path` give the id and the place, then `fields`, `sections` and `traits`. A pack's template for type `t` is the file `t.md` in the `templates` folder of the pack.
+- **A link** is declared in a pack or a bridge, with `from`, `to` and an `inverse`. A `{role: change}` end means any type that a bridge or adapter gives that role, such as a bug or a Spec Kit feature.
+- **A rule** has `select` (the nodes it asks something of), `require`, a `severity` (error unless it says otherwise; the profile and presets may change it under `severities`) and a `hint`, which says how to satisfy it.
+- **A pack is used** when the profile, or a preset it extends, names it. A bondstone command whose pack is not used says so and stops.
+- **The profile reads a change** when a component it uses gives the change's type the role `change`: a Spec Kit feature only through the `speckit` adapter, a bug through the `bug` pack with the `bug-capability` bridge. Only then is the change a node. An id of a change that the profile does not read names no node, so it is a broken link: list it nowhere, not even in a release.
+
+## Steps
+
+| Step | Later | By hand, until then |
+| --- | --- | --- |
+| What to read before editing | `bondstone context <files>` | The documents among the files; the nodes whose ids the code tags in the files name (`bondstone: <ids>` comments); the documents of those items; everything one link away in either direction. A document that is immutable at the target branch must be superseded, not edited. |
+| What a type or a rule asks | `bondstone explain <name>` | Read it in its manifest, with the links whose `from` or `to` names the type, and the rules whose `select` matches it. |
+| Create a document | `bondstone new <type>` | See *New document*. |
+| Add an item | by hand | A heading in the item type's `section`, as its `heading` pattern says, such as `### REQ-REM-003: Snooze a reminder`. The id is the next one: after the highest in use in the repository with the same prefix, removed items included; ids are never reused. Its status goes in the first line below the heading, `status: planned`; without it the item has the type's `default` status. |
+| Change a status | `bondstone status <id> <status>` | Only to a status that `steps` allows from the current one. Never in a file of another tool, such as a Spec Kit spec: its status is derived from its files. |
+| Replace a document | `bondstone supersede <id>` | Create the successor as a new document, with the replaced id under the supersedable link (`supersedes` for decisions). Give the old one the superseded status. Move every link to the old id over to the successor, except in finished nodes, immutable documents and files of other tools, which keep it as history. |
+| Write views | `bondstone gen` | Write no view. A file whose first line says that bondstone generated it is never edited. |
+| Check | `bondstone check --base <target>` | See *Check*. |
+
+## New document
+
+1. The id from the type's `id` pattern: `{n:3}` is the next number after the highest in use for that type, with at least three digits; `{slug}` is the title in lowercase ASCII letters and digits, joined by `-`; `{field}` is that field's value.
+2. The place from `path`, with `{id}` filled in.
+3. Frontmatter, in this order: `id`, `type`, `title`; `status` when the type has a lifecycle: the first of its statuses, or one that `new` allows; `owner` when it is owned: the one given, else `git config user.name`; then its fields in the order they are declared, with their `default` (`today` is today's date, `YYYY-MM-DD`), and the links that are given. A required field or link that is not given: ask for it.
+4. The body is the pack's template. Replace each placeholder, `{{ … }}`, with what it asks for. A placeholder left is a warning in the first status and an error after it.
+
+## What traits ask
+
+| Trait | What it asks |
+| --- | --- |
+| `lifecycle` | `status` is one of `statuses`; a new node starts in one that `new` allows; it moves only along `steps`. |
+| `owned` | A required `owner`: who answers for the document. |
+| `immutable` | In the listed `statuses`, nothing but the listed `fields` (by default only `status`) may change any more, compared with the target branch. Change it with a successor instead. |
+| `supersedable` | A successor names the document it replaces under `link`; the replaced one gets `status`. |
+| `finished` | In these statuses the work is finished; rules about finished changes apply. |
+| `code-traceable` | In `needs-code` statuses, code is tagged for the node; in `retired` statuses, no code is. |
+| `derived-status` | The status follows from the files and is never written. |
+
+## Links, tags and trailers
+
+- A link is a top-level frontmatter key named after the link, with one id or a list of ids, `[A, B]`, written only in the source node and never under the inverse name. Links are ids, never paths.
+- A code tag is a comment line above the code that implements a node: `# bondstone: REQ-REM-001, REQ-REM-002`, with the comment marks of the language.
+- A diff rule that names `exempt: Spec-Impact` is exempted by the commit trailer `Spec-Impact: <reason>`, or `Spec-Impact: [<ids>] <reason>` for the whole change on those nodes.
+
+## Check
+
+Compare with the target branch: `git merge-base HEAD <target>` is the base, `git diff <base>` shows the change, and `git show <base>:<file>` shows a document as it was. For each document this change touched, and each node one link away, see:
+
+- its frontmatter: `id`, `type`, `title`, the type's required fields and their values, no unknown key, its place and id as the type says;
+- its required sections, not empty, and no placeholder left;
+- every link: the target exists and has the type the link allows;
+- its status: a new node starts in a status that `new` allows, and a changed status moved along `steps`; an immutable document changed only in the fields it allows;
+- every code tag names a node that exists and is code-traceable;
+- every rule of the profile, its presets, packs and bridges whose `select` matches, with its severity, and every diff rule that the change sets off, unless the commit carries its trailer.
+
+Report each violation as a check would: place, severity, rule and hint. Fix each one as its hint says, and check again until nothing is left.
+
+## Always
+
+- Never weaken the configuration to make a check pass, by a severity or a waiver: ask the user instead.
+- Never move a pin, and never add a known violation.
+- Never accept a decision, make a command stable or add a trailer unless the user agrees.
+- Never edit code in design, decide, cli or release, except a version number in release.
