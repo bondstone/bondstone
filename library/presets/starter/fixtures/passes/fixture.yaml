@@ -1,0 +1,6 @@
+description: >-
+  A change to tagged code that updates the capability whose requirement the code
+  implements passes.
+message: |
+  Let a habit have a colour
+expect: []

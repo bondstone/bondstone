@@ -1,0 +1,7 @@
+description: >-
+  A change to code tagged for a requirement fails on the requirement's capability when
+  that capability does not change.
+message: |
+  Let a habit have a colour
+expect:
+  - { rule: starter/living-specs-updated, node: CAP-habits, severity: error }

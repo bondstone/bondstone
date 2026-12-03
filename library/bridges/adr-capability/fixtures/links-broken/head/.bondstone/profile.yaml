@@ -1,0 +1,5 @@
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]

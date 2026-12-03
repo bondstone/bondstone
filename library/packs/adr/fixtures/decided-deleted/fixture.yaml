@@ -1,0 +1,10 @@
+description: >-
+  Deleting a decided decision fails. Deleting one whose status is not final warns, since
+  it skips the step that retires it.
+message: |
+  Remove old decisions
+expect:
+  - { rule: history.immutable, node: ADR-001, severity: error }
+  - { rule: history.deleted, node: ADR-001, severity: warn }
+  - { rule: history.deleted, node: ADR-002, severity: warn }
+  - { rule: history.immutable, node: ADR-003, severity: error }

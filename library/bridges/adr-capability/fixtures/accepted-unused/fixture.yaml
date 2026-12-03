@@ -1,0 +1,5 @@
+description: >-
+  An accepted decision that constrains no capability warns. A proposed one need not
+  constrain any yet.
+expect:
+  - { rule: adr-capability/accepted-constrains, node: ADR-001, severity: warn }

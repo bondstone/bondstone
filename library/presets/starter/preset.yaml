@@ -1,0 +1,22 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Decisions and capabilities, linked, and code that keeps the living specs it
+  implements current. For a repository that starts with bondstone.
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+
+rules:
+  living-specs-updated:
+    kind: diff
+    description: >-
+      A change to code updates the living specs whose items are tagged in that code, so
+      that they still say what the code does.
+    on: { code: true }
+    require: { traced: { role: living-spec } }
+    exempt: Spec-Impact
+    hint: >-
+      Code tagged for {node} changed. Update {node} in this change so that it says what
+      the code does now. If the behaviour did not change, as in a rename, a move or a
+      reformat, ask the user whether the commit may carry the trailer
+      "Spec-Impact: <reason>".

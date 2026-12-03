@@ -1,0 +1,6 @@
+description: >-
+  A decision without an owner, a mistyped link and a date that is no date are reported.
+expect:
+  - { rule: field.missing, node: ADR-001, severity: error, detail: owner }
+  - { rule: field.unknown, node: ADR-002, severity: error, detail: supersede }
+  - { rule: field.invalid, node: ADR-003, severity: error, detail: date }

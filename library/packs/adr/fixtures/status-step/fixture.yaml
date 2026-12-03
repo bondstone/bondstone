@@ -1,0 +1,8 @@
+description: >-
+  A rejected decision cannot be accepted, nor an accepted one proposed again. A proposed
+  one may be accepted and deprecated in one change.
+message: |
+  Revisit decisions on sync, analytics and caching
+expect:
+  - { rule: history.step, node: ADR-001, severity: error }
+  - { rule: history.step, node: ADR-003, severity: error }

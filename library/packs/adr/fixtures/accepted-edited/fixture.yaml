@@ -1,0 +1,7 @@
+description: >-
+  An accepted decision whose text changes fails. Its owner may change, and frontmatter
+  written differently with the same values is no change.
+message: |
+  Store settings in SQLite too, and hand reminders over to kim
+expect:
+  - { rule: history.immutable, node: ADR-001, severity: error }
