@@ -1,16 +1,18 @@
 ---
-name: "speckit-tasks"
-description: "Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts."
+name: speckit-tasks
+description: Generate an actionable, dependency-ordered tasks.md for the feature based
+  on available design artifacts.
 argument-hint: "Optional task generation constraints"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/tasks.md"
-  version: "1.4.5"
+  author: github-spec-kit
+  source: preset:bondstone
+  version: 1.0.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Tasks Skill
 
 ## User Input
 
@@ -221,3 +223,14 @@ Every task MUST strictly follow this format:
 - [ ] tasks.md generated with all phases, task IDs, and file paths
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with task count, story breakdown, and MVP scope
+
+
+## Bondstone: the documents phase
+
+When `.bondstone/profile.yaml` exists, tasks.md ends with the Documents phase of the template, after the Polish phase, also when the other sample phases are replaced. Its tasks come from the frontmatter of spec.md, one for each node:
+
+- each requirement under `delivers`: tag the code that implements it, unless an earlier task does; then activate it, or mark it removed when its code goes, together with its capability if that is still a draft;
+- each capability under `modifies`: update its text so that it says what was built;
+- each command under `delivers-commands`: update its reference to match the code, and move it from planned to experimental.
+
+How a status moves and how code is tagged is in `.specify/extensions/bondstone/by-hand.md`. Decisions are accepted by `/speckit-bondstone-finish` once the user agrees, and finish is no task: it runs after the last task is ticked.

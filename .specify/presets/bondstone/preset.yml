@@ -1,0 +1,46 @@
+schema_version: "1.0"
+
+preset:
+  id: "bondstone"
+  name: "Bondstone"
+  version: "1.0.0"
+  description: "A feature starts from a design and names the requirements it delivers, and its task list ends with the living docs."
+  author: "bondstone"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=1.4.5,<1.5"
+  extensions:
+    - "bondstone"
+
+provides:
+  templates:
+    - type: "template"
+      name: "spec-template"
+      file: "templates/spec-template.md"
+      description: "A spec that holds links, why, requirement ids, what is out of scope and when it is done"
+      replaces: "spec-template"
+
+    - type: "command"
+      name: "speckit.specify"
+      file: "commands/speckit.specify.md"
+      description: "Start a feature from a design, and never repeat a requirement"
+      strategy: "wrap"
+
+    - type: "template"
+      name: "tasks-template"
+      file: "templates/tasks-documents.md"
+      description: "End the task list with the living docs"
+      strategy: "replace-section"
+      selector: "phase-n-polish--cross-cutting-concerns"
+
+    - type: "command"
+      name: "speckit.tasks"
+      file: "commands/speckit.tasks.md"
+      description: "Derive the documents phase from the spec's links"
+      strategy: "append"
+
+tags:
+  - "docs"
+  - "traceability"
+  - "living-docs"

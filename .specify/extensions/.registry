@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "bondstone": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:842bf9a1113692701cfb0404d717c8cde0b0bdbea0d8c4f8cd120db6878b41f3",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.bondstone.design",
+          "speckit.bondstone.decide",
+          "speckit.bondstone.cli",
+          "speckit.bondstone.bug",
+          "speckit.bondstone.release",
+          "speckit.bondstone.finish"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-03T14:58:09.197359+00:00"
+    }
+  }
+}

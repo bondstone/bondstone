@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "bondstone": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:f24ac2c3a342f477617a0b4bc4261bc6b376dc291a6e5a26638f07da0eacbf33",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.specify",
+          "speckit.tasks"
+        ]
+      },
+      "registered_skills": {
+        "claude": [
+          "speckit-specify",
+          "speckit-tasks"
+        ]
+      },
+      "installed_at": "2026-12-03T14:58:11.038120+00:00"
+    }
+  }
+}

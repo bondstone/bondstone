@@ -1,0 +1,19 @@
+---
+description: "Finish a feature or a bug: list it in the planned release where the profile reads it, and check until nothing is left."
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+The input names the change: a feature folder or a bug id. Without one, it is the feature that `.specify/feature.json` names, as after `__SPECKIT_COMMAND_IMPLEMENT__`.
+
+## Steps
+
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below.
+2. **Tasks.** For a feature, see that every task in its `tasks.md` is ticked. If one is open, name it and stop.
+3. **Release.** Where the profile reads the change and uses the `release-change` bridge, add the change's id under `includes` in the planned release, and a line for it under its highlights. When no release is planned, scaffold the next one first, as `planned`. Where the profile does not read the change, list it nowhere, and say that it is no node yet.
+4. **Check** against the target branch, and follow the hints until nothing is left. Accept nothing and exempt nothing without the user: ask before accepting a proposed decision, giving it its alternatives first, before a trailer such as `Spec-Impact`, and before a waiver.
+5. **Report** what changed, what the user agreed to, any trailer the commit needs, and the next step: commit and merge, or `__SPECKIT_COMMAND_BONDSTONE_RELEASE__` when the version is due.

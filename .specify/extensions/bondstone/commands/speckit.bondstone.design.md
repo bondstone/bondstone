@@ -1,0 +1,25 @@
+---
+description: "Design new or changed behaviour as requirements in the living specs, before it is built. Changes documents only."
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+The input describes the behaviour to design. If it is empty, ask for it.
+
+## Steps
+
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `capability` pack, say so and stop.
+2. **Find out what is there.** Read the capabilities that the behaviour concerns, with their requirements, the decisions that constrain them and the command references that implement them, as context lists them. Read the descriptions of the types `capability` and `requirement`.
+3. **Ask** at most three questions that only the user can answer, such as what is in scope. Make sensible choices for the rest and say which.
+4. **Write.**
+   - New behaviour: a requirement with `status: planned`, one SHALL sentence and at least one scenario that a test can check, as the template of `capability` says, in the capability it belongs to. When it belongs to none, create a capability as `draft`, with an owner and a code.
+   - A change to behaviour that exists: edit the active requirement in place; it stays active. Its code changes in the same change, so this design is that change's first commit, and the feature follows in the same branch. Behaviour that goes is marked `removed` in the change that removes its code.
+   - Each choice a later reader could not understand from the code: run `__SPECKIT_COMMAND_BONDSTONE_DECIDE__`, and name the decision under `constrained-by` in the capability it constrains.
+   - Each command the design adds or changes, where the profile uses the `cli` pack: run `__SPECKIT_COMMAND_BONDSTONE_CLI__`.
+   - Never touch code.
+5. **Check**, and fix what the check reports for the documents written.
+6. **Report** the ids written, the decisions still proposed, and the next step: `__SPECKIT_COMMAND_SPECIFY__` with the requirement ids, now or after the design is merged for review.

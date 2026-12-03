@@ -1,0 +1,1 @@
+../../../.specify/extensions/bondstone/.specify-dev/agent-commands/claude/speckit-bondstone-release/SKILL.md
