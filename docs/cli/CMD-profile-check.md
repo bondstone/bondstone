@@ -1,0 +1,96 @@
+---
+id: CMD-profile-check
+type: command
+title: profile check
+status: planned
+summary: Checks the configuration alone, the profile and the packs and bridges it names, without reading documents or code.
+implements: [CAP-configuration, CAP-output]
+---
+
+## Synopsis
+
+```text
+bondstone profile check [--format text|json] [-C <dir>]
+```
+
+Reads `.bondstone/profile.yaml` at the root of the git working tree, and the packs and bridges it names from `.bondstone/packs/<name>/` and `.bondstone/bridges/<name>/`, with their types, links, rules, views and templates, into one model. Reports every problem it finds in them, each with its place, what was found and what was expected, and warns when packs form groups that no bridge connects. When nothing is wrong, says what it loaded.
+
+It reads no documents and no code, compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without.
+
+## Options
+
+- `--format text|json`: how the result is written. `text`, the default, writes one line per diagnostic and a summary for people; `json` writes one JSON object for programs, as *Machine output* describes. Every command that reports takes this option with this meaning.
+- `-C <dir>`: run as if bondstone had started in `<dir>`, relative to the current folder. The repository is the git working tree that holds `<dir>`. Without it, the current folder counts.
+
+## Exit codes
+
+- `0`: the configuration is valid. Warnings, such as `config.unconnected`, do not change that.
+- `1`: not used by this command, which finds no violations of documents or code.
+- `2`: the configuration is wrong: at least one `config.invalid` error.
+- `3`: the command could not run: the command line cannot be parsed, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, or the profile's `engine` range does not accept the running engine.
+
+When several hold, the highest number wins.
+
+## Examples
+
+Check the configuration after editing a pack:
+
+```text
+$ bondstone profile check
+.bondstone/packs/adr/pack.yaml:14:5: error config.invalid: unknown key "descripton" in the type adr; expected one of description, id, path, fields, sections, traits. Hint: Correct the key to one of those expected, or remove it.
+1 error, 0 warnings
+```
+
+A valid configuration says what it loaded:
+
+```text
+$ bondstone profile check
+Configuration is valid: 5 packs, 7 bridges, 6 types, 9 links, 24 rules, 11 views.
+0 errors, 0 warnings
+```
+
+Packs that no bridge connects are a warning, and the exit status stays 0:
+
+```text
+$ bondstone profile check
+.bondstone/profile.yaml:3:1: warn config.unconnected: the packs form groups that no bridge connects: [adr], [cli]. Hint: Add a bridge that connects these packs, or remove the packs that this repository does not need.
+Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
+0 errors, 1 warning
+```
+
+## Machine output
+
+`--format json` writes one JSON object to standard output, in UTF-8, ending in LF:
+
+| Field | Meaning |
+| --- | --- |
+| `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
+| `command` | `"profile check"`. |
+| `outcome` | `"ok"`, `"configuration"` or `"environment"`, matching the exit statuses 0, 2 and 3. |
+| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message. Each has `rule` (such as `"config.invalid"`), `severity` (`"error"`, `"warn"` or `"info"`), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty) and `fix` (always `null` for this command). |
+| `summary` | The counts `errors`, `warnings` and `infos`. |
+| `loaded` | Only when there is no error: the counts `packs`, `bridges`, `types`, `links`, `rules` and `views`, the profile's own rules and views included. |
+| `error` | Only when the outcome is `"environment"`: `message` and `hint`. `diagnostics` is then empty. |
+
+```json
+{
+  "version": 1,
+  "command": "profile check",
+  "outcome": "configuration",
+  "diagnostics": [
+    {
+      "rule": "config.invalid",
+      "severity": "error",
+      "file": ".bondstone/packs/adr/pack.yaml",
+      "line": 14,
+      "column": 5,
+      "message": "unknown key \"descripton\" in the type adr; expected one of description, id, path, fields, sections, traits",
+      "hint": "Correct the key to one of those expected, or remove it.",
+      "fix": null
+    }
+  ],
+  "summary": { "errors": 1, "warnings": 0, "infos": 0 }
+}
+```
+
+When the command line cannot be parsed, nothing is written to standard output, since the format that was asked for is not known; the message goes to standard error.

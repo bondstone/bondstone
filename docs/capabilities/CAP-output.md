@@ -1,0 +1,129 @@
+---
+id: CAP-output
+type: capability
+title: Output
+status: draft
+owner: Adam Dworzyński
+code: OUT
+constrained-by: [ADR-024, ADR-025]
+---
+
+## Purpose
+
+What every command reports, and how it ends. People read one line per problem, with where it is, how severe it is, which rule it breaks and how to fix it; programs and agents read the same as versioned structured data, and act on an exit status that tells "the work is wrong" from "the configuration is wrong" and "the checker could not run". The same repository gives the same output on every machine.
+
+## Requirements
+
+### REQ-OUT-001: Report each problem on one line
+
+status: planned
+
+A command SHALL write each diagnostic on one line of the form `<place>: <severity> <rule>: <message> Hint: <hint>`, where the place is `<file>:<line>:<column>` when a line is known and `<file>` otherwise, followed by one summary line that counts errors and warnings; files are relative to the root of the repository with `/` between folders, lines and columns count from 1, a column counts characters, and every line of output ends in LF.
+
+The same repository gives the same output, byte for byte, on every platform and in every run: diagnostics are sorted by file, line, column, rule and message, whatever order they were found in.
+
+#### Scenario: One line per problem, then a summary
+
+- GIVEN a repository whose pack `adr` has the unknown key `descripton` on line 14, column 5 of `.bondstone/packs/adr/pack.yaml`, and whose bridge `adr-capability` has no `description`
+- WHEN `bondstone profile check` runs
+- THEN the output has exactly three lines: one starting `.bondstone/bridges/adr-capability/bridge.yaml:`, then one starting `.bondstone/packs/adr/pack.yaml:14:5: error config.invalid: `, each with a `Hint: ` that is not empty, then `2 errors, 0 warnings`
+
+#### Scenario: The same bytes on every run and platform
+
+- GIVEN a repository with three configuration problems in three files
+- WHEN `bondstone profile check` runs twice, on Linux, macOS and Windows
+- THEN all outputs are identical byte for byte, use `/` in every path and end every line in LF, never CRLF
+
+#### Scenario: Columns count characters
+
+- GIVEN a pack manifest whose line 3 is `description: Zählt Gewohnheiten` followed on line 4 by `  véry: 1`, an unknown key
+- WHEN `bondstone profile check` runs
+- THEN the place of the problem is `.bondstone/packs/<name>/pack.yaml:4:3`, the same as for an ASCII key at that place
+
+### REQ-OUT-002: Give programs structured output
+
+status: planned
+
+With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint` and `fix` (a bondstone command, or `null` when no single command resolves it), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line.
+
+A field is only ever added to this shape while its `version` stays the same; a change that removes or changes a field raises `version`.
+
+#### Scenario: A wrong configuration as data
+
+- GIVEN a repository whose pack `adr` has the unknown key `descripton` on line 14, column 5
+- WHEN `bondstone profile check --format json` runs
+- THEN standard output parses as one JSON object with `version` 1, `command` `"profile check"`, `outcome` `"configuration"`, and one diagnostic with `rule` `"config.invalid"`, `severity` `"error"`, `file` `".bondstone/packs/adr/pack.yaml"`, `line` 14, `column` 5, a `message` that names `descripton`, a `hint` that is not empty and `fix` `null`; `summary` is `{"errors": 1, "warnings": 0, "infos": 0}`; the exit status is 2
+
+#### Scenario: Nothing wrong as data
+
+- GIVEN a repository whose configuration is valid
+- WHEN `bondstone profile check --format json` runs
+- THEN `outcome` is `"ok"`, `diagnostics` is an empty list, and the exit status is 0
+
+#### Scenario: Text and data agree
+
+- GIVEN a repository with configuration problems in several files
+- WHEN `bondstone profile check` runs with and without `--format json`
+- THEN the data has one diagnostic per line of the text output, in the same order, with the same place, severity, rule, message and hint
+
+### REQ-OUT-003: Say why a command cannot run
+
+status: planned
+
+A command that cannot run SHALL say what is wrong and what helps: in text on standard error, and with `--format json` as one JSON object on standard output with `version`, `command`, `outcome` `"environment"` and `error`, which holds `message` and `hint`.
+
+#### Scenario: No profile
+
+- GIVEN a git repository without `.bondstone/profile.yaml`
+- WHEN `bondstone profile check --format json` runs
+- THEN standard output is one JSON object with `outcome` `"environment"`, an `error.message` that names `.bondstone/profile.yaml` and an `error.hint` that says to create it, and the exit status is 3
+
+#### Scenario: A command line that cannot be parsed
+
+- GIVEN any repository
+- WHEN `bondstone profile check --frmat json` runs
+- THEN standard error names the unknown option `--frmat` and the options that `profile check` takes, standard output is empty, and the exit status is 3
+
+### REQ-OUT-004: Tell four outcomes apart by exit status
+
+status: planned
+
+Every command SHALL end with exit status 0 when nothing fails, warnings included; 1 when violations fail the run or the command refuses what it was asked; 2 when the configuration is wrong; and 3 when the environment is, which includes a command line that cannot be parsed, a folder outside a git working tree, a missing profile and an engine version that the profile does not accept. When several hold, the highest number wins.
+
+#### Scenario: Warnings do not fail
+
+- GIVEN a valid configuration whose only diagnostic is a `config.unconnected` warning
+- WHEN `bondstone profile check` runs
+- THEN the warning is listed and the exit status is 0
+
+#### Scenario: A wrong configuration
+
+- GIVEN a configuration with one `config.invalid` error and one `config.unconnected` warning
+- WHEN `bondstone profile check` runs
+- THEN both are listed and the exit status is 2
+
+#### Scenario: The environment wins
+
+- GIVEN a profile whose `engine` is `">=99.0"`, and a pack it names that has an unknown key
+- WHEN `bondstone profile check` runs
+- THEN it says that the engine version is not accepted, reports nothing about the pack, and the exit status is 3
+
+### REQ-OUT-005: Explain every built-in check from the tool
+
+status: planned
+
+Every built-in check SHALL have, in the engine itself, an id of the form `area.check`, a default severity and an explanation of when it fires, why it exists and how to fix it, and every diagnostic of a built-in check SHALL carry a hint that says how to fix that diagnostic.
+
+The built-in checks are not documents: a repository reads their explanations through the tool, for the engine version that runs.
+
+#### Scenario: Every built-in check is explained
+
+- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error) and `config.unconnected` (warn)
+- WHEN a test reads each check's id, default severity and explanation
+- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty
+
+#### Scenario: Every diagnostic has a hint
+
+- GIVEN the test repositories of every scenario of CAP-configuration that reports a problem
+- WHEN `bondstone profile check --format json` runs in each
+- THEN every diagnostic has a `hint` that is not empty
