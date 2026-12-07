@@ -1,6 +1,9 @@
-# The full profile of this repository, which bondstone does not read: it reads only
-# .bondstone/profile.yaml. Each build moves into the active profile what the engine can
-# read from then on, until the two are the same and this file is deleted.
+# The full profile of this repository, which bondstone does not read: bondstone profile
+# check reads only the active profile, .bondstone/profile.yaml. Each build moves into the
+# active profile what the engine can read from then on, until the two are the same and
+# this file is deleted. Still to move: extends and severities (build configuration) and
+# adapters (build adapter); the packs and bridges that the active profile names one by
+# one go when extends comes.
 #
 # starter-cli and the Spec Kit adapter come from the installed library, pinned by
 # bondstone update. Its two rules are raised to errors.

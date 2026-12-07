@@ -1,0 +1,38 @@
+# bondstone: REQ-CFG-022
+# Scenario: Hints and fixes
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"hint" in the rule profile/first holds the unknown placeholder \{owner\}; expected no placeholders but '
+stdout '"fix" in the rule profile/second is "git commit -m done", which is no bondstone command; expected a fix written as bondstone <command> <arguments> '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [note@^1.0]
+rules:
+  first:
+    description: The first.
+    select: {type: note}
+    require: {field: date}
+    hint: Ask {owner} to add the date to {node}.
+  second:
+    description: The second.
+    select: {type: note}
+    require: {field: date}
+    fix: git commit -m done
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.

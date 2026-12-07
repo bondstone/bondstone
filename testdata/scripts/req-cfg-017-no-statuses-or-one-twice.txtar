@@ -1,0 +1,37 @@
+# bondstone: REQ-CFG-017
+# Scenario: No statuses, or one twice
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"statuses" in the lifecycle of the type empty is an empty list; expected at least one status '
+stdout 'the status "open" is listed twice in "statuses" in the lifecycle of the type twice; expected each status once '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  empty:
+    description: A empty.
+    id: EMPTY-{n}
+    path: docs/empty/{id}.md
+    traits:
+      lifecycle:
+        statuses: []
+  twice:
+    description: A twice.
+    id: TWICE-{n}
+    path: docs/twice/{id}.md
+    traits:
+      lifecycle:
+        statuses: [open, open]
+-- .bondstone/packs/notes/templates/empty.md --
+The body of a new empty.
+-- .bondstone/packs/notes/templates/twice.md --
+The body of a new twice.

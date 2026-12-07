@@ -2,7 +2,7 @@
 id: ADR-020
 type: adr
 title: Name rules by map keys and built-in checks by area
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

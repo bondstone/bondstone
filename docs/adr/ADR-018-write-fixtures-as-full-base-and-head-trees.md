@@ -2,7 +2,7 @@
 id: ADR-018
 type: adr
 title: Write fixtures as full base and head trees
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

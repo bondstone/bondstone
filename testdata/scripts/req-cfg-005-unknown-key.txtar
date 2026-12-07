@@ -1,0 +1,24 @@
+# bondstone: REQ-CFG-005
+# Scenario: An unknown key
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:6:5: error config\.invalid: unknown key "descripton" in the type note; expected one of description, id, path, fields, sections, traits Hint: Correct the key to one of those expected, or remove it\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    descripton: A note.
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

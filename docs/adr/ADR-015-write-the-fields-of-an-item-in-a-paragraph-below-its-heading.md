@@ -2,7 +2,7 @@
 id: ADR-015
 type: adr
 title: Write the fields of an item in a paragraph below its heading
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

@@ -2,7 +2,7 @@
 id: ADR-012
 type: adr
 title: Fingerprint only the manifest and templates of a component
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

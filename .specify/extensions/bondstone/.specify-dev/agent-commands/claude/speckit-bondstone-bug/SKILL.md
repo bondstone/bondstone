@@ -30,4 +30,4 @@ The input describes the bug: what goes wrong and what was expected. If it is emp
    - Right: the code broke a requirement that is right. Add the scenario that would have caught the bug; if one exists already, ask the user whether the commit may carry the trailer `Spec-Impact: [<requirement id>] <reason>`.
    Name the requirement under `delivers` in the bug, and its capability under `modifies` when its text changed.
 6. **Fix** the code until the test passes. Tag the fixed code for the requirement if it is not tagged.
-7. **Close** the record: `fixed`, with `cause: silent`, `wrong` or `right`. Then run `/speckit-bondstone-finish` for the bug.
+7. **Close** the record: `fixed`, with `cause: silent`, `wrong` or `right`. **Check**: run `bondstone profile check` where the `bondstone` command is available, and follow its hints until it reports nothing; then check the rest as `by-hand.md` says. Then run `/speckit-bondstone-finish` for the bug.

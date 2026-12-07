@@ -1,0 +1,32 @@
+# bondstone: REQ-CFG-016
+# Scenario: A trait that items do not have
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/specs/pack\.yaml:\d+:7: error config\.invalid: an item type has no trait "owned", and step is an item type; expected one of lifecycle, finished, code-traceable, indexed '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [specs@^1.0]
+-- .bondstone/packs/specs/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack specs.
+types:
+  spec:
+    description: A spec.
+    id: SPEC-{n}
+    path: docs/spec/{id}.md
+  step:
+    description: A step.
+    item-of: spec
+    section: Items
+    heading: "### {id}: {title}"
+    id: STEP-{n}
+    traits:
+      owned: true
+-- .bondstone/packs/specs/templates/spec.md --
+The body of a new spec.

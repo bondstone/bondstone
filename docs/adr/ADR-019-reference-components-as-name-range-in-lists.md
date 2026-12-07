@@ -2,7 +2,7 @@
 id: ADR-019
 type: adr
 title: Reference components as name@range in lists
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

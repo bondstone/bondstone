@@ -1,0 +1,36 @@
+# bondstone: REQ-OUT-004
+# Scenario: Warnings do not fail
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^\.bondstone/profile\.yaml:3:1: warn config\.unconnected: '
+stdout '^Configuration is valid: 2 packs, '
+stdout '^0 errors, 1 warning$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, cli@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: COMMAND-{n}
+    path: docs/command/{id}.md
+-- .bondstone/packs/cli/templates/command.md --
+The body of a new command.

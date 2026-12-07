@@ -1,0 +1,130 @@
+# bondstone: REQ-CFG-009
+# Scenario: Order does not matter
+
+cd a
+exec git init -q
+! exec bondstone profile check --format json
+status 2
+cp stdout $WORK/a.json
+cd ../b
+exec git init -q
+! exec bondstone profile check --format json
+status 2
+cmp stdout $WORK/a.json
+stdout '"rule": "config.unconnected"'
+stdout 'expected text that is not empty'
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, cli@^1.0, notes@^1.0]
+bridges: [adr-cli@^1.0, loose@^1.0]
+-- a/.bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+    colour: red
+-- a/.bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- a/.bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: COMMAND-{n}
+    path: docs/command/{id}.md
+-- a/.bondstone/packs/cli/templates/command.md --
+The body of a new command.
+-- a/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: ""
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- a/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- a/.bondstone/bridges/adr-cli/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-cli.
+requires:
+  packs: [adr@^1.0, cli@^1.0]
+links:
+  decided-by:
+    description: A decision the command rests on.
+    from: command
+    to: adr
+    inverse: decides
+-- a/.bondstone/bridges/loose/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge loose.
+roles:
+  change: [command]
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0, cli@^1.0, adr@^1.0]
+bridges: [loose@^1.0, adr-cli@^1.0]
+-- b/.bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+    colour: red
+-- b/.bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- b/.bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: COMMAND-{n}
+    path: docs/command/{id}.md
+-- b/.bondstone/packs/cli/templates/command.md --
+The body of a new command.
+-- b/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: ""
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- b/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- b/.bondstone/bridges/adr-cli/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-cli.
+requires:
+  packs: [adr@^1.0, cli@^1.0]
+links:
+  decided-by:
+    description: A decision the command rests on.
+    from: command
+    to: adr
+    inverse: decides
+-- b/.bondstone/bridges/loose/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge loose.
+roles:
+  change: [command]

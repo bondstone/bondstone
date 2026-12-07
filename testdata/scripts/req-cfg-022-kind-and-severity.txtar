@@ -1,0 +1,38 @@
+# bondstone: REQ-CFG-022
+# Scenario: Kind and severity
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"kind" in the rule profile/first is "trigger"; expected one of node, exists, diff '
+stdout '"severity" in the rule profile/second is "off"; expected one of error, warn, info, ignore '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [note@^1.0]
+rules:
+  first:
+    kind: trigger
+    description: The first.
+    select: {type: note}
+    require: {field: owner}
+  second:
+    severity: off
+    description: The second.
+    select: {type: note}
+    require: {field: owner}
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.

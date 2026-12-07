@@ -1,0 +1,48 @@
+# bondstone: REQ-CFG-013
+# Scenario: Valid patterns
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^Configuration is valid: 1 pack, 0 bridges, 4 types, '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [specs@^1.0]
+-- .bondstone/packs/specs/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack specs.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}.md
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code:
+        required: true
+  release:
+    description: A release.
+    id: "{version}"
+    path: docs/releases/{id}.md
+    fields:
+      version:
+        type: version
+        required: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+-- .bondstone/packs/specs/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/specs/templates/capability.md --
+The body of a new capability.
+-- .bondstone/packs/specs/templates/release.md --
+The body of a new release.

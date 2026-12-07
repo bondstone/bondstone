@@ -1,0 +1,83 @@
+# bondstone: REQ-CFG-021
+# Scenario: A qualified name
+
+cd first
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^0 errors, 0 warnings$'
+cd ../second
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:5:18: error config\.invalid: "c/note" names the component c, which is not in use; expected a pack that the profile names '
+stdout '^1 error, 0 warnings$'
+
+-- first/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+bridges: [ab@^1.0]
+roles: {change: [a/note]}
+-- first/.bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- first/.bondstone/packs/a/templates/note.md --
+The body of a new note.
+-- first/.bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- first/.bondstone/packs/b/templates/note.md --
+The body of a new note.
+-- first/.bondstone/bridges/ab/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge ab.
+requires:
+  packs: [a@^1.0, b@^1.0]
+-- second/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+bridges: [ab@^1.0]
+roles: {change: [c/note]}
+-- second/.bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- second/.bondstone/packs/a/templates/note.md --
+The body of a new note.
+-- second/.bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- second/.bondstone/packs/b/templates/note.md --
+The body of a new note.
+-- second/.bondstone/bridges/ab/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge ab.
+requires:
+  packs: [a@^1.0, b@^1.0]

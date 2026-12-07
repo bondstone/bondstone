@@ -1,0 +1,57 @@
+package diag
+
+import (
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// Every built-in check is explained.
+func TestEveryCheckIsExplained(t *testing.T) {
+	want := map[string]Severity{ConfigInvalid: Error, ConfigUnconnected: Warn}
+	for id, sev := range want {
+		c, ok := LookupCheck(id)
+		if !ok {
+			t.Errorf("the registry has no check %s", id)
+			continue
+		}
+		if c.Default != sev {
+			t.Errorf("%s: default severity %s, want %s", id, c.Default, sev)
+		}
+	}
+	idRe := regexp.MustCompile(`^[a-z]+\.[a-z]+(-[a-z]+)*$`)
+	seen := map[string]bool{}
+	for _, c := range Checks {
+		if !idRe.MatchString(c.ID) {
+			t.Errorf("%q is not of the form area.check", c.ID)
+		}
+		if seen[c.ID] {
+			t.Errorf("%s is listed twice", c.ID)
+		}
+		seen[c.ID] = true
+		switch c.Default {
+		case Error, Warn, Info, Ignore:
+		default:
+			t.Errorf("%s: default severity %q is none of error, warn, info, ignore", c.ID, c.Default)
+		}
+		for name, text := range map[string]string{"when it fires": c.Fires, "why it exists": c.Why, "how to fix it": c.Fix} {
+			if strings.TrimSpace(text) == "" {
+				t.Errorf("%s does not say %s", c.ID, name)
+			}
+		}
+	}
+}
+
+// Every kind of problem has a hint that ends with a full stop.
+func TestEveryProblemHasAHint(t *testing.T) {
+	for p := ProblemSyntax; p <= ProblemUnconnected; p++ {
+		h, ok := hints[p]
+		if !ok || strings.TrimSpace(h) == "" {
+			t.Errorf("problem %d has no hint", p)
+			continue
+		}
+		if !strings.HasSuffix(h, ".") {
+			t.Errorf("the hint of problem %d does not end with a full stop: %q", p, h)
+		}
+	}
+}

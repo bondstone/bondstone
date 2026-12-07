@@ -2,7 +2,7 @@
 id: ADR-013
 type: adr
 title: Take the title of a document from its frontmatter
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

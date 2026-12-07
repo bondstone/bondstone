@@ -2,7 +2,7 @@
 id: ADR-010
 type: adr
 title: Write configuration in YAML, read as each key expects
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

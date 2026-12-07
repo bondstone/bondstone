@@ -1,0 +1,45 @@
+# bondstone: REQ-CFG-028
+# Scenario: One pack
+
+exec git init -q
+exec bondstone profile check
+status 0
+cmp stdout want.txt
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+links:
+  supersedes:
+    description: The decision this one replaces.
+    from: adr
+    to: adr
+    inverse: superseded-by
+rules:
+  dated:
+    description: A decision has a date.
+    select: {type: adr}
+    require: {field: date}
+views:
+  log:
+    file: docs/adr/README.md
+    layout: table
+    select: {type: adr}
+    columns: [id, title]
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- want.txt --
+Configuration is valid: 1 pack, 0 bridges, 1 type, 1 link, 1 rule, 1 view.
+0 errors, 0 warnings

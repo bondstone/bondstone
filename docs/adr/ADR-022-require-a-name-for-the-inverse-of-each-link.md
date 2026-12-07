@@ -2,7 +2,7 @@
 id: ADR-022
 type: adr
 title: Require a name for the inverse of each link
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

@@ -1,0 +1,116 @@
+# bondstone: REQ-OUT-002
+# Scenario: Text and data agree
+
+exec git init -q
+! exec bondstone profile check
+status 2
+cmp stdout want.txt
+! exec bondstone profile check --format json
+status 2
+cmp stdout want.json
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs\x]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+# The pack adr, with a typo in its type.
+#
+#
+#
+#
+#
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    descripton: A decision.
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAPABILITY-{n}
+    path: docs/capability/{id}.md
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by:
+    description: A decision that the capability respects.
+    from: capability
+    to: adr
+    inverse: constrains
+-- want.txt --
+.bondstone/bridges/adr-capability/bridge.yaml:1:1: error config.invalid: missing required key "description" in the bridge adr-capability Hint: Add the key with a value.
+.bondstone/packs/adr/pack.yaml:14:5: error config.invalid: unknown key "descripton" in the type adr; expected one of description, id, path, fields, sections, traits Hint: Correct the key to one of those expected, or remove it.
+.bondstone/packs/capability/pack.yaml:1:10: error config.invalid: "version" in the pack capability is "1.0"; expected a semantic version such as 1.0.0 Hint: Write the value as expected.
+.bondstone/profile.yaml:5:11: error config.invalid: "managed" in the profile is "docs\\x", which separates folders by a backslash; expected folders separated by / Hint: Write the path relative to the root of the repository, with / between folders, and without .., a backslash or a drive letter.
+4 errors, 0 warnings
+-- want.json --
+{
+  "version": 1,
+  "command": "profile check",
+  "outcome": "configuration",
+  "diagnostics": [
+    {
+      "rule": "config.invalid",
+      "severity": "error",
+      "file": ".bondstone/bridges/adr-capability/bridge.yaml",
+      "line": 1,
+      "column": 1,
+      "message": "missing required key \"description\" in the bridge adr-capability",
+      "hint": "Add the key with a value.",
+      "fix": null
+    },
+    {
+      "rule": "config.invalid",
+      "severity": "error",
+      "file": ".bondstone/packs/adr/pack.yaml",
+      "line": 14,
+      "column": 5,
+      "message": "unknown key \"descripton\" in the type adr; expected one of description, id, path, fields, sections, traits",
+      "hint": "Correct the key to one of those expected, or remove it.",
+      "fix": null
+    },
+    {
+      "rule": "config.invalid",
+      "severity": "error",
+      "file": ".bondstone/packs/capability/pack.yaml",
+      "line": 1,
+      "column": 10,
+      "message": "\"version\" in the pack capability is \"1.0\"; expected a semantic version such as 1.0.0",
+      "hint": "Write the value as expected.",
+      "fix": null
+    },
+    {
+      "rule": "config.invalid",
+      "severity": "error",
+      "file": ".bondstone/profile.yaml",
+      "line": 5,
+      "column": 11,
+      "message": "\"managed\" in the profile is \"docs\\\\x\", which separates folders by a backslash; expected folders separated by /",
+      "hint": "Write the path relative to the root of the repository, with / between folders, and without .., a backslash or a drive letter.",
+      "fix": null
+    }
+  ],
+  "summary": {
+    "errors": 4,
+    "warnings": 0,
+    "infos": 0
+  }
+}

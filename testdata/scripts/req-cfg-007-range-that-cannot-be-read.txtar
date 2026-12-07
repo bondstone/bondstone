@@ -1,0 +1,12 @@
+# bondstone: REQ-CFG-007
+# Scenario: A range that cannot be read
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:1:9: error config\.invalid: "engine" in the profile is the range "one", which cannot be read'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: one
+target: main

@@ -1,0 +1,15 @@
+# bondstone: REQ-OUT-003
+# Scenario: A command line that cannot be parsed
+
+exec git init -q
+! exec bondstone profile check --frmat json
+status 3
+! stdout .
+cmp stderr want.txt
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+-- want.txt --
+bondstone: unknown option "--frmat" for "profile check"
+Hint: profile check takes --format text|json and -C <dir>.

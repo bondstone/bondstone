@@ -2,7 +2,7 @@
 id: ADR-023
 type: adr
 title: Write patterns in the syntax that RE2, Go and Rust share
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

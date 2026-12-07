@@ -2,7 +2,7 @@
 id: ADR-014
 type: adr
 title: Write links as top-level frontmatter keys
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

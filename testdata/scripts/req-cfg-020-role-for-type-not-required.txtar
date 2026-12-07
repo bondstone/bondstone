@@ -1,0 +1,43 @@
+# bondstone: REQ-CFG-020
+# Scenario: A role for a type the bridge does not require
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/bridges/adr-only/bridge\.yaml:7:17: error config\.invalid: "capability" is a type of the pack capability, which the bridge adr-only does not require; expected a type of the packs that the bridge adr-only requires: adr '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-only@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAPABILITY-{n}
+    path: docs/capability/{id}.md
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/adr-only/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-only.
+requires:
+  packs: [adr@^1.0]
+roles:
+  living-spec: [capability]
