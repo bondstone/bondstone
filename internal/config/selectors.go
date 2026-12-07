@@ -7,9 +7,10 @@ import (
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
-// Selector chooses nodes. The names in it stay unresolved in this build.
+// Selector chooses nodes. The names in it are resolved once every component is loaded.
 type Selector struct {
 	Type, Role, Trait, Status []string
+	TypeRefs                  []*NameRef
 	Finished, Tagged          *bool
 	Fields                    map[string][]string
 	All, Any                  []*Selector
@@ -40,12 +41,24 @@ func (l *loader) selector(n *yamlx.Node, subject string, diff bool) *Selector {
 	}
 	m, _ := l.r.Map(n, subject, selectorKeys, nil)
 	s := &Selector{}
-	names := func(key string) []string {
+	// later holds the names that are checked against the types the selector names, which
+	// may come after them.
+	var later []func()
+	names := func(key string, kind useKind) []string {
 		items, _ := l.r.OneOrList(m.Get(key), yamlx.In(key, subject), "a name")
 		var out []string
 		for _, it := range items {
 			if t, ok := l.r.NonEmptyText(it, yamlx.In(key, subject)); ok {
 				out = append(out, t)
+				it, in := it, yamlx.In(key, subject)
+				switch kind {
+				case useType:
+					s.TypeRefs = append(s.TypeRefs, l.use(useType, it, t, in, nil))
+				case useStatus:
+					later = append(later, func() { l.use(useStatus, it, t, in, s.TypeRefs) })
+				default:
+					l.use(kind, it, t, in, nil)
+				}
 			}
 		}
 		return out
@@ -54,13 +67,13 @@ func (l *loader) selector(n *yamlx.Node, subject string, diff bool) *Selector {
 		v := m.Get(k)
 		switch k {
 		case "type":
-			s.Type = names(k)
+			s.Type = names(k, useType)
 		case "role":
-			s.Role = names(k)
+			s.Role = names(k, useRole)
 		case "trait":
-			s.Trait = names(k)
+			s.Trait = names(k, useTrait)
 		case "status":
-			s.Status = names(k)
+			s.Status = names(k, useStatus)
 		case "finished", "tagged":
 			if b, ok := l.r.Bool(v, yamlx.In(k, subject)); ok {
 				if k == "finished" {
@@ -73,6 +86,8 @@ func (l *loader) selector(n *yamlx.Node, subject string, diff bool) *Selector {
 			s.Fields = map[string][]string{}
 			fm, _ := l.r.Map(v, yamlx.In("fields", subject), nil, nil)
 			for _, f := range fm.Keys() {
+				key, in := fm.Key(f), yamlx.In("fields", subject)
+				later = append(later, func() { l.use(useField, key, f, in, s.TypeRefs) })
 				items, _ := l.r.OneOrList(fm.Get(f), yamlx.In(f, "fields of "+subject), "a value")
 				for _, it := range items {
 					if t, ok := l.r.Text(it, yamlx.In(f, "fields of "+subject)); ok {
@@ -101,6 +116,9 @@ func (l *loader) selector(n *yamlx.Node, subject string, diff bool) *Selector {
 			}
 			s.Base = l.selector(v, yamlx.In("base", subject), diff)
 		}
+	}
+	for _, f := range later {
+		f()
 	}
 	return s
 }

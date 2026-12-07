@@ -26,6 +26,10 @@ type loader struct {
 	r         yamlx.Reader
 	m         *Model
 	roleGiven map[string]bool
+
+	cur       *Component // the component whose rules and views are being read; nil for the profile
+	ruleTypes []*NameRef // the types that the select of the rule being read names
+	uses      []nameUse  // the names that rules and views refer to, resolved once all is loaded
 }
 
 // Load reads the configuration of a repository in two passes: it loads the profile and each
@@ -107,6 +111,8 @@ func (l *loader) resolve() {
 		}
 	}
 	l.clashes()
+	l.resolveUses()
+	l.viewFiles()
 	l.groups()
 }
 

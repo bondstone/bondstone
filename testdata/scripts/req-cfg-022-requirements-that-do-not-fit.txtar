@@ -12,6 +12,7 @@ stdout '^3 errors, 0 warnings$'
 -- .bondstone/profile.yaml --
 engine: ^1.0
 target: main
+packs: [note@^1.0]
 rules:
   first:
     description: The first.
@@ -25,3 +26,16 @@ rules:
     description: The third.
     select: {type: note}
     require: {changed: {type: adr}}
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.

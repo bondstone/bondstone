@@ -2,7 +2,7 @@
 id: ADR-016
 type: adr
 title: Mark placeholders with double braces
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

@@ -54,7 +54,7 @@ Packs that no bridge connects are a warning, and the exit status stays 0:
 ```text
 $ bondstone profile check
 .bondstone/profile.yaml:3:1: warn config.unconnected: the packs form groups that no bridge connects: [adr], [cli] Hint: Add a bridge that connects these packs, or remove the packs that this repository does not need.
-Configuration is valid: 2 packs, 0 bridges, 2 types, 0 links, 0 rules, 0 views.
+Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
 0 errors, 1 warning
 ```
 

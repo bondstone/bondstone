@@ -2,7 +2,7 @@
 id: ADR-001
 type: adr
 title: Keep all configuration in one folder
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

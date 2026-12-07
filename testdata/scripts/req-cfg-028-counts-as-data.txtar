@@ -19,6 +19,8 @@ types:
     description: A adr.
     id: ADR-{n}
     path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
 links:
   supersedes:
     description: The decision this one replaces.

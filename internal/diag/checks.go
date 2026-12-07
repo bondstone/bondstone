@@ -100,6 +100,7 @@ const (
 	ProblemItemOf
 	ProblemItemTrait
 	ProblemDefaultStatus
+	ProblemViewFile
 	ProblemUnconnected
 )
 
@@ -162,6 +163,7 @@ var hints = map[Problem]string{
 	ProblemItemOf:        "Name under item-of a document type of the same pack.",
 	ProblemItemTrait:     "Remove the trait: an item type has only lifecycle, finished, code-traceable and indexed.",
 	ProblemDefaultStatus: "Remove default: a document always writes its status.",
+	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case.",
 	ProblemUnconnected: "Add a bridge that connects these packs, or remove the packs that this " +
 		"repository does not need.",
 }

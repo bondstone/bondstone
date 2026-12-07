@@ -2,7 +2,7 @@
 id: ADR-025
 type: adr
 title: Tell four outcomes apart by exit status
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

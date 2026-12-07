@@ -18,7 +18,8 @@ go test ./cmd/bondstone -run 'TestScripts/req-cfg-003'   # the scenarios of one 
 scripts/verify.sh <base branch>                 # the tests, then bondstone profile check here
 ```
 
-- Every scenario of a requirement is one testscript file in `testdata/scripts/`, named `req-<cap>-<nnn>-<scenario>.txtar`. It writes a whole repository, runs `git init`, and runs the real binary.
+- Every scenario of a requirement is one testscript file in `testdata/scripts/`, named `req-<cap>-<nnn>-<scenario>.txtar`. It writes a whole repository, runs `git init`, and runs the real binary. Its first two lines are `# bondstone: <requirement>` and `# Scenario: <name>`, exactly as the capability writes them.
+- A scenario that no repository of its own can hold, such as one about this repository or the engine's list of built-in checks, is a Go test instead, whose comment names the scenario: `TestThisRepository` and `TestRulesOfThisRepository` in `cmd/bondstone/repository_test.go`, `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go`, `TestEveryCheckIsExplained` in `internal/diag/checks_test.go`.
 - `scripts/verify.sh` takes the base branch, such as `bondstone-v01`, as its only argument. It runs both steps even when the first fails, and fails when either does.
 
 ## Tag text

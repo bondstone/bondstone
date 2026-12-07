@@ -60,11 +60,11 @@ These are the in-memory structures of the engine for this build, by package. The
 | `Link` | `Owner` (component), `Name`, `Description`, `From`, `To []Endpoint`, `Inverse`, `Min`, `Max *int` | REQ-CFG-019. |
 | `Endpoint` | `Type NameRef` or `Role` | Resolved against what the owner may name (REQ-CFG-019). |
 | `NameRef` | `Text` (`name` or `component/name`), `Place`, resolved target | REQ-CFG-021. |
-| `Rule` | `Owner`, `Name`, `Kind` (node, exists, diff), `Severity`, `Lock`, `Known`, `Description`, `Select *Selector`, `Files []PathGlob`, `On []Trigger`, `Require []Requirement`, `Exempt`, `Hint`, `Fix`, `Place` | REQ-CFG-022. Only keys and shapes are checked in this build. Names inside selectors and requirements stay unresolved (out of scope). |
-| `Selector` | `Type`, `Role`, `Trait`, `Status []NameRef`, `Finished`, `Tagged *bool`, `Fields map[field][]Value`, `All`, `Any []Selector`, `Not *Selector`, `Base *Selector` (diff rules only) | REQ-CFG-022. |
+| `Rule` | `Owner`, `Name`, `Kind` (node, exists, diff), `Severity`, `Lock`, `Known`, `Description`, `Select *Selector`, `Files []PathGlob`, `On []Trigger`, `Require []Requirement`, `Exempt`, `Hint`, `Fix`, `Place` | REQ-CFG-022. Keys and shapes are checked, and the names inside selectors and requirements are resolved once every component is loaded (REQ-CFG-029). |
+| `Selector` | `Type`, `Role`, `Trait`, `Status []string`, `TypeRefs []NameRef` (the types it names, for its statuses and fields), `Finished`, `Tagged *bool`, `Fields map[field][]Value`, `All`, `Any []Selector`, `Not *Selector`, `Base *Selector` (diff rules only) | REQ-CFG-022. |
 | `Requirement` | `Asks` (one key), `Settings` (that key's own), `Any []Requirement` | REQ-CFG-022. The allowed keys and settings come from a table per rule kind. |
 | `Trigger` | `Code` or `Paths []PathGlob` or `Nodes *Selector`, `Changes []string` | REQ-CFG-022. |
-| `View` | `Owner`, `Name`, `File PathGlob`, `Layout` (table, tree, matrix), `Title`, `Reverse`, `Select`, `Columns []string`, `Follow []string`, `Rows`, `MatrixColumns *Selector`, `Path []string` | REQ-CFG-023. Names in columns, follow and path stay unresolved (out of scope). |
+| `View` | `Owner`, `Name`, `File PathGlob`, `Layout` (table, tree, matrix), `Title`, `Reverse`, `Select`, `Columns []string`, `Follow []string`, `Rows`, `MatrixColumns *Selector`, `Path []string` | REQ-CFG-023. Names in columns, follow and path are resolved (REQ-CFG-029), and no two views write the same file, case ignored (REQ-CFG-030). |
 | `PathGlob` | `Text`, `Place` | Relative, `/`, no `..`, backslash or drive letter (REQ-CFG-025). |
 | `Model` | `Profile`, `Packs`, `Bridges map[name]*Component`, `Index` (short name to declarations, by kind: type, link, rule, view), `RoleHolders map[role][]*Type`, `Counts` | Built by `Load` (research R12). `Counts` feeds REQ-CFG-028. |
 

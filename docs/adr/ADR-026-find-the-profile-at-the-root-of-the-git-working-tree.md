@@ -2,7 +2,7 @@
 id: ADR-026
 type: adr
 title: Find the profile at the root of the git working tree
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

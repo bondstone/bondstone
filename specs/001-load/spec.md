@@ -1,8 +1,8 @@
 ---
 modifies: [CAP-configuration, CAP-output]
-delivers: [REQ-CFG-001, REQ-CFG-002, REQ-CFG-003, REQ-CFG-004, REQ-CFG-005, REQ-CFG-006, REQ-CFG-007, REQ-CFG-008, REQ-CFG-009, REQ-CFG-010, REQ-CFG-011, REQ-CFG-012, REQ-CFG-013, REQ-CFG-014, REQ-CFG-015, REQ-CFG-016, REQ-CFG-017, REQ-CFG-018, REQ-CFG-019, REQ-CFG-020, REQ-CFG-021, REQ-CFG-022, REQ-CFG-023, REQ-CFG-024, REQ-CFG-025, REQ-CFG-026, REQ-CFG-027, REQ-CFG-028, REQ-OUT-001, REQ-OUT-002, REQ-OUT-003, REQ-OUT-004, REQ-OUT-005]
+delivers: [REQ-CFG-001, REQ-CFG-002, REQ-CFG-003, REQ-CFG-004, REQ-CFG-005, REQ-CFG-006, REQ-CFG-007, REQ-CFG-008, REQ-CFG-009, REQ-CFG-010, REQ-CFG-011, REQ-CFG-012, REQ-CFG-013, REQ-CFG-014, REQ-CFG-015, REQ-CFG-016, REQ-CFG-017, REQ-CFG-018, REQ-CFG-019, REQ-CFG-020, REQ-CFG-021, REQ-CFG-022, REQ-CFG-023, REQ-CFG-024, REQ-CFG-025, REQ-CFG-026, REQ-CFG-027, REQ-CFG-028, REQ-CFG-029, REQ-CFG-030, REQ-OUT-001, REQ-OUT-002, REQ-OUT-003, REQ-OUT-004, REQ-OUT-005]
 delivers-commands: [CMD-profile-check]
-decided-by: [ADR-001, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-028, ADR-029, ADR-030]
+decided-by: [ADR-001, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-030]
 ---
 
 # Feature Specification: Load
@@ -81,9 +81,9 @@ Every later check depends on the model of a repository's rules. A check against 
 
 ### User Story 7 - Read the parts of every rule and view (Priority: P7)
 
-**Delivers**: REQ-CFG-022, REQ-CFG-023 (CAP-configuration)
+**Delivers**: REQ-CFG-022, REQ-CFG-023, REQ-CFG-029, REQ-CFG-030 (CAP-configuration)
 
-**Why this priority**: Rules and views are read in the full format now, so a mistake in them is reported before later builds make them do something.
+**Why this priority**: Rules and views are read in the full format now, and every name in them must be one the configuration declares, so a mistake in them is reported before later builds make them do something.
 
 **Independent Test**: The scenarios of the requirements it delivers.
 
@@ -105,9 +105,9 @@ Every later check depends on the model of a repository's rules. A check against 
 - **Presets, the profile's `severities`, locks, waivers, and components from installed libraries with their pins** (sections 4.4, 4.6 and 4.8). Build `configuration`. That build also rejects names that YAML can read as a boolean, a null or a number, such as a status `no` (ADR-002), and the lowering of a locked rule. Components here come only from the repository's own folders.
 - **Adapters** (section 4.3). Build `adapter`.
 - **Code tags, regions and coverage** (section 6). Build `code`.
-- **What rules ask, and the §4.7 errors where a rule's parts do not fit together**: a selector or requirement that names an unknown type, link, status, field, section or item type; a hint placeholder that the rule's requirements do not provide; a fix that adds a waiver or a known violation, or moves a pin. `explain` and `pack test` come with these. Build `rules` covers node and existence rules, and build `diff-rules` covers diff rules. This build reads only the keys and the shape of every rule (REQ-CFG-022).
+- **What rules ask, and the §4.7 errors that depend on it**: a hint placeholder that the rule's requirements do not provide; a fix that adds a waiver or a known violation, or moves a pin; a selector, requirement or column that fits no type it can apply to, beyond the unknown names that REQ-CFG-029 reports. `explain` and `pack test` come with these. Build `rules` covers node and existence rules, and build `diff-rules` covers diff rules.
 - **A diff rule that opts in to the trailer kept for known violations.** Builds `exemptions` and `adoption`.
-- **Writing views, and the §4.7 errors for views**, such as an unknown name in a column and two views that write the same file. Build `views`. This build reads only the keys and the shape of every view (REQ-CFG-023).
+- **Writing views.** Build `views`.
 - **Checks against a base commit** (section 9). Build `history`.
 - **The output for code hosts (SARIF), and known and exempted violations in the output.** Build `adoption`.
 - **Every command but `profile check`**, and git sources (build `sources`).

@@ -1,0 +1,56 @@
+# bondstone: REQ-CFG-029
+# Scenario: What every node has, and what is not checked
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^Configuration is valid: 1 pack, 0 bridges, 1 type, 1 link, 5 rules, 0 views\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+links:
+  supersedes:
+    description: The decision this one replaces.
+    from: adr
+    to: adr
+    inverse: superseded-by
+rules:
+  first:
+    description: The first.
+    select: {type: adr}
+    require: {field: title}
+  second:
+    description: The second.
+    select: {type: adr}
+    require: {link: superseded-by}
+  third:
+    description: The third.
+    select: {type: adr}
+    require: {section: Alternatives}
+  fourth:
+    description: The fourth.
+    select: {type: adr}
+    require: {file: '{dir}/plan.md', key: [colour], value: red}
+  fifth:
+    description: The fifth.
+    select: {type: adr, fields: {owner: someone}}
+    require: {field: date}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

@@ -8,8 +8,9 @@ import (
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
-// View is a view of a pack, a bridge or the profile. Only its keys and shape are read in this
-// build; the names in it stay unresolved.
+// View is a view of a pack, a bridge or the profile. Its keys and shape are read, the names in
+// it resolved and its file compared with those of the other views; it is not written in this
+// build.
 type View struct {
 	Owner         string
 	Name          string
@@ -44,6 +45,7 @@ var layoutKeys = map[string][]string{
 // bondstone: REQ-CFG-006
 func (l *loader) views(n *yamlx.Node, c *Component, owner string) map[string]*View {
 	out := map[string]*View{}
+	l.cur = c
 	where := "the profile"
 	if c != nil {
 		where = c.describe()
@@ -117,7 +119,7 @@ func (l *loader) view(owner, name string, at text.Place, n *yamlx.Node) *View {
 			l.sink.Invalid(m.Node.Place, diag.ProblemMissingKey, "missing required key %q in %s, a %s", k, where, v.Layout)
 		}
 	}
-	names := func(k string, nonEmpty bool) []string {
+	names := func(k string, nonEmpty bool, kind useKind) []string {
 		items, ok := l.r.List(m.Get(k), yamlx.In(k, where), "names")
 		if ok && nonEmpty && len(items) == 0 {
 			l.sink.Invalid(m.Get(k).Place, diag.ProblemWrongValue, "%s is an empty list; expected at least one link or inverse name", yamlx.In(k, where))
@@ -126,6 +128,7 @@ func (l *loader) view(owner, name string, at text.Place, n *yamlx.Node) *View {
 		for _, it := range items {
 			if s, ok := l.r.NonEmptyText(it, yamlx.In(k, where)); ok {
 				out = append(out, s)
+				l.use(kind, it, s, yamlx.In(k, where), nil)
 			}
 		}
 		return out
@@ -134,18 +137,18 @@ func (l *loader) view(owner, name string, at text.Place, n *yamlx.Node) *View {
 	case "table":
 		v.Select = l.selector(m.Get("select"), yamlx.In("select", where), false)
 		if m.Has("columns") {
-			v.Columns = names("columns", false)
+			v.Columns = names("columns", false, useColumn)
 		}
 	case "tree":
 		v.Select = l.selector(m.Get("select"), yamlx.In("select", where), false)
 		if m.Has("follow") {
-			v.Follow = names("follow", true)
+			v.Follow = names("follow", true, useLink)
 		}
 	case "matrix":
 		v.Rows = l.selector(m.Get("rows"), yamlx.In("rows", where), false)
 		v.MatrixColumns = l.selector(m.Get("columns"), yamlx.In("columns", where), false)
 		if m.Has("path") {
-			v.Path = names("path", true)
+			v.Path = names("path", true, useLink)
 		}
 	}
 	return v

@@ -64,10 +64,11 @@ func toplevel(dir string) (string, *diag.EnvError) {
 
 // list adds to the file set the files under a folder: those that git tracks, and those it
 // does not track that the repository's own .gitignore files do not ignore. The user's
-// global excludes and .git/info/exclude never count.
+// global excludes and .git/info/exclude never count. Patterns match case exactly, even
+// where git sets core.ignorecase, as it does on file systems that ignore case.
 // bondstone: REQ-CFG-003
 func (r *Repo) list(pathspec string) *diag.EnvError {
-	tracked, err := git(r.Root, "ls-files", "-z", "-s", "--", pathspec)
+	tracked, err := git(r.Root, "-c", "core.ignorecase=false", "ls-files", "-z", "-s", "--", pathspec)
 	if err != nil {
 		return gitFailed(err)
 	}
@@ -81,7 +82,7 @@ func (r *Repo) list(pathspec string) *diag.EnvError {
 		// A path in conflict is listed once per stage; it is one path.
 		r.Files[path] = Entry{Path: path, Symlink: mode == "120000", Tracked: true}
 	}
-	untracked, err := git(r.Root, "ls-files", "-z", "-o", "--exclude-per-directory=.gitignore", "--", pathspec)
+	untracked, err := git(r.Root, "-c", "core.ignorecase=false", "ls-files", "-z", "-o", "--exclude-per-directory=.gitignore", "--", pathspec)
 	if err != nil {
 		return gitFailed(err)
 	}

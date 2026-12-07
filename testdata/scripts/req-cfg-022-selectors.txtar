@@ -12,6 +12,7 @@ stdout '^2 errors, 0 warnings$'
 -- .bondstone/profile.yaml --
 engine: ^1.0
 target: main
+packs: [adr@^1.0]
 rules:
   first:
     description: The first.
@@ -26,3 +27,19 @@ rules:
     description: The third.
     on: {nodes: {type: adr, not: {base: {status: accepted}}}}
     require: {changed: {type: adr}}
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

@@ -2,7 +2,7 @@
 id: ADR-021
 type: adr
 title: Write a fix as one string, split before values are filled in
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

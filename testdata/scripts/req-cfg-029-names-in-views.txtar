@@ -1,0 +1,54 @@
+# bondstone: REQ-CFG-029
+# Scenario: Names in views
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"colour" in "columns" in the view adr/table is no column; expected id, type, title, status, owner, document, a field of a type in use, or a link or inverse of the pack adr itself: supersedes, superseded-by '
+stdout '"replaces" in "follow" in the view adr/tree is no link or inverse of the pack adr itself; expected one of supersedes, superseded-by '
+stdout '"decision" names no type of the pack adr itself; expected one of adr '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+links:
+  supersedes:
+    description: The decision this one replaces.
+    from: adr
+    to: adr
+    inverse: superseded-by
+views:
+  table:
+    file: docs/table.md
+    layout: table
+    select: {type: adr}
+    columns: [id, title, owner, document, date, supersedes, superseded-by, colour]
+  tree:
+    file: docs/tree.md
+    layout: tree
+    select: {type: adr}
+    follow: [replaces]
+  matrix:
+    file: docs/matrix.md
+    layout: matrix
+    rows: {type: adr}
+    columns: {type: decision}
+    path: [supersedes]
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

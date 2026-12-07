@@ -207,6 +207,14 @@ func fieldsOf(t *Type) []string {
 }
 
 // listOr lists names for messages, or says that there are none.
+// oneOf says which of some names was expected, or that there is none of what was expected.
+func oneOf(names []string, what string) string {
+	if len(names) == 0 {
+		return what + ", and there is none"
+	}
+	return "one of " + listOr(names)
+}
+
 func listOr(names []string) string {
 	if len(names) == 0 {
 		return "none"

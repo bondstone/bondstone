@@ -9,8 +9,8 @@ import (
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
-// Rule is a rule of a pack, a bridge or the profile. Only its keys and shape are read in this
-// build.
+// Rule is a rule of a pack, a bridge or the profile. Its keys and shape are read, and the
+// names in it resolved; what it asks of nodes is not checked in this build.
 type Rule struct {
 	Owner       string // the component's name, or profile
 	Name        string
@@ -51,6 +51,7 @@ var fixRe = regexp.MustCompile(`^bondstone [a-z]`)
 // bondstone: REQ-CFG-006
 func (l *loader) rules(n *yamlx.Node, c *Component, owner string) map[string]*Rule {
 	out := map[string]*Rule{}
+	l.cur = c
 	where := "the profile"
 	if c != nil {
 		where = c.describe()
@@ -142,6 +143,9 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 		if v := m.Get("select"); v != nil {
 			r.Select = l.selector(v, yamlx.In("select", where), diff)
 		}
+		if r.Select != nil {
+			l.ruleTypes = r.Select.TypeRefs
+		}
 	case "exists":
 		if v := m.Get("files"); v != nil {
 			r.Files = l.pathOrPaths(v, yamlx.In("files", where))
@@ -163,6 +167,7 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 	if v := m.Get("require"); v != nil {
 		r.Require = l.requirements(v, yamlx.In("require", where), r.Kind)
 	}
+	l.ruleTypes = nil
 	return r
 }
 

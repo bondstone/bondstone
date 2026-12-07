@@ -215,9 +215,9 @@ A single Go module at the root of the repository, `github.com/bondstone/bondston
 
 ## Phase 9: User Story 7 - Read the parts of every rule and view (Priority: P7)
 
-**Goal**: Rules and views in the full format, read for their keys and shape.
+**Goal**: Rules and views in the full format, read for their keys and shape, with every name in them resolved and no two views writing the same file.
 
-**Independent Test**: The scenarios of REQ-CFG-022 and REQ-CFG-023.
+**Independent Test**: The scenarios of REQ-CFG-022, REQ-CFG-023, REQ-CFG-029 and REQ-CFG-030.
 
 ### Tests for User Story 7 ⚠️
 
@@ -310,6 +310,17 @@ A single Go module at the root of the repository, `github.com/bondstone/bondston
 - [X] T123 Activate REQ-OUT-003 in `docs/capabilities/CAP-output.md`
 - [X] T124 Activate REQ-OUT-004 in `docs/capabilities/CAP-output.md`
 - [X] T125 Activate REQ-OUT-005 in `docs/capabilities/CAP-output.md`
+
+
+### Added by the audit before verification
+
+- [X] T126 Match the patterns of `.gitignore` files case included, whatever git's `core.ignorecase` says: `git -c core.ignorecase=false ls-files` in `internal/repo/repo.go`; scenario "Ignore patterns match case exactly" added to REQ-CFG-003, with `testdata/scripts/req-cfg-003-ignore-patterns-match-case-exactly.txtar`
+- [X] T127 Design REQ-CFG-029 and REQ-CFG-030 in `docs/capabilities/CAP-configuration.md` as planned, and add them to `delivers` and User Story 7 in spec.md
+- [X] T128 [US7] Scripts for REQ-CFG-029 and REQ-CFG-030: `testdata/scripts/req-cfg-029-names-in-selectors.txtar`, `req-cfg-029-names-in-requirements.txtar`, `req-cfg-029-what-every-node-has-and-what-is-not-checked.txtar`, `req-cfg-029-a-status-that-only-another-type-has.txtar`, `req-cfg-029-a-link-that-the-component-may-not-name.txtar`, `req-cfg-029-names-in-views.txtar`, `req-cfg-030-two-views-one-file.txtar`, `req-cfg-030-files-that-differ-only-in-case.txtar`; give the older scripts of REQ-CFG-022, REQ-CFG-023 and REQ-CFG-028 the types, fields and links that their rules and views name
+- [X] T129 [US7] Record each name of a rule or a view where it is read, and resolve them all once every component is loaded, in `internal/config/refnames.go`; tag with `// bondstone: REQ-CFG-029`. Report views that write the same file, case ignored; tag with `// bondstone: REQ-CFG-030`
+- [X] T130 Activate REQ-CFG-029 and REQ-CFG-030 in `docs/capabilities/CAP-configuration.md`
+- [X] T131 Accept the decisions under `decided-by`: ADR-001, ADR-010 to ADR-026; remove ADR-028 and ADR-029, which no part of this build rests on, from `decided-by`
+- [X] T132 Correct the counts of the third example of `docs/cli/CMD-profile-check.md`, and say in AGENTS.md which scenarios are Go tests
 
 ---
 

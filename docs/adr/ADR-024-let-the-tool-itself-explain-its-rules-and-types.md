@@ -2,7 +2,7 @@
 id: ADR-024
 type: adr
 title: Let the tool itself explain its rules and types
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

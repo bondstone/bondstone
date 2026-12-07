@@ -157,8 +157,8 @@ func (l *loader) notInScope(ref *NameRef, short string, owner *Component, scope 
 			return
 		}
 	}
-	l.sink.Invalid(ref.Place, diag.ProblemUnknownName, "%q names no type of %s; expected one of %s",
-		ref.Text, scopeWords(owner), listOr(l.typesIn(scope)))
+	l.sink.Invalid(ref.Place, diag.ProblemUnknownName, "%q names no type of %s; expected %s",
+		ref.Text, scopeWords(owner), oneOf(l.typesIn(scope), "a type"))
 }
 
 // outOfScope reports a type of a pack that the owner may not name.

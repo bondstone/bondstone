@@ -2,7 +2,7 @@
 id: ADR-017
 type: adr
 title: Put node ids in brackets before the reason of a trailer
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

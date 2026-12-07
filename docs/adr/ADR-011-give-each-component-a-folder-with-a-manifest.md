@@ -2,7 +2,7 @@
 id: ADR-011
 type: adr
 title: Give each component a folder with a manifest
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

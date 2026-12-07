@@ -187,7 +187,9 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 			}
 		}
 	case kind == "node" && r.Asks == "link":
-		l.r.NonEmptyText(v, in("link"))
+		if s, ok := l.r.NonEmptyText(v, in("link")); ok {
+			l.use(useLink, v, s, in("link"), nil)
+		}
 		if m.Has("all") && (m.Has("where") || m.Has("min") || m.Has("max")) {
 			l.sink.Invalid(m.Key("all").Place, diag.ProblemRequirement,
 				"%s has all together with where, min or max; expected all, or where with min and max", subject)
@@ -200,7 +202,11 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 		}
 		count("min")
 		count("max")
-	case kind == "node" && (r.Asks == "field" || r.Asks == "section"):
+	case kind == "node" && r.Asks == "field":
+		if s, ok := l.r.NonEmptyText(v, in("field")); ok {
+			l.use(useField, v, s, in("field"), l.ruleTypes)
+		}
+	case kind == "node" && r.Asks == "section":
 		l.r.NonEmptyText(v, in(r.Asks))
 	case kind == "node" && r.Asks == "text":
 		if s, ok := l.r.Text(v, in("text")); ok {
@@ -210,7 +216,9 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 			l.r.NonEmptyText(n, in("section"))
 		}
 	case kind == "node" && r.Asks == "items":
-		l.r.NonEmptyText(v, in("items"))
+		if s, ok := l.r.NonEmptyText(v, in("items")); ok {
+			l.use(useItemType, v, s, in("items"), nil)
+		}
 		if n := m.Get("where"); n != nil {
 			l.selector(n, in("where"), diff)
 		}
@@ -241,7 +249,9 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 	case kind == "exists" && r.Asks == "document":
 		l.path(v, in("document"))
 		if n := m.Get("type"); n != nil {
-			l.r.NonEmptyText(n, in("type"))
+			if s, ok := l.r.NonEmptyText(n, in("type")); ok {
+				l.use(useDocType, n, s, in("type"), nil)
+			}
 		}
 	case kind == "diff" && r.Asks == "linked":
 		lm, _ := l.r.Map(v, in("linked"), []string{"select", "link"}, []string{"select", "link"})
@@ -249,7 +259,9 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 			l.selector(n, yamlx.In("select", in("linked")), true)
 		}
 		if n := lm.Get("link"); n != nil {
-			l.r.NonEmptyText(n, yamlx.In("link", in("linked")))
+			if s, ok := l.r.NonEmptyText(n, yamlx.In("link", in("linked"))); ok {
+				l.use(useLink, n, s, yamlx.In("link", in("linked")), nil)
+			}
 		}
 	case kind == "diff":
 		l.selector(v, in(r.Asks), true)

@@ -95,7 +95,7 @@ A byte-order mark is not counted as a column, and CR is never part of a value, a
 
 status: active
 
-Bondstone SHALL treat a configuration file or folder that the repository's own `.gitignore` files ignore and git does not track as absent, and SHALL ignore nothing because of a user's global excludes file or `.git/info/exclude`; it SHALL match the folders and files of components by their paths exactly as git records them, case included, and SHALL never follow a symbolic link, which counts as a file that holds a path.
+Bondstone SHALL treat a configuration file or folder that the repository's own `.gitignore` files ignore and git does not track as absent, and SHALL ignore nothing because of a user's global excludes file or `.git/info/exclude`; it SHALL match the folders and files of components by their paths exactly as git records them, case included, SHALL match the patterns of `.gitignore` files case included too, whatever git's `core.ignorecase` says, and SHALL never follow a symbolic link, which counts as a file that holds a path.
 
 #### Scenario: Ignored and not tracked
 
@@ -120,6 +120,12 @@ Bondstone SHALL treat a configuration file or folder that the repository's own `
 - GIVEN a profile that names `adr@^1.0` and the pack in the folder `.bondstone/packs/Adr/`
 - WHEN `bondstone profile check` runs, also on a file system that ignores case
 - THEN it reports that `.bondstone/packs/adr/pack.yaml` is missing, and the exit status is 2
+
+#### Scenario: Ignore patterns match case exactly
+
+- GIVEN a profile that names `adr@^1.0`, the pack's folder `.bondstone/packs/adr/` not tracked, a `.gitignore` that holds `.bondstone/packs/ADR/`, and git's `core.ignorecase` set to `true`, as git sets it on a file system that ignores case
+- WHEN `bondstone profile check` runs
+- THEN the exit status is 0
 
 #### Scenario: A component folder that is a symbolic link
 
@@ -862,3 +868,74 @@ When the configuration has no error, `bondstone profile check` SHALL say so and 
 - GIVEN this repository's own profile and the packs and bridges it names
 - WHEN `bondstone profile check` runs
 - THEN it reports no error and no warning, and the exit status is 0
+
+### REQ-CFG-029: Resolve the names in every rule and view
+
+status: active
+
+Every name that a rule or a view of a pack, a bridge or the profile refers to SHALL be one that the configuration declares, and that the rule's or view's component may name, else bondstone SHALL report a `config.invalid` error at that name that says what it may be:
+
+- a `type` in a selector, and the `type` of an existence rule's requirement: a type, as REQ-CFG-021 says, and for an existence rule a document type;
+- an `items` requirement: an item type;
+- a `role` in a selector: a role that some type has;
+- a `trait` in a selector: one of `lifecycle`, `derived-status`, `finished`, `owned`, `immutable`, `supersedable`, `code-traceable` and `indexed`;
+- a `status` in a selector: a status of one of the types that the same selector names under `type`, or of some type in use when it names none;
+- a key of a selector's `fields`: a field of one of the types that the same selector names under `type`, or of some type in use when it names none, or one of `id`, `type`, `title`, `status` and `owner`; a `field` requirement likewise, with the types that the rule's `select` names under `type`;
+- a `link` requirement, the `link` of a `linked` requirement, a name in a tree's `follow` or a matrix's `path`, and a table column that is no field: a link or an inverse that the component may name, which is its own, those of the packs and bridges a bridge requires, and every one in use for the profile;
+- a table column: `id`, `type`, `title`, `status`, `owner`, `document`, a field of a type in use, or a link or an inverse as above.
+
+Sections and the keys of a `file` requirement are not names of the configuration, since documents may hold sections and files keys that no type declares, and are not checked. Selectors are checked wherever they are: in `select`, `rows` and `columns` of a view, in `select`, `on` and the requirements of a rule, and inside `all`, `any`, `not`, `base`, `where` and `document`.
+
+#### Scenario: Names in selectors
+
+- GIVEN a pack `adr` with the type `adr`, whose statuses are `proposed` and `accepted` and whose field is `date`, and rules with `select: {type: decision}`, `select: {role: owner}`, `select: {trait: owned-by}`, `select: {type: adr, fields: {colour: red}}` and `select: {not: {type: adr, status: draft}}`
+- WHEN `bondstone profile check` runs
+- THEN it reports five `config.invalid` errors, one at each of `decision`, `owner`, `owned-by`, `colour` and `draft`, each with what the name may be, and the exit status is 2
+
+#### Scenario: Names in requirements
+
+- GIVEN the same pack, whose link is `supersedes` with the inverse `superseded-by`, and rules with `require: {link: replaces}`, `require: {field: author}`, `require: {items: requirement}`, an existence rule with `require: {document: docs/index.md, type: memo}`, and a diff rule with `require: {linked: {select: {type: adr}, link: replaces}}`
+- WHEN `bondstone profile check` runs
+- THEN it reports five `config.invalid` errors, one at each of `replaces`, `author`, `requirement`, `memo` and the second `replaces`
+
+#### Scenario: What every node has, and what is not checked
+
+- GIVEN the same pack and rules with `require: {field: title}`, `require: {link: superseded-by}`, `require: {section: Alternatives}`, `require: {file: '{dir}/plan.md', key: [colour], value: red}` and `select: {type: adr, fields: {owner: someone}}`
+- WHEN `bondstone profile check` runs
+- THEN it reports nothing about them
+
+#### Scenario: A status that only another type has
+
+- GIVEN the packs `adr` and `capability` in use, where only `capability` has the status `active`, a profile rule with `select: {type: adr, status: active}` and another with `select: {status: active}`
+- WHEN `bondstone profile check` runs
+- THEN it reports the first rule's `active` only, saying that the statuses of `adr` are `proposed` and `accepted`
+
+#### Scenario: A link that the component may not name
+
+- GIVEN the packs `adr` and `capability`, a rule of `capability` with `require: {link: supersedes}`, and a rule of the bridge `adr-capability`, which requires `adr`, with the same requirement
+- WHEN `bondstone profile check` runs
+- THEN it reports the rule of `capability` only, saying that a pack names only its own links
+
+#### Scenario: Names in views
+
+- GIVEN the same pack `adr`, a table with `columns: [id, title, owner, document, date, supersedes, superseded-by, colour]`, a tree with `follow: [replaces]`, and a matrix with `rows: {type: adr}`, `columns: {type: decision}` and `path: [supersedes]`
+- WHEN `bondstone profile check` runs
+- THEN it reports three `config.invalid` errors, at `colour`, `replaces` and `decision`
+
+### REQ-CFG-030: Let no two views write the same file
+
+status: active
+
+No two views of the packs, bridges and the profile SHALL have the same `file`, also when the two paths differ only in case, since such files cannot both exist where the file system ignores case; bondstone SHALL report a `config.invalid` error at the `file` of each such view that names the other views by their qualified names.
+
+#### Scenario: Two views, one file
+
+- GIVEN the pack `adr` with a view `decision-log` whose `file` is `docs/adr/README.md`, and a profile with a view `log` whose `file` is the same
+- WHEN `bondstone profile check` runs
+- THEN it reports two `config.invalid` errors: at the `file` of `adr/decision-log`, naming `profile/log`, and at the `file` of `profile/log`, naming `adr/decision-log`
+
+#### Scenario: Files that differ only in case
+
+- GIVEN the same pack, and a profile view whose `file` is `docs/adr/readme.md`
+- WHEN `bondstone profile check` runs
+- THEN it reports the two views as in the scenario before
