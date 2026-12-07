@@ -1,0 +1,43 @@
+# bondstone: REQ-CFG-025
+# Scenario: Paths that leave the repository
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"managed" in the profile is "\.\./docs", a path that leaves the repository; '
+stdout '"file" in the view profile/x is "/tmp/x\.md", a path that leaves the repository; '
+stdout '"path" in the type note is "C:/docs/\{id\}\.md", a path that leaves the repository; '
+stdout '"exists" in when of entry 1 of derived-status of the type plan is "\.\./plan\.md", a path that leaves the repository; '
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [../docs]
+views:
+  x:
+    file: /tmp/x.md
+    layout: table
+    select: {type: note}
+    columns: [id]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: C:/docs/{id}.md
+  plan:
+    description: A plan.
+    id: PLAN-{n}
+    path: docs/plan/{id}.md
+    traits:
+      derived-status:
+        - {status: ready, when: {exists: ../plan.md}}
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- .bondstone/packs/notes/templates/plan.md --
+The body of a new plan.

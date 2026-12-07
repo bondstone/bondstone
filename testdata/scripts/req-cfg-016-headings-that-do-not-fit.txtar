@@ -1,0 +1,44 @@
+# bondstone: REQ-CFG-016
+# Scenario: Headings that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"heading" in the type one is "# \{id\}: \{title\}"; expected 2 to 6 # and a space at its start '
+stdout '"heading" in the type two is "### \{id\}"; expected \{id\} and \{title\} once each '
+stdout '"heading" in the type three is "####### \{id\}: \{title\}"; expected 2 to 6 # and a space at its start '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [specs@^1.0]
+-- .bondstone/packs/specs/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack specs.
+types:
+  spec:
+    description: A spec.
+    id: SPEC-{n}
+    path: docs/spec/{id}.md
+  one:
+    description: A one.
+    item-of: spec
+    section: Items
+    heading: "# {id}: {title}"
+    id: ONE-{n}
+  two:
+    description: A two.
+    item-of: spec
+    section: Items
+    heading: "### {id}"
+    id: TWO-{n}
+  three:
+    description: A three.
+    item-of: spec
+    section: Items
+    heading: "####### {id}: {title}"
+    id: THREE-{n}
+-- .bondstone/packs/specs/templates/spec.md --
+The body of a new spec.

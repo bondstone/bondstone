@@ -2,7 +2,7 @@
 id: CAP-output
 type: capability
 title: Output
-status: draft
+status: active
 owner: Adam Dworzyński
 code: OUT
 constrained-by: [ADR-024, ADR-025]
@@ -16,9 +16,9 @@ What every command reports, and how it ends. People read one line per problem, w
 
 ### REQ-OUT-001: Report each problem on one line
 
-status: planned
+status: active
 
-A command SHALL write each diagnostic on one line of the form `<place>: <severity> <rule>: <message> Hint: <hint>`, where the place is `<file>:<line>:<column>` when a line is known and `<file>` otherwise, followed by one summary line that counts errors and warnings; files are relative to the root of the repository with `/` between folders, lines and columns count from 1, a column counts characters, and every line of output ends in LF.
+A command SHALL write each diagnostic on one line of the form `<place>: <severity> <rule>: <message> Hint: <hint>`, where the place is `<file>:<line>:<column>` when a line is known and `<file>` otherwise, and end its output with one summary line that counts errors and warnings; files are relative to the root of the repository with `/` between folders, lines and columns count from 1, a column counts characters, and every line of output ends in LF.
 
 The same repository gives the same output, byte for byte, on every platform and in every run: diagnostics are sorted by file, line, column, rule and message, whatever order they were found in.
 
@@ -42,7 +42,7 @@ The same repository gives the same output, byte for byte, on every platform and 
 
 ### REQ-OUT-002: Give programs structured output
 
-status: planned
+status: active
 
 With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint` and `fix` (a bondstone command, or `null` when no single command resolves it), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line.
 
@@ -68,7 +68,7 @@ A field is only ever added to this shape while its `version` stays the same; a c
 
 ### REQ-OUT-003: Say why a command cannot run
 
-status: planned
+status: active
 
 A command that cannot run SHALL say what is wrong and what helps: in text on standard error, and with `--format json` as one JSON object on standard output with `version`, `command`, `outcome` `"environment"` and `error`, which holds `message` and `hint`.
 
@@ -86,7 +86,7 @@ A command that cannot run SHALL say what is wrong and what helps: in text on sta
 
 ### REQ-OUT-004: Tell four outcomes apart by exit status
 
-status: planned
+status: active
 
 Every command SHALL end with exit status 0 when nothing fails, warnings included; 1 when violations fail the run or the command refuses what it was asked; 2 when the configuration is wrong; and 3 when the environment is, which includes a command line that cannot be parsed, a folder outside a git working tree, a missing profile and an engine version that the profile does not accept. When several hold, the highest number wins.
 
@@ -110,7 +110,7 @@ Every command SHALL end with exit status 0 when nothing fails, warnings included
 
 ### REQ-OUT-005: Explain every built-in check from the tool
 
-status: planned
+status: active
 
 Every built-in check SHALL have, in the engine itself, an id of the form `area.check`, a default severity and an explanation of when it fires, why it exists and how to fix it, and every diagnostic of a built-in check SHALL carry a hint that says how to fix that diagnostic.
 

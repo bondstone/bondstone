@@ -1,0 +1,19 @@
+# bondstone: REQ-CFG-006
+# Scenario: Comment marks
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:6:7: error config\.invalid: missing required key "marks" in entry 2 of comments in the profile '
+stdout '^\.bondstone/profile\.yaml:8:15: error config\.invalid: a comment mark of "marks" in entry 3 of comments in the profile is ""; expected text that is not empty '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+code:
+  comments:
+    - {files: "**/*.sql", marks: ["--"]}
+    - files: "**/*.lua"
+    - files: "**/*.ini"
+      marks: [""]

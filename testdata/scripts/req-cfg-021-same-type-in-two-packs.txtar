@@ -1,0 +1,42 @@
+# bondstone: REQ-CFG-021
+# Scenario: The same type in two packs
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^Configuration is valid: 2 packs, 1 bridge, 2 types, 0 links, 0 rules, 0 views\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+bridges: [ab@^1.0]
+-- .bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- .bondstone/packs/a/templates/note.md --
+The body of a new note.
+-- .bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- .bondstone/packs/b/templates/note.md --
+The body of a new note.
+-- .bondstone/bridges/ab/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge ab.
+requires:
+  packs: [a@^1.0, b@^1.0]

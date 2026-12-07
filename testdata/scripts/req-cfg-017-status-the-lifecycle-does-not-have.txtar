@@ -1,0 +1,30 @@
+# bondstone: REQ-CFG-017
+# Scenario: A status that the lifecycle does not have
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"new" in the lifecycle of the type adr names "approved", which is not a status of the type adr; expected one of proposed, accepted '
+stdout 'names "done", which is not a status of the type adr; expected one of proposed, accepted '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+        new: [approved]
+        steps: {proposed: [done]}
+-- .bondstone/packs/notes/templates/adr.md --
+The body of a new adr.

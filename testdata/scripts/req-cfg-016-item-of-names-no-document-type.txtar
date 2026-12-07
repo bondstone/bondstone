@@ -1,0 +1,43 @@
+# bondstone: REQ-CFG-016
+# Scenario: item-of names no document type
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/specs/pack\.yaml:\d+:14: error config\.invalid: "item-of" in the type lost is "missing", which is no type of the pack specs; expected one of its document types: spec '
+stdout '^\.bondstone/packs/specs/pack\.yaml:\d+:14: error config\.invalid: "item-of" in the type nested names the item type step; expected one of the document types of the pack specs: spec '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [specs@^1.0]
+-- .bondstone/packs/specs/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack specs.
+types:
+  spec:
+    description: A spec.
+    id: SPEC-{n}
+    path: docs/spec/{id}.md
+  step:
+    description: A step.
+    item-of: spec
+    section: Items
+    heading: "### {id}: {title}"
+    id: STEP-{n}
+  lost:
+    description: A lost.
+    item-of: missing
+    section: Items
+    heading: "### {id}: {title}"
+    id: LOST-{n}
+  nested:
+    description: A nested.
+    item-of: step
+    section: Items
+    heading: "### {id}: {title}"
+    id: NESTED-{n}
+-- .bondstone/packs/specs/templates/spec.md --
+The body of a new spec.

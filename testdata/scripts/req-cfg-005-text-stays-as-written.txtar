@@ -1,0 +1,27 @@
+# bondstone: REQ-CFG-005
+# Scenario: Text stays as written
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      kind:
+        values: [1.0, on, 2026-12-31]
+        default: on
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

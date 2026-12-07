@@ -2,7 +2,7 @@
 id: CAP-configuration
 type: capability
 title: Configuration
-status: draft
+status: active
 owner: Adam Dworzy≈Ñski
 code: CFG
 depends-on: [CAP-output]
@@ -17,7 +17,7 @@ Bondstone reads a repository's rules from its own configuration: the profile, an
 
 ### REQ-CFG-001: Find the profile
 
-status: planned
+status: active
 
 Bondstone SHALL read its configuration from `.bondstone/profile.yaml` at the root of the git working tree that holds the folder it runs in, or the folder that `-C` names, and from no other profile; outside a git working tree, or without that file, it cannot run.
 
@@ -55,7 +55,7 @@ A folder inside the repository that holds a profile of its own, such as an examp
 
 ### REQ-CFG-002: Read configuration as UTF-8 text with any line ending
 
-status: planned
+status: active
 
 Bondstone SHALL read the profile, every manifest and every template as UTF-8, ignore a byte-order mark at the start of a file, and read every line ending as LF, so that a file with CRLF line endings or a byte-order mark gives the same model, the same diagnostics and the same places as its copy with LF line endings and none; a file that is not valid UTF-8 is a configuration error.
 
@@ -93,7 +93,7 @@ A byte-order mark is not counted as a column, and CR is never part of a value, a
 
 ### REQ-CFG-003: See configuration files as git does
 
-status: planned
+status: active
 
 Bondstone SHALL treat a configuration file or folder that the repository's own `.gitignore` files ignore and git does not track as absent, and SHALL ignore nothing because of a user's global excludes file or `.git/info/exclude`; it SHALL match the folders and files of components by their paths exactly as git records them, case included, and SHALL never follow a symbolic link, which counts as a file that holds a path.
 
@@ -135,7 +135,7 @@ Bondstone SHALL treat a configuration file or folder that the repository's own `
 
 ### REQ-CFG-004: Report every problem of the configuration in one run
 
-status: planned
+status: active
 
 Bondstone SHALL report every problem of the configuration that it finds in one run, each as a `config.invalid` error that names its place and says what was found and what was expected, SHALL go on with the other files after a file that cannot be read or parsed, and SHALL NOT report a problem that follows only from another one it reports.
 
@@ -165,7 +165,7 @@ Bondstone SHALL report every problem of the configuration that it finds in one r
 
 ### REQ-CFG-005: Read YAML as each key expects
 
-status: planned
+status: active
 
 Bondstone SHALL read each configuration file as one YAML 1.2 document and take each value as its key expects: text exactly as written, a boolean only as `true` or `false`, a number only as a decimal integer, a date as `YYYY-MM-DD` with or without quotes, and a version as a semantic version; it SHALL report as a configuration error an unknown key, a duplicate key, an anchor, an alias, a merge key (`<<`), a tag, a second document in the file, and a value that is not what its key expects.
 
@@ -219,7 +219,7 @@ Bondstone SHALL read each configuration file as one YAML 1.2 document and take e
 
 ### REQ-CFG-006: Read the profile
 
-status: planned
+status: active
 
 The profile SHALL have `engine`, a range of engine versions, and `target`, the name of the target branch, and MAY have `packs` and `bridges` (references to components), `managed` (folders), `not-documents` (globs), `code` with `include` and `exclude` (globs) and `comments` (a list of entries with `files`, a glob, and `marks`, a list of comment marks that are not empty), `roles` (a map from a role to types), `rules` and `views`; any other key is a configuration error.
 
@@ -251,7 +251,7 @@ The profile's own rules and views are named `profile/<name>`.
 
 ### REQ-CFG-007: Run only on an engine that the profile accepts
 
-status: planned
+status: active
 
 When the profile's `engine` range does not accept the running engine's version, bondstone SHALL stop with an environment error that names the range and the running version, and report nothing else; a range that cannot be read is a configuration error.
 
@@ -269,7 +269,7 @@ When the profile's `engine` range does not accept the running engine's version, 
 
 ### REQ-CFG-008: Read references to components
 
-status: planned
+status: active
 
 Bondstone SHALL read each entry of the profile's `packs` and `bridges`, and of a bridge's `requires.packs` and `requires.bridges`, as `name@range`, where a range is one or more comparators separated by commas: `^X.Y` (at least X.Y.0 and below the next major version, or below the next minor version when X is 0), `~X.Y` (at least X.Y.0 and below the next minor version), `=X.Y.Z`, `>`, `>=`, `<`, `<=`, and `*` for any version, with missing parts of a version read as 0; an entry without a range, with a range that cannot be read, or naming a component that the same list names already is a configuration error.
 
@@ -305,9 +305,9 @@ Bondstone SHALL read each entry of the profile's `packs` and `bridges`, and of a
 
 ### REQ-CFG-009: Load the components that the profile names
 
-status: planned
+status: active
 
-Bondstone SHALL load each pack and bridge that the profile names from `.bondstone/packs/<name>/pack.yaml` and `.bondstone/bridges/<name>/bridge.yaml`, SHALL report at the entry that names it a component whose manifest is missing or whose version its range does not accept, and SHALL read no component that the profile does not name; the result does not depend on the order of the profile's lists.
+Bondstone SHALL load each pack and bridge that the profile names from `.bondstone/packs/<name>/pack.yaml` and `.bondstone/bridges/<name>/bridge.yaml`, SHALL report at the entry that names it a component whose manifest is missing or whose version its range does not accept, and SHALL read no component that the profile does not name; the result does not depend on the order of the profile's lists, except for the place of an entry in them.
 
 #### Scenario: A missing component
 
@@ -335,13 +335,13 @@ Bondstone SHALL load each pack and bridge that the profile names from `.bondston
 
 #### Scenario: Order does not matter
 
-- GIVEN two copies of a repository whose profiles name the same packs and bridges in different orders
+- GIVEN two copies of a repository whose profiles name the same packs and bridges in different orders, with problems in those packs and bridges and none at an entry of the profile
 - WHEN `bondstone profile check --format json` runs in each
 - THEN both outputs are identical
 
 ### REQ-CFG-010: Require version, engine and description in every manifest
 
-status: planned
+status: active
 
 Every pack and bridge manifest SHALL have `version`, a semantic version `MAJOR.MINOR.PATCH`, `engine`, a range that accepts the running engine, and `description`, text that is not empty; a pack may also have `types`, `links`, `rules` and `views`, and a bridge `requires`, `roles`, `links`, `rules` and `views`, and nothing else.
 
@@ -371,7 +371,7 @@ Every pack and bridge manifest SHALL have `version`, a semantic version `MAJOR.M
 
 ### REQ-CFG-011: Accept only well-formed names
 
-status: planned
+status: active
 
 Bondstone SHALL accept as the name of a component, type, field, status, link, inverse, role, rule or view only lowercase ASCII letters, digits and `-`, starting with a letter, and SHALL refuse `profile` and `bondstone` as names of components.
 
@@ -389,7 +389,7 @@ Bondstone SHALL accept as the name of a component, type, field, status, link, in
 
 ### REQ-CFG-012: Read the types of a pack
 
-status: planned
+status: active
 
 Each type of a pack SHALL have a `description` that is not empty and an `id` pattern, and either a `path`, which makes it a document type, or `item-of`, `section` and `heading`, which make it an item type; a document type MAY have `fields`, `sections` (a list of distinct heading texts) and `traits`, and any other key is a configuration error.
 
@@ -413,7 +413,7 @@ Each type of a pack SHALL have a `description` that is not empty and an `id` pat
 
 ### REQ-CFG-013: Read id patterns
 
-status: planned
+status: active
 
 An id pattern SHALL be literal text with no placeholders but `{n}` or `{n:K}` (a number with at least K digits, K being 1 or more), `{slug}`, `{<field>}` for a required field of the type, and, in an item type only, `{document.<field>}` for a required field of its document type; any other placeholder, and a brace that opens no placeholder or closes none, is a configuration error.
 
@@ -437,7 +437,7 @@ An id pattern SHALL be literal text with no placeholders but `{n}` or `{n:K}` (a
 
 ### REQ-CFG-014: Read path patterns
 
-status: planned
+status: active
 
 A path pattern SHALL be relative to the root of the repository, use `/` between folders, end in `.md`, and hold no placeholders but `{id}` and `{slug}`.
 
@@ -455,7 +455,7 @@ A path pattern SHALL be relative to the root of the repository, use `/` between 
 
 ### REQ-CFG-015: Read fields
 
-status: planned
+status: active
 
 A field SHALL have no keys but `type` (`text`, the default, `date`, `integer`, `boolean` or `version`), `required` and `many` (booleans), `values` (a list of values of its type), `pattern` (for text only), `default` (a value of its type, among its `values` when it has them, or `today` for a date) and `description`; a type SHALL NOT declare the reserved fields `id`, `type`, `title`, `status` and `owner`, and no name SHALL be both a field and a link, or a link and an inverse, of the same type.
 
@@ -499,7 +499,7 @@ Two components may each declare a link of the same name from the same type; docu
 
 ### REQ-CFG-016: Read item types
 
-status: planned
+status: active
 
 An item type SHALL name under `item-of` a document type of the same pack, under `section` the text of the level-2 heading that holds its items, and under `heading` a pattern that starts with 2 to 6 `#` and a space and holds `{id}` and `{title}` once each and no other placeholder; it SHALL have no `path` and no `sections`, and of the traits only `lifecycle`, `finished`, `code-traceable` and `indexed`.
 
@@ -523,7 +523,7 @@ An item type SHALL name under `item-of` a document type of the same pack, under 
 
 ### REQ-CFG-017: Read lifecycles and derived statuses
 
-status: planned
+status: active
 
 A `lifecycle` SHALL have `statuses`, a list of distinct status names that is not empty, and MAY have `new` and `steps`, whose keys and targets are statuses of that list, and, in an item type only, `default`, one of those statuses; a `derived-status` SHALL be a list of entries with `status` and `when`, where `when` is `exists: <file>` or `tasks-done: <file>`, and SHALL NOT be used together with `lifecycle`. Wherever a type's own declaration names a status that the type does not have, that is a configuration error.
 
@@ -553,7 +553,7 @@ A `lifecycle` SHALL have `statuses`, a list of distinct status names that is not
 
 ### REQ-CFG-018: Read the other traits
 
-status: planned
+status: active
 
 Bondstone SHALL accept no traits but `lifecycle`, `derived-status`, `finished`, `owned`, `immutable`, `supersedable`, `code-traceable` and `indexed`, where `finished` lists statuses of the type, which has a lifecycle or a derived status; `owned` and `indexed` are `true`; `immutable` MAY have `statuses` of the type and `fields` that the type has; `supersedable` has `link`, a link of the same pack from the type to the type, and `status`, a status of the type; and `code-traceable` MAY have `needs-code` and `retired`, statuses of the type that do not overlap, and `severity`, one of `error`, `warn`, `info` and `ignore`.
 
@@ -579,7 +579,7 @@ The fields a type has are those it declares, `title`, `status` when it has a lif
 
 ### REQ-CFG-019: Read links
 
-status: planned
+status: active
 
 A link SHALL have `description`, `from`, `to` and `inverse`, a name, and MAY have `min` and `max`, integers of 0 or more with `min` not above `max`; `from` and `to` SHALL each be a type, `{role: <role>}`, or a list of these, where a pack names only its own types, a bridge only types of the packs it requires, and a role is one that some type has.
 
@@ -609,7 +609,7 @@ A link SHALL have `description`, `from`, `to` and `inverse`, a name, and MAY hav
 
 ### REQ-CFG-020: Read bridges
 
-status: planned
+status: active
 
 A bridge SHALL be used only together with the packs and bridges it lists under `requires`, in versions their ranges accept, and only where some type has each role it lists there; its `roles` SHALL map a role to types of the packs it requires; and the role assignments of all bridges and of the profile add up.
 
@@ -651,9 +651,11 @@ A bridge SHALL be used only together with the packs and bridges it lists under `
 
 ### REQ-CFG-021: Name types, links, rules and views by component where they are ambiguous
 
-status: planned
+status: active
 
-Where a short name of a type, link, rule or view is declared by more than one component in use, bondstone SHALL require it to be written as `<component>/<name>`, and SHALL report a short name that is ambiguous and a qualified name whose component is not in use or does not declare it; two components may declare the same name. Roles are never qualified.
+Where a short name of a type, link, rule or view is declared by more than one of the components in use that it may refer to, bondstone SHALL require it to be written as `<component>/<name>`, and SHALL report a short name that is ambiguous and a qualified name whose component is not in use or does not declare it; two components may declare the same name. Roles are never qualified.
+
+A type named in a pack may refer only to that pack's own types, one named in a bridge only to the types of the packs it requires, and one named in the profile to the types of every pack in use.
 
 #### Scenario: The same type in two packs
 
@@ -675,7 +677,7 @@ Where a short name of a type, link, rule or view is declared by more than one co
 
 ### REQ-CFG-022: Read the parts of every rule
 
-status: planned
+status: active
 
 Every rule of a pack, a bridge or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and a command.
 
@@ -725,7 +727,7 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, ‚
 
 ### REQ-CFG-023: Read the parts of every view
 
-status: planned
+status: active
 
 Every view of a pack, a bridge or the profile SHALL have `file`, the path of a Markdown file, and `layout`, one of `table`, `tree` and `matrix`, and MAY have `title` and `reverse`, a boolean; a table SHALL have `select`, a selector, and `columns`, a list of names; a tree `select` and `follow`, a list of link or inverse names that is not empty; a matrix `rows` and `columns`, both selectors, and `path`, a list of link or inverse names that is not empty; any other key is a configuration error.
 
@@ -749,7 +751,7 @@ Every view of a pack, a bridge or the profile SHALL have `file`, the path of a M
 
 ### REQ-CFG-024: Accept only patterns that every implementation reads alike
 
-status: planned
+status: active
 
 Every regular expression in the configuration, the `pattern` of a field and the `text` of a rule, SHALL be written in the syntax that RE2, Go and Rust share, without lookaround and without backreferences; a pattern that one of them refuses is a configuration error at its place.
 
@@ -767,7 +769,7 @@ Every regular expression in the configuration, the `pattern` of a field and the 
 
 ### REQ-CFG-025: Keep every path and glob inside the repository
 
-status: planned
+status: active
 
 Every path and glob in the configuration, in `managed`, `not-documents`, `code`, the `path` of a type, the files of a derived status, the paths, globs and files of rules, and the `file` of a view, SHALL be relative, use `/` between folders, and have no `..` part, no backslash and no drive letter, so that it cannot reach outside the repository.
 
@@ -785,7 +787,7 @@ Every path and glob in the configuration, in `managed`, `not-documents`, `code`,
 
 ### REQ-CFG-026: Read a template for each document type
 
-status: planned
+status: active
 
 A pack SHALL have the file `templates/<type>.md` for each of its document types and no other file in `templates/`, and a template SHALL NOT start with frontmatter, a first line `---` after a byte-order mark, if there is one.
 
@@ -809,7 +811,7 @@ A pack SHALL have the file `templates/<type>.md` for each of its document types 
 
 ### REQ-CFG-027: Warn about packs that no bridge connects
 
-status: planned
+status: active
 
 When the profile's packs form more than one group, bondstone SHALL report one `config.unconnected` warning at the profile's `packs` that names the packs of each group; a bridge joins the packs it requires, the packs of the types it gives a role to, and the packs of the types that have a role it requires or names in a link.
 
@@ -839,7 +841,7 @@ When the profile's packs form more than one group, bondstone SHALL report one `c
 
 ### REQ-CFG-028: Say what was loaded
 
-status: planned
+status: active
 
 When the configuration has no error, `bondstone profile check` SHALL say so and count the packs, bridges, types, links, rules and views it loaded, the profile's own rules and views included; with `--format json` these counts are the object `loaded`, with the keys `packs`, `bridges`, `types`, `links`, `rules` and `views`.
 

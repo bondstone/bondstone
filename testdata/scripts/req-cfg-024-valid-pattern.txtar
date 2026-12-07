@@ -1,0 +1,26 @@
+# bondstone: REQ-CFG-024
+# Scenario: A valid pattern
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+    fields:
+      code:
+        pattern: '^[A-Z][A-Z0-9]{1,5}$'
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

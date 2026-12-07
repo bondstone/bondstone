@@ -1,0 +1,60 @@
+# bondstone: REQ-CFG-015
+# Scenario: Two links of the same name
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^Configuration is valid: 2 packs, 2 bridges, 2 types, 2 links, 0 rules, 0 views\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0, capability@^1.0]
+bridges: [first@^1.0, second@^1.0]
+-- .bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: COMMAND-{n}
+    path: docs/command/{id}.md
+-- .bondstone/packs/cli/templates/command.md --
+The body of a new command.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAPABILITY-{n}
+    path: docs/capability/{id}.md
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/first/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge first.
+requires:
+  packs: [cli@^1.0, capability@^1.0]
+links:
+  implements:
+    description: A capability that the command serves.
+    from: command
+    to: capability
+    inverse: implemented-by
+-- .bondstone/bridges/second/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge second.
+requires:
+  packs: [cli@^1.0, capability@^1.0]
+links:
+  implements:
+    description: A capability that the command serves.
+    from: command
+    to: capability
+    inverse: implemented-by

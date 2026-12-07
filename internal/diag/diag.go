@@ -1,0 +1,130 @@
+// Package diag holds what a command reports: diagnostics, the built-in checks they come from,
+// how a run ended, and how all of it is written.
+package diag
+
+import (
+	"fmt"
+
+	"github.com/bondstone/bondstone/internal/text"
+)
+
+// Severity is how severe a diagnostic is.
+type Severity string
+
+const (
+	Error  Severity = "error"
+	Warn   Severity = "warn"
+	Info   Severity = "info"
+	Ignore Severity = "ignore"
+)
+
+// Diagnostic is one problem that a command reports.
+type Diagnostic struct {
+	Rule     string // a built-in check such as config.invalid, or a rule's full name
+	Severity Severity
+	Place    text.Place
+	Message  string  // ends without a full stop
+	Hint     string  // never empty; ends with a full stop
+	Fix      *string // one bondstone command that resolves it, or nil
+}
+
+// Sink collects diagnostics. Readers report into it and carry on.
+type Sink struct {
+	diags []Diagnostic
+}
+
+// Add adds a diagnostic.
+func (s *Sink) Add(d Diagnostic) { s.diags = append(s.diags, d) }
+
+// Invalid adds a config.invalid error at a place, with the hint for its kind of problem.
+func (s *Sink) Invalid(p text.Place, kind Problem, format string, args ...any) {
+	s.Add(Diagnostic{
+		Rule:     ConfigInvalid,
+		Severity: Error,
+		Place:    p,
+		Message:  fmt.Sprintf(format, args...),
+		Hint:     HintFor(kind),
+	})
+}
+
+// Diagnostics gives what was collected, in the order it was added.
+func (s *Sink) Diagnostics() []Diagnostic { return s.diags }
+
+// Len gives the number of diagnostics collected.
+func (s *Sink) Len() int { return len(s.diags) }
+
+// Errors gives the number of errors collected.
+func (s *Sink) Errors() int {
+	n := 0
+	for _, d := range s.diags {
+		if d.Severity == Error {
+			n++
+		}
+	}
+	return n
+}
+
+// Merge adds what another sink collected.
+func (s *Sink) Merge(o *Sink) { s.diags = append(s.diags, o.diags...) }
+
+// EnvError says why a command cannot run. It ends the run with the outcome environment.
+type EnvError struct {
+	Message string // ends without a full stop
+	Hint    string // ends with a full stop
+}
+
+func (e *EnvError) Error() string { return e.Message }
+
+// Outcome is how a run ended. A higher outcome wins over a lower one.
+type Outcome int
+
+const (
+	OK            Outcome = 0
+	Violations    Outcome = 1
+	Configuration Outcome = 2
+	Environment   Outcome = 3
+)
+
+// String gives the name of the outcome as the machine output writes it.
+func (o Outcome) String() string {
+	switch o {
+	case OK:
+		return "ok"
+	case Violations:
+		return "violations"
+	case Configuration:
+		return "configuration"
+	default:
+		return "environment"
+	}
+}
+
+// ExitStatus gives the exit status of the outcome.
+func (o Outcome) ExitStatus() int { return int(o) }
+
+// Counts says how much of each kind the configuration holds.
+type Counts struct {
+	Packs   int `json:"packs"`
+	Bridges int `json:"bridges"`
+	Types   int `json:"types"`
+	Links   int `json:"links"`
+	Rules   int `json:"rules"`
+	Views   int `json:"views"`
+}
+
+// Summary counts the diagnostics of a report by severity.
+type Summary struct {
+	Errors   int `json:"errors"`
+	Warnings int `json:"warnings"`
+	Infos    int `json:"infos"`
+}
+
+// Report is the result of a command, ready to be written.
+type Report struct {
+	Command     string
+	Outcome     Outcome
+	Diagnostics []Diagnostic
+	Summary     Summary
+	Loaded      *Counts // only when there is no error
+	Error       *EnvError
+}

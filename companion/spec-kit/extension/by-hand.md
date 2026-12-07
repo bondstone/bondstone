@@ -1,6 +1,6 @@
 # Bondstone by hand
 
-The bondstone commands read this file. No `bondstone` command exists yet, so each step below says what the command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
+The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check` exists yet: it checks the configuration, the profile and the packs and bridges it names. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
 
 ## Where things are
 
@@ -23,6 +23,7 @@ The bondstone commands read this file. No `bondstone` command exists yet, so eac
 | Change a status | `bondstone status <id> <status>` | Only to a status that `steps` allows from the current one. Never in a file of another tool, such as a Spec Kit spec: its status is derived from its files. |
 | Replace a document | `bondstone supersede <id>` | Create the successor as a new document, with the replaced id under the supersedable link (`supersedes` for decisions). Give the old one the superseded status. Move every link to the old id over to the successor, except in finished nodes, immutable documents and files of other tools, which keep it as history. |
 | Write views | `bondstone gen` | Write no view. A file whose first line says that bondstone generated it is never edited. |
+| Check the configuration | `bondstone profile check`, which exists | Nothing by hand: run it after any change under `.bondstone/`, and before the check by hand, and follow its hints until it reports nothing. |
 | Check | `bondstone check --base <target>` | See *Check*. |
 
 ## New document
@@ -51,6 +52,8 @@ The bondstone commands read this file. No `bondstone` command exists yet, so eac
 - A diff rule that names `exempt: Spec-Impact` is exempted by the commit trailer `Spec-Impact: <reason>`, or `Spec-Impact: [<ids>] <reason>` for the whole change on those nodes.
 
 ## Check
+
+First run `bondstone profile check` where the `bondstone` command is available, and follow its hints until it reports nothing. The rest of the check stays by hand until `bondstone check` exists.
 
 Compare with the target branch: `git merge-base HEAD <target>` is the base, `git diff <base>` shows the change, and `git show <base>:<file>` shows a document as it was. For each document this change touched, and each node one link away, see:
 

@@ -1,0 +1,11 @@
+# bondstone: REQ-CFG-006
+# Scenario: No target
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:1:1: error config\.invalid: missing required key "target" in the profile Hint: Add the key with a value\.$'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0

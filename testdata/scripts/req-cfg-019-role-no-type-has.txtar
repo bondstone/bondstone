@@ -1,0 +1,37 @@
+# bondstone: REQ-CFG-019
+# Scenario: A role that no type has
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/bridges/change-capability/bridge\.yaml:\d+:\d+: error config\.invalid: no type has the role change, which the link modifies of the bridge change-capability names; '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+bridges: [change-capability@^1.0]
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAPABILITY-{n}
+    path: docs/capability/{id}.md
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/change-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge change-capability.
+requires:
+  packs: [capability@^1.0]
+links:
+  modifies:
+    description: The link modifies.
+    from: {role: change}
+    to: capability
+    inverse: modified-by

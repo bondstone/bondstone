@@ -31,7 +31,7 @@ A **component** is a folder:
 | Path | What it is |
 | --- | --- |
 | `<kind>.yaml` | The manifest: `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml`. |
-| `templates/<type>.md` | A pack needs one template for each of its document types. |
+| `templates/<type>.md` | A pack needs one template for each of its document types, and holds no other file in `templates/`. |
 | `fixtures/<fixture>/` | Fixtures ([section 13](#13-fixtures)). |
 | anything else | Ignored, for example a README. |
 

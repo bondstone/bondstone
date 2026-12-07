@@ -1,0 +1,28 @@
+# bondstone: REQ-CFG-022
+# Scenario: Selectors
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout 'unknown key "colour" in "select" in the rule profile/first; expected one of type, role, trait, status, finished, tagged, fields, all, any, not, base '
+stdout '"base" in "select" in the rule profile/second is a key of selectors in diff rules only; '
+! stdout 'profile/third'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+rules:
+  first:
+    description: The first.
+    select: {type: adr, colour: red}
+    require: {field: date}
+  second:
+    description: The second.
+    select: {base: {status: accepted}}
+    require: {field: date}
+  third:
+    kind: diff
+    description: The third.
+    on: {nodes: {type: adr, not: {base: {status: accepted}}}}
+    require: {changed: {type: adr}}

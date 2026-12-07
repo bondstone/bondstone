@@ -1,0 +1,29 @@
+# bondstone: REQ-CFG-019
+# Scenario: No inverse
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:\d+:5: error config\.invalid: missing required key "inverse" in the link follows of the pack notes '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+links:
+  follows:
+    description: The link follows.
+    from: note
+    to: note
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

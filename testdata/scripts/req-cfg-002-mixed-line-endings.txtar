@@ -1,0 +1,53 @@
+# bondstone: REQ-CFG-002
+# Scenario: Mixed line endings in a value that spans lines
+
+mixedeol b/.bondstone/packs/notes/pack.yaml
+cd a
+exec git init -q
+exec bondstone profile check --format json
+status 0
+cp stdout $WORK/a.json
+cd ../b
+exec git init -q
+exec bondstone profile check --format json
+status 0
+cmp stdout $WORK/a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- a/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: >-
+      A note that holds
+      one thought, written
+      down as it came,
+      and nothing more.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- a/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- b/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: >-
+      A note that holds
+      one thought, written
+      down as it came,
+      and nothing more.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- b/.bondstone/packs/notes/templates/note.md --
+The body of a new note.

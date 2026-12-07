@@ -2,7 +2,7 @@
 id: CMD-profile-check
 type: command
 title: profile check
-status: planned
+status: experimental
 summary: Checks the configuration alone, the profile and the packs and bridges it names, without reading documents or code.
 implements: [CAP-configuration, CAP-output]
 ---
@@ -37,7 +37,7 @@ Check the configuration after editing a pack:
 
 ```text
 $ bondstone profile check
-.bondstone/packs/adr/pack.yaml:14:5: error config.invalid: unknown key "descripton" in the type adr; expected one of description, id, path, fields, sections, traits. Hint: Correct the key to one of those expected, or remove it.
+.bondstone/packs/adr/pack.yaml:14:5: error config.invalid: unknown key "descripton" in the type adr; expected one of description, id, path, fields, sections, traits Hint: Correct the key to one of those expected, or remove it.
 1 error, 0 warnings
 ```
 
@@ -53,8 +53,8 @@ Packs that no bridge connects are a warning, and the exit status stays 0:
 
 ```text
 $ bondstone profile check
-.bondstone/profile.yaml:3:1: warn config.unconnected: the packs form groups that no bridge connects: [adr], [cli]. Hint: Add a bridge that connects these packs, or remove the packs that this repository does not need.
-Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
+.bondstone/profile.yaml:3:1: warn config.unconnected: the packs form groups that no bridge connects: [adr], [cli] Hint: Add a bridge that connects these packs, or remove the packs that this repository does not need.
+Configuration is valid: 2 packs, 0 bridges, 2 types, 0 links, 0 rules, 0 views.
 0 errors, 1 warning
 ```
 
@@ -89,8 +89,38 @@ Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
       "fix": null
     }
   ],
-  "summary": { "errors": 1, "warnings": 0, "infos": 0 }
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "infos": 0
+  }
 }
 ```
 
-When the command line cannot be parsed, nothing is written to standard output, since the format that was asked for is not known; the message goes to standard error.
+The object is indented by two spaces, with its keys in the order of the table. When the command cannot run, `diagnostics` is empty, `summary` counts nothing, and `error` says why:
+
+```json
+{
+  "version": 1,
+  "command": "profile check",
+  "outcome": "environment",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "error": {
+    "message": "missing .bondstone/profile.yaml at the root of the repository",
+    "hint": "Create .bondstone/profile.yaml at the root of the repository, with at least engine, such as engine: ^1.0, and target, the name of the target branch."
+  }
+}
+```
+
+When the command line cannot be parsed, nothing is written to standard output, since the format that was asked for is not known; the message goes to standard error:
+
+```text
+$ bondstone profile check --frmat json
+bondstone: unknown option "--frmat" for "profile check"
+Hint: profile check takes --format text|json and -C <dir>.
+```

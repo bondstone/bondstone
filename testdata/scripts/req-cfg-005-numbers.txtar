@@ -1,0 +1,33 @@
+# bondstone: REQ-CFG-005
+# Scenario: Numbers are decimal integers
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"min" in the link follows of the pack notes is "0x10"; expected a decimal integer '
+stdout '"max" in the link follows of the pack notes is "1\.5"; expected a decimal integer '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+links:
+  follows:
+    description: A note that this one follows.
+    from: note
+    to: note
+    inverse: followed-by
+    min: 0x10
+    max: 1.5
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

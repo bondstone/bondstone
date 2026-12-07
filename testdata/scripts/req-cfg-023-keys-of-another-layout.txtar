@@ -1,0 +1,31 @@
+# bondstone: REQ-CFG-023
+# Scenario: Keys of another layout
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"follow" in the view profile/index is a key of tree views, and profile/index is a table; expected the keys of a table: select, columns '
+stdout 'missing required key "follow" in the view profile/log, a tree '
+stdout '"columns" in the view profile/grid is a list; expected a selector, which is a map '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+views:
+  index:
+    file: docs/index.md
+    layout: table
+    select: {type: note}
+    columns: [id, title]
+    follow: [supersedes]
+  log:
+    file: docs/log.md
+    layout: tree
+    select: {type: note}
+  grid:
+    file: docs/grid.md
+    layout: matrix
+    rows: {type: note}
+    columns: [id, title]
+    path: [implements]

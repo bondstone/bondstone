@@ -1,0 +1,27 @@
+# bondstone: REQ-CFG-013
+# Scenario: A field that is not required
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:7:9: error config\.invalid: "id" in the type note is "NOTE-\{date\}", which holds \{date\}, which needs a required field, and the field date is not required; '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{date}
+    path: docs/notes/{id}.md
+    fields:
+      date:
+        type: date
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

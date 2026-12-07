@@ -1,0 +1,88 @@
+package config
+
+import (
+	"strings"
+
+	"github.com/bondstone/bondstone/internal/diag"
+	"github.com/bondstone/bondstone/internal/repo"
+	"github.com/bondstone/bondstone/internal/text"
+	"github.com/bondstone/bondstone/internal/yamlx"
+)
+
+// fileState says what became of a file that was asked for.
+type fileState int
+
+const (
+	fileRead   fileState = iota // read
+	fileAbsent                  // not in the file set; nothing was reported
+	fileFailed                  // reported: a symbolic link, not UTF-8, or not readable
+)
+
+// symlinkOn gives the first path, from the configuration folder down to path itself, that is
+// a symbolic link in the file set, or "".
+func (l *loader) symlinkOn(path string) string {
+	parts := strings.Split(path, "/")
+	for i := 1; i <= len(parts); i++ {
+		p := strings.Join(parts[:i], "/")
+		if e, ok := l.repo.Lookup(p); ok && e.Symlink {
+			return p
+		}
+	}
+	return ""
+}
+
+// reportSymlink reports a file or folder that is a symbolic link, at that path.
+// bondstone: REQ-CFG-003
+func (l *loader) reportSymlink(path string) {
+	l.sink.Invalid(text.FileOnly(path), diag.ProblemSymlink,
+		"%s is a symbolic link, which bondstone does not follow; expected a file or folder in the repository", path)
+}
+
+// source reads a configuration file through the file set. A path that is not in the file
+// set is absent. A file or folder on its way that is a symbolic link is reported there.
+// bondstone: REQ-CFG-003
+func (l *loader) source(path string) (*text.Source, fileState) {
+	if link := l.symlinkOn(path); link != "" {
+		l.reportSymlink(link)
+		return nil, fileFailed
+	}
+	if _, ok := l.repo.Lookup(path); !ok {
+		return nil, fileAbsent
+	}
+	b, err := l.repo.Read(path)
+	if err != nil {
+		l.sink.Invalid(text.FileOnly(path), diag.ProblemUnreadable, "the file cannot be read: %v", err)
+		return nil, fileFailed
+	}
+	return l.decode(path, b)
+}
+
+// decode turns the bytes of a file into text, reporting a file that is not UTF-8.
+// bondstone: REQ-CFG-002
+func (l *loader) decode(path string, b []byte) (*text.Source, fileState) {
+	src, err := text.NewSource(path, b)
+	if err != nil {
+		l.sink.Invalid(text.FileOnly(path), diag.ProblemNotUTF8, "the file is not UTF-8; expected UTF-8 text")
+		return nil, fileFailed
+	}
+	return src, fileRead
+}
+
+// doc reads a configuration file as YAML. It gives nil when the file is absent, reported, or
+// cannot be parsed.
+func (l *loader) doc(path string) (*yamlx.Doc, fileState) {
+	src, st := l.source(path)
+	if st != fileRead {
+		return nil, st
+	}
+	d, ok := yamlx.Parse(src, l.sink)
+	if !ok {
+		return nil, fileFailed
+	}
+	return d, fileRead
+}
+
+// configPath gives the path of a file of the configuration.
+func configPath(parts ...string) string {
+	return repo.ConfigDir + "/" + strings.Join(parts, "/")
+}

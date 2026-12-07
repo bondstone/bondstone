@@ -1,0 +1,23 @@
+# bondstone: REQ-CFG-023
+# Scenario: The file
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout 'missing required key "file" in the view profile/nowhere; expected the path of a Markdown file '
+stdout '"file" in the view profile/text is "docs/index\.txt"; expected the path of a Markdown file, ending in \.md '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+views:
+  nowhere:
+    layout: table
+    select: {type: note}
+    columns: [id]
+  text:
+    file: docs/index.txt
+    layout: table
+    select: {type: note}
+    columns: [id]

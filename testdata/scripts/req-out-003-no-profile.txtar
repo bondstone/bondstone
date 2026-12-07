@@ -1,0 +1,27 @@
+# bondstone: REQ-OUT-003
+# Scenario: No profile
+
+exec git init -q
+! exec bondstone profile check --format json
+status 3
+! stderr .
+cmp stdout want.json
+
+-- readme.txt --
+no profile
+-- want.json --
+{
+  "version": 1,
+  "command": "profile check",
+  "outcome": "environment",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "error": {
+    "message": "missing .bondstone/profile.yaml at the root of the repository",
+    "hint": "Create .bondstone/profile.yaml at the root of the repository, with at least engine, such as engine: ^1.0, and target, the name of the target branch."
+  }
+}

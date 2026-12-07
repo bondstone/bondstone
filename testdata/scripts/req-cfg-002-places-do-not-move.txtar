@@ -1,0 +1,49 @@
+# bondstone: REQ-CFG-002
+# Scenario: Places do not move
+
+crlf b/.bondstone/profile.yaml b/.bondstone/packs/notes/pack.yaml
+bom b/.bondstone/profile.yaml b/.bondstone/packs/notes/pack.yaml
+cd a
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:9:3: error config\.invalid: unknown key "colour" in the type note; '
+cp stdout $WORK/a.txt
+cd ../b
+exec git init -q
+! exec bondstone profile check
+status 2
+cmp stdout $WORK/a.txt
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- a/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+ note:
+  description: A note.
+  id: NOTE-{n}
+  path: docs/notes/{id}.md
+  colour: red
+-- a/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- b/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+ note:
+  description: A note.
+  id: NOTE-{n}
+  path: docs/notes/{id}.md
+  colour: red
+-- b/.bondstone/packs/notes/templates/note.md --
+The body of a new note.

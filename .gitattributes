@@ -1,0 +1,2 @@
+*.txtar -text
+testdata/** -text

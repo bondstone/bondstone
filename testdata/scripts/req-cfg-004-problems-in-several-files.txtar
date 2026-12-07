@@ -1,0 +1,50 @@
+# bondstone: REQ-CFG-004
+# Scenario: Problems in several files
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/bridges/ab/bridge\.yaml:\d+:\d+: error config\.invalid: missing required key "inverse" in the link joins of the bridge ab '
+stdout '^\.bondstone/packs/a/pack\.yaml:\d+:1: error config\.invalid: the file is not valid YAML: '
+stdout '^\.bondstone/packs/b/pack\.yaml:\d+:\d+: error config\.invalid: unknown key "colour" in the type b; '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+bridges: [ab@^1.0]
+-- .bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  a:
+    description: An a.
+    id: A-{n}
+    path: [docs/a
+-- .bondstone/packs/a/templates/a.md --
+The body of a new a.
+-- .bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  b:
+    description: A b.
+    id: B-{n}
+    path: docs/b/{id}.md
+    colour: red
+-- .bondstone/packs/b/templates/b.md --
+The body of a new b.
+-- .bondstone/bridges/ab/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge ab.
+requires:
+  packs: [a@^1.0, b@^1.0]
+links:
+  joins:
+    description: An a joins a b.
+    from: a
+    to: b

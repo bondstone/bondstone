@@ -1,0 +1,53 @@
+# bondstone: REQ-OUT-002
+# Scenario: A wrong configuration as data
+
+exec git init -q
+! exec bondstone profile check --format json
+status 2
+cmp stdout want.json
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+# The pack adr, with a typo in its type.
+#
+#
+#
+#
+#
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    descripton: A decision.
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- want.json --
+{
+  "version": 1,
+  "command": "profile check",
+  "outcome": "configuration",
+  "diagnostics": [
+    {
+      "rule": "config.invalid",
+      "severity": "error",
+      "file": ".bondstone/packs/adr/pack.yaml",
+      "line": 14,
+      "column": 5,
+      "message": "unknown key \"descripton\" in the type adr; expected one of description, id, path, fields, sections, traits",
+      "hint": "Correct the key to one of those expected, or remove it.",
+      "fix": null
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "infos": 0
+  }
+}

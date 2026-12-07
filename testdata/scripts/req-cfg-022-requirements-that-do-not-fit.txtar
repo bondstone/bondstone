@@ -1,0 +1,27 @@
+# bondstone: REQ-CFG-022
+# Scenario: Requirements that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"require" in the rule profile/first asks two things, field and tagged; expected one key that says what it asks '
+stdout 'section is no setting of link in "require" in the rule profile/second; expected only the settings all, where, min, max '
+stdout '"require" in the rule profile/third asks changed, which belongs to diff rules; expected what a node rule asks: '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+rules:
+  first:
+    description: The first.
+    select: {type: note}
+    require: {field: date, tagged: true}
+  second:
+    description: The second.
+    select: {type: note}
+    require: {link: delivers, section: Highlights}
+  third:
+    description: The third.
+    select: {type: note}
+    require: {changed: {type: adr}}
