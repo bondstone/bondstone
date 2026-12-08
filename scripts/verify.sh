@@ -5,8 +5,8 @@
 #
 # Runs both steps even when the first fails, says which failed, and exits non-zero when either
 # did. The binary is built into a temporary folder, never into the working tree.
-# Until build check, `bondstone profile check` stands for bondstone's own check, and the base
-# is not passed to it yet.
+# bondstone's check of this repository is `bondstone check`, which checks the configuration
+# too. The base is not passed to it until build history.
 set -uo pipefail
 
 if [ $# -ne 1 ] || [ -z "$1" ]; then
@@ -30,11 +30,11 @@ if ! go test ./...; then
   failed+=("go test")
 fi
 
-echo "== bondstone profile check"
+echo "== bondstone check"
 exe=$tmp/bondstone$(go env GOEXE)
 if go build -o "$exe" ./cmd/bondstone; then
-  if ! "$exe" profile check; then
-    failed+=("bondstone profile check")
+  if ! "$exe" check; then
+    failed+=("bondstone check")
   fi
 else
   failed+=("go build")

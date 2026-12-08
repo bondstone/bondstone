@@ -4,8 +4,9 @@
 
 ```sh
 go build -o bin/bondstone ./cmd/bondstone
-bin/bondstone profile check                 # checks this repository's own configuration
-bin/bondstone profile check --format json
+bin/bondstone check                         # checks this repository's configuration and documents
+bin/bondstone check --format json
+bin/bondstone profile check                 # checks the configuration only
 ```
 
 `bin/` is ignored by git.
@@ -14,12 +15,12 @@ bin/bondstone profile check --format json
 
 ```sh
 go test ./...                                   # unit tests and every scenario script
-go test ./cmd/bondstone -run 'TestScripts/req-cfg-003'   # the scenarios of one requirement
-scripts/verify.sh <base branch>                 # the tests, then bondstone profile check here
+go test ./cmd/bondstone -run 'TestScripts/req-doc-013'   # the scenarios of one requirement
+scripts/verify.sh <base branch>                 # the tests, then bondstone check here
 ```
 
 - Every scenario of a requirement is one testscript file in `testdata/scripts/`, named `req-<cap>-<nnn>-<scenario>.txtar`. It writes a whole repository, runs `git init`, and runs the real binary. Its first two lines are `# bondstone: <requirement>` and `# Scenario: <name>`, exactly as the capability writes them.
-- A scenario that no repository of its own can hold, such as one about this repository or the engine's list of built-in checks, is a Go test instead, whose comment names the scenario: `TestThisRepository` and `TestRulesOfThisRepository` in `cmd/bondstone/repository_test.go`, `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go`, `TestEveryCheckIsExplained` in `internal/diag/checks_test.go`.
+- A scenario that no repository of its own can hold, such as one about this repository or the engine's list of built-in checks, is a Go test instead, whose comment names the scenario: `TestThisRepository`, `TestDocumentsOfThisRepository` and `TestRulesOfThisRepository` in `cmd/bondstone/repository_test.go`, `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go`, `TestEveryCheckIsExplained` in `internal/diag/checks_test.go`.
 - `scripts/verify.sh` takes the base branch, such as `bondstone-v01`, as its only argument. It runs both steps even when the first fails, and fails when either does.
 
 ## Tag text

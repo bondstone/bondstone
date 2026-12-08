@@ -15,6 +15,7 @@ type jsonReport struct {
 	Diagnostics []jsonDiagnostic `json:"diagnostics"`
 	Summary     Summary          `json:"summary"`
 	Loaded      *Counts          `json:"loaded,omitempty"`
+	Checked     *Checked         `json:"checked,omitempty"`
 	Error       *jsonError       `json:"error,omitempty"`
 }
 
@@ -27,6 +28,8 @@ type jsonDiagnostic struct {
 	Message  string  `json:"message"`
 	Hint     string  `json:"hint"`
 	Fix      *string `json:"fix"`
+	Node     *string `json:"node"`
+	Detail   *string `json:"detail"`
 }
 
 type jsonError struct {
@@ -47,6 +50,8 @@ func WriteJSON(w io.Writer, r *Report) error {
 	}
 	// bondstone: REQ-CFG-028
 	out.Loaded = r.Loaded
+	// bondstone: REQ-DOC-001
+	out.Checked = r.Checked
 	for _, d := range r.Diagnostics {
 		jd := jsonDiagnostic{
 			Rule:     d.Rule,
@@ -55,6 +60,8 @@ func WriteJSON(w io.Writer, r *Report) error {
 			Message:  d.Message,
 			Hint:     d.Hint,
 			Fix:      d.Fix,
+			Node:     d.Node,
+			Detail:   d.Detail,
 		}
 		if d.Place.HasLine() {
 			line, column := d.Place.Line, d.Place.Column

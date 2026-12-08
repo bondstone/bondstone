@@ -42,10 +42,12 @@ func bondstoneMain() {
 	os.Exit(code)
 }
 
-// checkHints runs profile check again with --format json, and records every diagnostic
-// whose hint is empty.
+// checkHints runs check or profile check again with --format json, and records every
+// diagnostic whose hint is empty.
 func checkHints(args []string, file string) {
-	if len(args) < 3 || args[1] != "profile" || args[2] != "check" {
+	checks := len(args) >= 2 && args[1] == "check"
+	profileChecks := len(args) >= 3 && args[1] == "profile" && args[2] == "check"
+	if !checks && !profileChecks {
 		return
 	}
 	for _, a := range args {
@@ -186,8 +188,8 @@ func toLatin1(b []byte) []byte {
 	return out
 }
 
-// cmdGitlink records LINK in the index as a symbolic link to TARGET, and makes the link in
-// the working tree where the platform allows it, so that a script runs alike everywhere.
+// cmdGitlink records LINK in the index as a symbolic link to TARGET, and writes it in the
+// working tree as git checks one out there, so that a script runs alike everywhere.
 func cmdGitlink(ts *testscript.TestScript, neg bool, args []string) {
 	if neg || len(args) != 2 {
 		ts.Fatalf("usage: gitlink LINK TARGET")
@@ -206,9 +208,12 @@ func cmdGitlink(ts *testscript.TestScript, neg bool, args []string) {
 	if out, err := add.CombinedOutput(); err != nil {
 		ts.Fatalf("git update-index: %v\n%s", err, out)
 	}
-	if runtime.GOOS != "windows" {
-		os.RemoveAll(ts.MkAbs(link))
-		ts.Check(os.MkdirAll(filepath.Dir(ts.MkAbs(link)), 0o755))
-		ts.Check(os.Symlink(target, ts.MkAbs(link)))
+	os.RemoveAll(ts.MkAbs(link))
+	ts.Check(os.MkdirAll(filepath.Dir(ts.MkAbs(link)), 0o755))
+	if runtime.GOOS == "windows" {
+		// As git checks out a link where core.symlinks is false: a file that holds the target.
+		ts.Check(os.WriteFile(ts.MkAbs(link), []byte(target), 0o644))
+		return
 	}
+	ts.Check(os.Symlink(target, ts.MkAbs(link)))
 }

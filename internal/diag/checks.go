@@ -12,8 +12,35 @@ type Check struct {
 
 // The built-in checks of this engine.
 const (
-	ConfigInvalid     = "config.invalid"
-	ConfigUnconnected = "config.unconnected"
+	ConfigInvalid         = "config.invalid"
+	ConfigUnconnected     = "config.unconnected"
+	DocumentAmbiguousType = "document.ambiguous-type"
+	DocumentItemHeading   = "document.item-heading"
+	DocumentMisplaced     = "document.misplaced"
+	DocumentNoFrontmatter = "document.no-frontmatter"
+	DocumentNoType        = "document.no-type"
+	DocumentPlaceholder   = "document.placeholder"
+	DocumentUnknownType   = "document.unknown-type"
+	DocumentUnreadable    = "document.unreadable"
+	DocumentUntyped       = "document.untyped"
+	FieldInvalid          = "field.invalid"
+	FieldMissing          = "field.missing"
+	FieldUnknown          = "field.unknown"
+	IDDuplicate           = "id.duplicate"
+	IDFormat              = "id.format"
+	IDMissing             = "id.missing"
+	IDPlace               = "id.place"
+	LinkAmbiguous         = "link.ambiguous"
+	LinkBroken            = "link.broken"
+	LinkCount             = "link.count"
+	LinkSelf              = "link.self"
+	LinkTargetType        = "link.target-type"
+	SectionMissing        = "section.missing"
+	SupersessionCycle     = "supersession.cycle"
+	SupersessionDangling  = "supersession.dangling"
+	SupersessionFinal     = "supersession.final"
+	SupersessionMultiple  = "supersession.multiple"
+	SupersessionStatus    = "supersession.status"
 )
 
 // Checks lists every built-in check, ordered by id.
@@ -39,6 +66,225 @@ var Checks = []Check{
 			"connects are checked side by side, which is seldom what a repository wants.",
 		Fix: "Add a bridge that connects the groups, or remove the packs that the repository " +
 			"does not need.",
+	},
+	{
+		ID:      DocumentAmbiguousType,
+		Default: Error,
+		Fires:   "A document states a short type name that more than one component in use declares.",
+		Why:     "The type says what is asked of a document; without it nothing can be checked.",
+		Fix:     "Write the type with its component, as <component>/<type>.",
+	},
+	{
+		ID:      DocumentItemHeading,
+		Default: Error,
+		Fires: "A heading at the level of an item type, in the section that holds its items, does not " +
+			"fit the heading pattern of the type.",
+		Why: "Such a heading looks like an item but is none, so it would escape every check.",
+		Fix: "Write the heading as the pattern says, or move it to another level or section.",
+	},
+	{
+		ID:      DocumentMisplaced,
+		Default: Error,
+		Fires:   "A document is not in the place of the type it states.",
+		Why:     "Documents of a type are found where its path says, by people and by tools alike.",
+		Fix:     "Move the file to the type's path, or correct its type.",
+	},
+	{
+		ID:      DocumentNoFrontmatter,
+		Default: Error,
+		Fires:   "A document does not start with frontmatter: a line that holds only ---.",
+		Why: "A document that cannot be loaded has no node, so none of its content is checked and " +
+			"nothing can link to it as it is.",
+		Fix: "Start the file with frontmatter, or list it under not-documents in the profile.",
+	},
+	{
+		ID:      DocumentNoType,
+		Default: Error,
+		Fires:   "A document states no type, and its place is that of one type or more.",
+		Why:     "The type says what is asked of a document; without it nothing can be checked.",
+		Fix:     "Add type to the frontmatter.",
+	},
+	{
+		ID:      DocumentPlaceholder,
+		Default: Error,
+		Fires: "The body of a document holds a placeholder, text from {{ to the next }} outside code. " +
+			"It is a warning while the document is in the first status of its lifecycle, and an " +
+			"error in any other status and in a type without a lifecycle.",
+		Why: "A placeholder left from scaffolding shows that the document is not written yet.",
+		Fix: "Replace the placeholder with the text it asks for.",
+	},
+	{
+		ID:      DocumentUnknownType,
+		Default: Error,
+		Fires:   "A document states a type that no component in use declares, or an item type.",
+		Why:     "The type says what is asked of a document; without it nothing can be checked.",
+		Fix:     "Set type to a document type in use.",
+	},
+	{
+		ID:      DocumentUnreadable,
+		Default: Error,
+		Fires: "A document is a symbolic link, is not UTF-8, cannot be read, or has frontmatter that " +
+			"is not closed, is not valid YAML, is not a mapping, or holds a duplicate key, an " +
+			"anchor, an alias, a merge key or a tag; or a file whose tasks a derived status counts " +
+			"exists but is a symbolic link, is not UTF-8 or cannot be read.",
+		Why: "A document that cannot be loaded has no node, so none of its content is checked and " +
+			"nothing can link to it as it is.",
+		Fix: "Correct the file at the place given: UTF-8 text that starts with one YAML mapping " +
+			"between two lines ---.",
+	},
+	{
+		ID:      DocumentUntyped,
+		Default: Error,
+		Fires:   "A Markdown file in a managed folder states no type and is in no type's place.",
+		Why:     "Everything in a managed folder is checked, so that nothing there goes unnoticed.",
+		Fix: "Give the file a type and move it to that type's place, or list it under not-documents " +
+			"in the profile.",
+	},
+	{
+		ID:      FieldInvalid,
+		Default: Error,
+		Fires: "A value of a field or a link does not fit: it is not of the field's type, not one of " +
+			"its values, does not match its pattern, is a list where one value is expected or the " +
+			"reverse, a line of a field block is not key: value, or an id is named twice under one " +
+			"link.",
+		Why: "Rules, links and views read the fields, so each must be there and mean what its type " +
+			"says.",
+		Fix: "Write the value as the diagnostic says is expected.",
+	},
+	{
+		ID:      FieldMissing,
+		Default: Error,
+		Fires: "A node lacks a field that its type asks for: title, status, owner or a required " +
+			"field.",
+		Why: "Rules, links and views read the fields, so each must be there and mean what its type " +
+			"says.",
+		Fix: "Add the field with a value.",
+	},
+	{
+		ID:      FieldUnknown,
+		Default: Error,
+		Fires:   "A key is no field of the node's type and no link from it.",
+		Why: "An unknown key is usually a mistyped field or link, whose meaning would be lost " +
+			"without a word.",
+		Fix: "Correct the key to a field or link of the type, or remove it.",
+	},
+	{
+		ID:      IDDuplicate,
+		Default: Error,
+		Fires:   "Two or more nodes, documents or items, have the same id.",
+		Why:     "Ids are how nodes are found and linked, in documents, in code and in commit messages.",
+		Fix:     "Give each node an id of its own, and correct the links to the ones renamed.",
+	},
+	{
+		ID:      IDFormat,
+		Default: Error,
+		Fires:   "The id of a node does not fit the id pattern of its type.",
+		Why:     "Ids are how nodes are found and linked, in documents, in code and in commit messages.",
+		Fix:     "Give the node an id that fits the pattern, and correct the links to it.",
+	},
+	{
+		ID:      IDMissing,
+		Default: Error,
+		Fires:   "A document has no id.",
+		Why:     "Ids are how nodes are found and linked, in documents, in code and in commit messages.",
+		Fix:     "Add id to the frontmatter.",
+	},
+	{
+		ID:      IDPlace,
+		Default: Error,
+		Fires:   "The path of a document does not fit its type's path with its id filled in.",
+		Why:     "A file that is named after an id must be named after its own.",
+		Fix:     "Rename the file after its id, or correct the id.",
+	},
+	{
+		ID:      LinkAmbiguous,
+		Default: Error,
+		Fires: "A node writes a short link name that more than one component in use declares as a " +
+			"link from its type.",
+		Why: "Links join the nodes into one graph, which rules, views and code tags follow; a link " +
+			"that leads nowhere or to the wrong node misleads.",
+		Fix: "Write the link with its component, as <component>/<link>.",
+	},
+	{
+		ID:      LinkBroken,
+		Default: Error,
+		Fires:   "A link names an id that no node has.",
+		Why: "Links join the nodes into one graph, which rules, views and code tags follow; a link " +
+			"that leads nowhere or to the wrong node misleads.",
+		Fix: "Write the id of an existing node, never a path, or remove the target.",
+	},
+	{
+		ID:      LinkCount,
+		Default: Error,
+		Fires:   "A node names fewer targets under a link than its min, or more than its max.",
+		Why: "Links join the nodes into one graph, which rules, views and code tags follow; a link " +
+			"that leads nowhere or to the wrong node misleads.",
+		Fix: "Name as many targets as the link allows.",
+	},
+	{
+		ID:      LinkSelf,
+		Default: Error,
+		Fires:   "A node names itself under a link.",
+		Why: "Links join the nodes into one graph, which rules, views and code tags follow; a link " +
+			"that leads nowhere or to the wrong node misleads.",
+		Fix: "Remove the node's own id from the link.",
+	},
+	{
+		ID:      LinkTargetType,
+		Default: Error,
+		Fires:   "A link names a node whose type the link does not allow, by type or by role.",
+		Why: "Links join the nodes into one graph, which rules, views and code tags follow; a link " +
+			"that leads nowhere or to the wrong node misleads.",
+		Fix: "Name a node of a type that the link goes to.",
+	},
+	{
+		ID:      SectionMissing,
+		Default: Error,
+		Fires: "A document lacks a section that its type lists, as a level-2 heading, or the section " +
+			"holds only blank lines.",
+		Why: "The sections of a type are what every document of it has to say.",
+		Fix: "Add the level-2 heading with its text.",
+	},
+	{
+		ID:      SupersessionCycle,
+		Default: Error,
+		Fires:   "Documents replace each other in a cycle.",
+		Why: "Replacements form single chains, so that a reader always finds the one document that " +
+			"holds today.",
+		Fix: "Remove one of the links so that the replacements form a chain.",
+	},
+	{
+		ID:      SupersessionDangling,
+		Default: Warn,
+		Fires: "A document has the status of a replaced one, and no document says that it replaces " +
+			"it.",
+		Why: "Replacements form single chains, so that a reader always finds the one document that " +
+			"holds today.",
+		Fix: "Name it under the link of the document that replaces it, or change its status.",
+	},
+	{
+		ID:      SupersessionFinal,
+		Default: Error,
+		Fires:   "A document replaces another while its own status is final, such as rejected.",
+		Why: "Replacements form single chains, so that a reader always finds the one document that " +
+			"holds today.",
+		Fix: "Remove the link; a document in a final status replaces nothing.",
+	},
+	{
+		ID:      SupersessionMultiple,
+		Default: Error,
+		Fires:   "More than one document replaces the same one.",
+		Why: "Replacements form single chains, so that a reader always finds the one document that " +
+			"holds today.",
+		Fix: "Keep the link in one successor only; a later one replaces that successor.",
+	},
+	{
+		ID:      SupersessionStatus,
+		Default: Error,
+		Fires:   "A document that another replaces does not have the status of a replaced one.",
+		Why: "Replacements form single chains, so that a reader always finds the one document that " +
+			"holds today.",
+		Fix: "Give the replaced document that status, or remove the link.",
 	},
 }
 

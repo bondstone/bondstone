@@ -8,7 +8,17 @@ import (
 
 // Every built-in check is explained.
 func TestEveryCheckIsExplained(t *testing.T) {
-	want := map[string]Severity{ConfigInvalid: Error, ConfigUnconnected: Warn}
+	want := map[string]Severity{ConfigInvalid: Error, ConfigUnconnected: Warn, "supersession.dangling": Warn}
+	for _, id := range []string{
+		"document.unreadable", "document.no-frontmatter", "document.no-type", "document.unknown-type",
+		"document.misplaced", "document.ambiguous-type", "document.untyped", "document.item-heading",
+		"document.placeholder", "id.missing", "id.format", "id.place", "id.duplicate", "field.missing",
+		"field.unknown", "field.invalid", "section.missing", "link.broken", "link.target-type",
+		"link.self", "link.count", "link.ambiguous", "supersession.status", "supersession.multiple",
+		"supersession.final", "supersession.cycle",
+	} {
+		want[id] = Error
+	}
 	for id, sev := range want {
 		c, ok := LookupCheck(id)
 		if !ok {
@@ -18,6 +28,9 @@ func TestEveryCheckIsExplained(t *testing.T) {
 		if c.Default != sev {
 			t.Errorf("%s: default severity %s, want %s", id, c.Default, sev)
 		}
+	}
+	if c, _ := LookupCheck("document.placeholder"); !strings.Contains(c.Fires, "a warning while the document is in the first status of its lifecycle") {
+		t.Errorf("document.placeholder does not say when it is a warning: %q", c.Fires)
 	}
 	idRe := regexp.MustCompile(`^[a-z]+\.[a-z]+(-[a-z]+)*$`)
 	seen := map[string]bool{}

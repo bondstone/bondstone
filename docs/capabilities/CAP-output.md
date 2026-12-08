@@ -44,7 +44,7 @@ The same repository gives the same output, byte for byte, on every platform and 
 
 status: active
 
-With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint` and `fix` (a bondstone command, or `null` when no single command resolves it), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line.
+With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint`, `fix` (a bondstone command, or `null` when no single command resolves it), `node` (the id of the node the problem lies on, or `null` when it lies on no node) and `detail` (what tells the problem apart from others of its rule on the same node, or `null`), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line.
 
 A field is only ever added to this shape while its `version` stays the same; a change that removes or changes a field raises `version`.
 
@@ -52,7 +52,13 @@ A field is only ever added to this shape while its `version` stays the same; a c
 
 - GIVEN a repository whose pack `adr` has the unknown key `descripton` on line 14, column 5
 - WHEN `bondstone profile check --format json` runs
-- THEN standard output parses as one JSON object with `version` 1, `command` `"profile check"`, `outcome` `"configuration"`, and one diagnostic with `rule` `"config.invalid"`, `severity` `"error"`, `file` `".bondstone/packs/adr/pack.yaml"`, `line` 14, `column` 5, a `message` that names `descripton`, a `hint` that is not empty and `fix` `null`; `summary` is `{"errors": 1, "warnings": 0, "infos": 0}`; the exit status is 2
+- THEN standard output parses as one JSON object with `version` 1, `command` `"profile check"`, `outcome` `"configuration"`, and one diagnostic with `rule` `"config.invalid"`, `severity` `"error"`, `file` `".bondstone/packs/adr/pack.yaml"`, `line` 14, `column` 5, a `message` that names `descripton`, a `hint` that is not empty, and `fix`, `node` and `detail` `null`; `summary` is `{"errors": 1, "warnings": 0, "infos": 0}`; the exit status is 2
+
+#### Scenario: A problem of a document as data
+
+- GIVEN a repository whose decision `ADR-001` in `docs/adr/ADR-001-x.md` has no section Consequences
+- WHEN `bondstone check --format json` runs
+- THEN standard output has `command` `"check"`, `outcome` `"violations"`, and one diagnostic with `rule` `"section.missing"`, `file` `"docs/adr/ADR-001-x.md"`, `line` and `column` `null`, `node` `"ADR-001"` and `detail` `"Consequences"`; the exit status is 1
 
 #### Scenario: Nothing wrong as data
 
@@ -96,6 +102,12 @@ Every command SHALL end with exit status 0 when nothing fails, warnings included
 - WHEN `bondstone profile check` runs
 - THEN the warning is listed and the exit status is 0
 
+#### Scenario: Violations fail
+
+- GIVEN a valid configuration and a document with one `section.missing` error and one `document.placeholder` warning
+- WHEN `bondstone check` runs
+- THEN both are listed and the exit status is 1; with the section added, the warning alone is listed and the exit status is 0
+
 #### Scenario: A wrong configuration
 
 - GIVEN a configuration with one `config.invalid` error and one `config.unconnected` warning
@@ -118,12 +130,12 @@ The built-in checks are not documents: a repository reads their explanations thr
 
 #### Scenario: Every built-in check is explained
 
-- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error) and `config.unconnected` (warn)
+- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error), `config.unconnected` (warn), `document.unreadable`, `document.no-frontmatter`, `document.no-type`, `document.unknown-type`, `document.misplaced`, `document.ambiguous-type`, `document.untyped`, `document.item-heading`, `document.placeholder`, `id.missing`, `id.format`, `id.place`, `id.duplicate`, `field.missing`, `field.unknown`, `field.invalid`, `section.missing`, `link.broken`, `link.target-type`, `link.self`, `link.count`, `link.ambiguous`, `supersession.status`, `supersession.multiple`, `supersession.final`, `supersession.cycle` (all error) and `supersession.dangling` (warn)
 - WHEN a test reads each check's id, default severity and explanation
-- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty
+- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty; the explanation of `document.placeholder` says that it is a warning while the document is in the first status of its lifecycle
 
 #### Scenario: Every diagnostic has a hint
 
-- GIVEN the test repositories of every scenario of CAP-configuration that reports a problem
-- WHEN `bondstone profile check --format json` runs in each
+- GIVEN the test repositories of every scenario of CAP-configuration and CAP-documents that reports a problem
+- WHEN `bondstone profile check --format json` runs in each of CAP-configuration, and `bondstone check --format json` in each of CAP-documents
 - THEN every diagnostic has a `hint` that is not empty

@@ -1,0 +1,45 @@
+# bondstone: REQ-DOC-012
+# Scenario: No steps, no final status
+
+exec git init -q
+exec bondstone check
+status 0
+stdout '^Checked 2 documents and 0 items\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [plain@^1.0]
+managed: [docs]
+-- .bondstone/packs/plain/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack plain.
+types:
+  entry:
+    description: An entry.
+    id: E-{n}
+    path: docs/entries/{id}.md
+    traits:
+      lifecycle: {statuses: [current, replaced, retired]}
+      supersedable: {link: replaces, status: replaced}
+links:
+  replaces: {description: Replaces., from: entry, to: entry, inverse: replaced-by}
+-- .bondstone/packs/plain/templates/entry.md --
+The body of a new entry.
+-- docs/entries/E-1.md --
+---
+id: E-1
+type: entry
+title: T
+status: replaced
+---
+-- docs/entries/E-2.md --
+---
+id: E-2
+type: entry
+title: T
+status: retired
+replaces: E-1
+---

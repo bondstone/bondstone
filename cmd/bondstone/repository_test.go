@@ -22,15 +22,16 @@ type jsonReport struct {
 	} `json:"diagnostics"`
 }
 
-// checkThisRepository runs profile check as JSON at the root of this repository.
-func checkThisRepository(t *testing.T) (jsonReport, int) {
+// checkThisRepository runs a command as JSON at the root of this repository.
+func checkThisRepository(t *testing.T, command ...string) (jsonReport, int) {
 	t.Helper()
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	status := cli.Main([]string{"bondstone", "profile", "check", "--format", "json", "-C", root}, &out, io.Discard)
+	args := append([]string{"bondstone"}, command...)
+	status := cli.Main(append(args, "--format", "json", "-C", root), &out, io.Discard)
 	var r jsonReport
 	if err := json.Unmarshal(out.Bytes(), &r); err != nil {
 		t.Fatalf("the output does not parse: %v\n%s", err, out.String())
@@ -40,7 +41,7 @@ func checkThisRepository(t *testing.T) (jsonReport, int) {
 
 // The rules of this repository: nothing is reported in any file that declares a rule.
 func TestRulesOfThisRepository(t *testing.T) {
-	r, _ := checkThisRepository(t)
+	r, _ := checkThisRepository(t, "profile", "check")
 	for _, d := range r.Diagnostics {
 		if declaresRules(t, d.File) {
 			t.Errorf("%s: %s %s: %s", d.File, d.Severity, d.Rule, d.Message)
@@ -50,7 +51,19 @@ func TestRulesOfThisRepository(t *testing.T) {
 
 // This repository: its configuration has no error and no warning.
 func TestThisRepository(t *testing.T) {
-	r, status := checkThisRepository(t)
+	r, status := checkThisRepository(t, "profile", "check")
+	wantNothing(t, r, status)
+}
+
+// This repository: its documents have no error and no warning.
+func TestDocumentsOfThisRepository(t *testing.T) {
+	r, status := checkThisRepository(t, "check")
+	wantNothing(t, r, status)
+}
+
+// wantNothing fails on any diagnostic, and on an outcome other than ok.
+func wantNothing(t *testing.T, r jsonReport, status int) {
+	t.Helper()
 	for _, d := range r.Diagnostics {
 		t.Errorf("%s: %s %s: %s", d.File, d.Severity, d.Rule, d.Message)
 	}

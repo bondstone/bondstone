@@ -1,0 +1,18 @@
+# bondstone: REQ-DOC-002
+# Scenario: Deleted and not staged
+
+exec git init -q
+exec git add -A
+rm docs/adr/draft.md
+exec git ls-files docs/adr/draft.md
+stdout 'draft'
+exec bondstone check
+status 0
+! stdout 'draft'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+managed: [docs]
+-- docs/adr/draft.md --
+# Draft

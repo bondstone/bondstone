@@ -17,8 +17,10 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	switch {
 	case len(args) == 0:
 		return usage(stderr, "no command given")
+	case args[0] == checkName:
+		return command(checkName, runCheck, args[1:], stdout, stderr)
 	case len(args) >= 2 && args[0] == "profile" && args[1] == "check":
-		return profileCheck(args[2:], stdout, stderr)
+		return command(profileCheckName, profileCheck, args[2:], stdout, stderr)
 	case args[0] == "profile" && len(args) == 1:
 		return usage(stderr, `"profile" needs a command: check`)
 	case args[0] == "profile":
@@ -30,6 +32,6 @@ func Main(args []string, stdout, stderr io.Writer) int {
 
 // usage reports a command line that cannot be run.
 func usage(stderr io.Writer, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: profile check."})
+	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check."})
 	return diag.Environment.ExitStatus()
 }

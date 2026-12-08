@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -31,6 +32,63 @@ type IDPart struct {
 type IDPattern struct {
 	Text  string
 	Parts []IDPart
+}
+
+// Match tells whether an id fits the pattern, with the values of the fields it uses, which
+// value gives by the name of the placeholder. checked is false when one of them has no
+// value, so that the id cannot be checked.
+// bondstone: REQ-DOC-006
+func (p *IDPattern) Match(id string, value func(placeholder string) (string, bool)) (ok, checked bool) {
+	for _, name := range p.Fields() {
+		if _, has := value(name); !has {
+			return false, false
+		}
+	}
+	return regexp.MustCompile("^" + p.expr(value, "") + "$").MatchString(id), true
+}
+
+// Fields lists the placeholders of the pattern that stand for the value of a field, as
+// written: <field> or document.<field>.
+func (p *IDPattern) Fields() []string {
+	var out []string
+	for _, part := range p.Parts {
+		switch part.Kind {
+		case IDField:
+			out = append(out, part.Text)
+		case IDDocField:
+			out = append(out, "document."+part.Text)
+		}
+	}
+	return out
+}
+
+// expr gives the regular expression of an id, without groups that capture. A field without a
+// value is written as unknown.
+func (p *IDPattern) expr(value func(string) (string, bool), unknown string) string {
+	var b strings.Builder
+	field := func(name string) {
+		if v, ok := value(name); ok {
+			b.WriteString(regexp.QuoteMeta(v))
+		} else {
+			b.WriteString(unknown)
+		}
+	}
+	for _, part := range p.Parts {
+		switch part.Kind {
+		case IDLiteral:
+			b.WriteString(regexp.QuoteMeta(part.Text))
+		case IDNumber:
+			// At least Digits digits, written out since a regular expression bounds its counts.
+			b.WriteString(strings.Repeat("[0-9]", min(part.Digits, 1000)) + "[0-9]*")
+		case IDSlug:
+			b.WriteString(slugExpr)
+		case IDField:
+			field(part.Text)
+		case IDDocField:
+			field("document." + part.Text)
+		}
+	}
+	return b.String()
 }
 
 // splitPlaceholders splits a pattern into literal text and the names of placeholders. It

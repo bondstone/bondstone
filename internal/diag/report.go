@@ -82,6 +82,9 @@ func WriteText(w io.Writer, r *Report) error {
 	if r.Loaded != nil {
 		writeLoaded(&b, r.Loaded)
 	}
+	if r.Checked != nil {
+		writeChecked(&b, r.Checked)
+	}
 	fmt.Fprintf(&b, "%s, %s\n", count(r.Summary.Errors, "error"), count(r.Summary.Warnings, "warning"))
 	_, err := io.WriteString(w, b.String())
 	return err
@@ -93,6 +96,12 @@ func writeLoaded(b *strings.Builder, c *Counts) {
 	fmt.Fprintf(b, "Configuration is valid: %s, %s, %s, %s, %s, %s.\n",
 		count(c.Packs, "pack"), count(c.Bridges, "bridge"), count(c.Types, "type"),
 		count(c.Links, "link"), count(c.Rules, "rule"), count(c.Views, "view"))
+}
+
+// writeChecked says how many documents and items were checked.
+// bondstone: REQ-DOC-001
+func writeChecked(b *strings.Builder, c *Checked) {
+	fmt.Fprintf(b, "Checked %s and %s.\n", count(c.Documents, "document"), count(c.Items, "item"))
 }
 
 // WriteEnvText writes why a command could not run, for standard error.

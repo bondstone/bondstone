@@ -1,6 +1,7 @@
 package config
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
@@ -42,4 +43,81 @@ func (l *loader) pathPattern(n *yamlx.Node, subject string) *PathPattern {
 		p.Parts = append(p.Parts, part)
 	}
 	return p
+}
+
+// slugExpr is what {slug} stands for.
+const slugExpr = `[a-z0-9]+(?:-[a-z0-9]+)*`
+
+// InPlace tells whether a path lies in the place of the type: a folder that the folder part
+// of the pattern allows, where {id} and {slug} each stand for some characters but /.
+// bondstone: REQ-DOC-002
+func (p *PathPattern) InPlace(path string) bool {
+	dir, _ := splitDir(path)
+	patternDir, _ := splitDir(p.Glob.Text)
+	re := expr(patternDir, func(string) string { return "[^/]+" })
+	return regexp.MustCompile(re).MatchString(dir)
+}
+
+// Fits tells whether a path fits the pattern with an id filled in and any slug.
+// bondstone: REQ-DOC-006
+func (p *PathPattern) Fits(path, id string) bool {
+	re := expr(p.Glob.Text, func(name string) string {
+		if name == "id" {
+			return regexp.QuoteMeta(id)
+		}
+		return slugExpr
+	})
+	return regexp.MustCompile(re).MatchString(path)
+}
+
+// IDFrom gives the id that a path names for a type, when it fits the pattern with an id of
+// the type's id pattern in the place of {id}.
+// bondstone: REQ-DOC-006
+func (p *PathPattern) IDFrom(path string, t *Type) (string, bool) {
+	if t.ID == nil {
+		return "", false
+	}
+	re := expr(p.Glob.Text, func(name string) string {
+		if name == "id" {
+			return "(" + t.ID.expr(func(string) (string, bool) { return "", false }, "[^/]*?") + ")"
+		}
+		return slugExpr
+	})
+	// Groups inside the id are not capturing, so every group is one {id}.
+	m := regexp.MustCompile(re).FindStringSubmatch(path)
+	if m == nil || len(m) < 2 || m[1] == "" {
+		return "", false
+	}
+	for _, id := range m[2:] {
+		if id != m[1] {
+			return "", false
+		}
+	}
+	return m[1], true
+}
+
+// splitDir cuts a path at its last /.
+func splitDir(path string) (dir, name string) {
+	i := strings.LastIndexByte(path, '/')
+	if i < 0 {
+		return "", path
+	}
+	return path[:i], path[i+1:]
+}
+
+// expr turns a pattern, or a part of one, into a regular expression, with what each
+// placeholder stands for.
+func expr(pattern string, placeholder func(name string) string) string {
+	parts, ph, _ := splitPlaceholders(pattern)
+	var b strings.Builder
+	b.WriteString("^")
+	for i, part := range parts {
+		if ph[i] {
+			b.WriteString(placeholder(part))
+		} else {
+			b.WriteString(regexp.QuoteMeta(part))
+		}
+	}
+	b.WriteString("$")
+	return b.String()
 }

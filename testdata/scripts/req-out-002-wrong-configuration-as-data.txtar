@@ -42,7 +42,9 @@ The body of a new adr.
       "column": 5,
       "message": "unknown key \"descripton\" in the type adr; expected one of description, id, path, fields, sections, traits",
       "hint": "Correct the key to one of those expected, or remove it.",
-      "fix": null
+      "fix": null,
+      "node": null,
+      "detail": null
     }
   ],
   "summary": {

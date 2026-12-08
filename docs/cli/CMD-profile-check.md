@@ -67,7 +67,7 @@ Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
 | `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
 | `command` | `"profile check"`. |
 | `outcome` | `"ok"`, `"configuration"` or `"environment"`, matching the exit statuses 0, 2 and 3. |
-| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message. Each has `rule` (such as `"config.invalid"`), `severity` (`"error"`, `"warn"` or `"info"`), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty) and `fix` (always `null` for this command). |
+| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message. Each has `rule` (such as `"config.invalid"`), `severity` (`"error"`, `"warn"` or `"info"`), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix`, `node` and `detail` (always `null` for this command, whose problems lie on no node). |
 | `summary` | The counts `errors`, `warnings` and `infos`. |
 | `loaded` | Only when there is no error: the counts `packs`, `bridges`, `types`, `links`, `rules` and `views`, the profile's own rules and views included. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. `diagnostics` is then empty. |
@@ -86,7 +86,9 @@ Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
       "column": 5,
       "message": "unknown key \"descripton\" in the type adr; expected one of description, id, path, fields, sections, traits",
       "hint": "Correct the key to one of those expected, or remove it.",
-      "fix": null
+      "fix": null,
+      "node": null,
+      "detail": null
     }
   ],
   "summary": {

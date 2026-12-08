@@ -13,6 +13,45 @@ import (
 type PathGlob struct {
 	Text  string
 	Place text.Place
+	re    *regexp.Regexp // compiled by the first Match
+}
+
+// Match tells whether a path, as git records it, fits the glob from its first character to
+// its last: * stands for any characters but /, ** for any number of whole folders, ? for one
+// character but /, and every other character for itself.
+// bondstone: REQ-DOC-002
+func (g *PathGlob) Match(path string) bool {
+	if g.re == nil {
+		parts := strings.Split(g.Text, "/")
+		var b strings.Builder
+		b.WriteString("^")
+		for i, part := range parts {
+			last := i == len(parts)-1
+			switch {
+			case part == "**" && last:
+				b.WriteString(".*")
+			case part == "**":
+				b.WriteString("(?:[^/]*/)*")
+			default:
+				for _, c := range part {
+					switch c {
+					case '*':
+						b.WriteString("[^/]*")
+					case '?':
+						b.WriteString("[^/]")
+					default:
+						b.WriteString(regexp.QuoteMeta(string(c)))
+					}
+				}
+				if !last {
+					b.WriteString("/")
+				}
+			}
+		}
+		b.WriteString("$")
+		g.re = regexp.MustCompile(b.String())
+	}
+	return g.re.MatchString(path)
 }
 
 var driveRe = regexp.MustCompile(`^[A-Za-z]:`)

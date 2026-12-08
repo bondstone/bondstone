@@ -6,7 +6,7 @@ status: active
 owner: Adam Dworzyński
 code: CFG
 depends-on: [CAP-output]
-constrained-by: [ADR-001, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030]
+constrained-by: [ADR-001, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030, ADR-032]
 ---
 
 ## Purpose

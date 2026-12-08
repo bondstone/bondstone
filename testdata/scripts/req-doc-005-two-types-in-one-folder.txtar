@@ -1,0 +1,55 @@
+# bondstone: REQ-DOC-005
+# Scenario: Two types in one folder
+
+exec git init -q
+exec bondstone check
+status 0
+stdout '^Checked 2 documents and 0 items\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, note@^1.0]
+bridges: [link@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n:3}
+    path: docs/records/{id}-{slug}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n:3}
+    path: docs/records/{id}-{slug}.md
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.
+-- .bondstone/bridges/link/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge link.
+requires:
+  packs: [adr@^1.0, note@^1.0]
+-- docs/records/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: T
+---
+-- docs/records/NOTE-001-y.md --
+---
+id: NOTE-001
+type: note
+title: T
+---

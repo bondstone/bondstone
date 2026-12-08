@@ -1,0 +1,43 @@
+# bondstone: REQ-DOC-013
+# Scenario: The first that holds
+
+exec git init -q
+exec bondstone check
+status 0
+stdout '^Checked 1 document and 0 items\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [memo@^1.0]
+managed: [docs]
+not-documents: ["docs/memos/*/tasks.md"]
+-- .bondstone/packs/memo/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack memo.
+types:
+  memo:
+    description: A memo.
+    id: M-{n}
+    path: docs/memos/{id}/memo.md
+    traits:
+      derived-status:
+        - {status: open, when: {exists: open.txt}}
+        - {status: retired, when: {exists: retired.txt}}
+      supersedable: {link: replaces, status: retired}
+links:
+  replaces: {description: Replaces., from: memo, to: memo, inverse: replaced-by}
+-- .bondstone/packs/memo/templates/memo.md --
+The body of a new memo.
+-- docs/memos/M-1/memo.md --
+---
+id: M-1
+type: memo
+title: T
+---
+-- docs/memos/M-1/open.txt --
+Open.
+-- docs/memos/M-1/retired.txt --
+Gone.

@@ -4,6 +4,7 @@ package repo
 import (
 	"bytes"
 	"errors"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,23 +21,25 @@ const ConfigDir = ".bondstone"
 type Entry struct {
 	Path    string // relative to the root, with /, exactly as git records it
 	Symlink bool
+	Gitlink bool // a submodule; nothing below it is listed
 	Tracked bool
 }
 
 // Repo is a git working tree and the files of it that bondstone may read.
 type Repo struct {
-	Root  string // absolute
-	Files map[string]Entry
+	Root   string // absolute
+	Files  map[string]Entry
+	Others []string // folders that are another repository, sorted
 }
 
-// Open finds the git working tree that holds dir and lists the files of its configuration.
+// Open finds the git working tree that holds dir and lists its files.
 func Open(dir string) (*Repo, *diag.EnvError) {
 	root, err := toplevel(dir)
 	if err != nil {
 		return nil, err
 	}
 	r := &Repo{Root: root, Files: map[string]Entry{}}
-	if err := r.list(ConfigDir); err != nil {
+	if err := r.list(); err != nil {
 		return nil, err
 	}
 	return r, nil
@@ -62,13 +65,13 @@ func toplevel(dir string) (string, *diag.EnvError) {
 	return filepath.FromSlash(root), nil
 }
 
-// list adds to the file set the files under a folder: those that git tracks, and those it
+// list adds to the file set the files of the working tree: those that git tracks, and those it
 // does not track that the repository's own .gitignore files do not ignore. The user's
 // global excludes and .git/info/exclude never count. Patterns match case exactly, even
 // where git sets core.ignorecase, as it does on file systems that ignore case.
 // bondstone: REQ-CFG-003
-func (r *Repo) list(pathspec string) *diag.EnvError {
-	tracked, err := git(r.Root, "-c", "core.ignorecase=false", "ls-files", "-z", "-s", "--", pathspec)
+func (r *Repo) list() *diag.EnvError {
+	tracked, err := git(r.Root, "-c", "core.ignorecase=false", "ls-files", "-z", "-s")
 	if err != nil {
 		return gitFailed(err)
 	}
@@ -80,13 +83,19 @@ func (r *Repo) list(pathspec string) *diag.EnvError {
 		}
 		mode, path := rec[:strings.IndexByte(rec, ' ')], rec[tab+1:]
 		// A path in conflict is listed once per stage; it is one path.
-		r.Files[path] = Entry{Path: path, Symlink: mode == "120000", Tracked: true}
+		r.Files[path] = Entry{Path: path, Symlink: mode == "120000", Gitlink: mode == "160000", Tracked: true}
 	}
-	untracked, err := git(r.Root, "-c", "core.ignorecase=false", "ls-files", "-z", "-o", "--exclude-per-directory=.gitignore", "--", pathspec)
+	untracked, err := git(r.Root, "-c", "core.ignorecase=false", "ls-files", "-z", "-o", "--exclude-per-directory=.gitignore")
 	if err != nil {
 		return gitFailed(err)
 	}
+	var nested []string
 	for _, path := range split0(untracked) {
+		// git lists a repository that it does not track as its folder only.
+		if dir, ok := strings.CutSuffix(path, "/"); ok {
+			nested = append(nested, dir)
+			continue
+		}
 		if _, ok := r.Files[path]; ok {
 			continue
 		}
@@ -96,7 +105,51 @@ func (r *Repo) list(pathspec string) *diag.EnvError {
 		}
 		r.Files[path] = e
 	}
+	r.findOthers(nested)
 	return nil
+}
+
+// findOthers notes the folders that are another repository: submodules, repositories that
+// git does not track, and folders below the root with a profile of their own.
+// bondstone: REQ-DOC-002
+func (r *Repo) findOthers(nested []string) {
+	others := map[string]bool{}
+	for _, dir := range nested {
+		others[dir] = true
+	}
+	for path, e := range r.Files {
+		if e.Gitlink {
+			others[path] = true
+		}
+		if dir, ok := strings.CutSuffix(path, "/"+ConfigDir+"/profile.yaml"); ok {
+			others[dir] = true
+		}
+	}
+	for dir := range others {
+		r.Others = append(r.Others, dir)
+	}
+	sort.Strings(r.Others)
+}
+
+// InOther tells whether a path lies below a folder that is another repository.
+// bondstone: REQ-DOC-002
+func (r *Repo) InOther(path string) bool {
+	for _, dir := range r.Others {
+		if strings.HasPrefix(path, dir+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// Present tells whether a path is in the file set and still in the working tree: git lists a
+// tracked file that was deleted there until the deletion is staged.
+func (r *Repo) Present(path string) bool {
+	if _, ok := r.Files[path]; !ok {
+		return false
+	}
+	_, err := os.Lstat(r.abs(path))
+	return !errors.Is(err, fs.ErrNotExist)
 }
 
 // Lookup gives the entry of a path, compared exactly as git records it, case included.

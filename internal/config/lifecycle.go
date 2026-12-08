@@ -22,6 +22,22 @@ type Derived struct {
 	TasksDone *PathGlob
 }
 
+// FirstStatus gives the first status of the type's lifecycle, or "" without one.
+func (t *Type) FirstStatus() string {
+	if lc := t.Traits.Lifecycle; lc != nil && len(lc.Statuses) > 0 {
+		return lc.Statuses[0]
+	}
+	return ""
+}
+
+// IsFinal tells whether a status is final: no step of the lifecycle leaves it. A lifecycle
+// without steps has no final status.
+// bondstone: REQ-DOC-012
+func (t *Type) IsFinal(status string) bool {
+	lc := t.Traits.Lifecycle
+	return lc != nil && len(lc.Steps) > 0 && len(lc.Steps[status]) == 0
+}
+
 // lifecycle reads a lifecycle: statuses, a list of distinct names that is not empty, and new,
 // steps and, in an item type only, default, which name statuses of that list.
 // bondstone: REQ-CFG-017
