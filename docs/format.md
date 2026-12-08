@@ -336,7 +336,7 @@ The app SHALL let the user snooze a reminder for ten minutes.
 - **Links** are top-level keys named after the link, or `component/link` when several components define a link of that name for the type. A link's value is one id or a list of ids. It is written only in the source node, never under the link's inverse name.
 - **Statuses** are the `status` field.
 - **Items** are headings in the item type's section, at its level, as its `heading` pattern says. A heading at that level in that section that does not match the pattern is reported.
-- **An item's status, fields and links** are written in its field block: the first paragraph after its heading, when the first line of that paragraph starts with a lowercase key followed by `: `. Every line of the block is then `key: value`, and an unknown key is an error.
+- **An item's status, fields and links** are written in its field block: the paragraph directly after its heading, when the first line of that paragraph starts with a lowercase key followed by `: `. Every line of the block is then `key: value`, and an unknown key is an error.
 - **Placeholders** run from `{{` to the next `}}`. They may span lines.
 
 The body is read as CommonMark. Headings, placeholders and field blocks inside code blocks and inline code do not count, and neither do headings in block quotes and lists.

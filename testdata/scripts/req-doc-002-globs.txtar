@@ -1,0 +1,62 @@
+# bondstone: REQ-DOC-002
+# Scenario: Globs
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/adr/a\.md: error document\.no-frontmatter: '
+stdout '^docs/notes/old/b\.md: error document\.no-frontmatter: '
+stdout '^docs/xy\.md: error document\.no-frontmatter: '
+! stdout 'README'
+! stdout 'drafts'
+! stdout 'docs/notes/a\.md'
+! stdout 'docs/x\.md'
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+not-documents: ["docs/**/README.md", "docs/drafts/**", "docs/notes/*.md", "docs/?.md", "a.md"]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/README.md --
+# Documents
+-- docs/adr/README.md --
+# Decisions
+-- docs/drafts/one/two.md --
+# A draft
+-- docs/notes/a.md --
+# A note
+-- docs/notes/old/b.md --
+# An old note
+-- docs/x.md --
+# X
+-- docs/xy.md --
+# XY
+-- docs/adr/a.md --
+# A

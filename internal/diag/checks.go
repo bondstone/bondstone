@@ -125,7 +125,8 @@ var Checks = []Check{
 		Default: Error,
 		Fires: "A document is a symbolic link, is not UTF-8, cannot be read, or has frontmatter that " +
 			"is not closed, is not valid YAML, is not a mapping, or holds a duplicate key, an " +
-			"anchor, an alias, a merge key or a tag.",
+			"anchor, an alias, a merge key or a tag; or a file whose tasks a derived status counts " +
+			"exists but is a symbolic link, is not UTF-8 or cannot be read.",
 		Why: "A document that cannot be loaded has no node, so none of its content is checked and " +
 			"nothing can link to it as it is.",
 		Fix: "Correct the file at the place given: UTF-8 text that starts with one YAML mapping " +

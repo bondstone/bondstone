@@ -63,9 +63,9 @@ Documents that cannot be loaded are not counted. Rules of packs and bridges, cod
 
 status: active
 
-Bondstone SHALL read as documents exactly the files whose names end in `.md` that lie in a folder of the profile's `managed`, or below it, or in the place of a document type, which is every folder its `path` pattern allows, except files that `not-documents` names, files whose first line says that bondstone generated them, and files that belong to another repository: below a folder that holds a `.bondstone/profile.yaml` of its own, or in a git submodule. It SHALL take the files from git as it does for the configuration, so that a file that the repository's own `.gitignore` files ignore and git does not track does not exist, SHALL match paths and patterns exactly as git records the paths, case and Unicode form included, and SHALL report a document that is a symbolic link as `document.unreadable` without following it.
+Bondstone SHALL read as documents exactly the files whose names end in `.md` that lie in a folder of the profile's `managed`, or below it, or in the place of a document type, which is every folder its `path` pattern allows, except files that a glob of `not-documents` matches, files whose first line says that bondstone generated them, and files that belong to another repository: below a folder that holds a `.bondstone/profile.yaml` of its own, or in a git submodule. It SHALL take the files from git as it does for the configuration, so that a file that the repository's own `.gitignore` files ignore and git does not track does not exist, SHALL match paths and patterns exactly as git records the paths, case and Unicode form included, and SHALL report a document that is a symbolic link as `document.unreadable` without following it.
 
-A Markdown file anywhere else, such as a template, a fixture or a README outside managed folders and places, is no document and is not read. A file that is deleted from the working tree does not exist either, also before git records the deletion.
+A glob matches the whole path of a file, relative to the root of the repository with `/` between folders, from its first character to its last: `*` stands for any characters but `/`, `**` for any number of whole folders, none included, `?` for one character but `/`, and every other character for itself. A Markdown file anywhere else, such as a template, a fixture or a README outside managed folders and places, is no document and is not read. A file that is deleted from the working tree does not exist either, also before git records the deletion.
 
 #### Scenario: Managed folders and places
 
@@ -78,6 +78,12 @@ A Markdown file anywhere else, such as a template, a fixture or a README outside
 - GIVEN a repository with the type `adr` and a file `docs/adr/README.md` without frontmatter, once with `not-documents: [docs/adr/README.md]` in the profile and once without
 - WHEN `bondstone check` runs in each
 - THEN the first reports nothing, and the second reports `document.no-frontmatter` at `docs/adr/README.md`
+
+#### Scenario: Globs
+
+- GIVEN `managed: [docs]`, `not-documents: ["docs/**/README.md", "docs/drafts/**", "docs/notes/*.md", "docs/?.md", "a.md"]`, and the files `docs/README.md`, `docs/adr/README.md`, `docs/drafts/one/two.md`, `docs/notes/a.md`, `docs/notes/old/b.md`, `docs/x.md`, `docs/xy.md` and `docs/adr/a.md`, none of which has frontmatter
+- WHEN `bondstone check` runs
+- THEN it reports `document.no-frontmatter` at `docs/notes/old/b.md`, `docs/xy.md` and `docs/adr/a.md`, and nothing about the other five
 
 #### Scenario: Generated files
 
@@ -369,9 +375,9 @@ Headings in code blocks, and headings that are not at the top level of the body,
 
 status: active
 
-In the section that an item type names under `section`, bondstone SHALL read as an item each heading at the level of the type's `heading` pattern that fits it, where `{id}` stands for text without spaces and `{title}` for text that is not empty, with the content up to the next heading of the same or a higher level, and SHALL report a heading at that level in that section that does not fit as `document.item-heading`. It SHALL read an item's field block, the first paragraph after its heading when the first line of that paragraph starts with a lowercase key followed by `: `, in which every line is `key: value`, each value read as in frontmatter, `status` is one of the lifecycle's statuses, and every other key is a field of the item type or a link from it; it SHALL report a line that is not `key: value`, a key written a second time and a value that does not fit as `field.invalid`, and a key that is no field and no link as `field.unknown`. An item without `status` has its type's `default` status, and without a default it is a `field.missing` error at its heading, as is an item without a required field of its type.
+In the section that an item type names under `section`, bondstone SHALL read as an item each heading at the level of the type's `heading` pattern that fits it, where `{id}` stands for text without spaces and `{title}` for text that is not empty, with the content up to the next heading of the same or a higher level, and SHALL report a heading at that level in that section that does not fit as `document.item-heading`. It SHALL read an item's field block, the paragraph that directly follows its heading when the first line of that paragraph starts with a lowercase key followed by `: `, in which every line is `key: value`, each value read as in frontmatter, `status` is one of the lifecycle's statuses, and every other key is a field of the item type or a link from it; it SHALL report a line that is not `key: value`, a key written a second time and a value that does not fit as `field.invalid`, and a key that is no field and no link as `field.unknown`. An item without `status` has its type's `default` status, and without a default it is a `field.missing` error at its heading, as is an item without a required field of its type.
 
-Deeper headings, such as a scenario's, are part of the item above them. Headings in code blocks, and headings that are not at the top level of the body, do not count.
+Deeper headings, such as a scenario's, are part of the item above them. Headings in code blocks, and headings that are not at the top level of the body, do not count. A paragraph that follows another block, or a deeper heading, is no field block.
 
 #### Scenario: Items and their content
 
@@ -402,6 +408,12 @@ Deeper headings, such as a scenario's, are part of the item above them. Headings
 - GIVEN a requirement whose first paragraph is `The app SHALL let the user snooze a reminder: once.`
 - WHEN `bondstone check` runs
 - THEN it reports nothing about it
+
+#### Scenario: Only directly below the heading
+
+- GIVEN a requirement `REQ-HAB-001` whose heading is followed directly by `#### Scenario: One` and then the paragraph `given: a habit`, and a requirement `REQ-HAB-002` whose heading is followed by the list `- a note` and then the paragraph `status: done`
+- WHEN `bondstone check` runs
+- THEN it reports nothing: no `field.unknown` for `given` and no `field.invalid` for `done`
 
 #### Scenario: Default status
 
@@ -567,7 +579,7 @@ A lifecycle without steps has no final status.
 
 status: active
 
-For a type with a `derived-status`, bondstone SHALL give each document the status of the first entry whose condition holds, `exists: <file>` when that file exists and `tasks-done: <file>` when it holds at least one task and every task is ticked, with files relative to the document's folder and seen as git sees them; when none holds the document has no status. A task is a line outside code blocks that starts, after spaces or tabs, with `- ` or `* ` followed by `[ ]`, `[x]` or `[X]` and a space or the end of the line, and it is ticked unless it holds `[ ]`.
+For a type with a `derived-status`, bondstone SHALL give each document the status of the first entry whose condition holds, `exists: <file>` when that file exists and `tasks-done: <file>` when it holds at least one task and every task is ticked, with files relative to the document's folder and seen as git sees them; when none holds the document has no status. A file that `tasks-done` names and that exists but cannot be read, because it is a symbolic link, which bondstone does not follow, or is not UTF-8, holds no task and SHALL be reported as `document.unreadable` at that file, on the document, once. A task is a line outside code blocks that starts, after spaces or tabs, with `- ` or `* ` followed by `[ ]`, `[x]` or `[X]` and a space or the end of the line, and it is ticked unless it holds `[ ]`.
 
 The scenarios see a status through supersession. They use a type `memo` with the path `docs/memos/{id}/memo.md` that is supersedable with the status `retired`, so that a retired memo that no successor names is a `supersession.dangling` warning and a memo in any other status is not.
 
@@ -607,11 +619,17 @@ The scenarios see a status through supersession. They use a type `memo` with the
 - WHEN `bondstone check` runs
 - THEN it reports nothing
 
+#### Scenario: A task file that cannot be read
+
+- GIVEN `memo` with `derived-status: [{status: retired, when: {tasks-done: tasks.md}}]`, the memo `M-1` with a `tasks.md` in Latin-1 whose only line is `- [x] café`, and the memo `M-2` whose `tasks.md` is a symbolic link to that of `M-1`
+- WHEN `bondstone check` runs
+- THEN it reports `document.unreadable` at each `tasks.md`, the first saying that it is not UTF-8 and the second that it is a symbolic link, each with the memo's id as `node`, and no `supersession.dangling`; the exit status is 1
+
 ### REQ-DOC-014: Report each problem of a document where it lies
 
 status: active
 
-Bondstone SHALL report each problem of a document at the line and column of what it concerns: a key or a value of the frontmatter, a line or a value of a field block, the heading of an item, the start of a placeholder; and at the file without a line when something is missing from a document, or at the heading of an item when it is missing from that item. With `--format json` it SHALL name under `node` the id of the node a problem lies on, or `null` for a document that is not loaded, and under `detail` what tells the problem apart from others of its rule on the same node: the field for `field.*` (the line itself for a line of a field block that is not `key: value`), the section for `section.missing`, the target for `link.broken`, `link.target-type` and `link.self`, the link for `link.count` and `link.ambiguous`, the id for `id.duplicate`, and `null` for every other check. It SHALL NOT report a problem that follows only from another one it reports: nothing but its own problem about a document that is not loaded, and no `link.broken` for the id that such a document states or that its place names.
+Bondstone SHALL report each problem of a document at the line and column of what it concerns: a key or a value of the frontmatter, a line or a value of a field block, the heading of an item, the start of a placeholder; and at the file without a line when something is missing from a document, or at the heading of an item when it is missing from that item. With `--format json` it SHALL name under `node` the id of the node a problem lies on, or `null` for a document that is not loaded, and under `detail` what tells the problem apart from others of its rule on the same node: the field for `field.*` (the line itself for a line of a field block that is not `key: value`), the section for `section.missing`, the target for `link.broken`, `link.target-type` and `link.self`, the link for `link.count` and `link.ambiguous`, the id for `id.duplicate`, and `null` for every other check. It SHALL NOT report a problem that follows only from another one it reports: nothing but its own problem about a document that is not loaded, and no `link.broken` for the id that such a document states or that its place names, nor for the id of an item whose heading its body holds, when the body can be read and the document's type is known: the type it states, when that is a document type in use, or else the only type whose place it is in.
 
 The line of a problem in a document with a byte-order mark or CRLF line endings is the same as in its copy without them.
 
@@ -632,3 +650,9 @@ The line of a problem in a document with a byte-order mark or CRLF line endings 
 - GIVEN `docs/adr/ADR-005-x.md` with `type: decision` and `id: ADR-005`, `docs/adr/ADR-006-y.md`, which is not UTF-8, and a capability with `constrained-by: [ADR-005, ADR-006]`
 - WHEN `bondstone check --format json` runs
 - THEN it reports only `document.unknown-type` and `document.unreadable`, each with `node` `null`
+
+#### Scenario: Items of a document that is not loaded
+
+- GIVEN `docs/capabilities/CAP-old.md` with `type: capabilty` and the requirement `### REQ-OLD-001: Archive`, `docs/capabilities/CAP-new.md` without frontmatter and with the requirement `### REQ-NEW-001: Export`, and a capability whose requirement has the field block `refines: [REQ-OLD-001, REQ-NEW-001, REQ-OLD-002]`
+- WHEN `bondstone check` runs
+- THEN it reports `document.unknown-type` at `CAP-old`, `document.no-frontmatter` at `CAP-new`, and `link.broken` for `REQ-OLD-002` only

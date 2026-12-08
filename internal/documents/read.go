@@ -6,6 +6,7 @@ import (
 
 	"github.com/bondstone/bondstone/internal/config"
 	"github.com/bondstone/bondstone/internal/diag"
+	"github.com/bondstone/bondstone/internal/markdown"
 	"github.com/bondstone/bondstone/internal/text"
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
@@ -18,14 +19,14 @@ func (c *checker) read(path string) {
 		c.report(finding{rule: diag.DocumentUnreadable, at: text.FileOnly(path),
 			hint: "Replace the symbolic link with the document itself, or list it under not-documents in the profile."},
 			"%s is a symbolic link, which bondstone does not follow", path)
-		c.notLoaded(path, nil)
+		c.notLoaded(path, nil, nil, -1)
 		return
 	}
 	b, err := c.repo.Read(path)
 	if err != nil {
 		c.report(finding{rule: diag.DocumentUnreadable, at: text.FileOnly(path),
 			hint: "Make the file readable, or remove it from the repository."}, "the file cannot be read: %v", err)
-		c.notLoaded(path, nil)
+		c.notLoaded(path, nil, nil, -1)
 		return
 	}
 	if generated(b) {
@@ -33,12 +34,12 @@ func (c *checker) read(path string) {
 	}
 	src, ok := c.source(path, b)
 	if !ok {
-		c.notLoaded(path, nil)
+		c.notLoaded(path, nil, nil, -1)
 		return
 	}
 	front, body, ok := c.frontmatter(src)
 	if !ok {
-		c.notLoaded(path, front)
+		c.notLoaded(path, front, src, body)
 		return
 	}
 	c.load(&Document{Path: path, Source: src, Front: front, BodyStart: body})
@@ -58,7 +59,9 @@ func (c *checker) source(path string, b []byte) (*text.Source, bool) {
 }
 
 // frontmatter reads the YAML mapping between the first line, ---, and the next line ---, and
-// gives the offset of the body after it.
+// gives the offset of the body after it. When it cannot read the frontmatter it still gives
+// the offset of the body: 0 for a document without frontmatter, and -1 when the frontmatter
+// is not closed, so that the body cannot be told apart.
 // bondstone: REQ-DOC-004
 func (c *checker) frontmatter(src *text.Source) (front *yamlx.Node, body int, ok bool) {
 	if src.Line(1) != "---" {
@@ -75,12 +78,16 @@ func (c *checker) frontmatter(src *text.Source) (front *yamlx.Node, body int, ok
 		c.report(finding{rule: diag.DocumentUnreadable, at: src.Place(0),
 			hint: "Add a line that holds only --- after the frontmatter."},
 			"the frontmatter that starts on line 1 is not closed")
-		return nil, 0, false
+		return nil, -1, false
+	}
+	body = len(src.Text)
+	if end < len(src.LineStarts) {
+		body = src.LineStarts[end]
 	}
 	// The opening line is left blank, so that every line and column is that of the document.
 	yaml, err := text.NewSource(src.Path, []byte(src.Text[len("---"):src.LineStarts[end-1]]))
 	if err != nil {
-		return nil, 0, false
+		return nil, body, false
 	}
 	var sink diag.Sink
 	doc, parsed := yamlx.Parse(yaml, &sink)
@@ -89,20 +96,16 @@ func (c *checker) frontmatter(src *text.Source) (front *yamlx.Node, body int, ok
 		c.report(finding{rule: diag.DocumentUnreadable, at: d.Place, hint: hint}, "%s", d.Message)
 	}
 	if !parsed {
-		return nil, 0, false
+		return nil, body, false
 	}
 	if doc.Root.Kind != yamlx.Mapping {
 		c.report(finding{rule: diag.DocumentUnreadable, at: doc.Root.Place,
 			hint: "Write the frontmatter as keys with their values, such as id and title."},
 			"the frontmatter is %s; expected a mapping", found(doc.Root))
-		return nil, 0, false
+		return nil, body, false
 	}
 	if sink.Len() > 0 {
-		return doc.Root, 0, false
-	}
-	body = len(src.Text)
-	if end < len(src.LineStarts) {
-		body = src.LineStarts[end]
+		return doc.Root, body, false
 	}
 	return doc.Root, body, true
 }
@@ -139,7 +142,7 @@ func (c *checker) load(d *Document) {
 			"the document states no type and is in the place of no type")
 	}
 	if t == nil {
-		c.notLoaded(d.Path, d.Front)
+		c.notLoaded(d.Path, d.Front, d.Source, d.BodyStart)
 		return
 	}
 	c.add(d, t)
@@ -199,10 +202,11 @@ func (c *checker) placeNode(d *Document, t *config.Type) *Node {
 	return &Node{ID: id}
 }
 
-// notLoaded notes the ids of a document that is not loaded, the one it states and those that
-// its place names, so that no link to them is reported as broken.
+// notLoaded notes the ids of a document that is not loaded, the one it states, those that its
+// place names and those of the items whose headings its body holds, so that no link to them is
+// reported as broken. The body is read from offset body of src, unless that is -1.
 // bondstone: REQ-DOC-014
-func (c *checker) notLoaded(path string, front *yamlx.Node) {
+func (c *checker) notLoaded(path string, front *yamlx.Node, src *text.Source, body int) {
 	if front != nil {
 		if _, v := lookup(front, "id"); v != nil && v.Kind == yamlx.Scalar {
 			c.graph.Known[v.Text] = true
@@ -213,6 +217,36 @@ func (c *checker) notLoaded(path string, front *yamlx.Node) {
 			c.graph.Known[id] = true
 		}
 	}
+	t := c.typeOf(path, front)
+	if src == nil || body < 0 || t == nil {
+		return
+	}
+	c.itemHeadings(t, markdown.Parse(src.Text[body:]), func(_ int, it *config.Type, id string, _ []*config.Type) {
+		if it != nil {
+			c.graph.Known[id] = true
+		}
+	})
+}
+
+// typeOf gives the type of a document that is not loaded, for reading its items: the one it
+// states, when that is a document type in use, or else the only type whose place it is in.
+// bondstone: REQ-DOC-014
+func (c *checker) typeOf(path string, front *yamlx.Node) *config.Type {
+	if _, v := lookup(front, "type"); v != nil && v.Kind == yamlx.Scalar {
+		if t, _ := c.model.DocumentType(v.Text); t != nil {
+			return t
+		}
+	}
+	var places []*config.Type
+	for _, t := range c.documentTypes() {
+		if t.Path.InPlace(path) {
+			places = append(places, t)
+		}
+	}
+	if len(places) == 1 {
+		return places[0]
+	}
+	return nil
 }
 
 // typeName names a type as a document may state it: short, unless that is ambiguous.

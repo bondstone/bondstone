@@ -23,9 +23,31 @@ type itemPlace struct {
 // higher. A heading there that fits no pattern is reported.
 // bondstone: REQ-DOC-009
 func (c *checker) items(d *Document) {
+	c.itemHeadings(d.Type, d.body, func(i int, t *config.Type, id string, candidates []*config.Type) {
+		b := d.body.Blocks[i]
+		at := d.Source.Place(d.BodyStart + b.Start)
+		if t != nil {
+			c.item(d, t, id, at, d.body.Blocks[i+1:])
+			return
+		}
+		var patterns []string
+		for _, t := range candidates {
+			patterns = append(patterns, t.Heading.Text)
+		}
+		c.report(finding{rule: diag.DocumentItemHeading, at: at, node: d.Node,
+			hint: fmt.Sprintf("Write the heading as \"%s\", or move it to another level or section.", strings.Join(patterns, "\" or \""))},
+			"the heading %q does not fit the pattern %s", b.Text, strings.Join(patterns, " or "))
+	})
+}
+
+// itemHeadings visits each heading of a body at the level of an item type of a document type,
+// in the section of its items: with the item type it fits and the id it names, or with a nil
+// type, and with the item types it could have fitted.
+// bondstone: REQ-DOC-009
+func (c *checker) itemHeadings(doc *config.Type, body markdown.Doc, visit func(i int, t *config.Type, id string, candidates []*config.Type)) {
 	var places []itemPlace
 	types := map[itemPlace][]*config.Type{}
-	for _, t := range c.model.ItemTypesOf(d.Type) {
+	for _, t := range c.model.ItemTypesOf(doc) {
 		p := itemPlace{t.Section, t.Heading.Level}
 		if types[p] == nil {
 			places = append(places, p)
@@ -33,23 +55,13 @@ func (c *checker) items(d *Document) {
 		types[p] = append(types[p], t)
 	}
 	for _, p := range places {
-		for _, i := range sectionOf(d.body, p.section, p.level) {
-			b := d.body.Blocks[i]
+		for _, i := range sectionOf(body, p.section, p.level) {
+			b := body.Blocks[i]
 			if b.Kind != markdown.Heading || b.Level != p.level {
 				continue
 			}
-			at := d.Source.Place(d.BodyStart + b.Start)
-			if t, id := fitting(types[p], b.Text); t != nil {
-				c.item(d, t, id, at, d.body.Blocks[i+1:])
-				continue
-			}
-			var patterns []string
-			for _, t := range types[p] {
-				patterns = append(patterns, t.Heading.Text)
-			}
-			c.report(finding{rule: diag.DocumentItemHeading, at: at, node: d.Node,
-				hint: fmt.Sprintf("Write the heading as \"%s\", or move it to another level or section.", strings.Join(patterns, "\" or \""))},
-				"the heading %q does not fit the pattern %s", b.Text, strings.Join(patterns, " or "))
+			t, id := fitting(types[p], b.Text)
+			visit(i, t, id, types[p])
 		}
 	}
 }
@@ -84,15 +96,11 @@ func (c *checker) item(d *Document, t *config.Type, id string, heading text.Plac
 		StatusPlace: heading, Fields: map[string]*yamlx.Node{}}
 	d.Items = append(d.Items, n)
 	c.graph.Nodes = append(c.graph.Nodes, n)
+	// The field block is the paragraph directly after the heading, if that is one.
+	// bondstone: REQ-DOC-009
 	var written map[string]bool
-	for _, b := range rest {
-		if b.Kind == markdown.Heading && b.Level <= t.Heading.Level {
-			break
-		}
-		if b.Kind == markdown.Paragraph {
-			written = c.fieldBlock(n, b.Lines)
-			break
-		}
+	if len(rest) > 0 && rest[0].Kind == markdown.Paragraph {
+		written = c.fieldBlock(n, rest[0].Lines)
 	}
 	// An item without a status has the default of its type.
 	// bondstone: REQ-DOC-009
@@ -116,9 +124,9 @@ var (
 	fieldLineRe  = regexp.MustCompile(`^([^:\s]+): (.+)$`)
 )
 
-// fieldBlock reads a paragraph as the field block of an item, when its first line starts with
-// a key: every line is key: value, each value read as in frontmatter. It gives the keys that
-// the block writes with a value.
+// fieldBlock reads the paragraph directly after the heading of an item as its field block,
+// when its first line starts with a key: every line is key: value, each value read as in
+// frontmatter. It gives the keys that the block writes with a value.
 // bondstone: REQ-DOC-009
 func (c *checker) fieldBlock(n *Node, lines []markdown.Line) map[string]bool {
 	if len(lines) == 0 || !fieldBlockRe.MatchString(lines[0].Text) {
