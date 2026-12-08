@@ -307,9 +307,10 @@ pr_body() {
 # The number of the open pull request of build $1 into $BASE, if there is one.
 pr() { gh pr list --head "build/$1" --base "$BASE" --state open --json number --jq '.[0].number // empty'; }
 
-# A failed push keeps the work: the next step pushes again.
+# A failed push keeps the work: the next step pushes again. git takes gh's login, which origin
+# over https needs, without a change to the git configuration.
 push() {
-  git push -q -u origin "build/$1" || { echo "Pushing build/$1 failed. Push it yourself: git push -u origin build/$1"; return 1; }
+  git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push -q -u origin "build/$1" || { echo "Pushing build/$1 failed. Push it yourself: git push -u origin build/$1"; return 1; }
 }
 
 # Bring $BASE up to origin's, which must hold every commit of it.
