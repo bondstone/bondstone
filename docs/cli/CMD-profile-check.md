@@ -3,31 +3,33 @@ id: CMD-profile-check
 type: command
 title: profile check
 status: experimental
-summary: Checks the configuration alone, the profile and the packs and bridges it names, without reading documents or code.
-implements: [CAP-configuration, CAP-output]
+summary: Checks the configuration alone, the profile and the presets, packs and bridges it takes, without reading documents or code.
+implements: [CAP-configuration, CAP-components, CAP-output]
 ---
 
 ## Synopsis
 
 ```text
-bondstone profile check [--format text|json] [-C <dir>]
+bondstone profile check [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-Reads `.bondstone/profile.yaml` at the root of the git working tree, and the packs and bridges it names from `.bondstone/packs/<name>/` and `.bondstone/bridges/<name>/`, with their types, links, rules, views and templates, into one model. Reports every problem it finds in them, each with its place, what was found and what was expected, and warns when packs form groups that no bridge connects. When nothing is wrong, says what it loaded.
+Reads `.bondstone/profile.yaml` at the root of the git working tree, the presets it extends, and the packs and bridges they name, with their types, links, rules, views and templates, into one model, with the severities, locks and waivers of the presets and the profile. Takes each component from `.bondstone/<kind>s/<name>/` or, when the repository has no copy that fits, from the library installed beside the engine, and first verifies each one from the library against its pin in `.bondstone/pins.yaml`. Reports every problem it finds in the configuration, each with its place, what was found and what was expected, and warns when packs form groups that no bridge connects, at the severity the presets and the profile give that warning, and without what a waiver drops. When nothing is wrong, says what it loaded.
 
-It reads no documents and no code, compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without.
+It reads no documents and no code, so it reports no check on waivers: `check` does. It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, in the repository and in the installed library.
 
 ## Options
 
 - `--format text|json`: how the result is written. `text`, the default, writes one line per diagnostic and a summary for people; `json` writes one JSON object for programs, as *Machine output* describes. Every command that reports takes this option with this meaning.
+- `--strict`: a warning fails the run as an error does, and the exit status is 1. Without it, warnings fail nothing. An info never fails. The same option as for `check`.
+- `--date YYYY-MM-DD`: the date of the run, which decides whether a waiver has expired; a waiver holds up to and including its `until`. Without it, today's date in UTC counts, whatever the time zone of the machine. The same option as for `check`.
 - `-C <dir>`: run as if bondstone had started in `<dir>`, relative to the current folder. The repository is the git working tree that holds `<dir>`. Without it, the current folder counts.
 
 ## Exit codes
 
-- `0`: the configuration is valid. Warnings, such as `config.unconnected`, do not change that.
-- `1`: not used by this command, which finds no violations of documents or code.
-- `2`: the configuration is wrong: at least one `config.invalid` error.
-- `3`: the command could not run: the command line cannot be parsed, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, or the profile's `engine` range does not accept the running engine.
+- `0`: the configuration is valid. Warnings, such as `config.unconnected`, do not change that without `--strict`, and infos never do.
+- `1`: with `--strict` only: a warning was listed.
+- `2`: the configuration is wrong: at least one `config.invalid` error, such as a component from the installed library that is not pinned.
+- `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned.
 
 When several hold, the highest number wins.
 
@@ -45,8 +47,16 @@ A valid configuration says what it loaded:
 
 ```text
 $ bondstone profile check
-Configuration is valid: 5 packs, 7 bridges, 6 types, 9 links, 24 rules, 11 views.
+Configuration is valid: 2 presets, 5 packs, 7 bridges, 6 types, 9 links, 27 rules, 11 views.
 0 errors, 0 warnings
+```
+
+A component of the installed library that changed since it was pinned stops the command before anything else is reported:
+
+```text
+$ bondstone profile check
+bondstone: pack adr 1.0.0 in the installed library differs from its pin
+Hint: Install the library that holds the pinned versions, or, if the user agrees to move the pins, run bondstone update.
 ```
 
 Packs that no bridge connects are a warning, and the exit status stays 0:
@@ -54,7 +64,7 @@ Packs that no bridge connects are a warning, and the exit status stays 0:
 ```text
 $ bondstone profile check
 .bondstone/profile.yaml:3:1: warn config.unconnected: the packs form groups that no bridge connects: [adr], [cli] Hint: Add a bridge that connects these packs, or remove the packs that this repository does not need.
-Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
+Configuration is valid: 0 presets, 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
 0 errors, 1 warning
 ```
 
@@ -66,10 +76,10 @@ Configuration is valid: 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
 | --- | --- |
 | `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
 | `command` | `"profile check"`. |
-| `outcome` | `"ok"`, `"configuration"` or `"environment"`, matching the exit statuses 0, 2 and 3. |
+| `outcome` | `"ok"`, `"violations"` (with `--strict` only), `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
 | `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message. Each has `rule` (such as `"config.invalid"`), `severity` (`"error"`, `"warn"` or `"info"`), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix`, `node` and `detail` (always `null` for this command, whose problems lie on no node). |
 | `summary` | The counts `errors`, `warnings` and `infos`. |
-| `loaded` | Only when there is no error: the counts `packs`, `bridges`, `types`, `links`, `rules` and `views`, the profile's own rules and views included. |
+| `loaded` | Only when there is no error: the counts `presets`, `packs`, `bridges`, `types`, `links`, `rules` and `views`, the rules of presets and the profile's own rules and views included. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. `diagnostics` is then empty. |
 
 ```json
@@ -124,5 +134,5 @@ When the command line cannot be parsed, nothing is written to standard output, s
 ```text
 $ bondstone profile check --frmat json
 bondstone: unknown option "--frmat" for "profile check"
-Hint: profile check takes --format text|json and -C <dir>.
+Hint: profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.
 ```
