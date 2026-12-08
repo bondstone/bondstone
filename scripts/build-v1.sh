@@ -10,9 +10,16 @@
 #
 # A step is either automatic or an agent session. A session opens with its prompt; answer its
 # questions, review the result and leave with /exit. The script then asks whether the step is
-# done and whether to commit it. Before a merge it runs scripts/verify.sh, which the first build
-# writes, and looks for open tasks. It never pushes. Only CI checks every platform of the design,
-# so push the base branch to origin once, then merge each build by a pull request when CI passes.
+# done, and a short session without tools writes the commit message from the diff; commit it,
+# edit it or stop.
+#
+# Every build, and the release, goes through a pull request into the base branch, since only CI
+# checks every platform of the design. Start pushes the branch and opens the pull request as a
+# draft, every step after it pushes what it committed, and verify marks the pull request ready
+# once scripts/verify.sh, which the first build writes, passes and no task is open. Merge waits
+# for CI, asks, merges the pull request with gh and brings the base branch up to origin's. This
+# needs gh, logged in, and the base branch on origin.
+#
 # A gap found late gets a build of its own: add a line to BUILDS above the release, and it comes
 # next. Then run release/start again.
 set -euo pipefail
@@ -71,6 +78,7 @@ model() {
   case $1 in
   */implement) echo "${MODEL:-sonnet} ${EFFORT:-high}" ;;
   */audit) echo "${MODEL:-opus} ${EFFORT:-xhigh}" ;;
+  commit) echo "${MODEL:-sonnet} ${EFFORT:-low}" ;; # the commit message: reads a diff, no tools
   *) echo "${MODEL:-opus} ${EFFORT:-high}" ;;
   esac
 }
@@ -206,17 +214,25 @@ do_install() {
 
 do_start() {
   clean || die "commit or stash your changes first"
+  gh_ready
+  sync_base || return 1
   if git show-ref -q --verify "refs/heads/build/$1"; then
     # The branch may predate what was merged into $BASE since, such as a build added late.
-    git switch "build/$1" && git merge --no-edit "$BASE"
+    git switch "build/$1" && git merge --no-edit "$BASE" || return 1
   else
-    git switch -c "build/$1" "$BASE"
+    git switch -c "build/$1" "$BASE" || return 1
   fi
+  # GitHub opens no pull request for a branch without commits of its own.
+  [ -n "$(git rev-list -1 "$BASE..HEAD")" ] ||
+    git commit -q --allow-empty -m "chore: start $(pr_title "$1" | tr '[:upper:]' '[:lower:]')" -m "$(pr_body "$1")"
+  push "$1" || return 1
+  [ -n "$(pr "$1")" ] ||
+    gh pr create --draft --base "$BASE" --head "build/$1" --title "$(pr_title "$1")" --body "$(pr_body "$1")"
 }
 
 # The tests and bondstone's own check pass, and the build left no task open.
 do_verify() {
-  local file files=()
+  local file files=() n
   clean || die "commit or stash your changes first"
   if [ "$1" != release ]; then
     mapfile -t files < <(git diff --name-only --diff-filter=d "$BASE...HEAD" -- 'specs/*/tasks.md')
@@ -229,10 +245,14 @@ do_verify() {
   [ -f scripts/verify.sh ] || { echo "scripts/verify.sh is missing; the build load writes it."; return 1; }
   bash scripts/verify.sh "$BASE" </dev/null || { echo "scripts/verify.sh failed."; return 1; }
   clean || { echo "scripts/verify.sh changed files:"; git status --short; return 1; }
+  push "$1" || return 1
+  n=$(pr "$1")
+  [ -n "$n" ] || { echo "build/$1 has no open pull request into $BASE; open one with: $0 run $1/start"; return 1; }
+  [ "$(gh pr view "$n" --json isDraft --jq .isDraft)" != true ] || gh pr ready "$n"
 }
 
 do_merge() {
-  local answer s
+  local n s i
   clean || die "commit or stash your changes first"
   for s in $(steps); do
     case $s in
@@ -240,25 +260,69 @@ do_merge() {
     "$1"/*) is_done "$s" || die "step $s is not done yet" ;;
     esac
   done
-  git log --oneline "$BASE..build/$1"
-  echo "So far the tests ran on this machine only; CI runs them on every platform of section 1 of $DESIGN."
-  echo "To merge with CI: git push -u origin build/$1, open a pull request into $BASE, merge it when CI passes, then answer p."
-  ask "p = merged by pull request, m = merge build/$1 into $BASE here, else stop:" answer
-  case $answer in
-  m) git switch "build/$1" && do_verify "$1" && git switch "$BASE" && git merge --no-ff -m "Merge build/$1" "build/$1" ;;
-  p)
-    git fetch origin "$BASE" ||
-      { echo "Fetching $BASE from origin failed. If origin has no $BASE yet, push it once: git push -u origin $BASE"; return 1; }
-    if ! git diff --quiet "build/$1" FETCH_HEAD; then
-      git diff --stat "build/$1" FETCH_HEAD
-      confirm "$BASE on origin differs from build/$1. Is the pull request really merged?" || return 1
-    fi
-    git merge-base --is-ancestor "$BASE" FETCH_HEAD ||
-      { echo "Your $BASE has commits that origin does not have. Push them or move them first."; return 1; }
-    git switch "$BASE" && git merge --ff-only FETCH_HEAD
-    ;;
-  *) return 1 ;;
-  esac
+  gh_ready
+  push "$1" || return 1
+  n=$(pr "$1")
+  if [ -n "$n" ]; then
+    git log --oneline "$BASE..build/$1"
+    gh pr view "$n" --json number,title,url --jq '"#\(.number) \(.title): \(.url)"'
+    echo "Waiting for CI, which runs on every platform of section 1 of $DESIGN."
+    # Checks of a commit just pushed take a moment to appear.
+    for i in $(seq 30); do
+      [ "$(gh pr view "$n" --json statusCheckRollup --jq '.statusCheckRollup | length')" = 0 ] || break
+      sleep 10
+    done
+    gh pr checks "$n" --watch --interval 30 ||
+      { echo "CI did not pass. Fix it on build/$1 and commit, then: $0 run $1/merge"; return 1; }
+    confirm "CI passed. Merge pull request #$n into $BASE?" || return 1
+    gh pr merge "$n" --merge --subject "Merge build/$1" --match-head-commit "$(git rev-parse "build/$1")" ||
+      { echo "Merging #$n failed; merge it on GitHub, then: $0 run $1/merge"; return 1; }
+  elif [ -z "$(gh pr list --head "build/$1" --base "$BASE" --state merged --json number --jq '.[0].number // empty')" ]; then
+    echo "build/$1 has no pull request into $BASE; open one with: $0 run $1/start"
+    return 1
+  fi
+  git switch "$BASE" && sync_base || return 1
+  git merge-base --is-ancestor "build/$1" "$BASE" ||
+    { echo "$BASE on origin does not hold build/$1: commits came after the merge. Push them, then: $0 run $1/merge"; return 1; }
+}
+
+# ── GitHub ───────────────────────────────────────────────────────────────────────────────────
+gh_ready() {
+  command -v gh >/dev/null || die "gh is missing; every build goes through a pull request"
+  gh auth status >/dev/null 2>&1 || die "gh is not logged in; run: gh auth login"
+}
+
+pr_title() { if [ "$1" = release ]; then echo "Release $VERSION"; else echo "Build $1"; fi; }
+
+pr_body() {
+  if [ "$1" = release ]; then
+    echo "Release $VERSION: everything of $DESIGN, compared with the repository before the release."
+  else
+    echo "From $DESIGN: $(field "$1" 2)"
+  fi
+  echo
+  echo "scripts/build-v1.sh pushes this branch after every step, marks this pull request ready when verify passes, and merges it when CI passes."
+}
+
+# The number of the open pull request of build $1 into $BASE, if there is one.
+pr() { gh pr list --head "build/$1" --base "$BASE" --state open --json number --jq '.[0].number // empty'; }
+
+# A failed push keeps the work: the next step pushes again.
+push() {
+  git push -q -u origin "build/$1" || { echo "Pushing build/$1 failed. Push it yourself: git push -u origin build/$1"; return 1; }
+}
+
+# Bring $BASE up to origin's, which must hold every commit of it.
+sync_base() {
+  git fetch -q origin "$BASE" ||
+    { echo "Fetching $BASE from origin failed. If origin has no $BASE yet, push it once: git push -u origin $BASE"; return 1; }
+  git merge-base --is-ancestor "$BASE" FETCH_HEAD ||
+    { echo "Your $BASE has commits that origin does not have. Push them or move them first."; return 1; }
+  if [ "$(git branch --show-current)" = "$BASE" ]; then
+    git merge -q --ff-only FETCH_HEAD
+  else
+    git update-ref "refs/heads/$BASE" FETCH_HEAD "$(git rev-parse "$BASE")"
+  fi
 }
 
 # ── Running ──────────────────────────────────────────────────────────────────────────────────
@@ -276,9 +340,9 @@ show() {
   speckit) echo "automatic: install Spec Kit $SPECKIT in this repository, for Claude" ;;
   constitution) echo "automatic: section 2 of $DESIGN becomes Spec Kit's constitution" ;;
   install) echo "automatic: install the extension and the preset from $COMPANION" ;;
-  */start) echo "automatic: branch build/${1%/*} from $BASE, or bring $BASE into it when it exists" ;;
-  */verify) echo "automatic: no open task, and scripts/verify.sh $BASE passes" ;;
-  */merge) echo "automatic: bring build/${1%/*} back to $BASE" ;;
+  */start) echo "automatic: branch build/${1%/*} from $BASE, or bring $BASE into it when it exists; push it and open a draft pull request into $BASE" ;;
+  */verify) echo "automatic: no open task, and scripts/verify.sh $BASE passes; mark the pull request ready" ;;
+  */merge) echo "automatic: wait for CI, merge the pull request of build/${1%/*} into $BASE, and bring $BASE up to origin's" ;;
   *) prompt "$1" ;;
   esac
 }
@@ -295,17 +359,44 @@ on_branch() {
   die "step $1 belongs on branch $want, this is $now"
 }
 
+# A commit message for what is staged, from the diff and what step $1 was to do. Prints nothing
+# when the session fails.
+message() {
+  local model effort
+  read -r model effort < <(model commit)
+  echo "Writing the commit message: model $model, effort $effort." >&2
+  { git diff --cached --stat; echo; git diff --cached | head -c 400000; } |
+    "$AGENT" -p "$(cat <<P
+Write the git commit message for the change on stdin: a diff stat, then the diff, cut off when long. It is the work of step $1 of the build of bondstone by scripts/build-v1.sh; the step was to do this:
+
+$(show "$1")
+
+Recent subjects, for the style:
+$(git log -8 --no-merges --format='%s')
+
+The subject is a conventional commit (feat, fix, docs, test, refactor, chore, ci, build) in the imperative, at most 72 characters, and says what changed, not the step's name. Then a blank line and a body of a few short lines or bullets on what a reviewer needs: requirements and decisions added or changed, behaviour, tests. Mention the step once in the body, as "Step $1.". No trailers, no Co-Authored-By, no code fences, no preamble: print only the message.
+P
+)" --model "$model" --effort "$effort" --tools "" 2>/dev/null |
+    grep -vi '^co-authored-by:'
+}
+
 # core.fileMode may be off here; a clone still needs the executable bits.
 commit() {
-  local a
+  local a msg file
   if clean; then return; fi
+  git -c core.fileMode=true add -A
   git status --short
-  ask "Commit all of this as \"$1\"? [y/N, e = edit the message, for example to add a trailer]" a
+  msg=$(message "$2") || true
+  [ -n "${msg//[[:space:]]/}" ] || { echo "No message was written; using the default."; msg=$1; }
+  file=$(git rev-parse --git-path BUILD_V1_MSG)
+  printf '%s\n' "$msg" >"$file"
+  printf '\n%s\n\n' "$msg"
+  ask "Commit with this message? [y/N, e = edit it, for example to add a trailer]" a
   case $a in
-  [yY]*) git -c core.fileMode=true add -A && git commit -qm "$1" ;;
-  [eE]*) git -c core.fileMode=true add -A && git commit -qem "$1" ;;
+  [yY]*) git commit -q -F "$file" ;;
+  [eE]*) git commit -q -e -F "$file" ;;
   *) false ;;
-  esac || { echo "Not committed and not marked as done. Commit it yourself, then: $0 done $2"; return 1; }
+  esac || { git reset -q; echo "Not committed and not marked as done. Commit it yourself, then: $0 done $2"; return 1; }
 }
 
 run() {
@@ -341,6 +432,7 @@ run() {
     [ -z "$failed" ] || echo "$failed"
     [ "$1" != release/session ] || echo "If the session named a trailer for this commit, answer e and add it to the message."
     commit "${1/\//: }" "$1" || return 1
+    case $1 in */*) push "${1%/*}" || failed="The step is committed but not pushed." ;; esac
     ;;
   esac
   mark "$1"
