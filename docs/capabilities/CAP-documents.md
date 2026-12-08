@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: DOC
 depends-on: [CAP-configuration, CAP-output]
-constrained-by: [ADR-004, ADR-007, ADR-010, ADR-013, ADR-014, ADR-015, ADR-016, ADR-020, ADR-030, ADR-031]
+constrained-by: [ADR-004, ADR-007, ADR-010, ADR-013, ADR-014, ADR-015, ADR-016, ADR-020, ADR-030, ADR-031, ADR-032]
 ---
 
 ## Purpose
