@@ -18,6 +18,8 @@ type Model struct {
 	Index       map[string]map[string][]string // kind (type, link, rule, view) → short name → components
 	RoleHolders map[string][]*Type
 	Counts      diag.Counts
+
+	linksFrom, linksTo map[*Type][]*Link
 }
 
 type loader struct {
@@ -64,6 +66,7 @@ func Load(r *repo.Repo) (*Model, []diag.Diagnostic, *diag.EnvError) {
 
 	l.loadAll()
 	l.resolve()
+	l.indexLinks()
 	l.count()
 	return l.m, l.sink.Diagnostics(), nil
 }

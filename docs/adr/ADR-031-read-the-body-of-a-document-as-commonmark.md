@@ -2,7 +2,7 @@
 id: ADR-031
 type: adr
 title: Read the body of a document as CommonMark
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-08
 ---

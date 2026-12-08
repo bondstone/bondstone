@@ -1,0 +1,37 @@
+# bondstone: REQ-DOC-007
+# Scenario: One value or many
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout 'error field\.invalid: .*"tags" of NOTE-1 is "urgent"; expected a list '
+stdout 'error field\.invalid: .*"area" of NOTE-1 is a list; expected one value'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [note@^1.0]
+managed: [docs]
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      tags: {many: true}
+      area: {}
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.
+-- docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: T
+tags: urgent
+area: [ui, db]
+---

@@ -1,0 +1,100 @@
+// Package documents reads the documents of a repository into one graph of nodes and links,
+// and checks that graph against the model its configuration declares.
+package documents
+
+import (
+	"github.com/bondstone/bondstone/internal/config"
+	"github.com/bondstone/bondstone/internal/diag"
+	"github.com/bondstone/bondstone/internal/markdown"
+	"github.com/bondstone/bondstone/internal/repo"
+	"github.com/bondstone/bondstone/internal/text"
+	"github.com/bondstone/bondstone/internal/yamlx"
+)
+
+// Graph is the documents of a repository and their items, as nodes with links.
+type Graph struct {
+	Documents []*Document // the loaded ones, sorted by path
+	Nodes     []*Node     // documents and items
+	ByID      map[string][]*Node
+	Known     map[string]bool // ids of documents that are not loaded
+}
+
+// Document is a loaded document.
+type Document struct {
+	Path      string
+	Source    *text.Source
+	Front     *yamlx.Node // the frontmatter, a mapping
+	BodyStart int         // the offset of the body in the source
+	Type      *config.Type
+	Node      *Node
+	Items     []*Node
+
+	body markdown.Doc // offsets into the body
+}
+
+// Node is a document or an item.
+type Node struct {
+	ID          string // empty for a document without an id that its place does not name
+	IDPlace     text.Place
+	Type        *config.Type
+	Document    *Document
+	Item        bool
+	Heading     text.Place // of an item
+	Status      string
+	StatusPlace text.Place
+	StatusKnown bool // false when the status is missing or invalid
+	Fields      map[string]*yamlx.Node
+	Links       []*LinkUse
+
+	written []yamlx.Pair // the keys that name links, with their values, as written
+}
+
+// LinkUse is one key of a node that names a link.
+type LinkUse struct {
+	Link    *config.Link
+	Key     text.Place
+	Targets []Target
+}
+
+// Target is one id under a link.
+type Target struct {
+	ID    string
+	Place text.Place
+}
+
+type checker struct {
+	repo  *repo.Repo
+	model *config.Model
+	graph Graph
+	diags []diag.Diagnostic
+}
+
+// Check reads the documents of a repository against its model, and gives the problems that
+// the built-in checks find in them and how much it loaded.
+func Check(r *repo.Repo, m *config.Model) ([]diag.Diagnostic, diag.Checked) {
+	c := &checker{repo: r, model: m, graph: Graph{ByID: map[string][]*Node{}, Known: map[string]bool{}}}
+	for _, path := range c.find() {
+		c.read(path)
+	}
+	for _, d := range c.graph.Documents {
+		c.fill(d)
+	}
+	c.derive()
+	c.ids()
+	c.links()
+	c.supersession()
+	// Only loaded documents are in the graph, so only they and their items count.
+	// bondstone: REQ-DOC-001
+	checked := diag.Checked{Documents: len(c.graph.Documents), Items: len(c.graph.Nodes) - len(c.graph.Documents)}
+	return c.diags, checked
+}
+
+// fill reads the content of a loaded document into its node and its items.
+func (c *checker) fill(d *Document) {
+	c.identify(d)
+	c.fields(d)
+	d.body = markdown.Parse(d.Source.Text[d.BodyStart:])
+	c.sections(d)
+	c.placeholders(d)
+	c.items(d)
+}

@@ -26,6 +26,8 @@ type Diagnostic struct {
 	Message  string  // ends without a full stop
 	Hint     string  // never empty; ends with a full stop
 	Fix      *string // one bondstone command that resolves it, or nil
+	Node     *string // the id of the node the problem lies on, or nil
+	Detail   *string // what tells it apart from others of its rule on the same node, or nil
 }
 
 // Sink collects diagnostics. Readers report into it and carry on.
@@ -112,6 +114,12 @@ type Counts struct {
 	Views   int `json:"views"`
 }
 
+// Checked says how many documents and items a check loaded.
+type Checked struct {
+	Documents int `json:"documents"`
+	Items     int `json:"items"`
+}
+
 // Summary counts the diagnostics of a report by severity.
 type Summary struct {
 	Errors   int `json:"errors"`
@@ -125,6 +133,7 @@ type Report struct {
 	Outcome     Outcome
 	Diagnostics []Diagnostic
 	Summary     Summary
-	Loaded      *Counts // only when there is no error
+	Loaded      *Counts  // only when there is no error
+	Checked     *Checked // only when the documents were checked
 	Error       *EnvError
 }

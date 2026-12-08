@@ -1,0 +1,187 @@
+# bondstone: REQ-DOC-001
+# Scenario: Items are counted
+
+exec git init -q
+exec bondstone check
+status 0
+stdout '^Checked 1 document and 3 items\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Capabilities, the living specs of what the system does today: one document per
+  capability, with its requirements as items that code is tagged for. Edited in place;
+  git keeps the history.
+
+types:
+  capability:
+    description: >-
+      One thing the system does for its users, described as it is today: its purpose and
+      its requirements. Write one when new behaviour belongs to no existing capability.
+      Start it as a draft while its requirements are only planned, and activate it in the
+      change that builds them. Behaviour that exists is changed in place, in the change
+      that changes its code; a capability never describes a plan for existing behaviour.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code:
+        required: true
+        pattern: '^[A-Z][A-Z0-9]{1,5}$'
+        description: >-
+          A short upper-case code, unique among capabilities, that the ids of its
+          requirements carry, such as HAB in REQ-HAB-001. Choose it once: requirement ids
+          and code tags carry it, so it never changes.
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle:
+        statuses: [draft, active, deprecated]
+        new: [draft, active]
+        steps:
+          draft: [active, deprecated]
+          active: [deprecated]
+      owned: true
+
+  requirement:
+    description: >-
+      One behaviour that a capability promises, in normative words (SHALL or MUST), with
+      at least one scenario that a test can check. Add it by hand as a heading under
+      Requirements, with the id that bondstone context gives; never reuse an id. New
+      behaviour is added as planned before it is built. A change to behaviour that exists
+      edits the active requirement in place, in the change that edits its code. Tag the
+      code that implements it, and activate it with bondstone status once that code is
+      built. When the behaviour goes, mark it removed instead of deleting it; its tags can
+      then go too.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle:
+        statuses: [planned, active, removed]
+        new: [planned, active]
+        steps:
+          planned: [active, removed]
+          active: [removed]
+        default: active
+      code-traceable:
+        needs-code: [active]
+        retired: [removed]
+        severity: warn
+
+links:
+  depends-on:
+    description: >-
+      Another capability that this one needs in order to work, such as reminders that
+      need habits to remind of. Name only direct dependencies. Written in the capability
+      that depends, never in the one it depends on.
+    from: capability
+    to: capability
+    inverse: depended-on-by
+
+rules:
+  active-has-requirements:
+    description: >-
+      An active capability has at least one requirement that is not removed, since it
+      says what the system does today.
+    select: { type: capability, status: active }
+    require: { items: requirement, where: { not: { status: removed } }, min: 1 }
+    hint: >-
+      Write the behaviour of {node} as requirements under "## Requirements": a heading
+      "### <id>: <title>" for each, with the id that bondstone context gives, one SHALL
+      statement and a scenario. If {node} no longer describes anything the system does,
+      retire it with bondstone status {node} deprecated.
+  normative:
+    description: >-
+      A requirement states what is promised in normative words, SHALL or MUST, so that a
+      reader can tell the promise from its explanation.
+    select: { type: requirement }
+    require: { text: '\b(SHALL|MUST)\b' }
+    hint: >-
+      Start {node} with one sentence of what the system SHALL or MUST do, such as "The
+      app SHALL let the user ...". Explanations may follow it.
+  scenario:
+    description: >-
+      A requirement has at least one scenario, so that a test can check it and a reader
+      sees an example.
+    select: { type: requirement }
+    require: { text: '^#### Scenario: \S' }
+    hint: >-
+      Add a heading "#### Scenario: <name>" inside {node}, below its statement, with one
+      line each for GIVEN, WHEN and THEN, concrete enough to become a test.
+  active-in-active:
+    description: >-
+      An active requirement belongs to an active capability: a draft capability holds
+      only behaviour that is not built yet, and a deprecated one holds none that is
+      still promised.
+    select: { type: requirement, status: active }
+    require: { document: { status: active } }
+    hint: >-
+      {node} is active, which is also what a requirement without a status line is, but
+      {document} is not. If {node} is new in this change and not built yet, write
+      "status: planned" in the first line below its heading. If the code of {document}
+      is built, activate it with bondstone status {document} active. If {document} is
+      deprecated, retire {node} with bondstone status {node} removed, and remove its
+      code tags, or the code, in the same change.
+
+views:
+  capability-index:
+    file: docs/capabilities/README.md
+    title: Capabilities
+    layout: table
+    select: { type: capability }
+    columns: [id, title, status, owner, depends-on, depended-on-by]
+  requirements:
+    file: docs/capabilities/requirements.md
+    title: Requirements
+    layout: table
+    select: { type: requirement }
+    columns: [id, title, status, document]
+  backlog:
+    file: docs/capabilities/backlog.md
+    title: Designed but not built
+    layout: table
+    select: { type: requirement, status: planned }
+    columns: [id, title, document]
+-- .bondstone/packs/capability/templates/capability.md --
+## Purpose
+
+{{ What this capability lets its users do and why they need it, in two or three sentences. Describe the system as it will be once the capability is built, never a change or a plan. }}
+
+## Requirements
+
+{{ One heading per requirement, `### <id>: <title>`, with the id that bondstone context gives and a title that names the behaviour. Below a requirement that is not built yet, write `status: planned` as the first line. Then one sentence of what the system SHALL do, and at least one scenario: a heading `#### Scenario: <name>` with a GIVEN, a WHEN and a THEN line that a test can check. Write each behaviour once, here; change records name the requirement instead of repeating it. }}
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+The app SHALL work.
+
+### REQ-HAB-002: Something
+
+The app SHALL work.
+
+### REQ-HAB-003: Something
+
+The app SHALL work.
+

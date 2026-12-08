@@ -1,0 +1,242 @@
+# bondstone: REQ-DOC-003
+# Scenario: CRLF and a byte-order mark read alike
+
+crlf crlf/docs/capabilities/CAP-habits.md crlf/docs/adr/ADR-001-x.md
+bom crlf/docs/capabilities/CAP-habits.md crlf/docs/adr/ADR-001-x.md
+cd lf
+exec git init -q
+! exec bondstone check --format json
+status 1
+cp stdout ../lf.out
+cd ../crlf
+exec git init -q
+! exec bondstone check --format json
+status 1
+cp stdout ../crlf.out
+cd ..
+cmp lf.out crlf.out
+grep '"rule": "link.broken"' crlf.out
+grep '"rule": "document.placeholder"' crlf.out
+grep '"rule": "section.missing"' crlf.out
+grep '"items": 1' crlf.out
+
+-- lf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- lf/.bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- lf/.bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- lf/.bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- lf/.bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- lf/.bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by: {description: Bound by., from: capability, to: adr, inverse: constrains}
+-- lf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001, ADR-009]
+---
+
+## Purpose
+
+{{ What it
+is for }}
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+-- lf/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+
+
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- crlf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- crlf/.bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- crlf/.bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- crlf/.bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- crlf/.bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- crlf/.bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by: {description: Bound by., from: capability, to: adr, inverse: constrains}
+-- crlf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001, ADR-009]
+---
+
+## Purpose
+
+{{ What it
+is for }}
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+-- crlf/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+
+
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

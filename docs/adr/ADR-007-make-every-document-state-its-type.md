@@ -2,7 +2,7 @@
 id: ADR-007
 type: adr
 title: Make every document state its type
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

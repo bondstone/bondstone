@@ -2,7 +2,7 @@
 id: CMD-check
 type: command
 title: check
-status: planned
+status: experimental
 summary: Checks the repository's documents against its configuration, after checking the configuration itself.
 implements: [CAP-documents, CAP-configuration, CAP-output]
 ---

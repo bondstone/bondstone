@@ -116,7 +116,7 @@ An item type can have `fields` and the traits `lifecycle`, `finished`, `code-tra
 | Trait | Settings |
 | --- | --- |
 | `lifecycle` | `statuses`: the list of statuses; the first is the one `new` gives. `new`: the statuses a new node may have (by default only the first). `steps`: map from a status to the statuses it may go to; without `steps`, steps are not checked and no status is final. `default`: for items, the status of an item that writes none; without it, an item must write its status. |
-| `derived-status` | A list of `{status, when}`, tried in order. `when` is `{exists: <file>}`, or `{tasks-done: <file>}`, which holds when the file has tasks (`- [ ]` or `- [x]` lines, also with `*` or `[X]`) and every one is ticked. Files are relative to the document's folder. Never together with `lifecycle`. |
+| `derived-status` | A list of `{status, when}`, tried in order. `when` is `{exists: <file>}`, or `{tasks-done: <file>}`, which holds when the file has tasks (`- [ ]` or `- [x]` lines outside code blocks, also with `*` or `[X]`) and every one is ticked. Files are relative to the document's folder. Never together with `lifecycle`. |
 | `finished` | The list of statuses in which the node's work counts as finished. |
 | `owned` | `true`. Adds the required text field `owner`. |
 | `immutable` | `statuses` (all statuses by default) and `fields` (by default `[status]`): the fields that may still change in those statuses. |
@@ -339,7 +339,7 @@ The app SHALL let the user snooze a reminder for ten minutes.
 - **An item's status, fields and links** are written in its field block: the first paragraph after its heading, when the first line of that paragraph starts with a lowercase key followed by `: `. Every line of the block is then `key: value`, and an unknown key is an error.
 - **Placeholders** run from `{{` to the next `}}`. They may span lines.
 
-Headings, placeholders and field blocks inside code blocks and inline code do not count.
+The body is read as CommonMark. Headings, placeholders and field blocks inside code blocks and inline code do not count, and neither do headings in block quotes and lists.
 
 ## 11. Code tags
 

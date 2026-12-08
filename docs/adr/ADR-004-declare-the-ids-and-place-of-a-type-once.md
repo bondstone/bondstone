@@ -2,7 +2,7 @@
 id: ADR-004
 type: adr
 title: Declare the ids and place of a type once
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

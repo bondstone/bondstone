@@ -1,0 +1,51 @@
+# bondstone: REQ-DOC-009
+# Scenario: A required field, and a field written twice
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/plans/PLAN-1\.md:9:1: error field\.missing: RISK-1 has no field "priority" '
+stdout '^docs/plans/PLAN-1\.md:16:1: error field\.invalid: the field block of RISK-2 writes "priority" twice '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [plan@^1.0]
+managed: [docs]
+-- .bondstone/packs/plan/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack plan.
+types:
+  plan:
+    description: A plan.
+    id: PLAN-{n}
+    path: docs/plans/{id}.md
+  risk:
+    description: A risk.
+    item-of: plan
+    section: Risks
+    heading: "### {id}: {title}"
+    id: RISK-{n}
+    fields:
+      priority: {required: true}
+-- .bondstone/packs/plan/templates/plan.md --
+The body of a new plan.
+-- docs/plans/PLAN-1.md --
+---
+id: PLAN-1
+type: plan
+title: T
+---
+
+## Risks
+
+### RISK-1: Late
+
+Text.
+
+### RISK-2: Costly
+
+priority: high
+priority: high

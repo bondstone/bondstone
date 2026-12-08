@@ -1,0 +1,99 @@
+# bondstone: REQ-DOC-011
+# Scenario: An ambiguous link
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/cli/CMD-a\.md:5:1: error link\.ambiguous: .*one/implements and two/implements'
+stdout '^1 error, 0 warnings$'
+! stdout 'CMD-b'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0, capability@^1.0]
+bridges: [one@^1.0, two@^1.0]
+managed: [docs]
+-- .bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: CMD-{slug}
+    path: docs/cli/{id}.md
+-- .bondstone/packs/cli/templates/command.md --
+The body of a new command.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/one/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge one.
+requires:
+  packs: [cli@^1.0, capability@^1.0]
+links:
+  implements: {description: Implements., from: command, to: capability, inverse: one-implemented-by}
+-- .bondstone/bridges/two/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge two.
+requires:
+  packs: [cli@^1.0, capability@^1.0]
+links:
+  implements: {description: Implements., from: command, to: capability, inverse: two-implemented-by}
+-- docs/capabilities/CAP-x.md --
+---
+id: CAP-x
+type: capability
+title: X
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+None yet.
+-- docs/cli/CMD-a.md --
+---
+id: CMD-a
+type: command
+title: a
+implements: CAP-x
+---
+-- docs/cli/CMD-b.md --
+---
+id: CMD-b
+type: command
+title: b
+one/implements: CAP-x
+---

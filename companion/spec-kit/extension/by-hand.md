@@ -1,6 +1,6 @@
 # Bondstone by hand
 
-The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check` exists yet: it checks the configuration, the profile and the packs and bridges it names. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
+The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check` and `bondstone check` exist yet: the first checks the configuration, the profile and the packs and bridges it names; the second checks that too, and then the documents. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
 
 ## Where things are
 
@@ -23,8 +23,8 @@ The bondstone commands read this file. Of the `bondstone` commands, only `bondst
 | Change a status | `bondstone status <id> <status>` | Only to a status that `steps` allows from the current one. Never in a file of another tool, such as a Spec Kit spec: its status is derived from its files. |
 | Replace a document | `bondstone supersede <id>` | Create the successor as a new document, with the replaced id under the supersedable link (`supersedes` for decisions). Give the old one the superseded status. Move every link to the old id over to the successor, except in finished nodes, immutable documents and files of other tools, which keep it as history. |
 | Write views | `bondstone gen` | Write no view. A file whose first line says that bondstone generated it is never edited. |
-| Check the configuration | `bondstone profile check`, which exists | Nothing by hand: run it after any change under `.bondstone/`, and before the check by hand, and follow its hints until it reports nothing. |
-| Check | `bondstone check --base <target>` | See *Check*. |
+| Check the configuration | `bondstone profile check`, which exists; `bondstone check` runs it too | Nothing by hand: run it after any change under `.bondstone/`, and follow its hints until it reports nothing. |
+| Check | `bondstone check`, which exists; `--base <target>` comes later | What it does not check yet: see *Check*. |
 
 ## New document
 
@@ -53,13 +53,14 @@ The bondstone commands read this file. Of the `bondstone` commands, only `bondst
 
 ## Check
 
-First run `bondstone profile check` where the `bondstone` command is available, and follow its hints until it reports nothing. The rest of the check stays by hand until `bondstone check` exists.
-
-Compare with the target branch: `git merge-base HEAD <target>` is the base, `git diff <base>` shows the change, and `git show <base>:<file>` shows a document as it was. For each document this change touched, and each node one link away, see:
+First run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. It checks the configuration and every document: types, places, ids, fields, sections, placeholders, items, links and supersession. Without the command, check these by hand, for each document this change touched and each node one link away:
 
 - its frontmatter: `id`, `type`, `title`, the type's required fields and their values, no unknown key, its place and id as the type says;
 - its required sections, not empty, and no placeholder left;
-- every link: the target exists and has the type the link allows;
+- every link: the target exists and has the type the link allows.
+
+What it does not check yet stays by hand. Compare with the target branch: `git merge-base HEAD <target>` is the base, `git diff <base>` shows the change, and `git show <base>:<file>` shows a document as it was. For each document this change touched, and each node one link away, see:
+
 - its status: a new node starts in a status that `new` allows, and a changed status moved along `steps`; an immutable document changed only in the fields it allows;
 - every code tag names a node that exists and is code-traceable;
 - every rule of the profile, its presets, packs and bridges whose `select` matches, with its severity, and every diff rule that the change sets off, unless the commit carries its trailer.

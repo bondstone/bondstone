@@ -1,7 +1,7 @@
-# The active profile: only what the engine reads so far, which bondstone profile check
-# reads and checks. The full profile, which this one grows into build by build, is
-# .bondstone/profile.full.yaml. Still to move from it: extends and severities (build
-# configuration) and adapters (build adapter).
+# The active profile: only what the engine reads so far. bondstone check reads it and
+# checks this repository's configuration and documents with it. The full profile, which
+# this one grows into build by build, is .bondstone/profile.full.yaml. Still to move
+# from it: extends and severities (build configuration) and adapters (build adapter).
 #
 # The first build reads no presets, adapters or installed libraries. So the packs and
 # bridges of starter-cli are named one by one, and they come from copies of the

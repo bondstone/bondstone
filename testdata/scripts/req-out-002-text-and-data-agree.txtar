@@ -75,7 +75,9 @@ links:
       "column": 1,
       "message": "missing required key \"description\" in the bridge adr-capability",
       "hint": "Add the key with a value.",
-      "fix": null
+      "fix": null,
+      "node": null,
+      "detail": null
     },
     {
       "rule": "config.invalid",
@@ -85,7 +87,9 @@ links:
       "column": 5,
       "message": "unknown key \"descripton\" in the type adr; expected one of description, id, path, fields, sections, traits",
       "hint": "Correct the key to one of those expected, or remove it.",
-      "fix": null
+      "fix": null,
+      "node": null,
+      "detail": null
     },
     {
       "rule": "config.invalid",
@@ -95,7 +99,9 @@ links:
       "column": 10,
       "message": "\"version\" in the pack capability is \"1.0\"; expected a semantic version such as 1.0.0",
       "hint": "Write the value as expected.",
-      "fix": null
+      "fix": null,
+      "node": null,
+      "detail": null
     },
     {
       "rule": "config.invalid",
@@ -105,7 +111,9 @@ links:
       "column": 11,
       "message": "\"managed\" in the profile is \"docs\\\\x\", which separates folders by a backslash; expected folders separated by /",
       "hint": "Write the path relative to the root of the repository, with / between folders, and without .., a backslash or a drive letter.",
-      "fix": null
+      "fix": null,
+      "node": null,
+      "detail": null
     }
   ],
   "summary": {
