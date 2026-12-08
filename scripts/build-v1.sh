@@ -20,6 +20,8 @@ cd "$(git rev-parse --show-toplevel)"
 
 SPECKIT=${SPECKIT:-v1.4.5}          # Spec Kit version
 AGENT=${AGENT:-claude}              # command that opens a session with a prompt
+MODEL=${MODEL:-}                    # --model for every session, instead of the defaults of model()
+EFFORT=${EFFORT:-}                  # --effort for every session (low to max), instead of model()'s
 BASE=${BASE:-bondstone-v01}         # branch every build starts from and returns to
 VERSION=${VERSION:-1.0.0}           # version to release at the end
 DESIGN=docs/design.md
@@ -60,6 +62,17 @@ steps() {
     [ -n "$name" ] && printf "$name/%s\n" $PHASES
   done <<<"$BUILDS"
   printf 'release/%s\n' start session verify merge
+}
+
+# The model and the effort of a step's session: implementing follows tasks that are already
+# planned, so it runs on sonnet; designing, planning and auditing run on opus. Audit is the net
+# for what implementing missed, so it thinks hardest.
+model() {
+  case $1 in
+  */implement) echo "${MODEL:-sonnet} ${EFFORT:-high}" ;;
+  */audit) echo "${MODEL:-opus} ${EFFORT:-xhigh}" ;;
+  *) echo "${MODEL:-opus} ${EFFORT:-high}" ;;
+  esac
 }
 
 field() { awk -F'|' -v n="$1" -v f="$2" '$1 == n { gsub(/^ +| +$/, "", $f); print $f }' <<<"$BUILDS"; }
@@ -296,7 +309,7 @@ commit() {
 }
 
 run() {
-  local failed= head=
+  local failed= head= model effort
   on_branch "$1"
   echo; echo "── $1"; show "$1"; echo
   case $1 in
@@ -307,7 +320,10 @@ run() {
   *)
     confirm "Open the session?" || return 1
     head=$(git rev-parse HEAD)
-    "$AGENT" "$(prompt "$1")" || echo "The session ended with an error."
+    read -r model effort < <(model "$1")
+    echo "Model $model, effort $effort."
+    "$AGENT" --model "$model" --effort "$effort" "$(prompt "$1")" ||
+      echo "The session ended with an error."
     confirm "Is step $1 done?" || { echo "Not marked as done; the same step comes next."; return 1; }
     ;;
   esac || return 1
