@@ -1,0 +1,30 @@
+# bondstone: REQ-ADP-004
+# Scenario: Used twice
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^stories/X-1\.md: error id\.duplicate: the id X-1 is used more than once, also at epics/X-1\.md '
+stdout '^epics/X-1\.md: error id\.duplicate: the id X-1 is used more than once, also at stories/X-1\.md '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  story:
+    description: A story.
+    path: "stories/{id}.md"
+  epic:
+    description: An epic.
+    path: "epics/{id}.md"
+-- stories/X-1.md --
+Text of the story.
+-- epics/X-1.md --
+Text of the epic.

@@ -2,7 +2,7 @@
 id: CAP-adapters
 type: capability
 title: Files of other tools
-status: draft
+status: active
 owner: Adam Dworzyński
 code: ADP
 depends-on: [CAP-configuration, CAP-documents]
@@ -17,9 +17,9 @@ Teams plan their changes with tools of their own, such as Spec Kit, or with none
 
 ### REQ-ADP-001: Read adapters
 
-status: planned
+status: active
 
-An adapter SHALL be a component whose manifest is `adapter.yaml`, found and loaded as packs, bridges and presets are, with `version`, `engine` and `description` as every manifest has them; `tool`, with `name`, text that is not empty, and `tested`, a list that is not empty of ranges of the tool's versions, each written as the range of a reference; and `types`, a map that is not empty from a type name to an adapter type (REQ-ADP-002); it MAY have `roles`, a map from a role to types of its own, and `views`, as a pack has them; any other key, among them `links` and `rules`, is a configuration error that says that an adapter has none.
+An adapter SHALL be a component whose manifest is `adapter.yaml`, found and loaded as packs, bridges and presets are, with `version`, `engine` and `description` as every manifest has them; `tool`, with `name`, text that is not empty, and `tested`, a list that is not empty of ranges of the tool's versions, each written as the range of a reference; and `types`, a map that is not empty from a type name to an adapter type (REQ-ADP-002); it MAY have `roles`, a map from a role to types of its own, and `views`, as a pack has them; any other key is a configuration error, and `links` and `rules` are reported as keys that an adapter has none of.
 
 Links and rules about a tool's files are declared by bridges on the role that the adapter gives, so that the same bridges work with every tool, and no component but the adapter names the tool. Nothing checks which version of the tool a repository uses: `tested` tells the reader which versions the adapter was tried with.
 
@@ -63,7 +63,7 @@ The scenarios use the adapter `tracker`, in `.bondstone/adapters/tracker/adapter
 
 ### REQ-ADP-002: Read the types of an adapter
 
-status: planned
+status: active
 
 Each type of an adapter SHALL have a `description` that is not empty and a `path`, a path pattern as REQ-CFG-014 says that holds `{id}` exactly once, and MAY have `id`, an id pattern as REQ-CFG-013 says, which holds no placeholder but `{n}`, `{n:K}` and `{slug}`, since an adapter's type has no fields; `title`, either `{key: <key>}` or `{heading: <level>, pattern: <pattern>}`, with a level from 1 to 6 and a pattern as REQ-CFG-024 says that has at least one group; `status`, `{key: <key>}`; `links`, either `frontmatter` or `{key: <key>}`; and `traits`, of which only `lifecycle`, with nothing but `statuses`, `derived-status`, `finished` and `indexed`, read as REQ-CFG-017 and REQ-CFG-018 say. A `<key>` is text that is not empty. A type with `status` SHALL have a `lifecycle`, and a type with a `lifecycle` SHALL have `status`; any other key of a type, such as `fields`, `sections` or `item-of`, and any other trait, is a configuration error.
 
@@ -101,7 +101,7 @@ The id of a tool's file comes from its place, so the place must hold it. A `life
 
 ### REQ-ADP-003: Find the files of a tool by their place alone
 
-status: planned
+status: active
 
 Bondstone SHALL read as a document of an adapter's type every file that it sees as REQ-DOC-002 says and whose path fits the type's `path`, where `{id}` stands for one or more characters other than `/` and `{slug}` for a slug, whether or not the file has frontmatter and whatever type its frontmatter states; it SHALL read no other file as a document of that type; such a file SHALL be a document of no pack's type, also when it lies in a managed folder or in the place of a pack's type; and a file whose path fits the places of more than one adapter's type SHALL be reported as `document.ambiguous-type`, naming those types, and not loaded.
 
@@ -139,7 +139,7 @@ The place of an adapter's type is its pattern alone, unlike that of a pack's typ
 
 ### REQ-ADP-004: Take the id of a tool's file from its place
 
-status: planned
+status: active
 
 The id of a document of an adapter's type SHALL be the text that `{id}` stands for in its path, whatever its frontmatter says; when the type has an `id` pattern that this text does not fit, bondstone SHALL report `id.format` at the file, with the pattern, and load the document with that id all the same; and the id SHALL be unique in the repository, as REQ-DOC-006 says.
 
@@ -163,7 +163,7 @@ The id of a document of an adapter's type SHALL be the text that `{id}` stands f
 
 ### REQ-ADP-005: Read the title of a tool's file
 
-status: planned
+status: active
 
 Bondstone SHALL take the title of a document of an adapter's type from where the type's `title` says: with `{key: <key>}`, the text of that top-level key of its frontmatter; with `{heading: <level>, pattern: <pattern>}`, the text of the first group of the pattern in the first heading of that level in the body whose text the pattern matches, where the text of a heading is the heading as written without its opening and closing marks and the spaces around them, and headings in code blocks, block quotes and lists do not count. A document in which no title is found, or whose type has no `title`, has none, which is not reported.
 
@@ -201,7 +201,7 @@ Bondstone reads a title from a heading only in a file it does not own, whose too
 
 ### REQ-ADP-006: Read the status of a tool's file
 
-status: planned
+status: active
 
 For an adapter's type with `status: {key: <key>}`, bondstone SHALL take the status of a document from that top-level key of its frontmatter, as text, and SHALL report a value that is none of the statuses of the type's lifecycle as `field.invalid` at the value, naming the statuses; the document then has no status, as it has none when the key is missing, which is not reported. For an adapter's type with a derived status, the status follows from files as REQ-DOC-013 says. A status that the type lists under `finished` counts as finished, as for every type.
 
@@ -225,7 +225,7 @@ For an adapter's type with `status: {key: <key>}`, bondstone SHALL take the stat
 
 ### REQ-ADP-007: Read the links of a tool's file
 
-status: planned
+status: active
 
 Bondstone SHALL read the links of a document of an adapter's type where the type's `links` says, and check them as REQ-DOC-011 checks the links of every node: with `frontmatter`, each top-level key of its frontmatter that names a link from the type, by its short name or as `<component>/<link>`, and no other key; with `{key: <key>}`, each key of the map under that top-level key of its frontmatter, where a key that names no link from the type is `field.unknown` and a value that is not a map is `field.invalid`. A document without frontmatter, or whose type has no `links`, has no links.
 
@@ -251,7 +251,7 @@ The links from an adapter's type are those that bridges declare from a role it h
 
 ### REQ-ADP-008: Check nothing else of a tool's file, and change none
 
-status: planned
+status: active
 
 About a document of an adapter's type, bondstone SHALL report nothing but what REQ-ADP-003 to REQ-ADP-007 say and that the file cannot be read: a file that is not UTF-8, or that starts with a line `---` whose frontmatter is not closed or cannot be read as REQ-DOC-004 says, is `document.unreadable` and is not loaded. It SHALL NOT report about such a file a missing frontmatter, a type it states or does not state, a key that is no link, a section, a placeholder or a heading; and no command of bondstone SHALL create, change or delete a file in the place of an adapter's type.
 
@@ -277,7 +277,7 @@ The tool owns its files: it decides what they hold and how they are written, and
 
 ### REQ-ADP-009: Read Spec Kit features as changes
 
-status: planned
+status: active
 
 The library SHALL hold the adapter `speckit`, whose type `feature` reads each Spec Kit feature as one document with the role `change`, the `spec.md` of its folder in `specs/`: its id is the folder's name, a number of at least three digits, `-` and a slug, such as `001-snooze-reminder`; its title is what follows `Feature Specification: ` in the first level-1 heading that holds it; its status is `implemented` when the `tasks.md` next to it has tasks and every one is ticked, else `planned` when a `plan.md` lies next to it, else `specified`, and `implemented` counts as finished; and its links are top-level keys of the spec's frontmatter. It reads nothing else of a feature.
 

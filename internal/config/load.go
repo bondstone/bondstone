@@ -16,6 +16,7 @@ type Model struct {
 	Presets     []*Component // in the order they are applied
 	Packs       map[string]*Component
 	Bridges     map[string]*Component
+	Adapters    map[string]*Component
 	Library     *library.Library
 	Pins        []pins.Pin
 	PinsRead    bool                           // .bondstone/pins.yaml was read and holds no problem
@@ -53,7 +54,7 @@ type loader struct {
 func Load(r *repo.Repo, lib, source *library.Library) (*Model, []diag.Diagnostic, *diag.EnvError) {
 	l := &loader{
 		repo: r, lib: lib, srcLib: source, peeked: map[string]*peek{}, copies: map[key][]*Copy{},
-		m: &Model{Packs: map[string]*Component{}, Bridges: map[string]*Component{}, Library: lib},
+		m: &Model{Packs: map[string]*Component{}, Bridges: map[string]*Component{}, Adapters: map[string]*Component{}, Library: lib},
 	}
 	// The profile is read into a sink of its own: when its engine range does not accept this
 	// engine, nothing else is reported.
@@ -130,12 +131,12 @@ func (l *loader) resolve() {
 	l.applySeverities()
 }
 
-// count counts what was loaded: packs, bridges, types of both kinds, links, and rules and
+// count counts what was loaded: packs, bridges, adapters, types of both kinds, links, and rules and
 // views, the profile's own included.
 // bondstone: REQ-CFG-028
 func (l *loader) count() {
 	c := &l.m.Counts
-	c.Presets, c.Packs, c.Bridges = len(l.m.Presets), len(l.m.Packs), len(l.m.Bridges)
+	c.Presets, c.Packs, c.Bridges, c.Adapters = len(l.m.Presets), len(l.m.Packs), len(l.m.Bridges), len(l.m.Adapters)
 	for _, p := range l.m.Presets {
 		c.Rules += len(p.Rules)
 	}

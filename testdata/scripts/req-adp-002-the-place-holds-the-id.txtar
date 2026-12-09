@@ -1,0 +1,26 @@
+# bondstone: REQ-ADP-002
+# Scenario: The place holds the id
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:8:11: error config\.invalid: "path" of the type one is "stories/story\.md", which holds \{id\} never; expected the place of an adapter.s type to hold \{id\} once, since the id of a tool.s file comes from its place Hint: Write \{id\} exactly once in the path, where the tool puts the part of the path that names the file\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:11:11: error config\.invalid: "path" of the type two is "stories/\{id\}/\{id\}\.md", which holds \{id\} 2 times; expected '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  one:
+    description: One.
+    path: stories/story.md
+  two:
+    description: Two.
+    path: "stories/{id}/{id}.md"

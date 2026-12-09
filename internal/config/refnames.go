@@ -92,10 +92,18 @@ func (l *loader) resolveUses() {
 func (l *loader) resolveTypeOfKind(u nameUse, want TypeKind, word string) {
 	scope := l.scopeOf(u.owner)
 	if !strings.Contains(u.ref.Text, "/") && !l.anyPackMayHold(u.ref.Text) {
+		if u.owner != nil && u.owner.Kind == AdapterKind {
+			l.adapterNamesOwnTypes(u.ref, u.ref.Text, u.owner)
+			return
+		}
 		var of []string
 		for _, name := range scope {
-			for _, tn := range l.m.Packs[name].TypeOrder {
-				if l.m.Packs[name].Types[tn].Kind == want {
+			c := l.m.declarer(name)
+			if c == nil {
+				continue
+			}
+			for _, tn := range c.TypeOrder {
+				if c.Types[tn].Kind == want {
 					if len(scope) > 1 {
 						tn = name + "/" + tn
 					}
@@ -114,10 +122,10 @@ func (l *loader) resolveTypeOfKind(u nameUse, want TypeKind, word string) {
 	}
 }
 
-// anyPackMayHold tells whether some pack in use declares a type, or might without the engine
-// knowing.
+// anyPackMayHold tells whether some pack or adapter in use declares a type, or might without
+// the engine knowing.
 func (l *loader) anyPackMayHold(name string) bool {
-	for _, c := range l.m.Packs {
+	for _, c := range append(sortedComps(l.m.Packs), sortedComps(l.m.Adapters)...) {
 		if uncertain(c) || c.Types[name] != nil {
 			return true
 		}
@@ -139,8 +147,8 @@ func (l *loader) candidateTypes(refs []*NameRef) (types []*Type, named, ok bool)
 		}
 		return types, true, true
 	}
-	for _, name := range sortedKeys(l.m.Packs) {
-		c := l.m.Packs[name]
+	for _, name := range l.m.declarerNames() {
+		c := l.m.declarer(name)
 		if uncertain(c) {
 			return nil, false, false
 		}
@@ -231,7 +239,7 @@ func (l *loader) resolveColumn(u nameUse) {
 	if contains(builtinColumns, u.ref.Text) {
 		return
 	}
-	for _, c := range l.m.Packs {
+	for _, c := range append(sortedComps(l.m.Packs), sortedComps(l.m.Adapters)...) {
 		if uncertain(c) {
 			return
 		}
@@ -253,6 +261,8 @@ func (l *loader) linkScope(owner *Component) []*Component {
 		return l.components()
 	case owner.Kind == PackKind:
 		return []*Component{owner}
+	case owner.Kind == AdapterKind:
+		return nil
 	}
 	out := []*Component{owner}
 	for _, r := range owner.Requires.Packs {
@@ -313,6 +323,16 @@ func linkNames(comps []*Component) []string {
 	return out
 }
 
+// adapterNamesNoLink reports a link, an inverse or a column that is one, in a requirement or a
+// view of an adapter: an adapter names no link, since its types have only the links that
+// bridges declare.
+// bondstone: REQ-CFG-029
+func (l *loader) adapterNamesNoLink(u nameUse) {
+	l.sink.Invalid(u.ref.Place, diag.ProblemAdapterLink,
+		"%q in %s names a link; an adapter names no link, since its types have only the links that bridges declare",
+		u.ref.Text, u.subject)
+}
+
 // componentNamed finds a component in use by its name, a pack first.
 func (l *loader) componentNamed(name string) *Component {
 	if c := l.m.Packs[name]; c != nil {
@@ -325,6 +345,10 @@ func (l *loader) componentNamed(name string) *Component {
 // component/name. A column that is no link either is reported as no column.
 // bondstone: REQ-CFG-029
 func (l *loader) resolveLink(u nameUse, column bool) {
+	if u.owner != nil && u.owner.Kind == AdapterKind {
+		l.adapterNamesNoLink(u)
+		return
+	}
 	scope := l.linkScope(u.owner)
 	inScope := func(c *Component) bool {
 		for _, s := range scope {

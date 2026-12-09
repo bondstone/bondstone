@@ -107,13 +107,14 @@ func (o Outcome) ExitStatus() int { return int(o) }
 
 // Counts says how much of each kind the configuration holds.
 type Counts struct {
-	Presets int `json:"presets"`
-	Packs   int `json:"packs"`
-	Bridges int `json:"bridges"`
-	Types   int `json:"types"`
-	Links   int `json:"links"`
-	Rules   int `json:"rules"`
-	Views   int `json:"views"`
+	Presets  int `json:"presets"`
+	Packs    int `json:"packs"`
+	Bridges  int `json:"bridges"`
+	Adapters int `json:"adapters"`
+	Types    int `json:"types"`
+	Links    int `json:"links"`
+	Rules    int `json:"rules"`
+	Views    int `json:"views"`
 }
 
 // Checked says how many documents and items a check loaded.

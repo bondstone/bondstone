@@ -1,0 +1,56 @@
+# bondstone: REQ-ADP-007
+# Scenario: Links in the frontmatter
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^specs/001-a/spec\.md:3:25: error link\.broken: delivers of 001-a names REQ-HAB-009, which is no node '
+! stdout 'owner'
+! stdout 'type'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+bridges: [change-capability@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+status: planned
+
+The app SHALL let the user create a habit.
+
+#### Scenario: New habit
+
+- GIVEN no habits
+- WHEN the user creates "Read"
+- THEN the habit list shows "Read"
+-- specs/001-a/spec.md --
+---
+modifies: [CAP-habits]
+delivers: [REQ-HAB-001, REQ-HAB-009]
+owner: sam
+type: story
+---
+# Feature Specification: Habits

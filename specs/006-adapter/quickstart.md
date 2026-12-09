@@ -47,8 +47,8 @@ run `bondstone update`, then:
 
 | Command | Expected | Requirement |
 | --- | --- | --- |
-| `bondstone profile check` | `Configuration is valid: 2 presets, 5 packs, 7 bridges, 1 adapter, …` | REQ-CFG-028 |
-| `bondstone packs` | `adapter  speckit  1.0.0  library  in use, pinned`, between the bridges and the presets | REQ-CMP-013 |
+| `bondstone profile check` | `Configuration is valid: 2 presets, 5 packs, 7 bridges, 1 adapter, 7 types, 9 links, 27 rules, 12 views.` | REQ-CFG-028 |
+| `bondstone packs` | `adapter  speckit            1.0.0  library  in use, pinned`, between the bridges and the presets, its columns as wide as those of the longest name | REQ-CMP-013 |
 | `bondstone explain feature` | the lines of the reference's example | REQ-RUL-021 |
 | `bondstone check` with `specs/001-a/spec.md`, every task of its `tasks.md` ticked, linking a planned requirement under `delivers` | `change-capability/delivered-built` on `001-a` | REQ-ADP-009 |
 

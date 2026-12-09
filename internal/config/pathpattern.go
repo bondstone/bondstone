@@ -11,7 +11,8 @@ import (
 // PathPattern is where the documents of a type live: literal text, {id} and {slug}.
 type PathPattern struct {
 	Glob  PathGlob
-	Parts []string // literal text, "{id}" or "{slug}"
+	Parts []string       // literal text, "{id}" or "{slug}"
+	whole *regexp.Regexp // the whole path, with {id} as a group; compiled by compile
 }
 
 // pathPattern reads the path pattern of a document type: relative to the root, with /
@@ -56,6 +57,35 @@ func (p *PathPattern) InPlace(path string) bool {
 	patternDir, _ := splitDir(p.Glob.Text)
 	re := expr(patternDir, func(string) string { return "[^/]+" })
 	return regexp.MustCompile(re).MatchString(dir)
+}
+
+// compile prepares Match: the whole path against the pattern, where {id} is one or more
+// characters but / in a group, and {slug} a slug.
+func (p *PathPattern) compile() {
+	re := expr(p.Glob.Text, func(name string) string {
+		if name == "id" {
+			return "([^/]+)"
+		}
+		return slugExpr
+	})
+	p.whole = regexp.MustCompile(re)
+}
+
+// Match tells whether a whole path fits the pattern, and gives the text that {id} stands for.
+// A pattern that holds {id} more than once matches only where each stands for the same text.
+// bondstone: REQ-ADP-003, REQ-ADP-004
+func (p *PathPattern) Match(path string) (id string, ok bool) {
+	if p == nil {
+		return "", false
+	}
+	if p.whole == nil {
+		p.compile()
+	}
+	m := p.whole.FindStringSubmatch(path)
+	if m == nil || len(m) < 2 {
+		return "", false
+	}
+	return m[1], true
 }
 
 // Fits tells whether a path fits the pattern with an id filled in and any slug.

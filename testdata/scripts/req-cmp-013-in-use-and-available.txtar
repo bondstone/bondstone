@@ -12,6 +12,7 @@ stdout '(?m)^pack\s+adr\s+1\.0\.0\s+library\s+in use, pinned$'
 stdout '(?m)^pack\s+discovery\s+1\.0\.0\s+repository\s+in use$'
 stdout '(?m)^pack\s+bug\s+1\.0\.0\s+library\s+available$'
 stdout '(?m)^bridge\s+release-change\s+1\.0\.0\s+library\s+available$'
+stdout '(?m)^bridge\s+release-change[^\n]*\nadapter\s+speckit\s+1\.0\.0\s+library\s+available\npreset\s+'
 stdout '(?m)^preset\s+starter-cli\s+1\.0\.0\s+library\s+available$'
 
 -- .bondstone/profile.yaml --

@@ -1,0 +1,65 @@
+# bondstone: REQ-ADP-005
+# Scenario: CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q a
+exec git init -q b
+cd a
+exec bondstone update
+cd ../b
+exec bondstone update
+crlf specs/003-snooze-reminder/spec.md specs/004-export/spec.md
+bom specs/003-snooze-reminder/spec.md specs/004-export/spec.md
+cd ../a
+! exec bondstone check --format json
+status 1
+cp stdout ../a.json
+cd ../b
+! exec bondstone check --format json
+status 1
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+grep '"node": "003-snooze-reminder",' a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  snooze:
+    description: The feature Snooze a reminder has a section Never.
+    select: {fields: {title: Snooze a reminder}}
+    require: {section: Never}
+-- a/specs/003-snooze-reminder/spec.md --
+---
+modifies: []
+---
+# Feature Specification: Snooze a reminder
+
+Text.
+-- a/specs/004-export/spec.md --
+# Feature Specification: Export habits
+
+Text.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  snooze:
+    description: The feature Snooze a reminder has a section Never.
+    select: {fields: {title: Snooze a reminder}}
+    require: {section: Never}
+-- b/specs/003-snooze-reminder/spec.md --
+---
+modifies: []
+---
+# Feature Specification: Snooze a reminder
+
+Text.
+-- b/specs/004-export/spec.md --
+# Feature Specification: Export habits
+
+Text.

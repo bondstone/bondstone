@@ -14,7 +14,7 @@ const Source = "library"
 
 // Pin is one entry of .bondstone/pins.yaml.
 type Pin struct {
-	Kind        string // pack, bridge or preset
+	Kind        string // pack, bridge, adapter or preset
 	Name        string
 	Version     semver.Version
 	Source      string
@@ -33,9 +33,10 @@ type Change struct {
 	ContentOnly bool // a move that changed only the content
 }
 
-var kindOrder = map[string]int{"pack": 0, "bridge": 1, "preset": 2}
+var kindOrder = map[string]int{"pack": 0, "bridge": 1, "adapter": 2, "preset": 3}
 
-// Less orders pins by kind, packs before bridges before presets, and then by name.
+// Less orders pins by kind, packs before bridges before adapters before presets, and then by
+// name.
 func Less(kindA, nameA, kindB, nameB string) bool {
 	if kindOrder[kindA] != kindOrder[kindB] {
 		return kindOrder[kindA] < kindOrder[kindB]
@@ -44,6 +45,7 @@ func Less(kindA, nameA, kindB, nameB string) bool {
 }
 
 // Sort orders pins by kind and then by name.
+// bondstone: REQ-CMP-008
 func Sort(pins []Pin) {
 	sort.SliceStable(pins, func(i, j int) bool { return Less(pins[i].Kind, pins[i].Name, pins[j].Kind, pins[j].Name) })
 }

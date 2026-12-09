@@ -49,6 +49,18 @@ pinned preset starter 1.0.0
 Pins: 4 pinned, 0 moved, 0 unpinned, 0 unchanged.
 ```
 
+Pin a repository that also takes an adapter from the library; the lines, and the entries of `.bondstone/pins.yaml`, stand by kind, packs, then bridges, then adapters, then presets, and by name within a kind:
+
+```text
+$ bondstone update
+pinned pack adr 1.0.0
+pinned pack capability 1.0.0
+pinned bridge adr-capability 1.0.0
+pinned adapter speckit 1.0.0
+pinned preset starter 1.0.0
+Pins: 5 pinned, 0 moved, 0 unpinned, 0 unchanged.
+```
+
 Move the pins after a newer library was installed, once the user agreed to take it:
 
 ```text

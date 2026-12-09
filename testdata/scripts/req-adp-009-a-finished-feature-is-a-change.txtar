@@ -1,0 +1,71 @@
+# bondstone: REQ-ADP-009
+# Scenario: A finished feature is a change
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '(?s)"rule": "change-capability/delivered-built",\s+"severity": "error",.*?"node": "001-a",\s+"detail": "REQ-HAB-002"'
+stdout '(?s)"rule": "release-change/change-released",\s+"severity": "warn",.*?"node": "001-a",'
+stdout '"errors": 1,'
+stdout '"warnings": 1,'
+stdout '"infos": 0'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit.
+
+#### Scenario: New habit
+
+- GIVEN no habits
+- WHEN the user creates "Read"
+- THEN the habit list shows "Read"
+
+### REQ-HAB-002: Log a completion
+
+status: planned
+
+The app SHALL let the user log that a habit was done today.
+
+#### Scenario: Done today
+
+- GIVEN the habit "Read"
+- WHEN the user marks "Read" as done
+- THEN "Read" shows as done for today
+-- src/habits.py --
+# bondstone: REQ-HAB-001
+def create_habit(store, name):
+    store.append(name)
+-- specs/001-a/spec.md --
+---
+modifies: [CAP-habits]
+delivers: [REQ-HAB-001, REQ-HAB-002]
+---
+# Feature Specification: Habits
+-- specs/001-a/tasks.md --
+- [x] One.

@@ -17,7 +17,7 @@ import (
 const Prefix = "<library>/"
 
 // The kinds of components that a library holds.
-var Kinds = []string{"pack", "bridge", "preset"}
+var Kinds = []string{"pack", "bridge", "adapter", "preset"}
 
 // ErrSymlink is returned by Read for a file that is a symbolic link.
 var ErrSymlink = errors.New("a symbolic link")

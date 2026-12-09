@@ -60,6 +60,11 @@ pins:
     version: 1.0.0
     source: library
     fingerprint: sha256:c207863e21444ca9e67a79ef5c04668fc0a212d009e9a6b2522d4ce5ed53f349
+  - kind: adapter
+    name: speckit
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:db99bf550dea72cda926ecf3bd8bc619af6daec4aaa673ce07040366784ff35b
   - kind: preset
     name: starter
     version: 1.0.0

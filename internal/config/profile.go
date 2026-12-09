@@ -23,6 +23,7 @@ type Profile struct {
 	ExtendsPlace text.Place // the place of the key extends
 	Packs        []semver.Ref
 	Bridges      []semver.Ref
+	Adapters     []semver.Ref
 	PacksPlace   text.Place // the place of the key packs
 	Severities   []SeverityEntry
 	Waivers      []Waiver
@@ -57,7 +58,7 @@ type RoleAssignment struct {
 
 // profileKeys are the keys of the profile that this engine reads.
 // bondstone: REQ-CFG-006
-var profileKeys = []string{"engine", "target", "extends", "packs", "bridges", "managed", "not-documents", "code", "roles", "rules", "views", "severities", "waivers"}
+var profileKeys = []string{"engine", "target", "extends", "packs", "bridges", "adapters", "managed", "not-documents", "code", "roles", "rules", "views", "severities", "waivers"}
 
 // readProfile reads the profile, its engine range first. It gives an environment error when
 // that range does not accept this engine, and reads nothing else then.
@@ -119,6 +120,9 @@ func (l *loader) profileKeys(root *yamlx.Node) {
 	}
 	if n := m.Get("bridges"); n != nil {
 		p.Bridges = l.refs(n, yamlx.In("bridges", "the profile"), "bridge")
+	}
+	if n := m.Get("adapters"); n != nil {
+		p.Adapters = l.refs(n, yamlx.In("adapters", "the profile"), "adapter")
 	}
 	if n := m.Get("managed"); n != nil {
 		p.Managed = l.paths(n, yamlx.In("managed", "the profile"))

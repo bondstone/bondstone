@@ -12,9 +12,10 @@ import (
 type Kind string
 
 const (
-	PackKind   Kind = "pack"
-	BridgeKind Kind = "bridge"
-	PresetKind Kind = "preset"
+	PackKind    Kind = "pack"
+	BridgeKind  Kind = "bridge"
+	AdapterKind Kind = "adapter"
+	PresetKind  Kind = "preset"
 )
 
 // folder gives the name of the folder that holds the components of a kind: packs.
@@ -46,9 +47,17 @@ type Copy struct {
 // where gives the place of a copy for messages: its folder.
 func (c *Copy) where() string { return c.Dir + "/" }
 
-// Component is a pack, a bridge or a preset that the profile or a preset names. A pack
-// declares types; a bridge requires packs, bridges and roles and gives roles to types; a
-// preset combines packs and bridges and has rules, severities and locks.
+// Tool is the tool whose files an adapter reads, and the versions of it that the adapter was
+// tried with.
+type Tool struct {
+	Name   string
+	Tested []semver.Range // each with its text
+}
+
+// Component is a pack, a bridge, an adapter or a preset that the profile or a preset names. A
+// pack declares types; a bridge requires packs, bridges and roles and gives roles to types; an
+// adapter declares types that read the files of another tool and gives them roles; a preset
+// combines packs, bridges and adapters and has rules, severities and locks.
 type Component struct {
 	Kind        Kind
 	Name        string
@@ -67,7 +76,8 @@ type Component struct {
 	// takes part in resolution only so that nothing that follows from it is reported.
 	Unreadable bool
 
-	Types     map[string]*Type // packs only
+	Tool      *Tool            // adapters only
+	Types     map[string]*Type // packs and adapters
 	TypeOrder []string
 	Templates []string // packs only: the templates found
 	Links     map[string]*Link
@@ -76,11 +86,12 @@ type Component struct {
 	Views     map[string]*View
 
 	Requires Requires         // bridges only
-	Roles    []RoleAssignment // bridges only
+	Roles    []RoleAssignment // bridges and adapters
 
 	Extends    []semver.Ref // presets only
 	Packs      []semver.Ref // presets only
 	Bridges    []semver.Ref // presets only
+	Adapters   []semver.Ref // presets only
 	Severities []SeverityEntry
 	Locks      []LockEntry
 
@@ -105,7 +116,7 @@ type RoleRef struct {
 // describe names a component for messages: "the pack adr".
 func (c *Component) describe() string { return "the " + string(c.Kind) + " " + c.Name }
 
-var presetKeys = []string{"version", "engine", "description", "extends", "packs", "bridges", "rules", "severities", "locks"}
+var presetKeys = []string{"version", "engine", "description", "extends", "packs", "bridges", "adapters", "rules", "severities", "locks"}
 var presetForbidden = []string{"types", "links", "roles", "views"}
 var packKeys = []string{"version", "engine", "description", "types", "links", "rules", "views"}
 var bridgeKeys = []string{"version", "engine", "description", "requires", "roles", "links", "rules", "views"}
@@ -155,6 +166,9 @@ func (l *loader) presetManifest(c *Component, m *yamlx.Map) {
 	if n := m.Get("bridges"); n != nil {
 		c.Bridges = l.refs(n, yamlx.In("bridges", where), "bridge")
 	}
+	if n := m.Get("adapters"); n != nil {
+		c.Adapters = l.refs(n, yamlx.In("adapters", where), "adapter")
+	}
 	if n := m.Get("severities"); n != nil {
 		c.Severities = l.severityEntries(n, yamlx.In("severities", where))
 	}
@@ -173,9 +187,15 @@ func (l *loader) manifest(c *Component, doc *yamlx.Doc) bool {
 		keys = bridgeKeys
 	case PresetKind:
 		keys = append(append([]string(nil), presetKeys...), presetForbidden...)
+	case AdapterKind:
+		keys = append(append([]string(nil), adapterKeys...), adapterForbidden...)
+	}
+	required := []string{"version", "engine", "description"}
+	if c.Kind == AdapterKind {
+		required = append(required, "tool", "types")
 	}
 	where := c.describe()
-	m, _ := l.r.Map(doc.Root, where, keys, []string{"version", "engine", "description"})
+	m, _ := l.r.Map(doc.Root, where, keys, required)
 	if m == nil {
 		return false
 	}
@@ -196,6 +216,13 @@ func (l *loader) manifest(c *Component, doc *yamlx.Doc) bool {
 	}
 	if n := m.Get("description"); n != nil {
 		c.Description, _ = l.r.NonEmptyText(n, yamlx.In("description", where))
+	}
+	if c.Kind == AdapterKind {
+		l.readAdapter(c, m)
+		if n := m.Get("views"); n != nil {
+			c.Views = l.views(n, c, c.Name)
+		}
+		return true
 	}
 	if c.Kind == PackKind {
 		if n := m.Get("types"); n != nil {

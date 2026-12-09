@@ -51,6 +51,22 @@ pass  pack adr  supersession-broken
 10 fixtures: 5 passed, 0 failed, 5 skipped
 ```
 
+Test the adapter of the library; a fixture's line names the kind of its component:
+
+```text
+$ bondstone pack test library/adapters/speckit
+pass  adapter speckit  passes
+1 fixture: 1 passed, 0 failed, 0 skipped
+```
+
+A folder that is no component folder is refused, and says what a component folder holds, with exit status 3:
+
+```text
+$ bondstone pack test docs
+bondstone: docs is no component folder: it holds none of pack.yaml, bridge.yaml, adapter.yaml and preset.yaml
+Hint: Name a folder that holds pack.yaml, bridge.yaml, adapter.yaml or preset.yaml and lies in a folder packs, bridges, adapters or presets to match.
+```
+
 A fixture that fails lists what differed:
 
 ```text

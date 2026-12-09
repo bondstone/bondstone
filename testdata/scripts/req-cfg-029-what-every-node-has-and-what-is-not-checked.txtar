@@ -4,7 +4,7 @@
 exec git init -q
 exec bondstone profile check
 status 0
-stdout '^Configuration is valid: 0 presets, 1 pack, 0 bridges, 1 type, 1 link, 5 rules, 0 views\.$'
+stdout '^Configuration is valid: 0 presets, 1 pack, 0 bridges, 0 adapters, 1 type, 1 link, 5 rules, 0 views\.$'
 stdout '^0 errors, 0 warnings$'
 
 -- .bondstone/profile.yaml --

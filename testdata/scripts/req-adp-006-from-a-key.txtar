@@ -1,0 +1,50 @@
+# bondstone: REQ-ADP-006
+# Scenario: From a key
+
+exec git init -q
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/done",'
+stdout '"node": "ST-1",'
+! stdout 'ST-2'
+! stdout 'ST-3'
+stdout '"errors": 1,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+rules:
+  done:
+    description: A finished story has a section Never.
+    select: {type: story, finished: true}
+    require: {section: Never}
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+roles: {change: [story]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    id: "ST-{n}"
+    title: {key: name}
+    status: {key: state}
+    links: {key: refs}
+    traits:
+      lifecycle: {statuses: [open, done]}
+      finished: [done]
+-- stories/ST-1.md --
+---
+state: done
+---
+Text of the story.
+-- stories/ST-2.md --
+---
+state: open
+---
+Text of the story.
+-- stories/ST-3.md --
+Text of the story.

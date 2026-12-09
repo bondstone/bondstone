@@ -1,0 +1,33 @@
+# bondstone: REQ-ADP-001
+# Scenario: What an adapter does not have
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:6:1: error config\.invalid: "links" in the adapter tracker is not allowed; expected no links or rules, since an adapter has none: bridges declare them on the role it gives Hint: Remove the key, and declare the links and rules in a bridge, on the role that the adapter gives its type\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:7:1: error config\.invalid: "rules" in the adapter tracker is not allowed; expected no links or rules, since an adapter has none: bridges declare them on the role it gives Hint: '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+roles: {change: [story]}
+links: {}
+rules: {}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    id: "ST-{n}"
+    title: {key: name}
+    status: {key: state}
+    links: {key: refs}
+    traits:
+      lifecycle: {statuses: [open, done]}
+      finished: [done]

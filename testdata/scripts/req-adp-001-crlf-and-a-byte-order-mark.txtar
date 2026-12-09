@@ -1,0 +1,56 @@
+# bondstone: REQ-ADP-001
+# Scenario: CRLF and a byte-order mark
+
+exec git init -q a
+exec git init -q b
+crlf b/.bondstone/adapters/tracker/adapter.yaml
+bom b/.bondstone/adapters/tracker/adapter.yaml
+cd a
+! exec bondstone profile check --format json
+status 2
+cp stdout ../a.json
+cd ../b
+! exec bondstone profile check --format json
+status 2
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+grep '"line": 9' a.json
+grep '"column": 3' a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- a/.bondstone/adapters/tracker/adapter.yaml --
+# An adapter.
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+roles: {change: [story]}
+tool:
+  name: tracker
+  tested: ["^2.0"]
+  bogus: 1
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- b/.bondstone/adapters/tracker/adapter.yaml --
+# An adapter.
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+roles: {change: [story]}
+tool:
+  name: tracker
+  tested: ["^2.0"]
+  bogus: 1
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md

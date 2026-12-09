@@ -4,7 +4,7 @@
 ! exec bondstone pack test docs
 status 3
 ! stdout .
-stderr '^bondstone: docs is no component folder: it holds none of pack\.yaml, bridge\.yaml and preset\.yaml$'
+stderr '^bondstone: docs is no component folder: it holds none of pack\.yaml, bridge\.yaml, adapter\.yaml and preset\.yaml$'
 ! exec bondstone pack test tools/adr
 status 3
 ! stdout .

@@ -1,17 +1,18 @@
-# The active profile: what bondstone reads of the full profile, .bondstone/profile.full.yaml,
-# which differs from it only by adapters (build adapter). bondstone check reads this one and
-# checks this repository's configuration, documents, code tags and the node and existence
-# rules of the components it takes and of the profile; the two rules it raises to errors are
-# diff rules, which run once a check compares with a base.
+# The only profile of this repository. bondstone check reads it and checks this repository's
+# configuration, its documents, the Spec Kit features in specs/ through the adapter speckit,
+# its code tags, and the node and existence rules of the components it takes and of the
+# profile; the two rules it raises to errors are diff rules, which run once a check compares
+# with a base.
 #
-# starter-cli comes from the library installed beside the engine, pinned in
+# starter-cli and speckit come from the library installed beside the engine, pinned in
 # .bondstone/pins.yaml by bondstone update: this repository holds no copy of its packs,
-# bridges and presets, since a copy would win over the library's. After a change to a
-# component of library/, install the library as AGENTS.md says and run bondstone update, here
-# and in example/.
+# bridges, adapters and presets, since a copy would win over the library's. After a change to
+# a component of library/, install the library as AGENTS.md says and run bondstone update,
+# here and in example/.
 engine: ^1.0
 target: bondstone-v01
 extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
 managed: [docs]
 not-documents:
   # The design and the format reference are not documents of a type; they quote ids,

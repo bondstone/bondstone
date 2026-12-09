@@ -26,6 +26,7 @@ type peek struct {
 	extends     []semver.Ref
 	packs       []semver.Ref
 	bridges     []semver.Ref
+	adapters    []semver.Ref
 }
 
 // quietly runs f with the diagnostics it reports kept apart from the loader's own.
@@ -69,6 +70,10 @@ func (l *loader) peekCopy(cp *Copy, kind Kind) *peek {
 			case "bridges":
 				if kind == PresetKind {
 					p.bridges = l.refs(pair.Value, "bridges", "bridge")
+				}
+			case "adapters":
+				if kind == PresetKind {
+					p.adapters = l.refs(pair.Value, "adapters", "adapter")
 				}
 			}
 		}
@@ -173,6 +178,7 @@ func (l *loader) settle() map[key]*Copy {
 				onPath[ref.Name] = true
 				add(PackKind, p.packs, ref.Name)
 				add(BridgeKind, p.bridges, ref.Name)
+				add(AdapterKind, p.adapters, ref.Name)
 				visit(p.extends, ref.Name)
 				delete(onPath, ref.Name)
 			}
@@ -338,8 +344,8 @@ func (l *loader) inOrder(namings []Naming) []Naming {
 	return out
 }
 
-// loadPacksAndBridges takes the copy of each pack and bridge that the profile or a preset
-// names, and loads it, by kind and name, whatever the order of the lists.
+// loadPacksAndBridges takes the copy of each pack, bridge and adapter that the profile or a
+// preset names, and loads it, by kind and name, whatever the order of the lists.
 // bondstone: REQ-CFG-009
 func (l *loader) loadPacksAndBridges() {
 	namings := map[key][]Naming{}
@@ -352,9 +358,11 @@ func (l *loader) loadPacksAndBridges() {
 	for _, p := range l.m.Presets {
 		add(PackKind, p.Packs, p.Name)
 		add(BridgeKind, p.Bridges, p.Name)
+		add(AdapterKind, p.Adapters, p.Name)
 	}
 	add(PackKind, l.m.Profile.Packs, "profile")
 	add(BridgeKind, l.m.Profile.Bridges, "profile")
+	add(AdapterKind, l.m.Profile.Adapters, "profile")
 	var keys []key
 	for k := range namings {
 		keys = append(keys, k)
@@ -375,9 +383,12 @@ func (l *loader) loadPacksAndBridges() {
 				Rules: map[string]*Rule{}, Views: map[string]*View{}}
 		}
 		l.finishComponent(c, cp, namings[k])
-		if k.kind == PackKind {
+		switch k.kind {
+		case PackKind:
 			l.m.Packs[k.name] = c
-		} else {
+		case AdapterKind:
+			l.m.Adapters[k.name] = c
+		default:
 			l.m.Bridges[k.name] = c
 		}
 	}

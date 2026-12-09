@@ -449,6 +449,22 @@ const (
 	ProblemLockValue
 	ProblemLockLowered
 	ProblemWaiverValue
+	ProblemAdapterKey
+	ProblemAdapterTested
+	ProblemAdapterTypes
+	ProblemAdapterRole
+	ProblemAdapterPath
+	ProblemAdapterID
+	ProblemAdapterTitle
+	ProblemAdapterLevel
+	ProblemAdapterGroup
+	ProblemAdapterStatus
+	ProblemAdapterLifecycle
+	ProblemAdapterLifecycleKey
+	ProblemAdapterLinks
+	ProblemAdapterTypeKey
+	ProblemAdapterTrait
+	ProblemAdapterLink
 )
 
 // hints gives the hint for each kind of problem.
@@ -529,7 +545,7 @@ var hints = map[Problem]string{
 		"user agrees to move the pin, run bondstone update.",
 	ProblemPinsUnreadable: "Delete .bondstone/pins.yaml and run bondstone update, as after a " +
 		"merge conflict in it.",
-	ProblemPinEntry: "Write each pin with exactly kind (pack, bridge or preset), name, version, " +
+	ProblemPinEntry: "Write each pin with exactly kind (pack, bridge, adapter or preset), name, version, " +
 		"source (library) and fingerprint (sha256: and 64 lowercase hexadecimal digits), or " +
 		"delete .bondstone/pins.yaml and run bondstone update.",
 	ProblemSeverityName: "Name a built-in check other than config.invalid, or a rule in use by " +
@@ -540,6 +556,31 @@ var hints = map[Problem]string{
 		"at; a locked rule may be raised and never lowered.",
 	ProblemWaiverValue: "Write the waiver with only the keys rule, node, file, all, until and reason, " +
 		"and until as a date YYYY-MM-DD.",
+	ProblemAdapterKey: "Remove the key, and declare the links and rules in a bridge, on the role that " +
+		"the adapter gives its type.",
+	ProblemAdapterTested: "List the tool's versions that the adapter was tried with, as ranges such as " +
+		"=1.4.5 or ^1.4.",
+	ProblemAdapterTypes: "Declare the type of the tool's files that the adapter reads.",
+	ProblemAdapterRole: "Give the role only to a type of this adapter; a bridge or the profile gives " +
+		"roles to other types.",
+	ProblemAdapterPath: "Write {id} exactly once in the path, where the tool puts the part of the path " +
+		"that names the file.",
+	ProblemAdapterID: "Use only {n}, {n:K} and {slug} in the id of an adapter's type.",
+	ProblemAdapterTitle: "Write title as {key: <key>}, the frontmatter key that holds it, or " +
+		"{heading: <level>, pattern: <pattern>}.",
+	ProblemAdapterLevel: "Give the level of the heading that holds the title, from 1 to 6.",
+	ProblemAdapterGroup: "Put parentheses around the part of the heading that is the title.",
+	ProblemAdapterStatus: "Add a lifecycle trait with the statuses that the tool writes, or remove " +
+		"status.",
+	ProblemAdapterLifecycle: "Add status with the frontmatter key that holds the status, or remove the " +
+		"lifecycle.",
+	ProblemAdapterLifecycleKey: "Remove the key; list only the statuses that the tool writes.",
+	ProblemAdapterLinks: "Write links: frontmatter when the links are top-level keys, or links: " +
+		"{key: <key>} when they are under one key.",
+	ProblemAdapterTypeKey: "Remove the key: bondstone reads only the id, title, status and links of a " +
+		"tool's file.",
+	ProblemAdapterTrait: "Remove the trait.",
+	ProblemAdapterLink:  "Remove the column or the name; show links in a view of the profile or a bridge.",
 }
 
 // HintFor gives the hint for a kind of problem. It is never empty.

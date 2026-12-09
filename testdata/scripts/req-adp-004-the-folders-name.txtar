@@ -1,0 +1,28 @@
+# bondstone: REQ-ADP-004
+# Scenario: The folder's name
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/seen",'
+stdout '"node": "003-snooze-reminder",'
+! stdout '007-other'
+stdout '"errors": 1,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  seen:
+    description: A feature has a section Seen.
+    select: {type: feature}
+    require: {section: Seen}
+-- specs/003-snooze-reminder/spec.md --
+---
+id: 007-other
+---
+# Feature Specification: Snooze a reminder

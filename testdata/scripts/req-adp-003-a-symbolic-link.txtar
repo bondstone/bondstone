@@ -1,0 +1,19 @@
+# bondstone: REQ-ADP-003
+# Scenario: A symbolic link
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+gitlink specs/002-b/spec.md ../001-a/spec.md
+! exec bondstone check
+status 1
+stdout '^specs/002-b/spec\.md: error document\.unreadable: .*symbolic link, which bondstone does not follow'
+stdout '^Checked 1 document and 0 items\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+-- specs/001-a/spec.md --
+Plain text of the spec.

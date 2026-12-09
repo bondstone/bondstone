@@ -1,0 +1,20 @@
+# bondstone: REQ-ADP-008
+# Scenario: Nothing else
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+cmp stdout want.txt
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+-- specs/001-a/spec.md --
+Text with {{ to do }} and [NEEDS CLARIFICATION: when?] left in it.
+-- want.txt --
+Checked 1 document and 0 items.
+0 errors, 0 warnings

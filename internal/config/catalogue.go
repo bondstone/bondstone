@@ -10,7 +10,7 @@ import (
 	"github.com/bondstone/bondstone/internal/repo"
 )
 
-var repoManifestRe = regexp.MustCompile(`^\.bondstone/(packs|bridges|presets)/([^/]+)/(pack|bridge|preset)\.yaml$`)
+var repoManifestRe = regexp.MustCompile(`^\.bondstone/(packs|bridges|adapters|presets)/([^/]+)/(pack|bridge|adapter|preset)\.yaml$`)
 
 // Catalogue lists every copy of every component that the repository's own folders and the
 // installed library hold, one line each: whether it is the copy in use and how its pin
@@ -81,9 +81,10 @@ func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLin
 	return out
 }
 
-// allComponents lists every component in use: packs, bridges and presets.
+// allComponents lists every component in use: packs, bridges, adapters and presets.
 func (m *Model) allComponents() []*Component {
 	out := append([]*Component(nil), sortedComps(m.Packs)...)
 	out = append(out, sortedComps(m.Bridges)...)
+	out = append(out, sortedComps(m.Adapters)...)
 	return append(out, m.Presets...)
 }

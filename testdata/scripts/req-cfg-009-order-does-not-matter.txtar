@@ -19,6 +19,7 @@ engine: ^1.0
 target: main
 packs: [adr@^1.0, cli@^1.0, notes@^1.0]
 bridges: [adr-cli@^1.0, loose@^1.0]
+adapters: [tracker@^1.0, other@^1.0]
 -- a/.bondstone/packs/adr/pack.yaml --
 version: 1.0.0
 engine: ^1.0
@@ -71,11 +72,31 @@ engine: ^1.0
 description: The bridge loose.
 roles:
   change: [command]
+-- a/.bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    colour: red
+-- a/.bondstone/adapters/other/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: ""
+tool: {name: other, tested: ["^1.0"]}
+types:
+  task:
+    description: A task.
+    path: tasks/{id}.md
 -- b/.bondstone/profile.yaml --
 engine: ^1.0
 target: main
 packs: [notes@^1.0, cli@^1.0, adr@^1.0]
 bridges: [loose@^1.0, adr-cli@^1.0]
+adapters: [other@^1.0, tracker@^1.0]
 -- b/.bondstone/packs/adr/pack.yaml --
 version: 1.0.0
 engine: ^1.0
@@ -128,3 +149,22 @@ engine: ^1.0
 description: The bridge loose.
 roles:
   change: [command]
+-- b/.bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    colour: red
+-- b/.bondstone/adapters/other/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: ""
+tool: {name: other, tested: ["^1.0"]}
+types:
+  task:
+    description: A task.
+    path: tasks/{id}.md

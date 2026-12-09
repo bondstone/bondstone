@@ -10,8 +10,9 @@ import (
 )
 
 // find gives the paths of the files that are documents, sorted: Markdown files of this
-// repository in a managed folder or in the place of a document type, except those that
-// not-documents names. A generated file among them is left out when it is read.
+// repository in a managed folder, in the place of a document type or in the place of a type of
+// an adapter, except those that not-documents names. A generated file among them is left out
+// when it is read.
 // bondstone: REQ-DOC-002
 func (c *checker) find() []string {
 	places, managed := c.documentTypes(), c.managed()
@@ -23,7 +24,8 @@ func (c *checker) find() []string {
 		if c.notDocument(file) {
 			continue
 		}
-		if inFolder(file, managed) || slices.ContainsFunc(places, func(t *config.Type) bool { return t.Path.InPlace(file) }) {
+		if inFolder(file, managed) || slices.ContainsFunc(places, func(t *config.Type) bool { return t.Path.InPlace(file) }) ||
+			len(c.toolTypesAt(file)) > 0 {
 			out = append(out, file)
 		}
 	}
@@ -31,11 +33,36 @@ func (c *checker) find() []string {
 	return out
 }
 
-// documentTypes lists the document types in use.
+// documentTypes lists the document types of packs in use.
 func (c *checker) documentTypes() []*config.Type {
 	var out []*config.Type
 	for _, t := range c.model.Types() {
-		if t.Kind == config.DocumentType && t.Path != nil {
+		if t.Kind == config.DocumentType && t.Path != nil && !t.Adapted() {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// toolTypes lists the types of adapters in use that have a place.
+func (c *checker) toolTypes() []*config.Type {
+	var out []*config.Type
+	for _, t := range c.model.Types() {
+		if t.Adapted() && t.Path != nil {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// toolTypesAt lists the types of adapters whose place a path fits as a whole: the place of an
+// adapter's type is its pattern alone, whether or not the file lies in a managed folder or in
+// the place of a pack's type.
+// bondstone: REQ-DOC-002, REQ-ADP-003
+func (c *checker) toolTypesAt(path string) []*config.Type {
+	var out []*config.Type
+	for _, t := range c.toolTypes() {
+		if _, ok := t.Path.Match(path); ok {
 			out = append(out, t)
 		}
 	}

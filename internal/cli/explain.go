@@ -235,6 +235,8 @@ func kindOf(m *config.Model, owner string) string {
 		return "pack"
 	case m.Bridges[owner] != nil:
 		return "bridge"
+	case m.Adapters[owner] != nil:
+		return "adapter"
 	}
 	return "preset"
 }
@@ -381,6 +383,10 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 		kind = "an item type"
 	}
 	lines := []string{fmt.Sprintf("%s: %s of the pack %s", t.name, kind, ty.Pack.Name), ty.Description}
+	if ty.Adapted() {
+		lines[0] = fmt.Sprintf("%s: a document type of the adapter %s, for the tool %s, tested with %s",
+			t.name, ty.Pack.Name, toolName(ty), strings.Join(testedTexts(ty), ", "))
+	}
 	fields := diag.Object{{Key: "what", Value: "type"}, {Key: "name", Value: t.name}, {Key: "component", Value: ty.Pack.Name},
 		{Key: "description", Value: ty.Description}}
 	idText := ""
@@ -394,8 +400,15 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 		fields = append(fields, diag.JSONField{Key: "item-of", Value: ty.ItemOf.Text}, diag.JSONField{Key: "section", Value: ty.Section},
 			diag.JSONField{Key: "heading", Value: ty.Heading.Text})
 	} else if ty.Path != nil {
-		lines = append(lines, "Place: "+ty.Path.Glob.Text)
+		place := "Place: " + ty.Path.Glob.Text
+		if ty.Adapted() {
+			place += ", recognised by its place alone"
+		}
+		lines = append(lines, place)
 		fields = append(fields, diag.JSONField{Key: "path", Value: ty.Path.Glob.Text})
+	}
+	if ty.Adapted() {
+		lines = append(lines, adapterReading(ty)...)
 	}
 	var fieldWords []string
 	jsonFields := []any{}
@@ -426,6 +439,10 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 	}
 	fields = append(fields, diag.JSONField{Key: "sections", Value: nonNil(ty.Sections)})
 	tl, tj := explainTraits(ty)
+	if ty.Adapted() {
+		// The statuses of a tool's file are the tool's: said with where they are read.
+		tl = adapterTraitSentences(ty)
+	}
 	lines = append(lines, tl...)
 	fields = append(fields, diag.JSONField{Key: "traits", Value: tj})
 	roles := rolesOf(m, ty)
@@ -485,7 +502,117 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 		lines = append(lines, "Rules: "+strings.Join(ruleWords, ", "))
 	}
 	fields = append(fields, diag.JSONField{Key: "rules", Value: ruleNames})
+	if ty.Adapted() {
+		fields = append(fields, adapterFields(ty)...)
+	}
 	return &diag.ExplainPart{Lines: lines, Fields: fields}
+}
+
+// toolName gives the name of the tool whose files a type of an adapter reads.
+func toolName(ty *config.Type) string {
+	if ty.Pack.Tool == nil {
+		return ""
+	}
+	return ty.Pack.Tool.Name
+}
+
+// testedTexts gives the ranges of the tool's versions that its adapter was tried with, as
+// written.
+func testedTexts(ty *config.Type) []string {
+	out := []string{}
+	if ty.Pack.Tool != nil {
+		for _, r := range ty.Pack.Tool.Tested {
+			out = append(out, r.Text)
+		}
+	}
+	return out
+}
+
+// adapterReading says where a type of an adapter reads the title, the status and the links of a
+// tool's file: what its adapter says, and none where it says nothing.
+// bondstone: REQ-RUL-021
+func adapterReading(ty *config.Type) []string {
+	r := ty.Reading
+	title, status := "none", "none"
+	switch {
+	case r.TitleKey != "":
+		title = "the frontmatter key " + r.TitleKey
+	case r.TitlePattern != nil:
+		title = fmt.Sprintf("the first group of %s in the first level-%d heading it matches", r.TitleText, r.TitleLevel)
+	}
+	switch {
+	case len(ty.Traits.DerivedStatus) > 0:
+		var parts []string
+		for _, d := range ty.Traits.DerivedStatus {
+			switch {
+			case d.Exists != nil:
+				parts = append(parts, fmt.Sprintf("%s when %s exists", d.Status, d.Exists.Text))
+			case d.TasksDone != nil:
+				parts = append(parts, fmt.Sprintf("%s when every task of %s is ticked", d.Status, d.TasksDone.Text))
+			}
+		}
+		status = "derived: " + strings.Join(parts, "; ")
+	case r.StatusKey != "":
+		status = fmt.Sprintf("the frontmatter key %s, one of %s", r.StatusKey, strings.Join(ty.Statuses, ", "))
+	}
+	return []string{"Title: " + title, "Status: " + status}
+}
+
+// adapterLinks says where a type of an adapter reads the links of a tool's file.
+// bondstone: REQ-RUL-021
+func adapterLinks(ty *config.Type) string {
+	switch r := ty.Reading; {
+	case r.LinksInFront:
+		return "Links: top-level keys of the frontmatter"
+	case r.LinksKey != "":
+		return "Links: the keys of the map under the frontmatter key " + r.LinksKey
+	}
+	return "Links: none"
+}
+
+// adapterTraitSentences says what a type of an adapter is besides where its status is read:
+// when it is finished, and that it is indexed, and then where its links are read.
+// bondstone: REQ-RUL-021
+func adapterTraitSentences(ty *config.Type) []string {
+	var sentences []string
+	if ty.Traits.Finished != nil {
+		sentences = append(sentences, "Finished when "+orWords(ty.Traits.Finished)+".")
+	}
+	if ty.Traits.Indexed {
+		sentences = append(sentences, "Indexed.")
+	}
+	var lines []string
+	if len(sentences) > 0 {
+		lines = append(lines, strings.Join(sentences, " "))
+	}
+	return append(lines, adapterLinks(ty))
+}
+
+// adapterFields gives what the machine output adds for a type of an adapter: the tool, and
+// the title, the status and the links as the adapter writes them, or null.
+// bondstone: REQ-RUL-021
+func adapterFields(ty *config.Type) []diag.JSONField {
+	r := ty.Reading
+	var title, status, links any
+	switch {
+	case r.TitleKey != "":
+		title = diag.Object{{Key: "key", Value: r.TitleKey}}
+	case r.TitlePattern != nil:
+		title = diag.Object{{Key: "heading", Value: r.TitleLevel}, {Key: "pattern", Value: r.TitleText}}
+	}
+	if r.StatusKey != "" {
+		status = diag.Object{{Key: "key", Value: r.StatusKey}}
+	}
+	switch {
+	case r.LinksInFront:
+		links = "frontmatter"
+	case r.LinksKey != "":
+		links = diag.Object{{Key: "key", Value: r.LinksKey}}
+	}
+	return []diag.JSONField{
+		{Key: "tool", Value: diag.Object{{Key: "name", Value: toolName(ty)}, {Key: "tested", Value: testedTexts(ty)}}},
+		{Key: "title", Value: title}, {Key: "status", Value: status}, {Key: "links", Value: links},
+	}
 }
 
 func nilList(l []string) any {
@@ -624,9 +751,9 @@ func explainTraits(t *config.Type) ([]string, diag.Object) {
 }
 
 // byComponent orders full names of rules as the reference lists them: those of packs, then of
-// bridges, of presets and of the profile, each by name.
+// bridges, of adapters, of presets and of the profile, each by name.
 func byComponent(m *config.Model, names []string) []string {
-	rank := map[string]int{"pack": 0, "bridge": 1, "preset": 2, "profile": 3}
+	rank := map[string]int{"pack": 0, "bridge": 1, "adapter": 2, "preset": 3, "profile": 4}
 	out := append([]string(nil), names...)
 	sort.SliceStable(out, func(i, j int) bool {
 		ri, rj := rank[kindOf(m, m.RuleNamed(out[i]).Owner)], rank[kindOf(m, m.RuleNamed(out[j]).Owner)]

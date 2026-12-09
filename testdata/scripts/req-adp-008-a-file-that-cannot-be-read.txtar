@@ -1,0 +1,24 @@
+# bondstone: REQ-ADP-008
+# Scenario: A file that cannot be read
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+latin1 specs/002-b/spec.md
+! exec bondstone check
+status 1
+stdout '^specs/001-a/spec\.md:1:1: error document\.unreadable: the frontmatter that starts on line 1 is not closed '
+stdout '^specs/002-b/spec\.md: error document\.unreadable: the file is not UTF-8 '
+stdout '^Checked 0 documents and 0 items\.$'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+-- specs/001-a/spec.md --
+---
+No second line.
+-- specs/002-b/spec.md --
+# Feature Specification: Café

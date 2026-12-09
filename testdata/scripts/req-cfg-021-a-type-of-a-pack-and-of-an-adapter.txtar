@@ -1,0 +1,27 @@
+# bondstone: REQ-CFG-021
+# Scenario: A type of a pack and of an adapter
+
+source library/adapters/speckit .bondstone/adapters/speckit
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:5:23: error config\.invalid: the type name "feature" is ambiguous, since more than one pack or adapter in use declares it; expected one of a/feature, speckit/feature '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0]
+adapters: [speckit@^1.0]
+roles: {living-spec: [feature]}
+-- .bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  feature:
+    description: A feature.
+    id: FEAT-{n}
+    path: docs/features/{id}.md
+-- .bondstone/packs/a/templates/feature.md --
+The body of a new feature.

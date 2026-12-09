@@ -22,6 +22,12 @@ func (l *loader) groups() {
 	for name := range l.m.Packs {
 		parent[name] = name
 	}
+	// An adapter joins the packs of the bridges that need its roles, but is no group of its own.
+	for name := range l.m.Adapters {
+		if _, ok := parent[name]; !ok {
+			parent[name] = name
+		}
+	}
 	var find func(string) string
 	find = func(x string) string {
 		if parent[x] != x {

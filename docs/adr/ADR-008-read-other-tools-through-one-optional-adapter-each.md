@@ -2,7 +2,7 @@
 id: ADR-008
 type: adr
 title: Read other tools through one optional adapter each
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

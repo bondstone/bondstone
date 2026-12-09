@@ -1,0 +1,53 @@
+# bondstone: REQ-ADP-009
+# Scenario: Statuses from files
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '(?s)"rule": "profile/is-implemented",.*?"node": "001-a",'
+stdout '(?s)"rule": "profile/is-implemented",.*?"node": "004-d",'
+stdout '(?s)"rule": "profile/is-planned",.*?"node": "002-b",'
+stdout '(?s)"rule": "profile/is-specified",.*?"node": "003-c",'
+stdout '"errors": 4,'
+stdout '"warnings": 0,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  is-implemented:
+    description: A feature is implemented.
+    select: {type: feature, status: implemented}
+    require: {section: Never}
+  is-planned:
+    description: A feature is planned.
+    select: {type: feature, status: planned}
+    require: {section: Never}
+  is-specified:
+    description: A feature is specified.
+    select: {type: feature, status: specified}
+    require: {section: Never}
+-- specs/001-a/spec.md --
+# Feature Specification: A
+-- specs/001-a/plan.md --
+A plan.
+-- specs/001-a/tasks.md --
+- [x] One.
+- [X] Two.
+-- specs/002-b/spec.md --
+# Feature Specification: B
+-- specs/002-b/plan.md --
+A plan.
+-- specs/002-b/tasks.md --
+- [x] One.
+- [ ] Two.
+-- specs/003-c/spec.md --
+# Feature Specification: C
+-- specs/004-d/spec.md --
+# Feature Specification: D
+-- specs/004-d/tasks.md --
+- [x] One.

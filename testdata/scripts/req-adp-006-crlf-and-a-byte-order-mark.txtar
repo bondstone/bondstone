@@ -1,0 +1,96 @@
+# bondstone: REQ-ADP-006
+# Scenario: CRLF and a byte-order mark
+
+exec git init -q a
+exec git init -q b
+crlf b/stories/ST-1.md b/stories/ST-2.md b/stories/ST-3.md
+bom b/stories/ST-1.md b/stories/ST-2.md b/stories/ST-3.md
+cd a
+! exec bondstone check --format json
+status 1
+cp stdout ../a.json
+cd ../b
+! exec bondstone check --format json
+status 1
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+grep '"node": "ST-1",' a.json
+! grep 'ST-2' a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+rules:
+  done:
+    description: A finished story has a section Never.
+    select: {type: story, finished: true}
+    require: {section: Never}
+-- a/.bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+roles: {change: [story]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    id: "ST-{n}"
+    title: {key: name}
+    status: {key: state}
+    links: {key: refs}
+    traits:
+      lifecycle: {statuses: [open, done]}
+      finished: [done]
+-- a/stories/ST-1.md --
+---
+state: done
+---
+Text of the story.
+-- a/stories/ST-2.md --
+---
+state: open
+---
+Text of the story.
+-- a/stories/ST-3.md --
+Text of the story.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+rules:
+  done:
+    description: A finished story has a section Never.
+    select: {type: story, finished: true}
+    require: {section: Never}
+-- b/.bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+roles: {change: [story]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    id: "ST-{n}"
+    title: {key: name}
+    status: {key: state}
+    links: {key: refs}
+    traits:
+      lifecycle: {statuses: [open, done]}
+      finished: [done]
+-- b/stories/ST-1.md --
+---
+state: done
+---
+Text of the story.
+-- b/stories/ST-2.md --
+---
+state: open
+---
+Text of the story.
+-- b/stories/ST-3.md --
+Text of the story.

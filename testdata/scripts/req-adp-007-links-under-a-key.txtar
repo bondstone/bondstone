@@ -1,0 +1,79 @@
+# bondstone: REQ-ADP-007
+# Scenario: Links under a key
+
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/change-capability .bondstone/bridges/change-capability
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^stories/ST-1\.md:2:33: error field\.unknown: "deliver" is no link from story; it has modifies, delivers '
+stdout '^stories/ST-2\.md:2:7: error field\.invalid: refs of ST-2 is "REQ-HAB-001"; expected a map from link names to ids Hint: Write refs as a map, such as refs: \{delivers: \[REQ-…\]\}\.$'
+! stdout 'ST-3'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+bridges: [change-capability@^1.0]
+adapters: [tracker@^1.0]
+managed: [docs]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+roles: {change: [story]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    id: "ST-{n}"
+    title: {key: name}
+    status: {key: state}
+    links: {key: refs}
+    traits:
+      lifecycle: {statuses: [open, done]}
+      finished: [done]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+status: planned
+
+The app SHALL let the user create a habit.
+
+#### Scenario: New habit
+
+- GIVEN no habits
+- WHEN the user creates "Read"
+- THEN the habit list shows "Read"
+-- stories/ST-1.md --
+---
+refs: {delivers: [REQ-HAB-001], deliver: [REQ-HAB-001]}
+---
+Text.
+-- stories/ST-2.md --
+---
+refs: REQ-HAB-001
+---
+Text.
+-- stories/ST-3.md --
+---
+delivers: [REQ-HAB-009]
+---
+Text.

@@ -10,5 +10,5 @@ cmp stdout want.txt
 engine: ^1.0
 target: main
 -- want.txt --
-Configuration is valid: 0 presets, 0 packs, 0 bridges, 0 types, 0 links, 0 rules, 0 views.
+Configuration is valid: 0 presets, 0 packs, 0 bridges, 0 adapters, 0 types, 0 links, 0 rules, 0 views.
 0 errors, 0 warnings

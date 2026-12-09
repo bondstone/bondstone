@@ -2,7 +2,7 @@
 id: ADR-040
 type: adr
 title: Write behaviour once, in the capability
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-09
 ---

@@ -161,9 +161,9 @@ func QuoteFix(args []string) string {
 // writeLoaded says that the configuration is valid and what it holds.
 // bondstone: REQ-CFG-028
 func writeLoaded(b *strings.Builder, c *Counts) {
-	fmt.Fprintf(b, "Configuration is valid: %s, %s, %s, %s, %s, %s, %s.\n",
-		count(c.Presets, "preset"), count(c.Packs, "pack"), count(c.Bridges, "bridge"), count(c.Types, "type"),
-		count(c.Links, "link"), count(c.Rules, "rule"), count(c.Views, "view"))
+	fmt.Fprintf(b, "Configuration is valid: %s, %s, %s, %s, %s, %s, %s, %s.\n",
+		count(c.Presets, "preset"), count(c.Packs, "pack"), count(c.Bridges, "bridge"), count(c.Adapters, "adapter"),
+		count(c.Types, "type"), count(c.Links, "link"), count(c.Rules, "rule"), count(c.Views, "view"))
 }
 
 // writeChecked says how many documents and items were checked.

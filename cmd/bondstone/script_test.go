@@ -309,7 +309,7 @@ func cmdLibrary(ts *testscript.TestScript, neg bool, args []string) {
 func installLibrary(prefix string) error {
 	src := filepath.Join("..", "..", "library")
 	dst := filepath.Join(prefix, "share", "bondstone", "library")
-	for _, kind := range []string{"packs", "bridges", "presets"} {
+	for _, kind := range []string{"packs", "bridges", "adapters", "presets"} {
 		comps, err := os.ReadDir(filepath.Join(src, kind))
 		if err != nil {
 			return err

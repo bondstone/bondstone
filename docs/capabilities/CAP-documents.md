@@ -209,7 +209,7 @@ status: active
 
 Bondstone SHALL take a document's type from its frontmatter key `type`, written as the type's short name or as `<component>/<type>`, and load a document only when that is a document type of a component in use and the document is in its place, or when it states no type and is in the place of exactly one type, which it is then checked as. It SHALL report a document that states no type as `document.no-type`; one whose type no component in use declares, or is an item type, as `document.unknown-type`; one whose short type name more than one component in use declares as `document.ambiguous-type`; one that is not in the place of the type it states as `document.misplaced`; and one in a managed folder that states no type and is in no type's place as `document.untyped`.
 
-Two types may share a folder; the type that a document states tells them apart. A file in the place of an adapter's type is a document of that type whatever it states, as REQ-ADP-003 says, and none of these checks concerns it.
+Two types may share a folder; the type that a document states tells them apart. A file in the place of an adapter's type is a document of that type whatever it states, as REQ-ADP-003 says, and none of these checks concerns it; a document of a pack that states the type of an adapter is `document.misplaced`, since a tool's files are found by their place alone.
 
 #### Scenario: No type, one place
 
@@ -246,6 +246,12 @@ Two types may share a folder; the type that a document states tells them apart. 
 - GIVEN `docs/capabilities/ADR-002-x.md` with `type: adr`
 - WHEN `bondstone check` runs
 - THEN it reports `document.misplaced`, naming the place `docs/adr/{id}-{slug}.md`
+
+#### Scenario: A stated type of an adapter
+
+- GIVEN the pack `adr`, the adapter `tracker` of REQ-ADP-001, and `docs/adr/ADR-001-x.md` with `type: story`
+- WHEN `bondstone check` runs
+- THEN it reports `document.misplaced` at `docs/adr/ADR-001-x.md`, naming the place `stories/{id}.md`
 
 #### Scenario: Untyped
 

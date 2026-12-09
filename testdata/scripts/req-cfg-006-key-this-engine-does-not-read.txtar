@@ -4,10 +4,10 @@
 exec git init -q
 ! exec bondstone profile check
 status 2
-stdout '^\.bondstone/profile\.yaml:3:1: error config\.invalid: unknown key "adapters" in the profile; expected one of engine, target, extends, packs, bridges, managed, not-documents, code, roles, rules, views, severities, waivers '
+stdout '^\.bondstone/profile\.yaml:3:1: error config\.invalid: unknown key "sources" in the profile; expected one of engine, target, extends, packs, bridges, adapters, managed, not-documents, code, roles, rules, views, severities, waivers '
 stdout '^1 error, 0 warnings$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0
 target: main
-adapters: [speckit@^1.0]
+sources: [{git: "https://example.com/team.git", ref: v1}]

@@ -1,0 +1,30 @@
+# bondstone: REQ-ADP-003
+# Scenario: Only the files in the place
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+cmp stdout want.txt
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+-- specs/001-a/spec.md --
+Plain text of the spec.
+-- specs/001-a/plan.md --
+Plain text of the plan.
+-- specs/001-a/tasks.md --
+- [ ] One task.
+-- specs/001-a/research.md --
+Plain text of the research.
+-- specs/001-a/checklists/requirements.md --
+Plain text of the checklist.
+-- specs/README.md --
+Plain text of the list.
+-- want.txt --
+Checked 1 document and 0 items.
+0 errors, 0 warnings
