@@ -12,6 +12,11 @@ type Check struct {
 
 // The built-in checks of this engine.
 const (
+	CodeEmptyRegion       = "code.empty-region"
+	CodeNotTraceable      = "code.not-traceable"
+	CodeRetired           = "code.retired"
+	CodeUncovered         = "code.uncovered"
+	CodeUnknownNode       = "code.unknown-node"
 	ConfigInvalid         = "config.invalid"
 	ConfigUnconnected     = "config.unconnected"
 	DocumentAmbiguousType = "document.ambiguous-type"
@@ -49,6 +54,51 @@ const (
 // Checks lists every built-in check, ordered by id.
 // bondstone: REQ-OUT-005
 var Checks = []Check{
+	{
+		ID:      CodeEmptyRegion,
+		Default: Warn,
+		Fires: "A tag covers no code: a blank line stands directly below it and the tag does not cover " +
+			"the whole file, or it is on the last line of the file.",
+		Why: "A tag that covers no code traces nothing, so it counts for no node; it usually is a " +
+			"tag that slipped away from its code.",
+		Fix: "Put the tag directly above the code it names, with no blank line between them, or, to " +
+			"cover the whole file, above everything but comments, followed by a blank line.",
+	},
+	{
+		ID:      CodeNotTraceable,
+		Default: Error,
+		Fires:   "A tag names a node whose type is not code-traceable.",
+		Why: "Only nodes of a code-traceable type are meant to be implemented by code, so a tag for " +
+			"another is a mistake in the tag or in the type.",
+		Fix: "Tag code only for nodes of a code-traceable type: remove the id from the tag.",
+	},
+	{
+		ID:      CodeRetired,
+		Default: Warn,
+		Fires:   "A tag names a node whose status is one that its type lists under retired in code-traceable.",
+		Why:     "A retired node no longer needs code, so code that still carries its tag is left over.",
+		Fix:     "Remove the id from the tag, and remove the code it covers if nothing else needs it.",
+	},
+	{
+		ID:      CodeUncovered,
+		Default: Warn,
+		Fires: "A node of a code-traceable type has a status that needs code, and no tag that covers " +
+			"code names it. Its default severity is the one that the node's type gives under " +
+			"code-traceable, and warn when the type gives none; the profile and presets may set " +
+			"another for all of them.",
+		Why: "A node that needs code and has none, or whose code is not tagged, cannot be traced " +
+			"from the code to the requirement it implements.",
+		Fix: "Tag the code that implements the node with a comment line \"bondstone: <id>\" directly " +
+			"above it; a file is read for tags only when code.include in the profile names it. " +
+			"If the node is not built yet, give it a status that needs no code.",
+	},
+	{
+		ID:      CodeUnknownNode,
+		Default: Error,
+		Fires:   "A tag names an id that is no node of the repository.",
+		Why:     "A tag that names nothing traces nothing; it is usually a typo or a node that was renamed.",
+		Fix:     "Write the id of an existing node in the tag, or remove the id from it.",
+	},
 	{
 		ID:      ConfigInvalid,
 		Default: Error,

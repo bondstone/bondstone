@@ -2,7 +2,7 @@
 id: ADR-035
 type: adr
 title: Find code tags and their regions by lines and indentation
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-09
 ---

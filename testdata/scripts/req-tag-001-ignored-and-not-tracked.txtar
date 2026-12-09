@@ -1,0 +1,55 @@
+# bondstone: REQ-TAG-001
+# Scenario: Ignored and not tracked
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+! stdout 'src/gen\.go'
+stdout '^0 errors, 0 warnings$'
+exec git add -f src/gen.go
+! exec bondstone check
+status 1
+stdout '^src/gen\.go:1:15: error code\.unknown-node: '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- .gitignore --
+src/gen.go
+-- src/gen.go --
+// bondstone: REQ-HAB-099
+code()

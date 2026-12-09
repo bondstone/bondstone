@@ -2,7 +2,7 @@
 id: CAP-code
 type: capability
 title: Code traceability
-status: draft
+status: active
 owner: Adam Dworzyński
 code: TAG
 depends-on: [CAP-configuration, CAP-documents, CAP-output]
@@ -17,7 +17,7 @@ Code says which nodes it implements through code tags: comments such as `// bond
 
 ### REQ-TAG-001: Find the code
 
-status: planned
+status: active
 
 Bondstone SHALL read as code exactly the files that a glob of the profile's `code.include` matches and no glob of `code.exclude` matches, taken from git as it takes documents, so that a file that the repository's own `.gitignore` files ignore and git does not track, or a file deleted from the working tree, does not exist; it SHALL read no file that belongs to another repository, below a folder that holds a `.bondstone/profile.yaml` of its own or in a git submodule, and no symbolic link, which it does not follow and in which it finds no tag.
 
@@ -69,7 +69,7 @@ The scenarios of this capability use the pack `capability` as the library has it
 
 ### REQ-TAG-002: Read code tags
 
-status: planned
+status: active
 
 Bondstone SHALL read as a code tag each line of a code file that holds, in this order and with nothing else but spaces and tabs between and after them, optional indentation, one or more comment marks, `bondstone:` in lowercase, and one or more ids, where the comment marks are `#`, `//`, `--`, `;`, `%`, `*`, `/*`, `*/`, `<!--` and `-->`, and also the `marks` of each entry of the profile's `code.comments` whose `files` glob matches the file, and where the ids are the runs of characters other than spaces, tabs and commas after `bondstone:`, except the runs at the end of the line that are made of comment marks alone, which close the comment.
 
@@ -113,7 +113,7 @@ A line that holds `bondstone:` after other code, such as in a string or after a 
 
 ### REQ-TAG-003: Read code in any encoding that writes ASCII as ASCII, with any line ending
 
-status: planned
+status: active
 
 Bondstone SHALL read a code file as bytes, in any encoding that writes ASCII as ASCII, such as UTF-8 or Latin-1, ignore a UTF-8 byte-order mark at its start, and end its lines at LF, a CR directly before an LF belonging to the line ending, so that a file with CRLF line endings or a byte-order mark gives the same tags, regions, diagnostics and places as its copy with LF line endings and none; it SHALL report nothing about the encoding of a code file, and SHALL find no tag in a file whose encoding does not write ASCII as ASCII, such as UTF-16.
 
@@ -157,9 +157,9 @@ A byte-order mark is neither indentation nor part of a column, and CR is never p
 
 ### REQ-TAG-004: Find the region of each tag
 
-status: planned
+status: active
 
-Bondstone SHALL give each tag a region, the lines of its file that it covers: tags on lines directly under each other form a group, and every tag of a group has the region of the group's last tag, which starts at the line below it and ends before the first line that is a tag indented no deeper than it, or that follows a blank line and is indented no deeper than the region's first line, or at the end of the file, without the blank lines at its end; but when a blank line directly follows the group, the region is the whole file when nothing but blank lines and lines that start with a comment mark after their indentation stand above the group, and no line anywhere else.
+Bondstone SHALL give each tag a region, the lines of its file that it covers: tags on lines directly under each other form a group, and every tag of a group has the region of the group's last tag, which starts at the line below it and ends before the first line that is a tag indented no deeper than it, or that follows a blank line and is indented no deeper than the region's first line, or at the end of the file, without the blank lines at its end; but when a blank line directly follows the group, the region is the whole file, without the blank lines at its end, when nothing but blank lines and lines that start with a comment mark after their indentation stand above the group, and no line anywhere else.
 
 A line's indentation is the number of spaces and tabs before its first other character, a tab counting as one, and a blank line holds nothing but spaces and tabs. A tag deeper inside a region has a region of its own and does not end the outer one, and the tags below a tag that covers the whole file have regions of their own inside it. A neighbour that should not belong to a region needs a blank line or a tag of its own; inside a block, a line at the margin after a blank line, such as a preprocessor directive or a label, ends the region. A tag covers code when its region holds a line. Where a region ends decides which nodes a change to a line touches.
 
@@ -269,7 +269,7 @@ A line's indentation is the number of spaces and tabs before its first other cha
 
 ### REQ-TAG-005: Check the nodes that tags name
 
-status: planned
+status: active
 
 For each id of a tag, bondstone SHALL report a `code.unknown-node` error when it names no node, a `code.not-traceable` error when it names a node whose type has no trait `code-traceable`, and a `code.retired` warning when it names a node whose status its type's `code-traceable` lists under `retired`, each at the line of the tag and the column of the id, on the code file, with `null` under `node` and the id under `detail`; it SHALL NOT report `code.unknown-node` for an id for which it reports no `link.broken` because its document is not loaded.
 
@@ -307,7 +307,7 @@ A tag is checked whether or not it covers code. A node in a status that neither 
 
 ### REQ-TAG-006: Report tags that cover no code
 
-status: planned
+status: active
 
 Bondstone SHALL report a `code.empty-region` warning at each tag that covers no code, at the line of the tag and the column of `bondstone:`, on the code file, with `null` under `node` and the tag's ids, joined by `, `, under `detail`; such a tag SHALL count for no node.
 
@@ -339,7 +339,7 @@ A tag covers no code when a blank line follows it and it does not cover the whol
 
 ### REQ-TAG-007: Report nodes that need code and have no tag
 
-status: planned
+status: active
 
 A node of a type with the trait `code-traceable` SHALL need code when its status is one that the trait lists under `needs-code`, or, when the trait lists none, when its status is not one that it lists under `retired`, a node without a status included; bondstone SHALL report each node that needs code and that no tag that covers code names as `code.uncovered`, at its document without a line, or at its heading when it is an item, with its id under `node` and `null` under `detail`, at the severity that the trait's `severity` gives, `warn` when it gives none, unless a preset or the profile sets a severity for `code.uncovered`, which then holds for every type.
 

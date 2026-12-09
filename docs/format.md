@@ -347,15 +347,21 @@ The body is read as CommonMark. Headings, placeholders and field blocks inside c
 
 A code tag is a line that holds, in this order:
 
-1. optional indentation;
-2. comment marks (those of [section 6 of the design](design.md#6-code-traceability) and those the profile adds);
+1. optional indentation, spaces and tabs;
+2. one or more comment marks, separated by spaces or tabs or not at all: `#`, `//`, `--`, `;`, `%`, `*`, `/*`, `*/`, `<!--` and `-->` (those of [section 6 of the design](design.md#6-code-traceability)), and the `marks` of each entry of the profile's `code.comments` whose `files` glob matches the file;
 3. `bondstone:` in lowercase;
-4. one or more ids, separated by commas, spaces or both;
-5. optionally, closing comment marks.
+4. one or more ids, separated by commas, spaces, tabs or any of them;
+5. optionally, closing comment marks, which are the runs at the end of the line that are made of marks alone.
 
 ```python
 # bondstone: REQ-REM-001, REQ-REM-002
 ```
+
+A line that holds `bondstone:` after code, without a comment mark before it, in other letters than lowercase, or without an id is no tag. Only the files that `code.include` names and `code.exclude` does not are read; without `code.include` no file is code.
+
+**Region.** A tag covers the lines below it, its region. Tags on consecutive lines form a group, and each has the region of the group's last tag. The region starts at the line below the group and ends before the first later line that is a tag indented no deeper than the group's last tag, or that follows a blank line and is indented no deeper than the region's first line, or at the end of the file, without the blank lines at its end. A blank line directly below the group gives the whole file, when only blank lines and lines that start with a comment mark stand above the group, and no line otherwise; so does a tag on the last line. A tag whose region holds no line is reported as `code.empty-region`, and counts for no node. Indentation counts spaces and tabs, each as one.
+
+**Bytes and line endings.** A code file is read as bytes, in any encoding that writes ASCII as ASCII, and nothing is reported about its encoding; a file in UTF-16 holds no tag. A UTF-8 byte-order mark at the start is ignored. A line ends at LF, and a CR directly before it belongs to the line ending; a CR alone ends no line. Columns count bytes from 1, after the byte-order mark.
 
 ## 12. Commit trailers
 
@@ -413,7 +419,7 @@ These are errors unless the table says otherwise. All can be overridden except `
 | Fields and sections | `field.missing`, `field.unknown`, `field.invalid` (with the field as the detail), `section.missing` (with the section) |
 | Links | `link.broken` (with the target as the detail), `link.target-type`, `link.self`, `link.count`, `link.ambiguous` |
 | Supersession | `supersession.status`, `supersession.multiple`, `supersession.final` (on the successor), `supersession.cycle`, `supersession.dangling` (warn) |
-| Code | `code.unknown-node`, `code.not-traceable`, `code.retired` (warn), `code.empty-region` (warn), `code.uncovered` (at the type's severity) |
+| Code | `code.unknown-node`, `code.not-traceable`, `code.retired` (warn), each at the id in a tag with the id as the detail; `code.empty-region` (warn, at `bondstone:` with the tag's ids as the detail); `code.uncovered` (at the severity of the type's `code-traceable`, `warn` without one, on the node) |
 | Views | `view.missing`, `view.stale`, `view.orphan`, `view.blocked` |
 | History | `history.new-status`, `history.step`, `history.immutable` (an edit or a deletion), `history.deleted` (warn), `history.adoption-commit`, `history.unreadable-base` (info) |
 | Exemptions | `exemption.malformed`. A used exemption is listed under the rule it exempts, as info, with `suppressed: exempted`. |

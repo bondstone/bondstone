@@ -9,8 +9,9 @@
 # at <prefix>/share/bondstone/library for the binary at <prefix>/bin/bondstone. The steps are
 # the tests, `bondstone update --restore`, which verifies that the library installed from
 # library/ is the one that this repository and its example are pinned to, and `bondstone
-# check`, which checks the configuration too. The base is not passed to it until build
-# history, and `pack test` comes with build rules, so no fixture of the library runs yet.
+# check`, which checks the configuration, the documents and the code tags too. The base is
+# not passed to it until build history, and `pack test` comes with build rules, so no fixture
+# of the library runs yet.
 set -uo pipefail
 
 if [ $# -ne 1 ] || [ -z "$1" ]; then

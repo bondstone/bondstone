@@ -70,8 +70,8 @@ type checker struct {
 }
 
 // Check reads the documents of a repository against its model, and gives the problems that
-// the built-in checks find in them, how much it loaded, and the ids of the nodes of the graph.
-func Check(r *repo.Repo, m *config.Model) ([]diag.Diagnostic, diag.Checked, map[string]bool) {
+// the built-in checks find in them, how much it loaded, and the graph.
+func Check(r *repo.Repo, m *config.Model) ([]diag.Diagnostic, diag.Checked, *Graph) {
 	c := &checker{repo: r, model: m, graph: Graph{ByID: map[string][]*Node{}, Known: map[string]bool{}}}
 	for _, path := range c.find() {
 		c.read(path)
@@ -86,11 +86,16 @@ func Check(r *repo.Repo, m *config.Model) ([]diag.Diagnostic, diag.Checked, map[
 	// Only loaded documents are in the graph, so only they and their items count.
 	// bondstone: REQ-DOC-001
 	checked := diag.Checked{Documents: len(c.graph.Documents), Items: len(c.graph.Nodes) - len(c.graph.Documents)}
+	return c.diags, checked, &c.graph
+}
+
+// IDs gives the set of the ids of the nodes of the graph.
+func (g *Graph) IDs() map[string]bool {
 	ids := map[string]bool{}
-	for id := range c.graph.ByID {
+	for id := range g.ByID {
 		ids[id] = true
 	}
-	return c.diags, checked, ids
+	return ids
 }
 
 // fill reads the content of a loaded document into its node and its items.

@@ -1,0 +1,54 @@
+# bondstone: REQ-TAG-006
+# Scenario: A blank line below
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check --format json
+status 0
+stdout '"rule": "code\.empty-region",\n\s+"severity": "warn",\n\s+"file": "src/habits\.py",\n\s+"line": 2,\n\s+"column": 3,\n\s+"message": "[^\n]*",\n\s+"hint": "[^\n]*",\n\s+"fix": null,\n\s+"node": null,\n\s+"detail": "REQ-HAB-001"'
+stdout '"rule": "code\.uncovered",'
+stdout '^\s+"node": "REQ-HAB-001",$'
+stdout '"errors": 0,'
+stdout '"warnings": 2,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/habits.py --
+import json
+# bondstone: REQ-HAB-001
+
+def create(): pass

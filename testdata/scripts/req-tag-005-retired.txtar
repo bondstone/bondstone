@@ -1,0 +1,49 @@
+# bondstone: REQ-TAG-005
+# Scenario: Retired
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+stdout '^src/habits\.go:1:15: warn code\.retired: the tag names REQ-HAB-003, which is removed and no longer needs code'
+stdout '^0 errors, 1 warning$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-003: Something
+
+status: removed
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/habits.go --
+// bondstone: REQ-HAB-003
+func F() {}

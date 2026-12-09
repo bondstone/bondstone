@@ -45,7 +45,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 **Purpose**: The new package, with no behaviour yet, and the new checks in the registry. None of it gets a new tag.
 
-- [ ] T001 [P] Create the package `internal/code` with the files that plan.md lists and the types of data-model.md, with no behaviour yet:
+- [X] T001 [P] Create the package `internal/code` with the files that plan.md lists and the types of data-model.md, with no behaviour yet:
   - `internal/code/parse.go`: `File` (data-model.md `File.Lines`, `File.Tags`), `Line` (data-model.md `Line.Text`, `Line.Indent`, `Line.Blank`), `Tag` (data-model.md `Tag.Line`, `Tag.Column`, `Tag.IDs`, `Tag.First`, `Tag.Last`) with `Tag.Covers()` (data-model.md `Tag.Covers()`: the region holds a line, that is `Last >= First`), and `ID` (data-model.md `ID.Text`, `ID.Column`); `Parse(b, marks)` returns an empty `File`.
   - `internal/code/tags.go`: `BuiltinMarks` (data-model.md `BuiltinMarks`, in that order), and a stub `Marks(m, path)` that returns them.
   - `internal/code/lines.go` and `internal/code/regions.go`: empty but for the package clause.
@@ -53,7 +53,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `internal/code/check.go`: a stub `Check(r, m, g)` that returns no diagnostic.
 
   `go build ./...` passes.
-- [ ] T002 [P] In `internal/diag/checks.go`, add the five check ids of data-model.md `internal/diag` (`CodeUnknownNode`, `CodeNotTraceable`, `CodeRetired`, `CodeEmptyRegion`, `CodeUncovered`) and an entry for each in the registry with its id, its default severity (error, error, warn, warn, warn) and its explanation, when it fires, why it exists and how to fix it, as contracts/diagnostics.md says, so that the gate knows them as built-in checks for severities and waivers. The existing `TestEveryCheckIsExplained` asks every entry of the registry for all three texts. The registry keeps its tag `REQ-OUT-005`, and every existing test still passes.
+- [X] T002 [P] In `internal/diag/checks.go`, add the five check ids of data-model.md `internal/diag` (`CodeUnknownNode`, `CodeNotTraceable`, `CodeRetired`, `CodeEmptyRegion`, `CodeUncovered`) and an entry for each in the registry with its id, its default severity (error, error, warn, warn, warn) and its explanation, when it fires, why it exists and how to fix it, as contracts/diagnostics.md says, so that the gate knows them as built-in checks for severities and waivers. The existing `TestEveryCheckIsExplained` asks every entry of the registry for all three texts. The registry keeps its tag `REQ-OUT-005`, and every existing test still passes.
 
 ---
 
@@ -63,8 +63,8 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T003 In `internal/documents/check.go`, make `Check(r, m)` return `diags, checked, *Graph` instead of the set of ids, and add `Graph.IDs()`, which gives that set (data-model.md `internal/documents`). Update the callers in `internal/cli/check.go` so that `run.Nodes` is `g.IDs()`. The existing tags stay where they are, and every existing test still passes
-- [ ] T004 In `runCheck` in `internal/cli/check.go`, after `documents.Check`, append `code.Check(e.repo, m, g)` to the documents' diagnostics and pass both together to `gate.Apply` (research R1). `code.Check` is reached only when the configuration has no error, since `runCheck` stops before. No new tag: the tags `REQ-DOC-001` and `CMD-check` stay (depends on T001, T003)
+- [X] T003 In `internal/documents/check.go`, make `Check(r, m)` return `diags, checked, *Graph` instead of the set of ids, and add `Graph.IDs()`, which gives that set (data-model.md `internal/documents`). Update the callers in `internal/cli/check.go` so that `run.Nodes` is `g.IDs()`. The existing tags stay where they are, and every existing test still passes
+- [X] T004 In `runCheck` in `internal/cli/check.go`, after `documents.Check`, append `code.Check(e.repo, m, g)` to the documents' diagnostics and pass both together to `gate.Apply` (research R1). `code.Check` is reached only when the configuration has no error, since `runCheck` stops before. No new tag: the tags `REQ-DOC-001` and `CMD-check` stay (depends on T001, T003)
 
 **Checkpoint**: `go build ./...` and `go test ./...` pass, and `bondstone check` reports what it reported before.
 
@@ -80,7 +80,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T005 [P] [US1] Write the scripts of REQ-TAG-001 in `testdata/scripts/`:
+- [X] T005 [P] [US1] Write the scripts of REQ-TAG-001 in `testdata/scripts/`:
   - `req-tag-001-include-and-exclude.txtar`: `code: {include: ["src/**"], exclude: ["src/vendor/**"]}`; `code.unknown-node` at `src/a.go` only.
   - `req-tag-001-no-code-named.txtar`: a profile without `code`; nothing about `src/a.go`, exit 0.
   - `req-tag-001-ignored-and-not-tracked.txtar`: `src/gen.go` listed in `.gitignore` and not added; nothing about it; then `exec git add -f src/gen.go` and `code.unknown-node` at it.
@@ -88,14 +88,14 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `req-tag-001-another-repository.txtar`: `code: {include: ["**"]}`, `src/example/.bondstone/profile.yaml` with `src/example/x.go`, and a submodule at `src/vendor/` made with `gitlink`, holding `src/vendor/y.go`; nothing about either.
   - `req-tag-001-a-symbolic-link.txtar`: `[!symlink] skip`, `symlink src/b.go -> a.go`; `code.unknown-node` at `src/a.go` only.
   - `req-tag-001-deleted-and-not-staged.txtar`: `src/old.go` committed, then `rm src/old.go`; nothing about it, exit 0.
-- [ ] T006 [P] [US1] Write the scripts of REQ-TAG-002 in `testdata/scripts/`:
+- [X] T006 [P] [US1] Write the scripts of REQ-TAG-002 in `testdata/scripts/`:
   - `req-tag-002-comment-marks.txtar`: the ten lines of the scenario in `src/all.txt`, with real tabs in the tenth, then `code()`; `check --format json` gives ten `code.unknown-node` with the details `X-1` to `X-10` and nothing else. The tags form one group, so it passes only after US3, when the group covers `code()`.
   - `req-tag-002-several-ids.txtar`: `code.unknown-node` at `src/a.go:3:15`, `src/a.go:3:28` and `src/a.go:3:40`.
   - `req-tag-002-lines-that-are-no-tags.txtar`: the six lines of the scenario in `src/a.py`, each followed by a line of code; nothing about `src/a.py`, exit 0.
   - `req-tag-002-a-string-over-several-lines.txtar`: `code.unknown-node` at `src/a.py:2:14`.
   - `req-tag-002-closing-marks.txtar`: one `code.unknown-node` with the detail `REQ-HAB-001*/` and no `code.uncovered`. It checks the absence of `code.uncovered` only once US5 is done.
   - `req-tag-002-marks-of-the-profile.txtar`: `comments: [{files: "**/*.bas", marks: ["'"]}]`; `code.unknown-node` at `src/a.bas` only.
-- [ ] T007 [P] [US1] Write the scripts of REQ-TAG-005 in `testdata/scripts/`:
+- [X] T007 [P] [US1] Write the scripts of REQ-TAG-005 in `testdata/scripts/`:
   - `req-tag-005-tags-that-hold.txtar`: an active `REQ-HAB-001` and a planned `REQ-HAB-002`, both tagged in `src/habits.go`; nothing reported, exit 0. It holds for coverage once US5 is done.
   - `req-tag-005-no-node.txtar`: `// bondstone: REQ-HAB-099, REQ-hab-001`; `check --format json` gives two `code.unknown-node` at line 1, columns 15 and 28, with `file` `"src/a.go"`, `node` `null` and the id as `detail`, `code.uncovered` for `REQ-HAB-001`, and exit 1. It passes after US5.
   - `req-tag-005-not-traceable.txtar`: the packs `adr` and `capability` and the bridge `adr-capability`, all from the library, and a decision `ADR-001`; `code.not-traceable` at `src/a.go:1:15`, its message naming the type `adr`, exit 1.
@@ -104,13 +104,13 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] In `internal/code/lines.go`, split a file's bytes into lines at each LF, without the LF, the last line counting when it has no LF and a file that ends in LF having no empty line after it; give each line its indentation, the number of spaces and tabs before its first other byte, each counting one, and whether it is blank (data-model.md `Line.Text`, `Line.Indent`, `Line.Blank`; research R3). No tag yet: T014 completes this reader for REQ-TAG-003 and tags it
-- [ ] T009 [US1] In `internal/code/tags.go`, implement REQ-TAG-002 as research R4 says:
+- [X] T008 [US1] In `internal/code/lines.go`, split a file's bytes into lines at each LF, without the LF, the last line counting when it has no LF and a file that ends in LF having no empty line after it; give each line its indentation, the number of spaces and tabs before its first other byte, each counting one, and whether it is blank (data-model.md `Line.Text`, `Line.Indent`, `Line.Blank`; research R3). No tag yet: T014 completes this reader for REQ-TAG-003 and tags it
+- [X] T009 [US1] In `internal/code/tags.go`, implement REQ-TAG-002 as research R4 says:
   - `Marks(m, path)`: `BuiltinMarks`, then the `marks` of every entry of `m.Profile.Code.Comments` whose `files` glob matches the path through `config.PathGlob.Match`. Tag it `// bondstone: REQ-TAG-002`.
   - The reader of a tag line: the first `bondstone:` counts; the text between the indentation and it, split at spaces and tabs, is one or more runs that are each marks alone; the ids are the runs after it, split at spaces, tabs and commas, once the runs at the end that are marks alone are dropped; at least one id. It records `Tag.Line`, `Tag.Column` (of `bondstone:`) and each `ID.Column` (data-model.md `Tag.Line`, `Tag.Column`, `Tag.IDs`, `ID.Text`, `ID.Column`). Tag it `// bondstone: REQ-TAG-002`.
-- [ ] T010 [US1] In `internal/code/parse.go`, make `Parse(b, marks)` give the lines of T008 and the tags of T009, every region left empty for now. No tag: it only wires the readers, and T018 adds regions to it
-- [ ] T011 [US1] In `internal/code/files.go`, implement `Files(r, m)` as research R2 says: the sorted paths of the file set that are no gitlink and no symbolic link, lie below no other repository (`r.InOther`), are still in the working tree (`r.Present`), match a glob of `code.include` and none of `code.exclude`; none without `code.include`. Tag it `// bondstone: REQ-TAG-001`
-- [ ] T012 [US1] In `internal/code/check.go`, implement REQ-TAG-005 as research R6 and contracts/diagnostics.md say:
+- [X] T010 [US1] In `internal/code/parse.go`, make `Parse(b, marks)` give the lines of T008 and the tags of T009, every region left empty for now. No tag: it only wires the readers, and T018 adds regions to it
+- [X] T011 [US1] In `internal/code/files.go`, implement `Files(r, m)` as research R2 says: the sorted paths of the file set that are no gitlink and no symbolic link, lie below no other repository (`r.InOther`), are still in the working tree (`r.Present`), match a glob of `code.include` and none of `code.exclude`; none without `code.include`. Tag it `// bondstone: REQ-TAG-001`
+- [X] T012 [US1] In `internal/code/check.go`, implement REQ-TAG-005 as research R6 and contracts/diagnostics.md say:
   - For each id of each tag, whether or not it covers code: nothing when `g.ByID` has no node and `g.Known` holds the id; `code.unknown-node` when it has none; otherwise, against the first node in path order, `code.not-traceable` when its type has no `code-traceable`, else `code.retired` when its status is under `retired`.
   - Each at the tag's line and the id's column on the code file, with `Node` nil, `Detail` the id, `Fix` nil, and the message and hint of the contract.
 
@@ -128,7 +128,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T013 [P] [US2] Write the scripts of REQ-TAG-003 in `testdata/scripts/`:
+- [X] T013 [P] [US2] Write the scripts of REQ-TAG-003 in `testdata/scripts/`:
   - `req-tag-003-crlf-and-a-byte-order-mark-read-alike.txtar`: two repositories in one script with the same configuration, documents and code: a tag that covers the whole file, a tag inside a block, a tag that covers no code, a tag that names no node, and a tag for an active requirement. The second gets `crlf` and `bom` on every code file. `check --format json` in each, then `cmp` of the two outputs. It passes after US4.
   - `req-tag-003-mixed-line-endings.txtar`: the same code with `mixedeol` and its copy with LF only; the outputs are identical. It passes after US4.
   - `req-tag-003-a-byte-order-mark-before-the-first-tag.txtar`: `bom` and `crlf` on `src/a.go`; `code.unknown-node` at `src/a.go:1:15` and no `code.empty-region`. It passes after US4.
@@ -138,8 +138,8 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Complete the reader of lines in `internal/code/lines.go` as research R3 says: drop a UTF-8 byte-order mark at the start, and drop a CR directly before an LF with it; a CR anywhere else stays in the line. No byte is decoded. Columns count bytes from 1 after the byte-order mark. Tag the reader `// bondstone: REQ-TAG-003`
-- [ ] T015 [US2] In the reader of tag lines in `internal/code/tags.go`, split ids at CR as well, so that a CR is never part of an id (research R4), and add `REQ-TAG-003` to the tag of that function, `// bondstone: REQ-TAG-002, REQ-TAG-003`
+- [X] T014 [US2] Complete the reader of lines in `internal/code/lines.go` as research R3 says: drop a UTF-8 byte-order mark at the start, and drop a CR directly before an LF with it; a CR anywhere else stays in the line. No byte is decoded. Columns count bytes from 1 after the byte-order mark. Tag the reader `// bondstone: REQ-TAG-003`
+- [X] T015 [US2] In the reader of tag lines in `internal/code/tags.go`, split ids at CR as well, so that a CR is never part of an id (research R4), and add `REQ-TAG-003` to the tag of that function, `// bondstone: REQ-TAG-002, REQ-TAG-003`
 
 **Checkpoint**: *Latin-1* and *UTF-16* pass. *No CR in ids* passes, and holds for coverage once US5 is done. The other three pass after US4.
 
@@ -153,7 +153,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T016 [P] [US3] Write one fixture per scenario of REQ-TAG-004 in `internal/code/testdata/regions/`, each a txtar archive with the file `code`, the lines of the scenario exactly, and the file `regions`, one line per tag in line order, `<line of the tag> <first>-<last>` or `<line of the tag> none`:
+- [X] T016 [P] [US3] Write one fixture per scenario of REQ-TAG-004 in `internal/code/testdata/regions/`, each a txtar archive with the file `code`, the lines of the scenario exactly, and the file `regions`, one line per tag in line order, `<line of the tag> <first>-<last>` or `<line of the tag> none`:
   - `a-block.txtar`: 2–5 and 8–9.
   - `tags-directly-under-each-other.txtar`: 3–4 for both tags.
   - `a-tag-inside-a-block.txtar`: line 1 2–8, line 4 5–5.
@@ -163,11 +163,11 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `no-code.txtar`: both none.
   - `a-tab-counts-as-one.txtar`: 2–4, with a real tab on lines 1 and 2.
   - `line-endings-do-not-move-a-region.txtar`: the code of *The whole file* and its regions.
-- [ ] T017 [US3] Write `TestRegions` in `internal/code/regions_test.go`, with one subtest per fixture of T016, each preceded by a comment that names its scenario as `// Scenario: <name>` and no tag text. It parses the `code` file with `BuiltinMarks` and compares each tag's line and region with `regions`. For *Line endings do not move a region*, it also parses a copy with CRLF line endings and a byte-order mark, and a copy whose line 5 is `import json`, a CR alone and `import os`, and expects the same regions in each (depends on T016)
+- [X] T017 [US3] Write `TestRegions` in `internal/code/regions_test.go`, with one subtest per fixture of T016, each preceded by a comment that names its scenario as `// Scenario: <name>` and no tag text. It parses the `code` file with `BuiltinMarks` and compares each tag's line and region with `regions`. For *Line endings do not move a region*, it also parses a copy with CRLF line endings and a byte-order mark, and a copy whose line 5 is `import json`, a CR alone and `import os`, and expects the same regions in each (depends on T016)
 
 ### Implementation for User Story 3
 
-- [ ] T018 [US3] In `internal/code/regions.go`, find the region of each tag as research R5 says: groups of tags on consecutive lines take the region of their last tag; a blank line below the group gives the whole file, lines 1 to the last line that is not blank, when every line above the group's first tag is blank or starts with a mark after its indentation, and otherwise an empty region; no line below gives an empty region; otherwise the region starts below the group and ends before the first later tag indented no deeper than the group's last tag, or the first line that follows a blank line and is indented no deeper than the region's first line, or at the end of the file, without the blank lines at its end (data-model.md `Tag.First`, `Tag.Last`). Tag it `// bondstone: REQ-TAG-004`. Make `Parse` in `internal/code/parse.go` call it after reading the tags
+- [X] T018 [US3] In `internal/code/regions.go`, find the region of each tag as research R5 says: groups of tags on consecutive lines take the region of their last tag; a blank line below the group gives the whole file, lines 1 to the last line that is not blank, when every line above the group's first tag is blank or starts with a mark after its indentation, and otherwise an empty region; no line below gives an empty region; otherwise the region starts below the group and ends before the first later tag indented no deeper than the group's last tag, or the first line that follows a blank line and is indented no deeper than the region's first line, or at the end of the file, without the blank lines at its end (data-model.md `Tag.First`, `Tag.Last`). Tag it `// bondstone: REQ-TAG-004`. Make `Parse` in `internal/code/parse.go` call it after reading the tags
 
 **Checkpoint**: `TestRegions` passes. *Comment marks* of REQ-TAG-002 passes.
 
@@ -181,7 +181,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T019 [P] [US4] Write the scripts of REQ-TAG-006 in `testdata/scripts/`:
+- [X] T019 [P] [US4] Write the scripts of REQ-TAG-006 in `testdata/scripts/`:
   - `req-tag-006-a-blank-line-below.txtar`: `check --format json` gives a `code.empty-region` warning at line 2, column 3, with the detail `REQ-HAB-001`, and `code.uncovered` for `REQ-HAB-001`; exit 0. It passes after US5.
   - `req-tag-006-at-the-end-of-the-file.txtar`: two repositories, the last line of `src/habits.go` once ending in LF and once without a line ending; each reports `code.empty-region` at that line with the detail `REQ-HAB-001, REQ-HAB-002`. The requirements are planned, or not written at all, so that nothing else is reported.
   - `req-tag-006-the-whole-file.txtar`: an active `REQ-HAB-001`, and a copy with `crlf` and `bom` on `src/habits.go`; neither reports anything. It holds for coverage once US5 is done.
@@ -189,7 +189,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 4
 
-- [ ] T020 [US4] In `internal/code/check.go`, report `code.empty-region` at each tag that does not cover code (`Tag.Covers()`), at its line and the column of `bondstone:`, on the code file, with `Node` nil, `Detail` its ids joined by `, `, `Fix` nil, and the message and hint of contracts/diagnostics.md (research R6). The ids of such a tag are still checked by T012. Tag the function `// bondstone: REQ-TAG-006`
+- [X] T020 [US4] In `internal/code/check.go`, report `code.empty-region` at each tag that does not cover code (`Tag.Covers()`), at its line and the column of `bondstone:`, on the code file, with `Node` nil, `Detail` its ids joined by `, `, `Fix` nil, and the message and hint of contracts/diagnostics.md (research R6). The ids of such a tag are still checked by T012. Tag the function `// bondstone: REQ-TAG-006`
 
 **Checkpoint**: *At the end of the file* and *The whole file* of REQ-TAG-006 pass, and so do the three scripts of REQ-TAG-003 that waited for this story.
 
@@ -203,7 +203,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T021 [P] [US5] Write the scripts of REQ-TAG-007 in `testdata/scripts/`:
+- [X] T021 [P] [US5] Write the scripts of REQ-TAG-007 in `testdata/scripts/`:
   - `req-tag-007-status-decides.txtar`: `REQ-HAB-001` active, `REQ-HAB-002` planned, `REQ-HAB-003` removed and `REQ-HAB-004` without a status line, none tagged; `code.uncovered` warnings at the headings of `REQ-HAB-001` and `REQ-HAB-004` only, exit 0.
   - `req-tag-007-tagged.txtar`: the same with `REQ-HAB-001` and `REQ-HAB-004` tagged in `src/habits.go`; nothing reported.
   - `req-tag-007-no-code-named.txtar`: a profile without `code`, an active `REQ-HAB-001` tagged in `src/habits.go`; `check --format json` gives `code.uncovered` with `node` `"REQ-HAB-001"`, `detail` `null` and a hint that names `code.include`.
@@ -211,18 +211,18 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `req-tag-007-the-severity-of-the-profile.txtar`: a pack of its own with two code-traceable types, one with `severity: error` and one without, a node of each that needs code, and `severities: {code.uncovered: info}`; both are listed as `code.uncovered` infos, exit 0.
   - `req-tag-007-without-needs-code.txtar`: a pack of its own with the type `module`, without a lifecycle, with `code-traceable: {}` and the path `docs/modules/{id}.md`, and `MOD-001`; `code.uncovered` at `docs/modules/MOD-001.md` without a line; then `# bondstone: MOD-001` above a line of code in `src/mod.py`, and nothing.
   - `req-tag-007-a-document-is-not-its-items.txtar`: a pack of its own whose capability type has `code-traceable: {needs-code: [active]}`, an active `CAP-habits` whose active `REQ-HAB-001` is tagged; `code.uncovered` for `CAP-habits` only.
-- [ ] T022 [P] [US5] In `cmd/bondstone/repository_test.go`, make the example's copy in `TestPinsOfThisRepository` also run `check`, and fail on any error or warning (Done When of spec.md). The comment of `TestDocumentsOfThisRepository` says that it checks this repository's code tags too. Both pass after T029
+- [X] T022 [P] [US5] In `cmd/bondstone/repository_test.go`, make the example's copy in `TestPinsOfThisRepository` also run `check`, and fail on any error or warning (Done When of spec.md). The comment of `TestDocumentsOfThisRepository` says that it checks this repository's code tags too. Both pass after T029
 
 ### Implementation for User Story 5
 
-- [ ] T023 [US5] In `internal/code/check.go`, report coverage as research R7 and contracts/diagnostics.md say:
+- [X] T023 [US5] In `internal/code/check.go`, report coverage as research R7 and contracts/diagnostics.md say:
   - The covered ids are the ids of every tag that covers code, so a tag of T020 counts for no node.
   - A node of `g.Nodes` with an id and a type with `code-traceable` needs code when its status is under `needs-code`, or, when `needs-code` is empty, when its status, empty included, is not under `retired`.
   - Report each node that needs code and is not covered as `code.uncovered`: at `FileOnly(<document path>)` for a document and at its heading for an item, with `Node` its id, `Detail` nil, `Fix` nil, the message for a status or for none, and the hint of the contract, with its last sentence only when the type lists `needs-code`.
   - Its severity is the trait's `severity`, else `warn`. `gate.Apply` replaces it only when a preset or the profile sets `code.uncovered`, and drops it at `ignore`.
 
   Tag the function `// bondstone: REQ-TAG-007`
-- [ ] T024 [US5] Fix the existing scripts that `code.uncovered` now changes. Run `go test ./cmd/bondstone -run TestScripts`, and for each script outside `req-tag-*` that fails because of a `code.uncovered` diagnostic:
+- [X] T024 [US5] Fix the existing scripts that `code.uncovered` now changes. Run `go test ./cmd/bondstone -run TestScripts`, and for each script outside `req-tag-*` that fails because of a `code.uncovered` diagnostic:
   - When the scenario names no status for the requirements or commands that its script holds, and nothing in it is about statuses, give them a status that needs no code in the script, such as `status: planned`, so that the script still shows only its scenario.
   - When the scenario relies on the default status, or names a status that needs code, expect the `code.uncovered` warnings in the script, such as `0 errors, 3 warnings`.
   - When the scenario says that nothing is reported, or gives the whole output, and neither change keeps the script true to it, change the script so that it is, and note the scenario for T035 to T037, which correct its wording.
@@ -241,12 +241,12 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T025 [P] [US6] Extend *Every built-in check is explained*, `TestEveryCheckIsExplained` in `internal/diag/checks_test.go`: the list gains `code.unknown-node` and `code.not-traceable` (error), and `code.retired`, `code.empty-region` and `code.uncovered` (warn); the explanation of `code.uncovered` must say that its default severity is the one that the node's type gives under `code-traceable`, and `warn` when the type gives none
-- [ ] T026 [P] [US6] Extend *Every diagnostic has a hint*: `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go` also runs `req-tag-*.txtar`
+- [X] T025 [P] [US6] Extend *Every built-in check is explained*, `TestEveryCheckIsExplained` in `internal/diag/checks_test.go`: the list gains `code.unknown-node` and `code.not-traceable` (error), and `code.retired`, `code.empty-region` and `code.uncovered` (warn); the explanation of `code.uncovered` must say that its default severity is the one that the node's type gives under `code-traceable`, and `warn` when the type gives none
+- [X] T026 [P] [US6] Extend *Every diagnostic has a hint*: `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go` also runs `req-tag-*.txtar`
 
 ### Implementation for User Story 6
 
-- [ ] T027 [US6] Correct the explanations of the five checks of T002 in `internal/diag/checks.go`, and the hints in `internal/code/check.go`, until T025 and T026 pass: that of `code.uncovered` says its default severity, and every diagnostic of the scripts of CAP-code has the hint of contracts/diagnostics.md. The registry keeps its tag `REQ-OUT-005`
+- [X] T027 [US6] Correct the explanations of the five checks of T002 in `internal/diag/checks.go`, and the hints in `internal/code/check.go`, until T025 and T026 pass: that of `code.uncovered` says its default severity, and every diagnostic of the scripts of CAP-code has the hint of contracts/diagnostics.md. The registry keeps its tag `REQ-OUT-005`
 
 **Checkpoint**: `go test ./...` passes, except `TestDocumentsOfThisRepository` and `TestPinsOfThisRepository` where T029 is still open.
 
@@ -256,20 +256,20 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 **Purpose**: Before the last tasks, this repository, its example, `scripts/verify.sh` and the Spec Kit companion catch up with what the engine can do from now on: read code tags and report coverage.
 
-- [ ] T028 Move what the engine can do from now on from `.bondstone/profile.full.yaml` to `.bondstone/profile.yaml`. The active profile already holds the `code` section, which the engine now reads, and the full profile differs from it only by `adapters` (build `adapter`), so no key moves. Update the comment at the top of `.bondstone/profile.yaml`: `bondstone check` reads this one and checks this repository's configuration, documents and code tags with it; and that of `.bondstone/profile.full.yaml` to match
-- [ ] T029 Install the engine and the library into a scratch prefix as `specs/004-code/quickstart.md` says, and run `bondstone update --restore` and `bondstone check` at the root and in a copy of `example/` (`git init` and `git add -A` there). Fix what it reports until both report no error and no warning, and `TestDocumentsOfThisRepository` and `TestPinsOfThisRepository` pass:
+- [X] T028 Move what the engine can do from now on from `.bondstone/profile.full.yaml` to `.bondstone/profile.yaml`. The active profile already holds the `code` section, which the engine now reads, and the full profile differs from it only by `adapters` (build `adapter`), so no key moves. Update the comment at the top of `.bondstone/profile.yaml`: `bondstone check` reads this one and checks this repository's configuration, documents and code tags with it; and that of `.bondstone/profile.full.yaml` to match
+- [X] T029 Install the engine and the library into a scratch prefix as `specs/004-code/quickstart.md` says, and run `bondstone update --restore` and `bondstone check` at the root and in a copy of `example/` (`git init` and `git add -A` there). Fix what it reports until both report no error and no warning, and `TestDocumentsOfThisRepository` and `TestPinsOfThisRepository` pass:
   - a missing or misplaced tag: tag the code that implements the node, in the code, as AGENTS.md says;
   - a tag that names a wrong id, or covers no code: correct the tag or move it above its code;
   - tag text in a test file that is code: move it into a fixture under `testdata/`;
   - a wrong document: correct it in `docs/` or `example/docs/`.
 
   Never widen `code.exclude` to hide a real tag, and never add a severity, a waiver or a `not-documents` entry to make the check pass: ask the user instead. A problem in a library component is fixed in `library/`, and then both repositories are pinned again with `bondstone update` as AGENTS.md says, only once the user agrees (depends on T024, T027, T028)
-- [ ] T030 [P] Correct this repository's documents that the build has made untrue:
+- [X] T030 [P] Correct this repository's documents that the build has made untrue:
   - `AGENTS.md`: name `TestRegions` in `internal/code/regions_test.go` among the Go tests that stand for scenarios, with its fixtures in `internal/code/testdata/regions/`; *Tag text* says that `bondstone check` now reports tag text in a file that the profile reads as code, and an active requirement or experimental command without a tag.
   - `docs/format.md`, section 11 *Code tags* and the row *Code* of the built-in checks, where the engine reads tags, marks, regions or line endings differently from what it says.
   - `specs/004-code/quickstart.md`, where the counts, places or messages differ from the output.
-- [ ] T031 [P] `pack test` comes with build `rules` and does not exist yet, so `scripts/verify.sh` runs no fixture in this build, and no fixture is changed or listed. Update only the header comment of `scripts/verify.sh`: `bondstone check` now checks the code tags too
-- [ ] T032 Let the commands in `companion/spec-kit` use the bondstone commands that exist now: `bondstone check` reads code tags and reports coverage.
+- [X] T031 [P] `pack test` comes with build `rules` and does not exist yet, so `scripts/verify.sh` runs no fixture in this build, and no fixture is changed or listed. Update only the header comment of `scripts/verify.sh`: `bondstone check` now checks the code tags too
+- [X] T032 Let the commands in `companion/spec-kit` use the bondstone commands that exist now: `bondstone check` reads code tags and reports coverage.
   - In `companion/spec-kit/extension/by-hand.md`:
     - The opening says that `bondstone check` checks the code tags too.
     - *Check*: `bondstone check` checks the code tags of the files that `code` in the profile names: ids that name no node, nodes that are not code-traceable or retired, tags that cover no code, and nodes whose status needs code and that no tag names. Drop *every code tag names a node that exists and is code-traceable* from what stays by hand. The rules of the profile, presets, packs and bridges, and the comparison with the target branch, stay by hand.
@@ -277,8 +277,8 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
     - The row *What to read before editing* stays by hand (`bondstone context` comes later).
   - In `companion/spec-kit/extension/commands/speckit.bondstone.bug.md`, step *Fix*: `bondstone check` reports a requirement that is active and not tagged, so tag the fixed code until it reports nothing about it.
   - In `companion/spec-kit/preset/commands/speckit.tasks.md` and `companion/spec-kit/preset/templates/tasks-documents.md`: a requirement is activated once its code is tagged, and `bondstone check` then reports no `code.uncovered` for it.
-- [ ] T033 Run `scripts/build-v1.sh reinstall`. Check that `.specify/extensions/bondstone/by-hand.md`, the installed commands in `.claude/skills/speckit-bondstone-*/` and the tasks command in `.claude/skills/speckit-tasks/` now say that `bondstone check` checks code tags and coverage, so that finish uses them when this build ends (depends on T032)
-- [ ] T034 Run the install, the scenarios and the by-hand table of `specs/004-code/quickstart.md`, then `scripts/verify.sh bondstone-v01`. Both pass, and the working tree holds no file that the runs wrote
+- [X] T033 Run `scripts/build-v1.sh reinstall`. Check that `.specify/extensions/bondstone/by-hand.md`, the installed commands in `.claude/skills/speckit-bondstone-*/` and the tasks command in `.claude/skills/speckit-tasks/` now say that `bondstone check` checks code tags and coverage, so that finish uses them when this build ends (depends on T032)
+- [X] T034 Run the install, the scenarios and the by-hand table of `specs/004-code/quickstart.md`, then `scripts/verify.sh bondstone-v01`. Both pass, and the working tree holds no file that the runs wrote
 
 ---
 
@@ -288,19 +288,19 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 The implementing tasks above tagged the code of every requirement. Statuses move as `.specify/extensions/bondstone/by-hand.md` says: `planned` to `active` for a requirement, `draft` to `active` for a capability. After each activation, `bondstone check` with the prefix of T029 reports no `code.uncovered` for the requirement; if it does, its code is not tagged, and the task that implements it is reopened.
 
-- [ ] T035 Update CAP-code in `docs/capabilities/CAP-code.md` so that it says what was built: correct in place every requirement and scenario of REQ-TAG-001 to REQ-TAG-007 whose wording the implementation showed to be wrong or unclear, such as a message, a place, a column or a region, and those that T024 noted
-- [ ] T036 Update CAP-documents in `docs/capabilities/CAP-documents.md` so that it says what was built: REQ-DOC-001 reports the checks of code tags and coverage, and its scenarios read as their scripts now run, *Items are counted* included
-- [ ] T037 Update CAP-output in `docs/capabilities/CAP-output.md` so that it says what was built: REQ-OUT-005 with the list of checks as the registry holds it, and the scripts of CAP-code
-- [ ] T038 Update the reference `docs/cli/CMD-check.md` to match the code: the description of code tags and `code.include`, the exit codes, the example of `code.uncovered` and `code.unknown-node` with their messages and hints exactly as the engine writes them, and `node` and `detail` of a code diagnostic in the JSON table. CMD-check is `experimental` already, is tagged on `runCheck`, and stays so
-- [ ] T039 Activate REQ-TAG-001 in `docs/capabilities/CAP-code.md`, and CAP-code with it, from `draft` to `active`
-- [ ] T040 Activate REQ-TAG-002 in `docs/capabilities/CAP-code.md`
-- [ ] T041 Activate REQ-TAG-003 in `docs/capabilities/CAP-code.md`
-- [ ] T042 Activate REQ-TAG-004 in `docs/capabilities/CAP-code.md`
-- [ ] T043 Activate REQ-TAG-005 in `docs/capabilities/CAP-code.md`
-- [ ] T044 Activate REQ-TAG-006 in `docs/capabilities/CAP-code.md`
-- [ ] T045 Activate REQ-TAG-007 in `docs/capabilities/CAP-code.md`
-- [ ] T046 REQ-DOC-001 in `docs/capabilities/CAP-documents.md` is active already. Check that `check` in `internal/cli/check.go` carries `bondstone: REQ-DOC-001`, and leave its status
-- [ ] T047 REQ-OUT-005 in `docs/capabilities/CAP-output.md` is active already. Check that the registry in `internal/diag/checks.go` carries `bondstone: REQ-OUT-005`, and leave its status
+- [X] T035 Update CAP-code in `docs/capabilities/CAP-code.md` so that it says what was built: correct in place every requirement and scenario of REQ-TAG-001 to REQ-TAG-007 whose wording the implementation showed to be wrong or unclear, such as a message, a place, a column or a region, and those that T024 noted
+- [X] T036 Update CAP-documents in `docs/capabilities/CAP-documents.md` so that it says what was built: REQ-DOC-001 reports the checks of code tags and coverage, and its scenarios read as their scripts now run, *Items are counted* included
+- [X] T037 Update CAP-output in `docs/capabilities/CAP-output.md` so that it says what was built: REQ-OUT-005 with the list of checks as the registry holds it, and the scripts of CAP-code
+- [X] T038 Update the reference `docs/cli/CMD-check.md` to match the code: the description of code tags and `code.include`, the exit codes, the example of `code.uncovered` and `code.unknown-node` with their messages and hints exactly as the engine writes them, and `node` and `detail` of a code diagnostic in the JSON table. CMD-check is `experimental` already, is tagged on `runCheck`, and stays so
+- [X] T039 Activate REQ-TAG-001 in `docs/capabilities/CAP-code.md`, and CAP-code with it, from `draft` to `active`
+- [X] T040 Activate REQ-TAG-002 in `docs/capabilities/CAP-code.md`
+- [X] T041 Activate REQ-TAG-003 in `docs/capabilities/CAP-code.md`
+- [X] T042 Activate REQ-TAG-004 in `docs/capabilities/CAP-code.md`
+- [X] T043 Activate REQ-TAG-005 in `docs/capabilities/CAP-code.md`
+- [X] T044 Activate REQ-TAG-006 in `docs/capabilities/CAP-code.md`
+- [X] T045 Activate REQ-TAG-007 in `docs/capabilities/CAP-code.md`
+- [X] T046 REQ-DOC-001 in `docs/capabilities/CAP-documents.md` is active already. Check that `check` in `internal/cli/check.go` carries `bondstone: REQ-DOC-001`, and leave its status
+- [X] T047 REQ-OUT-005 in `docs/capabilities/CAP-output.md` is active already. Check that the registry in `internal/diag/checks.go` carries `bondstone: REQ-OUT-005`, and leave its status
 
 ---
 

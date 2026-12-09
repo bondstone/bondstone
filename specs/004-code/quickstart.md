@@ -48,4 +48,4 @@ In a scratch repository with the pack `capability`, a capability `CAP-habits` wi
 scripts/verify.sh bondstone-v01      # go test ./..., then update --restore and check with the library installed
 ```
 
-It passes, `bondstone check` reports no error and no warning on this repository and on a copy of `example/`, and CI passes on Linux, macOS, Windows and git 2.25.
+It passes, `bondstone check` reports no error and no warning on this repository, and on a copy of `example/` no error and no warning but the `waiver.unused` of its waiver of a rule of a bridge, which `check` reports until rules run (REQ-CFG-037), and CI passes on Linux, macOS, Windows and git 2.25.

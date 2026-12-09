@@ -49,13 +49,13 @@ Documents that cannot be loaded are not counted, and neither are code files. Rul
 
 #### Scenario: Items are counted
 
-- GIVEN a repository with the pack `capability` and one capability with three requirements
+- GIVEN a repository with the pack `capability` and one capability with three requirements, each planned, so that none needs code
 - WHEN `bondstone check` runs
-- THEN it writes `Checked 1 document and 3 items.`, and the exit status is 0
+- THEN it writes `Checked 1 document and 3 items.` and `0 errors, 0 warnings`, and the exit status is 0
 
 #### Scenario: This repository
 
-- GIVEN this repository's own profile, configuration and documents, with the library installed from its sources in `library/`
+- GIVEN this repository's own profile, configuration, documents and code, with the library installed from its sources in `library/`
 - WHEN `bondstone check` runs
 - THEN it reports no error and no warning, and the exit status is 0
 

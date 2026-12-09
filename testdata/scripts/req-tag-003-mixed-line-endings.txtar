@@ -1,0 +1,200 @@
+# bondstone: REQ-TAG-003
+# Scenario: Mixed line endings
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git -C a init -q
+exec git -C b init -q
+mixedeol b/src/habits.go
+cd a
+exec bondstone update
+! exec bondstone check --format json
+status 1
+cp stdout ../a.json
+cd ../b
+exec bondstone update
+! exec bondstone check --format json
+status 1
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+grep '"rule": "code\.unknown-node"' a.json
+grep '"rule": "code\.empty-region"' a.json
+grep '"rule": "code\.uncovered"' a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- a/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-003: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-004: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- a/src/habits.go --
+// Copyright 2026 Sam
+// bondstone: REQ-HAB-001
+
+package habits
+
+// bondstone: REQ-HAB-002
+func Create(name string) {
+	// bondstone: REQ-HAB-003
+	log()
+
+	return
+}
+
+// bondstone: REQ-HAB-004
+
+// bondstone: REQ-HAB-099
+func Rename() {}
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- b/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-003: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-004: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- b/src/habits.go --
+// Copyright 2026 Sam
+// bondstone: REQ-HAB-001
+
+package habits
+
+// bondstone: REQ-HAB-002
+func Create(name string) {
+	// bondstone: REQ-HAB-003
+	log()
+
+	return
+}
+
+// bondstone: REQ-HAB-004
+
+// bondstone: REQ-HAB-099
+func Rename() {}

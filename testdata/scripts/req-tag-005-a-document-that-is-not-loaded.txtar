@@ -1,0 +1,44 @@
+# bondstone: REQ-TAG-005
+# Scenario: A document that is not loaded
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-old\.md:[0-9:]* ?error document\.unknown-type: '
+stdout '^src/a\.go:1:37: error code\.unknown-node: the tag names REQ-OLD-002, which is no node'
+! stdout 'src/a\.go:1:15'
+! stdout 'src/a\.go:1:24'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-old.md --
+---
+id: CAP-old
+type: capabilty
+title: Old
+status: active
+owner: Sam
+code: OLD
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-OLD-001: Archive
+
+The app SHALL work.
+-- src/a.go --
+// bondstone: CAP-old, REQ-OLD-001, REQ-OLD-002
+code()

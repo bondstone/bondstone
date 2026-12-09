@@ -1,6 +1,6 @@
 # The active profile: what bondstone reads of the full profile, .bondstone/profile.full.yaml,
 # which differs from it only by adapters (build adapter). bondstone check reads this one and
-# checks this repository's configuration and documents with it.
+# checks this repository's configuration, documents and code tags with it.
 #
 # starter-cli comes from the library installed beside the engine, pinned in
 # .bondstone/pins.yaml by bondstone update: this repository holds no copy of its packs,

@@ -1,0 +1,102 @@
+# bondstone: REQ-TAG-006
+# Scenario: The whole file
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git -C a init -q
+exec git -C b init -q
+crlf b/src/habits.go
+bom b/src/habits.go
+cd a
+exec bondstone update
+exec bondstone check
+status 0
+! stdout 'code\.'
+stdout '^0 errors, 0 warnings$'
+cd ../b
+exec bondstone update
+exec bondstone check
+status 0
+! stdout 'code\.'
+stdout '^0 errors, 0 warnings$'
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- a/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- a/src/habits.go --
+// Copyright 2026 Sam
+
+// bondstone: REQ-HAB-001
+
+package habits
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- b/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- b/src/habits.go --
+// Copyright 2026 Sam
+
+// bondstone: REQ-HAB-001
+
+package habits

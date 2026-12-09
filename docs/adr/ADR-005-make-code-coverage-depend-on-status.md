@@ -2,7 +2,7 @@
 id: ADR-005
 type: adr
 title: Make code coverage depend on status
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

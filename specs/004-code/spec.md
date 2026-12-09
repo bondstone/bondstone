@@ -94,5 +94,5 @@ So far `bondstone check` reads only documents. Nothing confirms that the code ta
 - Every requirement under `delivers` is active and tagged in code, or removed, and its capability says what was built.
 - Every command under `delivers-commands` is experimental or later, and its reference matches the code.
 - CAP-code is active, and every decision under `decided-by` is accepted.
-- `bondstone check` reads the code tags of this repository and of its example, and reports no error and no warning on either. Every active requirement and every experimental command of this repository is tagged where it is implemented. Tag text in tests sits only in files that the profile excludes from code.
+- `bondstone check` reads the code tags of this repository and of its example, and reports no error and no warning on either, but the warning that the example's waiver of a rule of a bridge earns while rules of packs and bridges do not run in `check` yet (REQ-CFG-037). Every active requirement and every experimental command of this repository is tagged where it is implemented. Tag text in tests sits only in files that the profile excludes from code.
 - The tests run in CI on Linux, macOS and Windows, and on Linux with git 2.25, and they pass.

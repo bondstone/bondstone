@@ -175,13 +175,19 @@ Text.
 
 ### REQ-HAB-001: Something
 
+status: planned
+
 The app SHALL work.
 
 ### REQ-HAB-002: Something
 
+status: planned
+
 The app SHALL work.
 
 ### REQ-HAB-003: Something
+
+status: planned
 
 The app SHALL work.
 

@@ -1,6 +1,6 @@
 # Bondstone by hand
 
-The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check`, `bondstone check`, `bondstone packs` and `bondstone update` exist yet: the first checks the configuration, the profile, the presets it extends and the packs and bridges they name; the second checks that too, and then the documents; the third lists the components that are available and in use; the fourth pins them. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
+The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check`, `bondstone check`, `bondstone packs` and `bondstone update` exist yet: the first checks the configuration, the profile, the presets it extends and the packs and bridges they name; the second checks that too, and then the documents and the code tags; the third lists the components that are available and in use; the fourth pins them. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
 
 ## Where things are
 
@@ -51,12 +51,12 @@ The bondstone commands read this file. Of the `bondstone` commands, only `bondst
 ## Links, tags and trailers
 
 - A link is a top-level frontmatter key named after the link, with one id or a list of ids, `[A, B]`, written only in the source node and never under the inverse name. Links are ids, never paths.
-- A code tag is a comment line above the code that implements a node: `# bondstone: REQ-REM-001, REQ-REM-002`, with the comment marks of the language.
+- A code tag is a comment line directly above the code that implements a node, with no blank line between them: `# bondstone: REQ-REM-001, REQ-REM-002`, with the comment marks of the language. To cover the whole file, it stands above everything but comments and is followed by a blank line. A tag is read only in the files that `code.include` in the profile names.
 - A diff rule that names `exempt: Spec-Impact` is exempted by the commit trailer `Spec-Impact: <reason>`, or `Spec-Impact: [<ids>] <reason>` for the whole change on those nodes.
 
 ## Check
 
-First run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. It checks the configuration and every document: types, places, ids, fields, sections, placeholders, items, links and supersession, at the severity that the presets and the profile give each check, without what a valid waiver drops, and it reports waivers that are invalid, expired or unused. When it stops with an environment error about pins, report it and ask the user before running `bondstone update`. Without the command, check these by hand, for each document this change touched and each node one link away:
+First run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. It checks the configuration and every document: types, places, ids, fields, sections, placeholders, items, links and supersession, and the code tags of the files that `code` in the profile names: ids that name no node, nodes that are not code-traceable or retired, tags that cover no code, and nodes whose status needs code and that no tag names, at the severity that the presets and the profile give each check, without what a valid waiver drops, and it reports waivers that are invalid, expired or unused. When it stops with an environment error about pins, report it and ask the user before running `bondstone update`. Without the command, check these by hand, for each document this change touched and each node one link away:
 
 - its frontmatter: `id`, `type`, `title`, the type's required fields and their values, no unknown key, its place and id as the type says;
 - its required sections, not empty, and no placeholder left;
@@ -65,7 +65,6 @@ First run `bondstone check` where the `bondstone` command is available, and foll
 What it does not check yet stays by hand. Compare with the target branch: `git merge-base HEAD <target>` is the base, `git diff <base>` shows the change, and `git show <base>:<file>` shows a document as it was. For each document this change touched, and each node one link away, see:
 
 - its status: a new node starts in a status that `new` allows, and a changed status moved along `steps`; an immutable document changed only in the fields it allows;
-- every code tag names a node that exists and is code-traceable;
 - every rule of the profile, its presets, packs and bridges whose `select` matches, at its effective severity and without what a waiver drops, and every diff rule that the change sets off, unless the commit carries its trailer. `bondstone check` does not run the rules yet.
 
 Report each violation as a check would: place, severity, rule and hint. Fix each one as its hint says, and check again until nothing is left.

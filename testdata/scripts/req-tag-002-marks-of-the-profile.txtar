@@ -1,0 +1,54 @@
+# bondstone: REQ-TAG-002
+# Scenario: Marks of the profile
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^src/a\.bas:1:14: error code\.unknown-node: '
+! stdout 'src/b\.go'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+  comments: [{files: "**/*.bas", marks: ["'"]}]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/a.bas --
+' bondstone: REQ-HAB-099
+code
+-- src/b.go --
+' bondstone: REQ-HAB-099
+code

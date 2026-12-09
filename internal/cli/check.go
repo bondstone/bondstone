@@ -3,6 +3,7 @@ package cli
 import (
 	"slices"
 
+	"github.com/bondstone/bondstone/internal/code"
 	"github.com/bondstone/bondstone/internal/config"
 	"github.com/bondstone/bondstone/internal/diag"
 	"github.com/bondstone/bondstone/internal/documents"
@@ -40,8 +41,9 @@ func runCheck(e *env) *diag.Report {
 	if gated := gate.Apply(m, diags, run); slices.ContainsFunc(gated, func(d diag.Diagnostic) bool { return d.Severity == diag.Error }) {
 		return diag.NewReport(checkName, gated, nil, e.opts.strict)
 	}
-	found, checked, ids := documents.Check(e.repo, m)
-	run.Nodes = ids
+	found, checked, g := documents.Check(e.repo, m)
+	run.Nodes = g.IDs()
+	found = append(found, code.Check(e.repo, m, g)...)
 	report := diag.NewReport(checkName, gate.Apply(m, append(diags, found...), run), nil, e.opts.strict)
 	report.Checked = &checked
 	return report
