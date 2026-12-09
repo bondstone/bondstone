@@ -12,7 +12,7 @@ const packsName = "packs"
 // no problem of the configuration and a pin that does not hold is listed, not an error.
 // bondstone: CMD-packs
 func runPacks(e *env) *diag.Report {
-	m, _, envErr := config.Load(e.repo, e.lib)
+	m, _, envErr := config.Load(e.repo, e.lib, nil)
 	if envErr != nil {
 		return diag.NewEnvReport(packsName, envErr)
 	}

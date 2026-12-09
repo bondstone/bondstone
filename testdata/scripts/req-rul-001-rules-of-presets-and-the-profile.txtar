@@ -1,0 +1,58 @@
+# bondstone: REQ-RUL-001
+# Scenario: Rules of presets and the profile
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-001-x\.md: error team/signed: ADR-001 is accepted and does not set the field "owner" '
+stdout '^docs/adr/ADR-001-x\.md: error profile/dated: ADR-001 is accepted and does not set the field "date" '
+stdout 'error field\.missing: ADR-001 has no field "owner"'
+stdout 'error field\.missing: ADR-001 has no field "date"'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+managed: [docs]
+rules:
+  dated:
+    description: A decision has a date.
+    select: {type: adr}
+    require: {field: date}
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.0]
+rules:
+  signed:
+    description: A decision has an owner.
+    select: {type: adr}
+    require: {field: owner}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

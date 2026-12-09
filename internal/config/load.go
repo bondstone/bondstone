@@ -30,6 +30,7 @@ type Model struct {
 type loader struct {
 	repo      *repo.Repo
 	lib       *library.Library
+	srcLib    *library.Library
 	peeked    map[string]*peek
 	copies    map[key][]*Copy
 	sink      *diag.Sink
@@ -47,10 +48,11 @@ type loader struct {
 // what they name across components, so that the result does not depend on the order of the
 // lists. A component is taken from the repository or from the installed library, whichever
 // copy fits first. It gives the diagnostics it found, or an environment error that ends the
-// run. lib is the installed library, or nil.
-func Load(r *repo.Repo, lib *library.Library) (*Model, []diag.Diagnostic, *diag.EnvError) {
+// run. lib is the installed library, or nil. source is the folder of a component under test, as
+// a second library whose copies need no pin, or nil.
+func Load(r *repo.Repo, lib, source *library.Library) (*Model, []diag.Diagnostic, *diag.EnvError) {
 	l := &loader{
-		repo: r, lib: lib, peeked: map[string]*peek{}, copies: map[key][]*Copy{},
+		repo: r, lib: lib, srcLib: source, peeked: map[string]*peek{}, copies: map[key][]*Copy{},
 		m: &Model{Packs: map[string]*Component{}, Bridges: map[string]*Component{}, Library: lib},
 	}
 	// The profile is read into a sink of its own: when its engine range does not accept this
@@ -122,6 +124,7 @@ func (l *loader) resolve() {
 	}
 	l.clashes()
 	l.resolveUses()
+	l.fitRules()
 	l.viewFiles()
 	l.groups()
 	l.applySeverities()
@@ -144,4 +147,16 @@ func (l *loader) count() {
 	}
 	c.Rules += len(l.m.Profile.Rules)
 	c.Views += len(l.m.Profile.Views)
+}
+
+// fitRules judges the requirements of every rule against the types the rule selects.
+func (l *loader) fitRules() {
+	for _, c := range append(append([]*Component(nil), l.m.Presets...), l.components()...) {
+		for _, r := range sortedRules(c.Rules) {
+			l.fitsNames(r)
+		}
+	}
+	for _, r := range sortedRules(l.m.Profile.Rules) {
+		l.fitsNames(r)
+	}
 }

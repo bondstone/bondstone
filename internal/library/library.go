@@ -25,9 +25,13 @@ var ErrSymlink = errors.New("a symbolic link")
 // ErrAbsent is returned by Read for a file that the library does not list.
 var ErrAbsent = errors.New("not in the library")
 
+// SourcePrefix is how a file of the source of a component under test is named in output.
+const SourcePrefix = "<source>/"
+
 // Library is the installed library, listed.
 type Library struct {
 	Dir        string                // absolute, with /
+	Prefix     string                // how its files are named; the default is Prefix
 	LookedIn   []string              // every folder that was looked in, with /
 	Files      map[string]repo.Entry // keyed by <library>/<kind>s/<name>/..., manifests and templates only
 	Components map[string][]string   // kind → names, sorted
@@ -37,8 +41,14 @@ type Library struct {
 // files below its folder templates/, with no symbolic link followed.
 // bondstone: REQ-CMP-003
 func Open(dir string, lookedIn []string) *Library {
+	return OpenAs(dir, lookedIn, Prefix)
+}
+
+// OpenAs lists a folder that holds packs, bridges and presets, as Open does, naming its files
+// with a prefix of its own: the source of a component under test is no installed library.
+func OpenAs(dir string, lookedIn []string, prefix string) *Library {
 	l := &Library{
-		Dir: filepath.ToSlash(dir), LookedIn: lookedIn,
+		Dir: filepath.ToSlash(dir), Prefix: prefix, LookedIn: lookedIn,
 		Files: map[string]repo.Entry{}, Components: map[string][]string{},
 	}
 	for _, kind := range Kinds {
@@ -49,7 +59,7 @@ func Open(dir string, lookedIn []string) *Library {
 		}
 		for _, e := range entries {
 			name := e.Name()
-			key := Prefix + kind + "s/" + name
+			key := prefix + kind + "s/" + name
 			if e.Type()&os.ModeSymlink != 0 {
 				l.Files[key] = repo.Entry{Path: key, Symlink: true}
 				l.Components[kind] = append(l.Components[kind], name)
@@ -92,6 +102,14 @@ func (l *Library) listTemplates(from, key string) {
 	})
 }
 
+// prefix gives how the files of the library are named.
+func (l *Library) prefix() string {
+	if l.Prefix == "" {
+		return Prefix
+	}
+	return l.Prefix
+}
+
 // Installed tells whether a library is installed.
 func (l *Library) Installed() bool { return l != nil && l.Dir != "" }
 
@@ -100,11 +118,11 @@ func (l *Library) Has(kind, name string) bool {
 	if l == nil {
 		return false
 	}
-	_, ok := l.Files[Prefix+kind+"s/"+name+"/"+kind+".yaml"]
+	_, ok := l.Files[l.prefix()+kind+"s/"+name+"/"+kind+".yaml"]
 	if ok {
 		return true
 	}
-	_, ok = l.Files[Prefix+kind+"s/"+name]
+	_, ok = l.Files[l.prefix()+kind+"s/"+name]
 	return ok
 }
 
@@ -117,13 +135,13 @@ func (l *Library) Read(path string) ([]byte, error) {
 	if e.Symlink {
 		return nil, ErrSymlink
 	}
-	return os.ReadFile(filepath.Join(filepath.FromSlash(l.Dir), filepath.FromSlash(strings.TrimPrefix(path, Prefix))))
+	return os.ReadFile(filepath.Join(filepath.FromSlash(l.Dir), filepath.FromSlash(strings.TrimPrefix(path, l.prefix()))))
 }
 
 // Fingerprint gives the fingerprint of a component of the library, or false when one of its
 // files is a symbolic link or cannot be read.
 func (l *Library) Fingerprint(kind, name string) (string, bool) {
-	prefix := Prefix + kind + "s/" + name + "/"
+	prefix := l.prefix() + kind + "s/" + name + "/"
 	var rels []string
 	for path := range l.Files {
 		if strings.HasPrefix(path, prefix) {

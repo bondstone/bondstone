@@ -14,7 +14,9 @@ type Selector struct {
 	Finished, Tagged          *bool
 	Fields                    map[string][]string
 	All, Any                  []*Selector
+	AnyWritten                bool // any was written, so that an empty list holds for no node
 	Not, Base                 *Selector
+	Written                   string // the selector as flow YAML
 }
 
 // Trigger is what sets a diff rule off.
@@ -40,7 +42,7 @@ func (l *loader) selector(n *yamlx.Node, subject string, diff bool) *Selector {
 		return nil
 	}
 	m, _ := l.r.Map(n, subject, selectorKeys, nil)
-	s := &Selector{}
+	s := &Selector{Written: yamlx.Flow(n)}
 	// later holds the names that are checked against the types the selector names, which
 	// may come after them.
 	var later []func()
@@ -96,6 +98,7 @@ func (l *loader) selector(n *yamlx.Node, subject string, diff bool) *Selector {
 				}
 			}
 		case "all", "any":
+			s.AnyWritten = s.AnyWritten || k == "any"
 			items, _ := l.r.List(v, yamlx.In(k, subject), "selectors")
 			for i, it := range items {
 				if sel := l.selector(it, fmt.Sprintf("selector %d of %s", i+1, yamlx.In(k, subject)), diff); sel != nil {

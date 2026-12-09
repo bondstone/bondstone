@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/bondstone/bondstone/internal/cli"
@@ -100,20 +99,70 @@ func TestPinsOfThisRepository(t *testing.T) {
 	}
 	r, status = runInstalled(t, scratch, "update", "--restore")
 	wantNothing(t, r, status)
-	// Its documents and code tags are checked as well: no error and no warning, but the one
-	// that its waiver of a rule of a bridge earns. Rules of packs and bridges do not run in
-	// check yet, so that waiver drops nothing and is reported as unused (see REQ-CFG-037);
-	// this exception goes when the rules run.
+	// Its documents and code tags are checked as well, with the rules: no error and no warning,
+	// so that its waiver of a rule of a bridge drops a violation and is not reported as unused.
 	r, status = runInstalled(t, scratch, "check")
-	kept := r.Diagnostics[:0]
-	for _, d := range r.Diagnostics {
-		if d.Rule == "waiver.unused" && strings.Contains(d.Message, "discovery-capability/realised on CAP-habits") {
-			continue
-		}
-		kept = append(kept, d)
-	}
-	r.Diagnostics = kept
 	wantNothing(t, r, status)
+}
+
+// The library: no fixture of library/ fails.
+// bondstone: REQ-FXT-008
+func TestFixturesOfTheLibrary(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := []string{"pack", "test"}
+	for _, kind := range []string{"packs", "bridges", "presets"} {
+		entries, err := os.ReadDir(filepath.Join(root, "library", kind))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range entries {
+			if e.IsDir() {
+				command = append(command, "library/"+kind+"/"+e.Name())
+			}
+		}
+	}
+	prefix := t.TempDir()
+	if err := installLibrary(prefix); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	args := append([]string{filepath.Join(prefix, "bin", "bondstone")}, command...)
+	status := cli.Main(append(args, "--format", "json", "-C", root), &out, io.Discard)
+	var r struct {
+		Outcome     string `json:"outcome"`
+		Diagnostics []struct {
+			File, Message string
+		} `json:"diagnostics"`
+		Fixtures []struct {
+			Component struct{ Kind, Name string }
+			Fixture   string
+			Result    string
+		} `json:"fixtures"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &r); err != nil {
+		t.Fatalf("the output does not parse: %v\n%s", err, out.String())
+	}
+	for _, d := range r.Diagnostics {
+		t.Errorf("%s: %s", d.File, d.Message)
+	}
+	passed := 0
+	for _, f := range r.Fixtures {
+		switch f.Result {
+		case "fail":
+			t.Errorf("the fixture %s of the %s %s fails", f.Fixture, f.Component.Kind, f.Component.Name)
+		case "pass":
+			passed++
+		}
+	}
+	if passed == 0 {
+		t.Error("no fixture passed")
+	}
+	if status != 0 || r.Outcome != "ok" {
+		t.Errorf("outcome %s, exit status %d; want ok, 0", r.Outcome, status)
+	}
 }
 
 // copyTree copies the files of a folder.

@@ -1,0 +1,88 @@
+# bondstone: REQ-RUL-003
+# Scenario: By status
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+! stdout 'ADR-001-x.md: error'
+stdout '^docs/adr/ADR-002-x\.md: error profile/alt: ADR-002 is accepted and has no section "Alternatives" '
+stdout '^docs/adr/ADR-003-x\.md: error profile/alt: ADR-003 is rejected and has no section "Alternatives" '
+stdout '^2 errors, 1 warning$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  alt:
+    description: A decided decision has alternatives.
+    select: {type: adr, status: [accepted, rejected]}
+    require: {section: Alternatives}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: rejected
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

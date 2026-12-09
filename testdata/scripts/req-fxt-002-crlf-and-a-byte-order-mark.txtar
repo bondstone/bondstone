@@ -1,0 +1,87 @@
+# bondstone: REQ-FXT-002
+# Scenario: CRLF and a byte-order mark
+
+crlf b/.bondstone/packs/notes/fixtures/passes/fixture.yaml b/.bondstone/packs/notes/fixtures/passes/head/.bondstone/profile.yaml b/.bondstone/packs/notes/fixtures/passes/head/docs/notes/NOTE-001.md
+bom b/.bondstone/packs/notes/fixtures/passes/fixture.yaml b/.bondstone/packs/notes/fixtures/passes/head/.bondstone/profile.yaml b/.bondstone/packs/notes/fixtures/passes/head/docs/notes/NOTE-001.md
+cd a
+exec git init -q
+exec bondstone pack test --format json
+cp stdout ../a.json
+cd ../b
+exec git init -q
+exec bondstone pack test --format json
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+grep '"result": "pass"' a.json
+
+-- a/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- a/.bondstone/packs/notes/templates/note.md --
+A note.
+-- a/.bondstone/packs/notes/fixtures/passes/fixture.yaml --
+description: A fixture.
+expect: []
+-- a/.bondstone/packs/notes/fixtures/passes/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- a/.bondstone/packs/notes/fixtures/passes/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.
+-- b/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- b/.bondstone/packs/notes/templates/note.md --
+A note.
+-- b/.bondstone/packs/notes/fixtures/passes/fixture.yaml --
+description: A fixture.
+expect: []
+-- b/.bondstone/packs/notes/fixtures/passes/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- b/.bondstone/packs/notes/fixtures/passes/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.

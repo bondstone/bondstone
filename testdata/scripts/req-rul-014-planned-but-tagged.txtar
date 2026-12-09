@@ -1,0 +1,72 @@
+# bondstone: REQ-RUL-014
+# Scenario: Planned but tagged
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+stdout '^docs/cli/CMD-export\.md: warn cli/planned-untagged: CMD-export is planned and is tagged in code '
+! stdout 'CMD-log'
+stdout '^0 errors, 1 warning$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+
+-- docs/cli/CMD-export.md --
+---
+id: CMD-export
+type: command
+title: export
+status: planned
+summary: Does export.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+Text.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.
+-- docs/cli/CMD-log.md --
+---
+id: CMD-log
+type: command
+title: log
+status: planned
+summary: Does log.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+Text.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.
+-- src/export.go --
+// bondstone: CMD-export
+func Export() {}

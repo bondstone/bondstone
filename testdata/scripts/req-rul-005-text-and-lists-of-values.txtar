@@ -1,0 +1,62 @@
+# bondstone: REQ-RUL-005
+# Scenario: Text and lists of values
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/notes/NOTE-1\.md: error profile/summarised: NOTE-1 does not set the field "summary" '
+stdout '^docs/notes/NOTE-2\.md: error profile/summarised: NOTE-2 does not set the field "summary" '
+! stdout 'NOTE-3'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  summarised:
+    description: A rule.
+    select: {type: note, fields: {area: [billing, search]}}
+    require: {field: summary}
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      area: {type: text, description: An area.}
+      summary: {type: text, description: A summary.}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: NOTE-1
+area: billing
+---
+
+Text.
+-- docs/notes/NOTE-2.md --
+---
+id: NOTE-2
+type: note
+title: NOTE-2
+area: search
+---
+
+Text.
+-- docs/notes/NOTE-3.md --
+---
+id: NOTE-3
+type: note
+title: NOTE-3
+---
+
+Text.

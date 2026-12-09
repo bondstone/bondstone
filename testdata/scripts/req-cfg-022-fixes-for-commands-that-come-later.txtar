@@ -1,0 +1,42 @@
+# bondstone: REQ-CFG-022
+# Scenario: Fixes for commands that come later
+
+exec git init -q
+exec bondstone profile check
+status 0
+! stdout 'config\.invalid'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [note@^1.0]
+rules:
+  first:
+    description: The first.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone status {node} accepted
+  second:
+    description: The second.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone new release
+  third:
+    description: The third.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone pack test
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.

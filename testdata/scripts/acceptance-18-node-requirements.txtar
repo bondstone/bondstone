@@ -1,0 +1,602 @@
+# Acceptance: 18. Every kind of rule
+# Without diff rules: node-requirements
+
+exec git init -q
+! exec bondstone check --format json
+status 1
+cmp stdout want.json
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [kinds@^1.0]
+managed: [docs]
+roles: {reviewed: [memo]}
+code:
+  include: ["src/**"]
+severities: {code.not-traceable: ignore}
+rules:
+  link-all:
+    description: Rule link-all.
+    select: {type: doc, fields: {id: [DOC-1]}}
+    require: {link: refs, all: {status: active}}
+  link-all-inverse:
+    description: Rule link-all-inverse.
+    select: {type: doc, fields: {id: [DOC-3]}}
+    require: {link: referenced-by, all: {status: draft}}
+  link-min:
+    description: Rule link-min.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {link: refs, min: 1}
+  link-where:
+    description: Rule link-where.
+    select: {type: doc, fields: {id: [DOC-1, DOC-4]}}
+    require: {link: refs, where: {status: done}}
+  link-max:
+    description: Rule link-max.
+    select: {type: doc, fields: {id: [DOC-1, DOC-4]}}
+    require: {link: refs, min: 0, max: 1}
+  link-inverse-count:
+    description: Rule link-inverse-count.
+    select: {type: doc, fields: {id: [DOC-2, DOC-4]}}
+    require: {link: referenced-by, min: 1}
+  field:
+    description: Rule field.
+    select: {type: doc}
+    require: {field: area}
+  field-of-an-item:
+    description: Rule field-of-an-item.
+    select: {type: item}
+    require: {field: priority}
+  section:
+    description: Rule section.
+    select: {type: doc, fields: {id: [DOC-1, DOC-3]}}
+    require: {section: Notes}
+  text:
+    description: Rule text.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {text: Approved}
+  text-in-a-section:
+    description: Rule text-in-a-section.
+    select: {type: doc, fields: {id: [DOC-2, DOC-3, DOC-4]}}
+    require: {text: '^Owner approved\.$', section: Decision}
+  items:
+    description: Rule items.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {items: item, where: {status: planned}, min: 1, max: 1}
+  document:
+    description: Rule document.
+    select: {type: item}
+    require: {document: {status: active}}
+  tagged-true:
+    description: Rule tagged-true.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {tagged: true}
+  tagged-false:
+    description: Rule tagged-false.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {tagged: false}
+  file-json-derived-path:
+    description: Rule file-json-derived-path.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {file: '{dir}/package.json', key: [version], field: version}
+  file-yaml-fixed-value:
+    description: Rule file-yaml-fixed-value.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {file: '{dir}/{stem}.yaml', key: [meta, stage], value: draft}
+  file-toml-given-path:
+    description: Rule file-toml-given-path.
+    select: {type: doc, fields: {id: [DOC-1, DOC-2]}}
+    require: {file: docs/versions.toml, key: [tool, version], field: version}
+  file-missing:
+    description: Rule file-missing.
+    select: {type: doc, fields: {id: [DOC-4]}}
+    require: {file: '{dir}/nothing.json', key: [version], field: version}
+  file-missing-key:
+    description: Rule file-missing-key.
+    select: {type: doc, fields: {id: [DOC-1]}}
+    require: {file: '{dir}/package.json', key: [build], field: version}
+  any:
+    description: Rule any.
+    select: {type: doc, fields: {id: [DOC-1, DOC-3, DOC-4]}}
+    require: {any: [{field: version}, {section: Notes}]}
+  a-list:
+    description: Rule a-list.
+    select: {type: doc, fields: {id: [DOC-4]}}
+    require: [{field: area}, {section: Notes}]
+  hint-and-fix:
+    description: Rule hint-and-fix.
+    select: {type: doc, fields: {id: [DOC-4]}}
+    require: {field: area}
+    hint: Set {field} of {node} ({document}, {status}) in {file}.
+    fix: bondstone explain {field}
+
+-- .bondstone/packs/kinds/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack kinds.
+types:
+  doc:
+    description: A document.
+    id: DOC-{n}
+    path: docs/{id}.md
+    fields:
+      area: {type: text, description: An area.}
+      due: {type: date, description: A day.}
+      urgent: {type: boolean, description: Whether it is urgent.}
+      tags: {type: text, many: true, description: Tags.}
+      version: {type: text, description: A version.}
+    traits:
+      lifecycle:
+        statuses: [draft, active, done]
+      owned: true
+      finished: [done]
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memos/{id}.md
+    fields:
+      area: {type: text, description: An area.}
+    traits:
+      lifecycle:
+        statuses: [draft, done]
+      owned: true
+      indexed: true
+  item:
+    description: An item of a document.
+    item-of: doc
+    section: Items
+    heading: "### {id}: {title}"
+    id: I-{n}
+    fields:
+      priority: {type: text, description: A priority.}
+    traits:
+      lifecycle:
+        statuses: [planned, active]
+        default: active
+links:
+  refs:
+    description: Documents that a document refers to.
+    from: doc
+    to: doc
+    inverse: referenced-by
+-- .bondstone/packs/kinds/templates/doc.md --
+A doc.
+-- .bondstone/packs/kinds/templates/memo.md --
+A memo.
+-- docs/DOC-1.md --
+---
+id: DOC-1
+type: doc
+title: DOC-1
+status: draft
+owner: kim
+area: billing
+version: 1.2.0
+refs: [DOC-2, DOC-3]
+---
+
+## Items
+
+### I-1: First
+
+status: planned
+priority: high
+
+Text.
+
+### I-2: Second
+
+Text.
+-- docs/DOC-2.md --
+---
+id: DOC-2
+type: doc
+title: DOC-2
+status: done
+owner: sam
+area: search
+version: 1.3.0
+---
+
+Approved.
+
+## Decision
+
+Text.
+
+Owner approved.
+-- docs/DOC-3.md --
+---
+id: DOC-3
+type: doc
+title: DOC-3
+status: active
+owner: kim
+---
+
+## Notes
+
+Text.
+
+## Items
+
+### I-3: Third
+
+priority: low
+
+Text.
+
+## Decision
+
+Text.
+-- docs/DOC-4.md --
+---
+id: DOC-4
+type: doc
+title: DOC-4
+status: done
+owner: sam
+refs: [DOC-3]
+---
+
+Text.
+-- docs/package.json --
+{"version": "1.2.0"}
+-- docs/DOC-1.yaml --
+meta:
+  stage: draft
+-- docs/DOC-2.yaml --
+meta:
+  stage: final
+-- docs/versions.toml --
+[tool]
+version = "1.2.0"
+-- src/doc1.go --
+// bondstone: DOC-1
+func One() {}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "profile/file-missing-key",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and expects \"1.2.0\" at build of docs/package.json, and it has no key build",
+      "hint": "Make DOC-1 satisfy profile/file-missing-key: Rule file-missing-key. Run bondstone explain profile/file-missing-key to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "docs/package.json"
+    },
+    {
+      "rule": "profile/link-max",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has 2 refs links; expected at most 1",
+      "hint": "Make DOC-1 satisfy profile/link-max: Rule link-max. Run bondstone explain profile/link-max to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "refs"
+    },
+    {
+      "rule": "profile/section",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/section: Rule section. Run bondstone explain profile/section to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/tagged-false",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and is tagged in code",
+      "hint": "Make DOC-1 satisfy profile/tagged-false: Rule tagged-false. Run bondstone explain profile/tagged-false to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": null
+    },
+    {
+      "rule": "profile/text",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no text that matches 'Approved'",
+      "hint": "Make DOC-1 satisfy profile/text: Rule text. Run bondstone explain profile/text to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": null
+    },
+    {
+      "rule": "profile/link-all",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": 9,
+      "column": 8,
+      "message": "refs of DOC-1 names DOC-2, which does not match {status: active}",
+      "hint": "Make DOC-1 satisfy profile/link-all: Rule link-all. Run bondstone explain profile/link-all to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "DOC-2"
+    },
+    {
+      "rule": "profile/document",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": 14,
+      "column": 1,
+      "message": "I-1 is planned and lies in DOC-1, which does not match {status: active}",
+      "hint": "Make I-1 satisfy profile/document: Rule document. Run bondstone explain profile/document to see what it asks.",
+      "fix": null,
+      "node": "I-1",
+      "detail": null
+    },
+    {
+      "rule": "profile/document",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": 21,
+      "column": 1,
+      "message": "I-2 is active and lies in DOC-1, which does not match {status: active}",
+      "hint": "Make I-2 satisfy profile/document: Rule document. Run bondstone explain profile/document to see what it asks.",
+      "fix": null,
+      "node": "I-2",
+      "detail": null
+    },
+    {
+      "rule": "profile/field-of-an-item",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": 21,
+      "column": 1,
+      "message": "I-2 is active and does not set the field \"priority\"",
+      "hint": "Make I-2 satisfy profile/field-of-an-item: Rule field-of-an-item. Run bondstone explain profile/field-of-an-item to see what it asks.",
+      "fix": null,
+      "node": "I-2",
+      "detail": "priority"
+    },
+    {
+      "rule": "profile/file-json-derived-path",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and expects \"1.3.0\" at version of docs/package.json, and it holds \"1.2.0\"",
+      "hint": "Make DOC-2 satisfy profile/file-json-derived-path: Rule file-json-derived-path. Run bondstone explain profile/file-json-derived-path to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "docs/package.json"
+    },
+    {
+      "rule": "profile/file-toml-given-path",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and expects \"1.3.0\" at tool.version of docs/versions.toml, and it holds \"1.2.0\"",
+      "hint": "Make DOC-2 satisfy profile/file-toml-given-path: Rule file-toml-given-path. Run bondstone explain profile/file-toml-given-path to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "docs/versions.toml"
+    },
+    {
+      "rule": "profile/file-yaml-fixed-value",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and expects \"draft\" at meta.stage of docs/DOC-2.yaml, and it holds \"final\"",
+      "hint": "Make DOC-2 satisfy profile/file-yaml-fixed-value: Rule file-yaml-fixed-value. Run bondstone explain profile/file-yaml-fixed-value to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "docs/DOC-2.yaml"
+    },
+    {
+      "rule": "profile/items",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has 0 item items that match {status: planned}; expected from 1 to 1",
+      "hint": "Make DOC-2 satisfy profile/items: Rule items. Run bondstone explain profile/items to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "item"
+    },
+    {
+      "rule": "profile/link-min",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has 0 refs links; expected at least 1",
+      "hint": "Make DOC-2 satisfy profile/link-min: Rule link-min. Run bondstone explain profile/link-min to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "refs"
+    },
+    {
+      "rule": "profile/tagged-true",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and is not tagged in code",
+      "hint": "Make DOC-2 satisfy profile/tagged-true: Rule tagged-true. Run bondstone explain profile/tagged-true to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": null
+    },
+    {
+      "rule": "profile/field",
+      "severity": "error",
+      "file": "docs/DOC-3.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-3 is active and does not set the field \"area\"",
+      "hint": "Make DOC-3 satisfy profile/field: Rule field. Run bondstone explain profile/field to see what it asks.",
+      "fix": null,
+      "node": "DOC-3",
+      "detail": "area"
+    },
+    {
+      "rule": "profile/link-all-inverse",
+      "severity": "error",
+      "file": "docs/DOC-3.md",
+      "line": null,
+      "column": null,
+      "message": "referenced-by of DOC-3 holds DOC-4, which does not match {status: draft}",
+      "hint": "Make DOC-3 satisfy profile/link-all-inverse: Rule link-all-inverse. Run bondstone explain profile/link-all-inverse to see what it asks.",
+      "fix": null,
+      "node": "DOC-3",
+      "detail": "DOC-4"
+    },
+    {
+      "rule": "profile/text-in-a-section",
+      "severity": "error",
+      "file": "docs/DOC-3.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-3 is active and has no text in its section \"Decision\" that matches '^Owner approved\\.$'",
+      "hint": "Make DOC-3 satisfy profile/text-in-a-section: Rule text-in-a-section. Run bondstone explain profile/text-in-a-section to see what it asks.",
+      "fix": null,
+      "node": "DOC-3",
+      "detail": "Decision"
+    },
+    {
+      "rule": "profile/a-list",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and does not set the field \"area\"",
+      "hint": "Make DOC-4 satisfy profile/a-list: Rule a-list. Run bondstone explain profile/a-list to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": "area"
+    },
+    {
+      "rule": "profile/a-list",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and has no section \"Notes\"",
+      "hint": "Make DOC-4 satisfy profile/a-list: Rule a-list. Run bondstone explain profile/a-list to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/any",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and satisfies none of [{field: version}, {section: Notes}]",
+      "hint": "Make DOC-4 satisfy profile/any: Rule any. Run bondstone explain profile/any to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": null
+    },
+    {
+      "rule": "profile/field",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and does not set the field \"area\"",
+      "hint": "Make DOC-4 satisfy profile/field: Rule field. Run bondstone explain profile/field to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": "area"
+    },
+    {
+      "rule": "profile/file-missing",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and does not set the field \"version\" that docs/nothing.json is compared with",
+      "hint": "Make DOC-4 satisfy profile/file-missing: Rule file-missing. Run bondstone explain profile/file-missing to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": "docs/nothing.json"
+    },
+    {
+      "rule": "profile/hint-and-fix",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and does not set the field \"area\"",
+      "hint": "Set area of DOC-4 (DOC-4, done) in docs/DOC-4.md.",
+      "fix": [
+        "bondstone",
+        "explain",
+        "area"
+      ],
+      "node": "DOC-4",
+      "detail": "area"
+    },
+    {
+      "rule": "profile/link-inverse-count",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and has 0 referenced-by links; expected at least 1",
+      "hint": "Make DOC-4 satisfy profile/link-inverse-count: Rule link-inverse-count. Run bondstone explain profile/link-inverse-count to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": "referenced-by"
+    },
+    {
+      "rule": "profile/link-where",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and has 0 refs links that match {status: done}; expected at least 1",
+      "hint": "Make DOC-4 satisfy profile/link-where: Rule link-where. Run bondstone explain profile/link-where to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": "refs"
+    },
+    {
+      "rule": "profile/text-in-a-section",
+      "severity": "error",
+      "file": "docs/DOC-4.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-4 is done and has no section \"Decision\"",
+      "hint": "Make DOC-4 satisfy profile/text-in-a-section: Rule text-in-a-section. Run bondstone explain profile/text-in-a-section to see what it asks.",
+      "fix": null,
+      "node": "DOC-4",
+      "detail": "Decision"
+    }
+  ],
+  "summary": {
+    "errors": 27,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 4,
+    "items": 3
+  }
+}

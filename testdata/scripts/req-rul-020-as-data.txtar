@@ -1,0 +1,41 @@
+# bondstone: REQ-RUL-020
+# Scenario: As data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain adr/alternatives --format json
+status 0
+stdout '"explained": \{\s+"what": "rule",\s+"name": "adr/alternatives",\s+"kind": "node",\s+"component": "adr",\s+"description": "[^"]*",'
+stdout '"select": \{\s+"type": "adr",\s+"status": "accepted"\s+\},\s+"require": \{\s+"section": "Alternatives"\s+\},\s+"severity": "warn",\s+"default": "warn",'
+stdout '"set-by": \{\s+"layer": "default"\s+\},\s+"locked": null,\s+"hint": "Add a section'
+stdout '"fix": null,\s+"fix-offered": false'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

@@ -1,0 +1,624 @@
+---
+id: CAP-rules
+type: capability
+title: Rules
+status: active
+owner: Adam Dworzyński
+code: RUL
+depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-output]
+constrained-by: [ADR-005, ADR-020, ADR-021, ADR-023, ADR-024, ADR-031, ADR-032, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039]
+---
+
+## Purpose
+
+Packs, bridges, presets and the profile ask things of a repository that the engine itself does not know: an accepted decision records its alternatives, a finished change delivers only what is built, every package has a README. Bondstone runs these rules in every check: node rules on the nodes that their selectors match, and existence rules on the files that their globs match, and reports each violation with its place, the rule's hint and, where one command resolves it, that command. People and agents can list every rule with the severity in force and where it comes from, and ask the tool what a rule, a type or a built-in check wants before they write. The same repository gives the same violations on every machine, whatever the line endings of its files.
+
+## Requirements
+
+### REQ-RUL-001: Run node and existence rules in every check
+
+status: active
+
+`bondstone check` SHALL run every node rule and every existence rule of the packs, bridges and presets in use and of the profile, after the built-in checks, and report each violation under the rule's full name, such as `adr/alternatives`, `team/signed` or `profile/readme`, at the rule's effective severity, without the violations that a waiver drops, with the node it lies on under `node` and the detail of its requirement under `detail`; a rule whose effective severity is `ignore` reports nothing. Diff rules SHALL NOT run in a check without a base.
+
+A violation of a node rule lies on its node: at the node's document without a line, or at its heading when it is an item, unless its requirement gives another place. A violation of an existence rule lies on the file that matched, without a line and without a node. Its message names the node or the file, the rule, and what was found where the rule asked for something else.
+
+#### Scenario: A rule that holds and one that breaks
+
+- GIVEN the pack `adr` with its rule `alternatives`, a warning that an accepted decision has the section Alternatives, and two accepted decisions, `ADR-001` with that section and `ADR-002` without it
+- WHEN `bondstone check --format json` runs
+- THEN `diagnostics` holds one warning with `rule` `"adr/alternatives"`, `file` the document of `ADR-002`, `line` and `column` `null`, `node` `"ADR-002"`, `detail` `"Alternatives"` and the rule's hint with `ADR-002` in place of `{node}`; and the exit status is 0
+
+#### Scenario: Rules of presets and the profile
+
+- GIVEN a profile that extends a preset `team` whose rule `signed` requires the field `owner` of every `adr`, and that has a rule `dated` that requires the field `date`, and a decision without `owner` and without `date`
+- WHEN `bondstone check` runs
+- THEN it reports `team/signed` and `profile/dated` on that decision, besides `field.missing` for both fields, and the exit status is 1
+
+#### Scenario: Severities and waivers
+
+- GIVEN the repository of *A rule that holds and one that breaks* with a third accepted decision `ADR-003` without Alternatives, a profile with `severities: {adr/alternatives: error}`, and a waiver of `adr/alternatives` on the node `ADR-003` until 2027-06-30
+- WHEN `bondstone check --date 2027-01-01` runs
+- THEN it reports `adr/alternatives` as an error on `ADR-002` only, reports no `waiver.unused`, and the exit status is 1
+
+#### Scenario: Ignored
+
+- GIVEN the same repository with `severities: {adr/alternatives: ignore}` and no waiver
+- WHEN `bondstone check` runs
+- THEN it reports nothing about `adr/alternatives`, and the exit status is 0
+
+#### Scenario: A violation on an item
+
+- GIVEN the pack `capability`, and an active capability whose requirement `REQ-HAB-002`, under its heading on line 21, has no SHALL or MUST
+- WHEN `bondstone check` runs
+- THEN it reports `capability/normative` at line 21, column 1 of the capability's file, on the node `REQ-HAB-002`
+
+#### Scenario: No diff rule without a base
+
+- GIVEN a profile with a diff rule `specs-updated` whose `on` is `{code: true}`, and a code file that a tag covers
+- WHEN `bondstone check` runs
+- THEN it reports nothing about `profile/specs-updated`, and the exit status is 0
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN the repository of *A rule that holds and one that breaks*, and a copy whose profile, manifest and documents have CRLF line endings and a byte-order mark
+- WHEN `bondstone check --format json` runs in each
+- THEN both outputs are identical
+
+### REQ-RUL-002: Select nodes by type, role and trait
+
+status: active
+
+A selector's `type` SHALL hold for a node whose type is the one named or one of a list, read as REQ-CFG-021 says; its `role` for a node whose type has the role named or one of a list, given by a bridge or the profile; and its `trait` for a node whose type has the trait named or one of a list.
+
+#### Scenario: By type
+
+- GIVEN a pack `notes` with the document types `note` and `memo`, each with an optional field `summary`, a rule with `select: {type: note}` and `require: {field: summary}`, and a note and a memo without a summary
+- WHEN `bondstone check` runs
+- THEN it reports `notes/<rule>` on the note only
+
+#### Scenario: A list of types
+
+- GIVEN the same pack, a rule with `select: {type: [note, memo]}`, and the same documents
+- WHEN `bondstone check` runs
+- THEN it reports the rule on both
+
+#### Scenario: A qualified type
+
+- GIVEN the packs `a` and `b` in use, each with a type `note`, a profile rule with `select: {type: a/note}` and `require: {field: summary}`, and a note of each type without a summary
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the note of `a/note` only
+
+#### Scenario: By role
+
+- GIVEN the pack `notes` and a profile with `roles: {change: [memo]}` and a rule with `select: {role: change}` and `require: {field: summary}`, and a note and a memo without a summary
+- WHEN `bondstone check` runs
+- THEN it reports `profile/<rule>` on the memo only
+
+#### Scenario: By trait
+
+- GIVEN the pack `notes`, where only `memo` has the trait `owned`, a rule with `select: {trait: owned}`, and the same documents
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the memo only
+
+### REQ-RUL-003: Select nodes by status and whether they are finished
+
+status: active
+
+A selector's `status` SHALL hold for a node whose status is the one named or one of a list: the status it writes, its type's default status when it is an item that writes none, or the status derived from its files; a node without a status matches no `status`. `finished: true` SHALL hold for a node whose status is one that its type lists under `finished`, and `finished: false` for every other node, those of a type without the trait `finished` included.
+
+#### Scenario: By status
+
+- GIVEN the pack `adr`, decisions in the statuses proposed, accepted and rejected, and a profile rule with `select: {type: adr, status: [accepted, rejected]}` and `require: {section: Alternatives}`, none of them with that section
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on the accepted and the rejected decision only
+
+#### Scenario: The default status of an item
+
+- GIVEN the pack `capability`, whose requirements are active by default, a capability with `REQ-HAB-001` without a status line and `REQ-HAB-002` planned, and a profile rule with `select: {type: requirement, status: active}` and `require: {tagged: true}`, neither tagged
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on `REQ-HAB-001` only
+
+#### Scenario: A derived status
+
+- GIVEN a type `feature` with an optional field `summary`, whose status is derived, `done` when `tasks.md` next to it has every task ticked, a feature whose tasks are all ticked and one with a task left, and a rule with `select: {type: feature, status: done}` and `require: {field: summary}`, neither with a summary
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the first feature only
+
+#### Scenario: Finished
+
+- GIVEN the pack `bug`, where `fixed` counts as finished, an open bug and a fixed one, the pack `notes` without the trait `finished` and one note, and profile rules with `select: {finished: true}` and `select: {finished: false}`, each requiring a field `summary` that none of them has
+- WHEN `bondstone check` runs
+- THEN it reports the first rule on the fixed bug, and the second on the open bug and on the note
+
+### REQ-RUL-004: Select nodes by whether code is tagged for them
+
+status: active
+
+A selector's `tagged: true` SHALL hold for a node that a tag names whose region covers code, in a file that the profile reads as code, and `tagged: false` for every other node; a tag that covers no code, a tag of a node's item and a tag in a file that is not code do not tag the node.
+
+#### Scenario: Tagged and not
+
+- GIVEN the pack `capability`, a capability with the planned requirements `REQ-HAB-001`, tagged above a function in `src/habits.go`, and `REQ-HAB-002`, not tagged, and a profile rule with `select: {type: requirement, tagged: true}` and `require: {section: Notes}`, neither with that section
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on `REQ-HAB-001` only
+
+#### Scenario: Tags that do not count
+
+- GIVEN the same capability, with `REQ-HAB-002` named by a tag that has only blank lines below it, a tag of `REQ-HAB-001` in `notes/habits.txt`, which `code.include` does not name, and a profile rule with `select: {type: requirement, tagged: false}` and `require: {section: Notes}`, neither with that section
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on both requirements
+
+#### Scenario: A document is not its items
+
+- GIVEN the same capability, with `REQ-HAB-001` tagged and no tag for the capability, and a profile rule with `select: {type: capability, tagged: true}` and `require: {section: Notes}`, which it does not have
+- WHEN `bondstone check` runs
+- THEN it reports nothing about that rule
+
+### REQ-RUL-005: Select nodes by the values of their fields
+
+status: active
+
+A selector's `fields` SHALL hold for a node when, for each field it names, the node's value equals the value given or one of a list, compared as the field's type reads them, so that a date with or without quotes is the same date; a field that holds a list matches when one of its values does; a node that does not set the field never matches. The fields `id`, `title`, `status` and `owner` are compared as text.
+
+#### Scenario: Text and lists of values
+
+- GIVEN the pack `notes`, whose note has a text field `area`, notes with `area: billing`, `area: search` and no `area`, and a rule with `select: {type: note, fields: {area: [billing, search]}}` and `require: {field: summary}`, none with a summary
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the first two notes only
+
+#### Scenario: Dates and booleans
+
+- GIVEN a note type with a date field `due` and a boolean field `urgent`, notes with `due: 2027-01-31` and `urgent: true`, `due: "2027-01-31"` and `urgent: false`, and a rule with `select: {fields: {due: 2027-01-31, urgent: true}}` and `require: {section: Notes}`, neither with that section
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the first note only
+
+#### Scenario: A field that holds a list
+
+- GIVEN a note type with a field `tags` that has `many: true`, a note with `tags: [ui, billing]` and one with `tags: [ui]`, and a rule with `select: {fields: {tags: billing}}` and `require: {section: Notes}`, neither with that section
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the first note only
+
+#### Scenario: Fields every node has
+
+- GIVEN decisions owned by `kim` and `sam`, and a profile rule with `select: {type: adr, fields: {owner: kim}}` and `require: {section: Alternatives}`, neither with that section
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the decision owned by `kim` only
+
+#### Scenario: A field of an item
+
+- GIVEN a requirement type with a field `priority`, a requirement whose field block holds `priority: high` and one with `priority: low`, and a rule with `select: {type: requirement, fields: {priority: high}}` and `require: {tagged: true}`, neither tagged
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the first requirement only
+
+### REQ-RUL-006: Combine selectors with all, any and not
+
+status: active
+
+The keys of one selector SHALL all have to hold; `all` SHALL hold when every selector of its list holds, and holds for an empty list; `any` SHALL hold when at least one selector of its list holds, and never for an empty list; and `not` SHALL hold when its selector does not; these nest to any depth. An empty selector holds for every node.
+
+#### Scenario: Keys of one map
+
+- GIVEN decisions proposed and accepted, owned by `kim` and by `sam`, and a profile rule with `select: {type: adr, status: accepted, fields: {owner: kim}}` and `require: {section: Alternatives}`, none with that section
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the accepted decision of `kim` only
+
+#### Scenario: any and not
+
+- GIVEN the same decisions and a rule with `select: {type: adr, any: [{status: proposed}, {fields: {owner: kim}}], not: {status: rejected}}` and the same requirement
+- WHEN `bondstone check` runs
+- THEN it reports the rule on the proposed decisions and on the accepted decision of `kim`
+
+#### Scenario: Nested
+
+- GIVEN the same decisions and a rule with `select: {not: {any: [{type: capability}, {all: [{status: accepted}, {fields: {owner: sam}}]}]}}` and the same requirement, with the pack `capability` in use besides `adr`, since a selector names only types that are in use
+- WHEN `bondstone check` runs
+- THEN it reports the rule on every decision but the accepted one of `sam`
+
+#### Scenario: Empty lists and an empty selector
+
+- GIVEN the same decisions and three profile rules with `select: {all: []}`, `select: {any: []}` and `select: {}`, each with the same requirement
+- WHEN `bondstone check` runs
+- THEN it reports the first and the third rule on every decision, and the second on none
+
+### REQ-RUL-007: Require that every target of a link matches
+
+status: active
+
+A `link` requirement with `all: <selector>` SHALL break once for each target of the link, or each source when it names an inverse, that exists and does not match the selector, with that target's id as the detail; it lies on the node, at the target's id in the node's frontmatter or field block for a link, and at the node itself for an inverse. A target that does not exist is no target, since `link.broken` reports it, and a node without targets holds.
+
+#### Scenario: Targets that do not match
+
+- GIVEN the pack `adr`, the pack `capability` and the bridge `adr-capability`, whose rule `open-decisions` requires that every decision a capability is constrained by is proposed or accepted, and `CAP-habits` on line 7 with `constrained-by: [ADR-001, ADR-002, ADR-003, ADR-009]`, where `ADR-001` is rejected, `ADR-002` accepted, `ADR-003` superseded by `ADR-004` and `ADR-009` does not exist
+- WHEN `bondstone check --format json` runs
+- THEN it reports `adr-capability/open-decisions` twice on `CAP-habits`, with the details `ADR-001` and `ADR-003`, each at the column of that id on line 7, and `link.broken` for `ADR-009`
+
+#### Scenario: An inverse
+
+- GIVEN the same packs, and a profile rule with `select: {type: adr, status: accepted}` and `require: {link: constrains, all: {status: active}}`, and an accepted decision that the active `CAP-habits` and the draft `CAP-export` are constrained by
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule once on the decision, at its document without a line, with the detail `CAP-export`
+
+#### Scenario: No targets
+
+- GIVEN a capability with no `constrained-by`
+- WHEN `bondstone check` runs
+- THEN it reports nothing about `adr-capability/open-decisions`
+
+### REQ-RUL-008: Require a number of linked nodes
+
+status: active
+
+A `link` requirement without `all` SHALL count the distinct targets of the link, or the sources when it names an inverse, that exist and match its `where` selector, or all that exist without one, and break when the count is below `min`, 1 unless given, or above `max`, unbounded unless given, with the link's name as written in the rule as the detail.
+
+#### Scenario: At least one
+
+- GIVEN the pack `cli`, the pack `capability` and the bridge `cli-capability`, whose rule `stable-implements` requires `{link: implements, min: 1}` of a stable command, and stable commands `CMD-add` without `implements` and `CMD-log` that implements `CAP-habits`
+- WHEN `bondstone check --format json` runs
+- THEN it reports `cli-capability/stable-implements` on `CMD-add` only, with the detail `implements`
+
+#### Scenario: Where, and min by default
+
+- GIVEN a profile rule with `select: {type: capability}` and `require: {link: constrained-by, where: {status: accepted}}`, a capability constrained only by a proposed decision, and one constrained by an accepted decision
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on the first capability only
+
+#### Scenario: At most
+
+- GIVEN a profile rule with `select: {type: capability}` and `require: {link: depends-on, min: 0, max: 1}`, and capabilities that depend on none, one and two others
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on the last capability only
+
+#### Scenario: Counting an inverse
+
+- GIVEN the bridge `adr-capability`, whose rule `accepted-constrains` requires `{link: constrains, min: 1}` of an accepted decision, an accepted decision that no capability names and one that `CAP-habits` names twice in the same list
+- WHEN `bondstone check` runs
+- THEN it reports `adr-capability/accepted-constrains` on the first decision only, besides what the built-in checks say about the repeated id
+
+### REQ-RUL-009: Require a field
+
+status: active
+
+A `field` requirement SHALL break, with the field as the detail, when the node does not set the field: when it does not write it, or writes it with no value, with empty text or with an empty list; a value that its type does not allow still sets the field, since `field.invalid` reports it.
+
+#### Scenario: Set and not
+
+- GIVEN the pack `bug`, whose rule `cause-stated` requires the field `cause` of a fixed or rejected bug, and fixed bugs with `cause: silent`, without `cause`, with `cause:` and with `cause: ""`, and one with `cause: maybe`, which the field does not allow
+- WHEN `bondstone check --format json` runs
+- THEN it reports `bug/cause-stated` on the second, third and fourth bug, each with the detail `cause`, and `field.invalid` on the last, and on the fourth too, since empty text is no value that the field allows
+
+#### Scenario: A field of an item
+
+- GIVEN a requirement type with a field `priority`, and a profile rule with `select: {type: requirement}` and `require: {field: priority}`, and two requirements, one whose field block holds `priority: high` and one whose field block holds only `status: planned`
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule at the heading of the second requirement only
+
+### REQ-RUL-010: Require a section
+
+status: active
+
+A `section` requirement SHALL break, with the section as the detail, unless the node has a section of that heading text, exactly, that holds more than blank lines: for a document, a level-2 heading and what follows it up to the next heading of level 2 or higher; for an item, a heading below the item's own, inside it, and what follows it up to the next heading of the same level or higher. Headings in code blocks, inline code, block quotes and lists do not count.
+
+#### Scenario: Missing, empty and present
+
+- GIVEN accepted decisions, one with `## Alternatives` and a paragraph below it, one with `## Alternatives` and only blank lines up to the next heading, one with `## Alternatives considered`, and one with `## Alternatives` only inside a code block
+- WHEN `bondstone check` runs
+- THEN it reports `adr/alternatives` on the last three, each with the detail `Alternatives`
+
+#### Scenario: A section of an item
+
+- GIVEN a profile rule with `select: {type: requirement}` and `require: {section: Rationale}`, a requirement with a heading `#### Rationale` and text below it, and one whose `#### Rationale` stands in the next requirement's content only
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on the requirement without its own section only
+
+### REQ-RUL-011: Require text that matches a pattern
+
+status: active
+
+A `text` requirement SHALL break unless its pattern matches somewhere in the node's text: a document's body below its frontmatter, an item's lines below its heading up to its end, or, with `section`, the lines of that section as REQ-RUL-010 finds it, which breaks when there is no such section; the detail is the section, or none. The text is read as principle 5 says: every line ends in LF, a CR before it is no part of the text, and a byte-order mark is not there; `^` and `$` match at the start and the end of each line.
+
+#### Scenario: Normative words and scenarios
+
+- GIVEN the pack `capability` and a capability with four requirements: the first and the last with a SHALL and a scenario, the second and the third with neither, so that the SHALL and the scenario that stand in the fourth do not count for the third
+- WHEN `bondstone check` runs
+- THEN it reports `capability/normative` and `capability/scenario` on the second and the third requirement, and nothing on the first and the last
+
+#### Scenario: In a section
+
+- GIVEN a profile rule with `select: {type: adr}` and `require: {text: '^Owner approved\.$', section: Decision}`, a decision whose Decision ends with the line `Owner approved.`, one whose Context holds that line and whose Decision does not, and one without a section Decision
+- WHEN `bondstone check --format json` runs
+- THEN it reports the profile rule on the second and the third decision, each with the detail `Decision`
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN the repository of *In a section*, and a copy whose documents have CRLF line endings and a byte-order mark
+- WHEN `bondstone check --format json` runs in each
+- THEN both outputs are identical: `$` matches before each CRLF, so the first decision passes in both
+
+### REQ-RUL-012: Require a number of items
+
+status: active
+
+An `items` requirement SHALL count the items of the item type in the node that match its `where` selector, or all of them without one, and break when the count is below `min`, 1 unless given, or above `max`, unbounded unless given, with the item type as written in the rule as the detail; a node that holds no items of that type counts none.
+
+#### Scenario: An active capability without requirements
+
+- GIVEN the pack `capability`, whose rule `active-has-requirements` requires at least one requirement that is not removed of an active capability, and active capabilities with no requirement, with only removed ones, and with one planned
+- WHEN `bondstone check --format json` runs
+- THEN it reports `capability/active-has-requirements` on the first two, each with the detail `requirement`
+
+#### Scenario: At most
+
+- GIVEN a profile rule with `select: {type: capability}` and `require: {items: requirement, where: {status: planned}, min: 0, max: 2}`, and capabilities with two and three planned requirements
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on the second capability only
+
+### REQ-RUL-013: Require that an item's document matches
+
+status: active
+
+A `document` requirement SHALL break, with no detail, when the document that holds the item does not match its selector; the violation lies on the item.
+
+#### Scenario: An active requirement in a draft capability
+
+- GIVEN the pack `capability`, whose rule `active-in-active` requires that an active requirement's document is active, a draft capability with an active requirement and a planned one, and an active capability with an active requirement
+- WHEN `bondstone check` runs
+- THEN it reports `capability/active-in-active` at the heading of the active requirement of the draft capability only, with a hint that names that requirement and its capability
+
+### REQ-RUL-014: Require that a node is, or is not, tagged in code
+
+status: active
+
+A `tagged` requirement SHALL break, with no detail, when `tagged: true` is required of a node that is not tagged in code, or `tagged: false` of one that is, as REQ-RUL-004 tells them apart.
+
+#### Scenario: Planned but tagged
+
+- GIVEN the pack `cli`, whose rule `planned-untagged` warns when a planned command is tagged, a planned command `CMD-export` tagged in `src/export.go` and a planned command `CMD-log` that is not
+- WHEN `bondstone check` runs
+- THEN it reports `cli/planned-untagged` as a warning on `CMD-export` only
+
+#### Scenario: Required to be tagged
+
+- GIVEN a profile rule with `select: {type: command, status: stable}` and `require: {tagged: true}`, a stable command tagged in code and one whose only tag covers no code
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on the second command, besides `code.empty-region` at its tag
+
+### REQ-RUL-015: Require a value in a structured file
+
+status: active
+
+A `file` requirement SHALL read the file at its path, with `{dir}` filled in by the folder of the node's document and `{stem}` by that document's name without its extension, as JSON when the path ends in `.json`, as YAML when it ends in `.yaml` or `.yml` and as TOML when it ends in `.toml`, follow its `key`, one map key after another, and break, with the path as filled in as the detail, unless the value there is a scalar that equals the node's `field`, or the `value` given, by its text as ADR-038 says. A file that the repository does not have, as git sees it, a symbolic link, a file that is not valid UTF-8 or cannot be parsed, a missing key, and a value that is a list, a map or a null break it too. The file is read as principle 5 says.
+
+#### Scenario: A version in package.json
+
+- GIVEN a type `module` with a text field `version` and the path `modules/{id}/module.md`, a profile rule with `select: {type: module}` and `require: {file: '{dir}/package.json', key: [version], field: version}`, `MOD-a` with `version: 1.2.0` beside a `package.json` that holds `"version": "1.2.0"`, and `MOD-b` with `version: 1.3.0` beside one that holds `"version": "1.2.9"`
+- WHEN `bondstone check --format json` runs
+- THEN it reports the profile rule on `MOD-b` only, with the detail `modules/MOD-b/package.json`
+
+#### Scenario: Text as written
+
+- GIVEN a profile rule with `select: {type: module}` and `require: {file: '{dir}/{stem}.yaml', key: [version], field: version}`, and `MOD-c` in `modules/MOD-c/module.md` with `version: 1.10`, beside `modules/MOD-c/module.yaml` that holds `version: 1.10`
+- WHEN `bondstone check` runs
+- THEN it reports nothing about `MOD-c`, although a YAML parser that types values reads `1.10` as the number 1.1
+
+#### Scenario: A nested key and a fixed value
+
+- GIVEN a profile rule with `select: {type: module}` and `require: {file: '{dir}/pyproject.toml', key: [tool, bondstone, managed], value: 'true'}`, and modules beside a `pyproject.toml` with `[tool.bondstone]` and `managed = true`, with `managed = false`, and with no table `tool`
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on the second and the third module
+
+#### Scenario: Files that cannot be read
+
+- GIVEN the rule of *A version in package.json* and modules beside no `package.json`, beside one whose `version` is `["1.2.0"]`, beside one that is not valid JSON, beside one that is a symbolic link to a valid file, beside one that `.gitignore` ignores and git does not track, and beside one that holds `"version": "1.2.0"` in UTF-16
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule on each of the six modules, each message saying what was found at the path, and for the last that it is not valid UTF-8
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN the repository of *A version in package.json*, and a copy whose `package.json` files and documents have CRLF line endings and a byte-order mark, a YAML file whose value spans two lines folded with CRLF, and a TOML file with CRLF line endings and a byte-order mark whose multi-line string spans two lines
+- WHEN `bondstone check --format json` runs in each
+- THEN both outputs are identical, and neither the folded value nor the multi-line string holds a CR
+
+### REQ-RUL-016: Require one of several conditions, or all of a list
+
+status: active
+
+An `any` requirement SHALL hold when at least one of its requirements holds, and otherwise break once, on the node, with no detail; a rule whose `require` is a list SHALL check each requirement of the list on its own, and report the violations of each.
+
+#### Scenario: One of two links
+
+- GIVEN the bridge `change-capability`, whose rule `names-something` requires of a finished change that it modifies or delivers at least one node, and fixed bugs that deliver a requirement, that modify a capability, and that name neither
+- WHEN `bondstone check --format json` runs
+- THEN it reports `change-capability/names-something` once, on the last bug, with the detail `null`
+
+#### Scenario: A list of requirements
+
+- GIVEN a profile rule with `select: {type: adr}` and `require: [{field: date}, {section: Alternatives}]`, and a decision that has neither
+- WHEN `bondstone check` runs
+- THEN it reports the profile rule twice on that decision, with the details `date` and `Alternatives`
+
+### REQ-RUL-017: Require a document beside a file
+
+status: active
+
+An existence rule SHALL take every file of the repository, as git sees it, that one of its `files` globs matches, fill in the path of its `document` requirement, `{dir}` with the file's folder and `{stem}` with the file's name without its extension, and break, on that file, with the filled-in path as the detail, unless the repository has a file at that path, compared as git records paths, case included; with `type`, unless that file is a document of that type that bondstone read. For a file at the root of the repository, `{dir}` is empty, and a `/` that follows it at the start of the path is dropped.
+
+#### Scenario: Every package has a README
+
+- GIVEN a profile rule `readme` with `kind: exists`, `files: "**/go.mod"` and `require: {document: '{dir}/README.md'}`, and `go.mod` files at the root, in `tools/` and in `lib/`, with `README.md` at the root and in `tools/` and `Readme.md` in `lib/`
+- WHEN `bondstone check --format json` runs
+- THEN it reports one `profile/readme` error, at `lib/go.mod` without a line, with `node` `null` and `detail` `"lib/README.md"`, and the exit status is 1
+
+#### Scenario: A document of a type
+
+- GIVEN the pack `notes` with the type `memo` at `docs/memos/{id}.md`, an existence rule with `files: src/*.go` and `require: {document: 'docs/memos/{stem}.md', type: memo}`, and `src/a.go`, `src/b.go` and `src/c.go`, where `docs/memos/a.md` is a memo, `docs/memos/b.md` is a note and `docs/memos/c.md` does not exist
+- WHEN `bondstone check` runs
+- THEN it reports the rule at `src/b.go` and at `src/c.go`, besides what the built-in checks say about `docs/memos/b.md`
+
+#### Scenario: What git does not have
+
+- GIVEN the rule of *Every package has a README*, a `go.mod` in `build/` that `.gitignore` ignores and git does not track, and a `go.mod` in `example/`, which holds a profile of its own
+- WHEN `bondstone check` runs
+- THEN it reports nothing about `build/` or `example/`
+
+#### Scenario: Several globs
+
+- GIVEN an existence rule with `files: ["cmd/*/main.go", "tools/*/main.go"]` and `require: {document: '{dir}/README.md'}`, and `cmd/a/main.go` and `tools/b/main.go`, neither with a README
+- WHEN `bondstone check` runs
+- THEN it reports the rule at both files
+
+### REQ-RUL-018: Give each violation its hint and fix
+
+status: active
+
+The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; without a `hint`, it SHALL say to make the node or the file satisfy the rule, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered only when the running engine has its command; otherwise `fix` is `null`, and the hint stays.
+
+#### Scenario: Placeholders filled in
+
+- GIVEN the bridge `change-capability`, whose rule `delivered-built` has a hint that names `{node}` and `{target}`, and a fixed bug `BUG-001` that delivers the planned requirement `REQ-HAB-002`
+- WHEN `bondstone check --format json` runs
+- THEN the hint of `change-capability/delivered-built` names `BUG-001` and `REQ-HAB-002`, and holds no `{`
+
+#### Scenario: A rule without a hint
+
+- GIVEN a profile rule `dated` with the description `A decision has a date.`, no hint, `select: {type: adr}` and `require: {field: date}`, and a decision without a date
+- WHEN `bondstone check` runs
+- THEN the hint of `profile/dated` names the decision, holds `A decision has a date.` and names `bondstone explain profile/dated`
+
+#### Scenario: A fix this engine has
+
+- GIVEN a profile rule with `fix: bondstone explain {field}` and `require: {field: date}`, and a decision without a date
+- WHEN `bondstone check --format json` runs
+- THEN its `fix` is `["bondstone", "explain", "date"]`
+
+#### Scenario: A fix for a command that does not exist yet
+
+- GIVEN the bridge `change-capability`, whose rule `built-activated` has `fix: bondstone status {target} active`, and an open bug that delivers a planned requirement that is tagged
+- WHEN `bondstone check --format json` runs with an engine that has no command `status`
+- THEN `change-capability/built-activated` has `fix` `null` and its hint, which says to run that command, and the exit status is 0
+
+#### Scenario: A value that holds a space
+
+- GIVEN the pack `cli`, a profile rule with `select: {type: command}`, `require: {section: Machine output}` and `fix: bondstone explain {section}`, and a command without that section
+- WHEN `bondstone check --format json` runs
+- THEN its `fix` is `["bondstone", "explain", "Machine output"]`
+
+### REQ-RUL-019: List every rule with its severity and where it comes from
+
+status: active
+
+`bondstone rules` SHALL list every rule of the packs, bridges and presets in use and of the profile, and every built-in check, one line each, sorted by full name, with its full name, its kind (`node`, `exists`, `diff` or `built-in`), its effective severity, the layer that set it (`default`, `preset <name>` or `profile`) and, when it is locked, where and at which severity; it SHALL first check the configuration as `bondstone profile check` does, and list nothing while it has an error. A built-in check whose default severity depends on the node, and that no layer sets, shows `varies` as its severity.
+
+#### Scenario: Rules and checks
+
+- GIVEN a profile that extends a preset `team` with `severities: {adr/alternatives: error}` and `locks: {link.broken: {}}`, the pack `adr`, and a profile rule `dated` with `severity: warn`
+- WHEN `bondstone rules` runs
+- THEN it lists `adr/alternatives` as `node`, `error`, set by `preset team`; `link.broken` as `built-in`, `error`, `default`, locked by `team` at `error`; `profile/dated` as `node`, `warn`, `default`; `document.placeholder` with the severity `varies`; and every other built-in check; and the exit status is 0
+
+#### Scenario: As data
+
+- GIVEN the same repository
+- WHEN `bondstone rules --format json` runs
+- THEN `rules` holds one entry per line of the text output, in the same order, each with `name`, `kind`, `component`, `description`, `severity`, `default`, `set-by` and `locked`
+
+#### Scenario: A wrong configuration
+
+- GIVEN a profile with an unknown key
+- WHEN `bondstone rules` runs
+- THEN it reports the `config.invalid` error, lists no rule, and the exit status is 2
+
+#### Scenario: Diff rules are listed
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone rules` runs
+- THEN it lists `starter/living-specs-updated`, `starter-cli/change-recorded` and `starter-cli/references-updated` as `diff`
+
+### REQ-RUL-020: Explain a rule
+
+status: active
+
+`bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects or which files it takes; what it requires; its effective severity and the layer that set it, and its lock; its hint, as written; and its fix, saying when the running engine does not offer it because it has no such command.
+
+#### Scenario: A rule of the library
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone explain change-capability/built-activated` runs
+- THEN it names the bridge `change-capability`, the kind `node`, the description, the selector and the requirement, the severity `warn` set by `default`, the hint with `{node}` and `{target}` as written, and the fix `bondstone status {target} active`, saying that this engine does not offer it because it has no command `status`; and the exit status is 0
+
+#### Scenario: A short name
+
+- GIVEN the pack `adr` in use, whose rule `alternatives` no other component has
+- WHEN `bondstone explain alternatives` runs
+- THEN it explains `adr/alternatives`
+
+#### Scenario: As data
+
+- GIVEN the same repository
+- WHEN `bondstone explain adr/alternatives --format json` runs
+- THEN `explained` has `what` `"rule"`, `name` `"adr/alternatives"`, and the parts of the text output as fields
+
+### REQ-RUL-021: Explain a type
+
+status: active
+
+`bondstone explain <type>` SHALL say, for a type of a pack in use, named as REQ-CFG-021 says: its description and the pack that declares it; its id pattern and its place, or for an item type the type that holds it, its section and its heading; its fields with their types, values, defaults, whether they are required, and descriptions; its sections; its traits, with the statuses of its lifecycle, those allowed for new nodes, the steps between them, its default and its finished, immutable, retired and needs-code statuses; its roles; the links from it and to it, each with its description, the other end, the inverse and the number of targets allowed; and the rules that concern it. A rule concerns a type when its selectors can match a node of it, judged by `type`, `role`, `trait` and `status` alone, every other key counting as possibly true, through `all`, `any` and `not`; an existence rule concerns the type its requirement names.
+
+#### Scenario: A type of the library
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone explain requirement` runs
+- THEN it says that requirements are items of `capability` in the section Requirements with the heading `### {id}: {title}`, the id `REQ-{document.code}-{n:3}`, the statuses planned, active and removed with their steps, the default status active, that code is needed while active and retired when removed, the link `delivers` to it from the role `change`, and the rules `capability/normative`, `capability/scenario`, and `capability/active-in-active`, and neither `cli/machine-output` nor `change-capability/delivered-built`, whose selector takes changes
+
+#### Scenario: Rules that concern a type
+
+- GIVEN the pack `adr`, and profile rules with `select: {type: adr}`, `select: {status: accepted}`, `select: {not: {type: adr}}`, `select: {fields: {owner: kim}}` and `select: {type: adr, trait: indexed}`, which `adr` does not have
+- WHEN `bondstone explain adr` runs
+- THEN it lists the first, second and fourth rule, and neither the third nor the fifth
+
+#### Scenario: A qualified name
+
+- GIVEN the packs `a` and `b` in use, each with a type `note`
+- WHEN `bondstone explain a/note` runs
+- THEN it explains the type `note` of `a`
+
+### REQ-RUL-022: Explain a built-in check
+
+status: active
+
+`bondstone explain <check>` SHALL say, for a built-in check named by its id: when it fires, why it exists and how to fix it, its default severity, its effective severity and the layer that set it, and whether it is locked; the text is the one the engine holds for the check (REQ-OUT-005).
+
+#### Scenario: A check
+
+- GIVEN a profile with `severities: {link.broken: warn}`
+- WHEN `bondstone explain link.broken` runs
+- THEN it says when `link.broken` fires, why it exists and how to fix it, its default severity `error`, and its severity `warn` set by `profile`; and the exit status is 0
+
+#### Scenario: The check that cannot change
+
+- GIVEN any valid configuration
+- WHEN `bondstone explain config.invalid` runs
+- THEN it says that the severity of `config.invalid` is `error` and cannot be changed or waived
+
+### REQ-RUL-023: Refuse a name that names nothing or more than one thing
+
+status: active
+
+`bondstone explain` SHALL refuse, with exit status 1, a name that is no rule, built-in check or type of the configuration, saying so and naming those whose names are closest, and a name that names more than one of them, naming each by its full name; like every command that reads the configuration, it SHALL report the problems of a wrong configuration and explain nothing, with exit status 2.
+
+#### Scenario: Unknown
+
+- GIVEN the pack `adr` in use
+- WHEN `bondstone explain alternative` runs
+- THEN it says that no rule, built-in check or type is named `alternative`, names `adr/alternatives`, and the exit status is 1
+
+#### Scenario: Ambiguous
+
+- GIVEN the packs `a` and `b` in use, each with a type `note` and a rule `signed`
+- WHEN `bondstone explain note` runs, and then `bondstone explain signed`
+- THEN the first names `a/note` and `b/note` and the second `a/signed` and `b/signed`, and both exit statuses are 1
+
+#### Scenario: A type and a rule of the same name
+
+- GIVEN a pack `notes` with a type `memo` and a profile rule `memo`
+- WHEN `bondstone explain memo` runs
+- THEN it explains the type `notes/memo`, since a rule's short name counts only where no type has it; and `bondstone explain profile/memo` explains the rule

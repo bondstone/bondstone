@@ -2,17 +2,55 @@ package config
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
+	"github.com/bondstone/bondstone/internal/text"
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
-// Requirement is what a rule asks: one key, its value and the settings of that key.
+// Requirement is what a rule asks: one key, its value and the settings of that key, kept as
+// typed fields; no raw YAML outlives loading.
 type Requirement struct {
-	Asks     string
-	Settings map[string]*yamlx.Node
-	Any      []Requirement
+	Asks    string
+	Place   text.Place
+	Written string // the requirement as flow YAML
+	Subject string // the requirement as messages name it
+	// Places of the keys, for messages about parts that do not fit.
+	Places map[string]text.Place
+
+	Link     *LinkRef  // link
+	All      *Selector // link: every target must match
+	Where    *Selector // link and items: only those that match count
+	Min, Max int       // link and items: 1 unless given, and -1 unless given
+	HasMin   bool
+	HasMax   bool
+
+	Field    string         // field, and file with field
+	Section  string         // section, and text with section
+	Text     *regexp.Regexp // text, compiled with (?m)
+	TextSrc  string         // text as written
+	Items    *NameRef       // items
+	Document *Selector      // document
+	Tagged   bool           // tagged
+	File     string         // file
+	Key      []string       // file
+	Value    *string        // file with value
+	Any      []Requirement  // any
+
+	Path string   // existence rule: the path of the document
+	Type *NameRef // existence rule: its type, when given
+
+	hasKey, keyBroken bool // file: key was written, and could not be read
+}
+
+// LinkRef is a link or an inverse that a requirement names, and what the name resolved to.
+type LinkRef struct {
+	Text     string
+	Place    text.Place
+	Links    []*Link // the links of that name
+	Inverses []*Link // the links whose inverse has that name
 }
 
 // requirementKeys gives, for each kind of rule, the keys a requirement may ask and the
@@ -103,11 +141,13 @@ func (l *loader) requirement(n *yamlx.Node, subject, kind string) (Requirement, 
 		l.requirementMisfit(m, subject, kind, keys, asks)
 		return Requirement{}, false
 	}
-	r := Requirement{Asks: primary, Settings: map[string]*yamlx.Node{}}
+	r := Requirement{Asks: primary, Place: n.Place, Written: yamlx.Flow(n), Subject: subject,
+		Min: 1, Max: -1, Places: map[string]text.Place{}}
 	for _, k := range keys {
-		r.Settings[k] = m.Get(k)
+		r.Places[k] = m.Key(k).Place
 	}
 	l.requirementValues(m, &r, subject, kind)
+	l.fits(&r, kind)
 	return r, true
 }
 
@@ -165,17 +205,23 @@ func settingsWords(settings []string) string {
 	return "only the settings " + strings.Join(settings, ", ")
 }
 
-// requirementValues reads the value of what a requirement asks and of its settings.
+// requirementValues reads the value of what a requirement asks and of its settings, and keeps
+// them as the typed fields of the requirement.
 // bondstone: REQ-CFG-022
 func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind string) {
 	v := m.Get(r.Asks)
 	in := func(k string) string { return yamlx.In(k, subject) }
-	count := func(k string) {
-		if n := m.Get(k); n != nil {
-			if i, ok := l.r.Int(n, in(k)); ok && i < 0 {
-				l.r.Expected(n, in(k), "a decimal integer of 0 or more", true)
-			}
+	count := func(k string) (int, bool) {
+		n := m.Get(k)
+		if n == nil {
+			return 0, false
 		}
+		i, ok := l.r.Int(n, in(k))
+		if ok && i < 0 {
+			l.r.Expected(n, in(k), "a decimal integer of 0 or more", true)
+			return 0, false
+		}
+		return i, ok
 	}
 	diff := kind == "diff"
 	switch {
@@ -188,52 +234,60 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 		}
 	case kind == "node" && r.Asks == "link":
 		if s, ok := l.r.NonEmptyText(v, in("link")); ok {
-			l.use(useLink, v, s, in("link"), nil)
+			r.Link = l.useLink(v, s, in("link"))
 		}
 		if m.Has("all") && (m.Has("where") || m.Has("min") || m.Has("max")) {
 			l.sink.Invalid(m.Key("all").Place, diag.ProblemRequirement,
 				"%s has all together with where, min or max; expected all, or where with min and max", subject)
 		}
 		if n := m.Get("all"); n != nil {
-			l.selector(n, in("all"), diff)
+			r.All = l.selector(n, in("all"), diff)
 		}
 		if n := m.Get("where"); n != nil {
-			l.selector(n, in("where"), diff)
+			r.Where = l.selector(n, in("where"), diff)
 		}
-		count("min")
-		count("max")
+		r.minMax(count)
 	case kind == "node" && r.Asks == "field":
 		if s, ok := l.r.NonEmptyText(v, in("field")); ok {
+			r.Field = s
 			l.use(useField, v, s, in("field"), l.ruleTypes)
 		}
 	case kind == "node" && r.Asks == "section":
-		l.r.NonEmptyText(v, in(r.Asks))
+		r.Section, _ = l.r.NonEmptyText(v, in(r.Asks))
 	case kind == "node" && r.Asks == "text":
 		if s, ok := l.r.Text(v, in("text")); ok {
-			l.regex(v, s, in("text"))
+			r.TextSrc = s
+			if l.regex(v, s, in("text")) {
+				r.Text, _ = regexp.Compile("(?m)" + s)
+			}
 		}
 		if n := m.Get("section"); n != nil {
-			l.r.NonEmptyText(n, in("section"))
+			r.Section, _ = l.r.NonEmptyText(n, in("section"))
 		}
 	case kind == "node" && r.Asks == "items":
 		if s, ok := l.r.NonEmptyText(v, in("items")); ok {
-			l.use(useItemType, v, s, in("items"), nil)
+			r.Items = l.use(useItemType, v, s, in("items"), nil)
 		}
 		if n := m.Get("where"); n != nil {
-			l.selector(n, in("where"), diff)
+			r.Where = l.selector(n, in("where"), diff)
 		}
-		count("min")
-		count("max")
+		r.minMax(count)
 	case kind == "node" && r.Asks == "document":
-		l.selector(v, in("document"), diff)
+		r.Document = l.selector(v, in("document"), diff)
 	case kind == "node" && r.Asks == "tagged":
-		l.r.Bool(v, in("tagged"))
+		r.Tagged, _ = l.r.Bool(v, in("tagged"))
 	case kind == "node" && r.Asks == "file":
-		l.path(v, in("file"))
+		if p, ok := l.path(v, in("file")); ok {
+			r.File = p.Text
+		}
 		if n := m.Get("key"); n != nil {
-			items, _ := l.r.List(n, in("key"), "keys")
+			r.hasKey = true
+			items, ok := l.r.List(n, in("key"), "keys")
+			r.keyBroken = !ok
 			for _, it := range items {
-				l.r.NonEmptyText(it, in("key"))
+				if k, ok := l.r.NonEmptyText(it, in("key")); ok {
+					r.Key = append(r.Key, k)
+				}
 			}
 		}
 		switch {
@@ -242,15 +296,19 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 		case !m.Has("field") && !m.Has("value"):
 			l.sink.Invalid(m.Key("file").Place, diag.ProblemRequirement, "%s has neither field nor value; expected one of them", subject)
 		case m.Has("field"):
-			l.r.NonEmptyText(m.Get("field"), in("field"))
+			r.Field, _ = l.r.NonEmptyText(m.Get("field"), in("field"))
 		default:
-			l.r.Text(m.Get("value"), in("value"))
+			if s, ok := l.r.Text(m.Get("value"), in("value")); ok {
+				r.Value = &s
+			}
 		}
 	case kind == "exists" && r.Asks == "document":
-		l.path(v, in("document"))
+		if p, ok := l.path(v, in("document")); ok {
+			r.Path = p.Text
+		}
 		if n := m.Get("type"); n != nil {
 			if s, ok := l.r.NonEmptyText(n, in("type")); ok {
-				l.use(useDocType, n, s, in("type"), nil)
+				r.Type = l.use(useDocType, n, s, in("type"), nil)
 			}
 		}
 	case kind == "diff" && r.Asks == "linked":
@@ -268,4 +326,162 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 		count("min")
 		count("max")
 	}
+}
+
+// minMax reads min and max, which default to 1 and to none.
+func (r *Requirement) minMax(count func(string) (int, bool)) {
+	if i, ok := count("min"); ok {
+		r.Min, r.HasMin = i, true
+	}
+	if i, ok := count("max"); ok {
+		r.Max, r.HasMax = i, true
+	}
+}
+
+// useLink records a link or an inverse that a requirement names, resolved with the other names.
+func (l *loader) useLink(n *yamlx.Node, name, subject string) *LinkRef {
+	ref := &LinkRef{Text: name, Place: n.Place}
+	owner := l.cur
+	if owner != nil && owner.Kind == PresetKind {
+		owner = nil
+	}
+	l.uses = append(l.uses, nameUse{kind: useLink, ref: &NameRef{Text: name, Place: n.Place}, subject: subject, owner: owner, link: ref})
+	return ref
+}
+
+// fits reports each part of a requirement that no node or file could satisfy, as it was
+// written: a min above a max, a file without a key or with an extension that is none of a
+// structured file's, a path with a placeholder or a brace that is none of {dir} and {stem}, and
+// a document with a type at a path that is no Markdown.
+// bondstone: REQ-CFG-040
+func (l *loader) fits(r *Requirement, kind string) {
+	switch {
+	case r.Asks == "link" && r.All == nil, r.Asks == "items":
+		switch {
+		case r.HasMax && !r.HasMin && r.Max < r.Min:
+			l.sink.Invalid(r.Places["max"], diag.ProblemFit,
+				"%s has max %d and no min, which is 1 unless given; expected max at least 1, or min: 0, which allows none", r.Subject, r.Max)
+		case r.HasMax && r.HasMin && r.Min > r.Max:
+			l.sink.Invalid(r.Places["min"], diag.ProblemFit,
+				"%s has min %d above max %d; expected min at most max", r.Subject, r.Min, r.Max)
+		}
+	case kind == "node" && r.Asks == "file":
+		l.fitsFile(r)
+	case kind == "exists" && r.Asks == "document":
+		l.fitsPath(r, "document", r.Path)
+		if r.Type != nil && r.Path != "" && !strings.HasSuffix(r.Path, ".md") {
+			l.sink.Invalid(r.Places["document"], diag.ProblemFit,
+				"%q in %s is %q, which does not end in .md; expected the path of a document, since it has a type", "document", r.Subject, r.Path)
+		}
+	}
+}
+
+// fitsFile checks the key and the path of a file requirement.
+func (l *loader) fitsFile(r *Requirement) {
+	if _, ok := r.Places["file"]; !ok {
+		return
+	}
+	switch {
+	case !r.hasKey:
+		l.sink.Invalid(r.Places["file"], diag.ProblemFit, "%s has no key; expected key, the list of map keys to follow in the file", r.Subject)
+	case r.keyBroken:
+	case len(r.Key) == 0:
+		l.sink.Invalid(r.Places["key"], diag.ProblemFit, "%q in %s is empty; expected at least one map key", "key", r.Subject)
+	}
+	if r.File == "" {
+		return
+	}
+	if p := strings.ToLower(r.File); !strings.HasSuffix(p, ".json") && !strings.HasSuffix(p, ".yaml") && !strings.HasSuffix(p, ".yml") && !strings.HasSuffix(p, ".toml") {
+		l.sink.Invalid(r.Places["file"], diag.ProblemFit,
+			"%q in %s is %q, which ends in none of .json, .yaml, .yml and .toml; expected a path that ends in one of them", "file", r.Subject, r.File)
+	}
+	l.fitsPath(r, "file", r.File)
+}
+
+var braceRe = regexp.MustCompile(`\{[^{}]*\}`)
+
+// fitsPath checks that a path holds no placeholder but {dir} and {stem}, and no brace that
+// closes or opens none.
+func (l *loader) fitsPath(r *Requirement, what, p string) {
+	at := r.Places[what]
+	for _, m := range braceRe.FindAllString(p, -1) {
+		if m != "{dir}" && m != "{stem}" {
+			l.sink.Invalid(at, diag.ProblemFit, "%q in %s holds the placeholder %s; expected no placeholders but {dir} and {stem}", what, r.Subject, m)
+			return
+		}
+	}
+	rest := braceRe.ReplaceAllString(p, "")
+	for _, b := range []struct{ c, which, other string }{{"{", "opening", "closes"}, {"}", "closing", "opens"}} {
+		if strings.Contains(rest, b.c) {
+			l.sink.Invalid(at, diag.ProblemFit, "%q in %s is %q, whose %s brace %s none; expected braces only around {dir} and {stem}",
+				what, r.Subject, p, b.which, b.other)
+			return
+		}
+	}
+}
+
+// fitsNames checks, once the names in a rule are resolved, that a requirement asks what the
+// nodes that the rule selects can give: the document of an item, and items that a type holds.
+// A requirement in an any is judged against the same select.
+// bondstone: REQ-CFG-040
+func (l *loader) fitsNames(r *Rule) {
+	if r.Kind != "node" || r.Select == nil {
+		return
+	}
+	var types []*Type
+	for _, ref := range r.Select.TypeRefs {
+		t := ref.target()
+		if t == nil {
+			return // a name that did not resolve is reported, and nothing follows from it
+		}
+		types = append(types, t)
+	}
+	var judge func(req *Requirement)
+	judge = func(req *Requirement) {
+		switch req.Asks {
+		case "document":
+			var bad bool
+			for _, t := range types {
+				bad = bad || t.Kind != ItemType
+			}
+			if len(types) == 0 || bad {
+				what := "nodes of any type"
+				if len(types) > 0 {
+					what = "the types " + typeNames(types)
+				}
+				l.sink.Invalid(req.Places["document"], diag.ProblemFit,
+					"%s asks for the document of the node, and the rule %s selects %s; expected a select whose type names only item types, since only an item has a document",
+					req.Subject, r.FullName(), what)
+			}
+		case "items":
+			it := req.Items.target()
+			if it == nil || it.ItemOf == nil || it.ItemOf.target() == nil || len(types) == 0 {
+				return
+			}
+			holder := it.ItemOf.target()
+			for _, t := range types {
+				if t == holder {
+					return
+				}
+			}
+			l.sink.Invalid(req.Places["items"], diag.ProblemFit,
+				"%s asks for items of %s, which are items of %s, and the rule %s selects only %s; expected items that one of those types holds",
+				req.Subject, req.Items.Text, holder.Name, r.FullName(), typeNames(types))
+		case "any":
+			for i := range req.Any {
+				judge(&req.Any[i])
+			}
+		}
+	}
+	for i := range r.Require {
+		judge(&r.Require[i])
+	}
+}
+
+func typeNames(types []*Type) string {
+	var names []string
+	for _, t := range types {
+		names = append(names, t.Name)
+	}
+	return strings.Join(names, ", ")
 }

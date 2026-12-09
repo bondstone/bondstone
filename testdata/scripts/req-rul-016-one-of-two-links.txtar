@@ -1,0 +1,106 @@
+# bondstone: REQ-RUL-016
+# Scenario: One of two links
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check --format json
+status 0
+stdout -count=1 '"rule": "change-capability/names-something",'
+stdout '"rule": "change-capability/names-something",\s+"severity": "warn",\s+"file": "docs/bugs/BUG-003-x\.md",'
+stdout '"node": "BUG-003",\s+"detail": null'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [bug@^1.0, capability@^1.0]
+bridges: [change-capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+roles: {change: [bug]}
+
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: Bug 1
+status: fixed
+date: 2026-01-01
+cause: silent
+delivers: [REQ-HAB-001]
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/bugs/BUG-002-x.md --
+---
+id: BUG-002
+type: bug
+title: Bug 2
+status: fixed
+date: 2026-01-01
+cause: silent
+modifies: [CAP-habits]
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/bugs/BUG-003-x.md --
+---
+id: BUG-003
+type: bug
+title: Bug 3
+status: fixed
+date: 2026-01-01
+cause: silent
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- src/habits.go --
+// bondstone: REQ-HAB-001
+func A() {}

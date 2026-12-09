@@ -1,0 +1,92 @@
+# bondstone: REQ-RUL-012
+# Scenario: An active capability without requirements
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "capability/active-has-requirements",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-a\.md",'
+stdout '"node": "CAP-a",\s+"detail": "requirement"'
+stdout '"rule": "capability/active-has-requirements",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-b\.md",'
+stdout '"node": "CAP-b",\s+"detail": "requirement"'
+stdout -count=2 '"rule": "capability/active-has-requirements",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+
+-- docs/capabilities/CAP-a.md --
+---
+id: CAP-a
+type: capability
+title: A
+status: active
+owner: Sam
+code: AAA
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+No requirements yet.
+-- docs/capabilities/CAP-b.md --
+---
+id: CAP-b
+type: capability
+title: B
+status: active
+owner: Sam
+code: BBB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-BBB-001: Something
+
+status: removed
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- docs/capabilities/CAP-c.md --
+---
+id: CAP-c
+type: capability
+title: C
+status: active
+owner: Sam
+code: CCC
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-CCC-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

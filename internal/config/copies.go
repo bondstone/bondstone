@@ -94,6 +94,12 @@ func (l *loader) copiesOf(k key) []*Copy {
 	if _, ok := l.repo.Lookup(manifest); ok || l.symlinkOn(manifest) != "" {
 		add(FromRepository, dir)
 	}
+	// The source of a component under test comes after the repository's own copy and before the
+	// installed library's, and needs no pin.
+	// bondstone: REQ-FXT-003
+	if l.srcLib.Installed() && l.srcLib.Has(string(k.kind), k.name) {
+		add(FromSource, library.SourcePrefix+k.kind.folder()+"/"+k.name)
+	}
 	if l.lib.Installed() {
 		libDir := library.Prefix + k.kind.folder() + "/" + k.name
 		if l.lib.Has(string(k.kind), k.name) {

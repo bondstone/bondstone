@@ -6,7 +6,7 @@ status: active
 owner: Adam Dworzy≈Ñski
 code: CFG
 depends-on: [CAP-output]
-constrained-by: [ADR-001, ADR-002, ADR-003, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030, ADR-032]
+constrained-by: [ADR-001, ADR-002, ADR-003, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030, ADR-032, ADR-037]
 ---
 
 ## Purpose
@@ -693,7 +693,7 @@ A type named in a pack may refer only to that pack's own types, one named in a b
 
 status: active
 
-Every rule of a pack, a bridge, a preset or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and a command that is not `waive`, `update` or `baseline`, since a fix never adds a waiver, moves a pin or records known violations: agents run it without asking.
+Every rule of a pack, a bridge, a preset or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and one of the commands `check`, `gen`, `profile check`, `init`, `new`, `status`, `supersede`, `context`, `rules`, `explain`, `graph`, `packs`, `pack test` and `report`, whether or not the running engine has it yet, and never `waive`, `update` or `baseline`, since a fix never adds a waiver, moves a pin or records known violations: agents run it without asking.
 
 `require` is one requirement or a list of them. Each is a map with exactly one key that says what it asks, from those of its rule's kind, and no settings but that key's:
 
@@ -735,9 +735,15 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, ‚
 
 #### Scenario: Hints and fixes
 
-- GIVEN a rule whose `hint` holds `{owner}`, another with `fix: git commit -m done`, and three more with `fix: bondstone waive {node}`, `fix: bondstone update` and `fix: bondstone baseline`
+- GIVEN a rule whose `hint` holds `{owner}`, another with `fix: git commit -m done`, another with `fix: bondstone frobnicate {node}`, and three more with `fix: bondstone waive {node}`, `fix: bondstone update` and `fix: bondstone baseline`
 - WHEN `bondstone profile check` runs
-- THEN it reports the unknown placeholder `{owner}`, that a fix is a bondstone command, and each of the last three, saying that a fix never adds a waiver, moves a pin or records known violations
+- THEN it reports the unknown placeholder `{owner}`, that the second and the third fix name no bondstone command, each with the commands a fix may name, and each of the last three, saying that a fix never adds a waiver, moves a pin or records known violations
+
+#### Scenario: Fixes for commands that come later
+
+- GIVEN rules with `fix: bondstone status {node} accepted`, `fix: bondstone new release` and `fix: bondstone pack test`, run by an engine that has none of these commands
+- WHEN `bondstone profile check` runs
+- THEN it reports nothing about them
 
 ### REQ-CFG-023: Read the parts of every view
 
@@ -914,7 +920,7 @@ Sections and the keys of a `file` requirement are not names of the configuration
 
 #### Scenario: What every node has, and what is not checked
 
-- GIVEN the same pack and rules with `require: {field: title}`, `require: {link: superseded-by}`, `require: {section: Alternatives}`, `require: {file: '{dir}/plan.md', key: [colour], value: red}` and `select: {type: adr, fields: {owner: someone}}`
+- GIVEN the same pack and rules with `require: {field: title}`, `require: {link: superseded-by}`, `require: {section: Alternatives}`, `require: {file: '{dir}/plan.yaml', key: [colour], value: red}` and `select: {type: adr, fields: {owner: someone}}`
 - WHEN `bondstone profile check` runs
 - THEN it reports nothing about them
 
@@ -1016,7 +1022,7 @@ status: active
 
 Every rule and every built-in check SHALL have an effective severity: its default severity, as declared, changed by the `severities` of each preset in the order the presets are applied, and then by those of the profile, a later layer winning; bondstone SHALL report each diagnostic at the effective severity of its rule or check, report nothing for one that is `ignore`, and list one that is `info` without letting it fail the run. `severities` SHALL map the full name of a rule in use or of a built-in check, such as `adr/alternatives`, `profile/specs-updated`, `starter/living-specs-updated` or `link.broken`, to `error`, `warn`, `info` or `ignore`; a name that is no such rule or check, a short name, `config.invalid`, and any other severity are configuration errors.
 
-A severity of a built-in check whose default depends on the node, such as `document.placeholder`, replaces that default for every node. Rules of packs, bridges, presets and the profile take their severities now, and report at them once bondstone runs them.
+A severity of a built-in check whose default depends on the node, such as `document.placeholder`, replaces that default for every node. Rules of packs, bridges, presets and the profile take their severities too: node and existence rules report at them in `bondstone check` (REQ-RUL-001), and diff rules once a check compares with a base.
 
 #### Scenario: A built-in check lowered
 
@@ -1184,7 +1190,7 @@ status: active
 
 `bondstone check` SHALL report a `waiver.expired` error at each valid waiver whose `until` is before the date of the run, which then drops nothing, and a `waiver.unused` warning at each valid waiver that is not expired and drops no violation, unless its rule is a diff rule, which most changes do not set off; no waiver covers these checks.
 
-A waiver that hides nothing still hides the next problem of its rule, so it is reported to be removed. Rules of packs, bridges, presets and the profile do not run in `bondstone check` yet, so a waiver of such a rule that is not a diff rule drops nothing yet and is reported as unused.
+A waiver that hides nothing still hides the next problem of its rule, so it is reported to be removed. Node and existence rules run in `bondstone check`, so a waiver of one is used when it drops a violation of that rule, as a waiver of a built-in check is.
 
 #### Scenario: Expired
 
@@ -1197,6 +1203,12 @@ A waiver that hides nothing still hides the next problem of its rule, so it is r
 - GIVEN a complete decision `ADR-001`, and a waiver of `section.missing` on it until 2027-06-30
 - WHEN `bondstone check --date 2027-01-01` runs
 - THEN it reports one `waiver.unused` warning at the waiver, and the exit status is 0
+
+#### Scenario: A rule of a pack
+
+- GIVEN the pack `adr` in use, accepted decisions `ADR-001` with the section Alternatives and `ADR-002` without it, and waivers of `adr/alternatives` on each, until 2027-06-30
+- WHEN `bondstone check --date 2027-01-01` runs
+- THEN it reports `waiver.unused` at the waiver on `ADR-001` only, and nothing about `adr/alternatives`
 
 #### Scenario: A diff rule
 
@@ -1235,3 +1247,79 @@ The date and the repository decide the result, so a test, or a run that repeats 
 - GIVEN a profile with `packs: [adr@^1.0, cli@^1.0]` from the library of this repository, no bridges, `severities: {config.unconnected: error}`, a waiver of `config.unconnected` on the file `.bondstone/profile.yaml` until yesterday's date in UTC, and no `.bondstone/pins.yaml`
 - WHEN `bondstone update` runs, which takes no `--date`
 - THEN it reports `config.unconnected` as an error, since the waiver has expired, writes no `.bondstone/pins.yaml`, and the exit status is 2
+
+### REQ-CFG-039: Let a hint or a fix use only what every requirement of its rule gives
+
+status: active
+
+In a node rule or an existence rule, a placeholder in `hint` or `fix` SHALL be one that every requirement of the rule gives, else bondstone SHALL report a `config.invalid` error at the hint or the fix that names the placeholder and the requirement that does not give it, and says which placeholders the rule may use: every requirement of a node rule gives `{node}`, `{document}`, `{file}` and `{status}`; `link` gives `{link}`, and `{target}` too with `all`; `field`, and `file` with `field`, give `{field}`; `section`, and `text` with `section`, give `{section}`; `any` gives no more than every node rule does; and the `document` requirement of an existence rule gives `{file}` only. Placeholders of diff rules are checked once bondstone runs them.
+
+A violation whose requirement does not give a value would show the placeholder itself, or run a fix with it, so the rule is wrong before any document is read.
+
+#### Scenario: Placeholders that every requirement gives
+
+- GIVEN the library of this repository installed, a profile with `extends: [starter-cli@^1.0]`, and pins that `bondstone update` wrote
+- WHEN `bondstone profile check` runs
+- THEN it reports nothing about any hint or fix
+
+#### Scenario: A target without all
+
+- GIVEN a rule with `require: {link: implements, min: 1}` and `hint: Remove {target} from {link} in {node}.`
+- WHEN `bondstone profile check` runs
+- THEN it reports `config.invalid` at the hint, saying that `{target}` is given only by a `link` requirement with `all`, and the exit status is 2
+
+#### Scenario: A list of requirements
+
+- GIVEN a rule with `require: [{field: date}, {section: Alternatives}]` and `fix: bondstone explain {field}`
+- WHEN `bondstone profile check` runs
+- THEN it reports at the fix that the requirement `section` does not give `{field}`
+
+#### Scenario: An existence rule
+
+- GIVEN an existence rule with `require: {document: '{dir}/README.md'}` and `hint: Add a README for {node}.`
+- WHEN `bondstone profile check` runs
+- THEN it reports at the hint that an existence rule gives `{file}` only
+
+### REQ-CFG-040: Let the parts of a requirement fit together
+
+status: active
+
+Bondstone SHALL report as a `config.invalid` error at its place: a `link` or `items` requirement whose `min`, 1 unless given, is above its `max`; a `file` requirement without `key`, or with an empty `key`, or whose path does not end in `.json`, `.yaml`, `.yml` or `.toml`; a path of a `file` requirement or of an existence rule's `document` that holds a placeholder other than `{dir}` and `{stem}`, or a brace that opens or closes none; an existence rule's `document` with a `type` whose path does not end in `.md`; a `document` requirement in a rule whose `select` does not name under its own `type` only item types; and an `items` requirement whose item type is held by none of the types that the rule's `select` names under its own `type`, when it names any.
+
+Each of these asks something that no node or file could satisfy, or that cannot be read, so it is reported where the rule is written instead of on every node.
+
+#### Scenario: min above max
+
+- GIVEN rules with `require: {link: depends-on, max: 0}` and `require: {items: requirement, min: 3, max: 2}`
+- WHEN `bondstone profile check` runs
+- THEN it reports both, the first saying that `min` is 1 unless given and that `min: 0` allows none
+
+#### Scenario: Files that cannot be compared
+
+- GIVEN rules with `require: {file: '{dir}/package.json', field: version}`, `require: {file: '{dir}/package.json', key: [], field: version}` and `require: {file: '{dir}/setup.cfg', key: [version], field: version}`
+- WHEN `bondstone profile check` runs
+- THEN it reports one error for each, the last naming the extensions allowed
+
+#### Scenario: Placeholders in paths
+
+- GIVEN a `file` requirement with the path `{dir}/{name}.json`, and an existence rule with `require: {document: '{dir}/README.md}'}`
+- WHEN `bondstone profile check` runs
+- THEN it reports `{name}` and the brace that closes nothing
+
+#### Scenario: A document of a type that is no Markdown
+
+- GIVEN an existence rule with `require: {document: '{dir}/README.txt', type: memo}`
+- WHEN `bondstone profile check` runs
+- THEN it reports that a document's path ends in `.md`
+
+#### Scenario: The document of something that is no item
+
+- GIVEN the pack `capability`, and rules with `select: {type: requirement}`, `select: {type: [requirement, capability]}` and `select: {status: active}`, each with `require: {document: {status: active}}`
+- WHEN `bondstone profile check` runs
+- THEN it reports the second and the third, saying that only an item has a document
+
+#### Scenario: Items that a type does not hold
+
+- GIVEN the packs `adr` and `capability`, and rules with `select: {type: adr}` and `select: {}`, each with `require: {items: requirement}`
+- WHEN `bondstone profile check` runs
+- THEN it reports the first only, saying that requirements are items of `capability`

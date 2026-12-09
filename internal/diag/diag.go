@@ -24,11 +24,11 @@ type Diagnostic struct {
 	Rule     string // a built-in check such as config.invalid, or a rule's full name
 	Severity Severity
 	Place    text.Place
-	Message  string  // ends without a full stop
-	Hint     string  // never empty; ends with a full stop
-	Fix      *string // one bondstone command that resolves it, or nil
-	Node     *string // the id of the node the problem lies on, or nil
-	Detail   *string // what tells it apart from others of its rule on the same node, or nil
+	Message  string   // ends without a full stop
+	Hint     string   // never empty; ends with a full stop
+	Fix      []string // one bondstone command that resolves it, as its arguments, or nil
+	Node     *string  // the id of the node the problem lies on, or nil
+	Detail   *string  // what tells it apart from others of its rule on the same node, or nil
 }
 
 // Sink collects diagnostics. Readers report into it and carry on.
@@ -139,6 +139,10 @@ type Report struct {
 	Checked     *Checked    // only when the documents were checked
 	Packs       *PacksPart  // only for packs
 	Update      *UpdatePart // only for update
+	Rules       *RulesPart  // only for rules, and only when the configuration is valid
+	Explained   *ExplainPart
+	Refused     *Refusal
+	Fixtures    *FixturesPart // only for pack test
 	Error       *EnvError
 }
 

@@ -27,7 +27,9 @@ func (c *checker) items(d *Document) {
 		b := d.body.Blocks[i]
 		at := d.Source.Place(d.BodyStart + b.Start)
 		if t != nil {
-			c.item(d, t, id, at, d.body.Blocks[i+1:])
+			n := c.item(d, t, id, at, d.body.Blocks[i+1:])
+			n.Title = titleOf(t, b.Text)
+			n.itemFrom, n.itemTo = d.BodyStart+b.End, d.BodyStart+itemEnd(d.body.Blocks[i+1:], t.Heading.Level, len(d.Source.Text)-d.BodyStart)
 			return
 		}
 		var patterns []string
@@ -71,18 +73,7 @@ func (c *checker) itemHeadings(doc *config.Type, body markdown.Doc, visit func(i
 // bondstone: REQ-DOC-009
 func fitting(types []*config.Type, heading string) (*config.Type, string) {
 	for _, t := range types {
-		expr := "(?s)^"
-		for _, part := range t.Heading.Parts {
-			switch part {
-			case "{id}":
-				expr += `(?P<id>\S+)`
-			case "{title}":
-				expr += ".+"
-			default:
-				expr += regexp.QuoteMeta(part)
-			}
-		}
-		re := regexp.MustCompile(expr + "$")
+		re := headingRegexp(t)
 		if m := re.FindStringSubmatch(heading); m != nil {
 			return t, m[re.SubexpIndex("id")]
 		}
@@ -90,10 +81,26 @@ func fitting(types []*config.Type, heading string) (*config.Type, string) {
 	return nil, ""
 }
 
+// headingRegexp gives the expression that the heading pattern of an item type stands for.
+func headingRegexp(t *config.Type) *regexp.Regexp {
+	expr := "(?s)^"
+	for _, part := range t.Heading.Parts {
+		switch part {
+		case "{id}":
+			expr += `(?P<id>\S+)`
+		case "{title}":
+			expr += "(?P<title>.+)"
+		default:
+			expr += regexp.QuoteMeta(part)
+		}
+	}
+	return regexp.MustCompile(expr + "$")
+}
+
 // item adds one item, with its field block; rest is the blocks after its heading.
-func (c *checker) item(d *Document, t *config.Type, id string, heading text.Place, rest []markdown.Block) {
+func (c *checker) item(d *Document, t *config.Type, id string, heading text.Place, rest []markdown.Block) *Node {
 	n := &Node{ID: id, IDPlace: heading, Type: t, Document: d, Item: true, Heading: heading,
-		StatusPlace: heading, Fields: map[string]*yamlx.Node{}}
+		StatusPlace: heading, Fields: map[string]*yamlx.Node{}, Set: map[string]bool{}}
 	d.Items = append(d.Items, n)
 	c.graph.Nodes = append(c.graph.Nodes, n)
 	// The field block is the paragraph directly after the heading, if that is one.
@@ -117,6 +124,28 @@ func (c *checker) item(d *Document, t *config.Type, id string, heading text.Plac
 			c.missingField(n, name)
 		}
 	}
+	return n
+}
+
+// itemEnd gives the offset in the body where an item ends: at the next heading of its level or
+// higher, or at the end of the body.
+func itemEnd(rest []markdown.Block, level, end int) int {
+	for _, b := range rest {
+		if b.Kind == markdown.Heading && b.Level <= level {
+			return b.Start
+		}
+	}
+	return end
+}
+
+// titleOf gives the title that a heading holds, by the pattern of the item type: the text
+// that {title} stands for, or nothing when the pattern has no {title}.
+func titleOf(t *config.Type, heading string) string {
+	re := headingRegexp(t)
+	if m := re.FindStringSubmatch(heading); m != nil && re.SubexpIndex("title") >= 0 {
+		return m[re.SubexpIndex("title")]
+	}
+	return ""
 }
 
 var (
@@ -152,6 +181,7 @@ func (c *checker) fieldBlock(n *Node, lines []markdown.Line) map[string]bool {
 			continue
 		}
 		seen[m[1]] = true
+		n.Set[m[1]] = !ok || isSet(value)
 		written[m[1]] = !ok || value.Kind != yamlx.Null
 		if !ok {
 			value = &yamlx.Node{Kind: yamlx.Scalar, Text: m[2]}

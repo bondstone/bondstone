@@ -1,6 +1,6 @@
 # Bondstone by hand
 
-The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check`, `bondstone check`, `bondstone packs` and `bondstone update` exist yet: the first checks the configuration, the profile, the presets it extends and the packs and bridges they name; the second checks that too, and then the documents and the code tags; the third lists the components that are available and in use; the fourth pins them. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
+The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check`, `bondstone check`, `bondstone rules`, `bondstone explain`, `bondstone pack test`, `bondstone packs` and `bondstone update` exist yet: the first checks the configuration, the profile, the presets it extends and the packs and bridges they name; the second checks that too, and then the documents and the code tags, and runs the node and existence rules of the profile, its presets, packs and bridges, offering a fix where a command of this engine resolves a violation; `bondstone rules` lists every rule and built-in check with the severity in force; `bondstone explain` says what a rule, a type or a built-in check asks; `bondstone pack test` runs the fixtures of a pack, bridge or preset; `bondstone packs` lists the components that are available and in use; `bondstone update` pins them. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
 
 ## Where things are
 
@@ -17,7 +17,9 @@ The bondstone commands read this file. Of the `bondstone` commands, only `bondst
 | Step | Later | By hand, until then |
 | --- | --- | --- |
 | What to read before editing | `bondstone context <files>` | The documents among the files; the nodes whose ids the code tags in the files name (`bondstone: <ids>` comments); the documents of those items; everything one link away in either direction. A document that is immutable at the target branch must be superseded, not edited. |
-| What a type or a rule asks | `bondstone explain <name>` | Read it in its manifest, with the links whose `from` or `to` names the type, and the rules whose `select` matches it. |
+| What a type or a rule asks | `bondstone explain <name>`, which exists | Nothing by hand: it says what a rule, a type or a built-in check asks, for this configuration, with the links from and to a type and the rules that concern it. |
+| List the rules in force | `bondstone rules`, which exists | Nothing by hand: it lists every rule and built-in check with its kind, effective severity, the layer that set it and its lock. |
+| Test a component | `bondstone pack test`, which exists | Run it after changing a pack, bridge or preset in `.bondstone/`: it runs the fixtures of each component there, or of the folders given, and says which pass. Fixtures with a base are skipped until a check against a base exists. |
 | Create a document | `bondstone new <type>` | See *New document*. |
 | Add an item | by hand | A heading in the item type's `section`, as its `heading` pattern says, such as `### REQ-REM-003: Snooze a reminder`. The id is the next one: after the highest in use in the repository with the same prefix, removed items included; ids are never reused. Its status goes in the first line below the heading, `status: planned`; without it the item has the type's `default` status. |
 | Change a status | `bondstone status <id> <status>` | Only to a status that `steps` allows from the current one. Never in a file of another tool, such as a Spec Kit spec: its status is derived from its files. |
@@ -56,16 +58,16 @@ The bondstone commands read this file. Of the `bondstone` commands, only `bondst
 
 ## Check
 
-First run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. It checks the configuration and every document: types, places, ids, fields, sections, placeholders, items, links and supersession, and the code tags of the files that `code` in the profile names: ids that name no node, nodes that are not code-traceable or retired, tags that cover no code, and nodes whose status needs code and that no tag names, at the severity that the presets and the profile give each check, without what a valid waiver drops, and it reports waivers that are invalid, expired or unused. When it stops with an environment error about pins, report it and ask the user before running `bondstone update`. Without the command, check these by hand, for each document this change touched and each node one link away:
+First run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. It checks the configuration and every document: types, places, ids, fields, sections, placeholders, items, links and supersession, and the code tags of the files that `code` in the profile names: ids that name no node, nodes that are not code-traceable or retired, tags that cover no code, and nodes whose status needs code and that no tag names; it runs every node and existence rule of the profile, its presets, packs and bridges, at the severity that the presets and the profile give each rule and check, without what a valid waiver drops, and it reports waivers that are invalid, expired or unused. When a violation offers a fix (` Fix:` in text, `fix` in JSON), run it instead of editing by hand, since a fix never adds a waiver, moves a pin or records known violations; when a hint is not enough, run `bondstone explain <rule>`. When it stops with an environment error about pins, report it and ask the user before running `bondstone update`. Without the command, check these by hand, for each document this change touched and each node one link away:
 
 - its frontmatter: `id`, `type`, `title`, the type's required fields and their values, no unknown key, its place and id as the type says;
 - its required sections, not empty, and no placeholder left;
 - every link: the target exists and has the type the link allows.
 
-What it does not check yet stays by hand. Compare with the target branch: `git merge-base HEAD <target>` is the base, `git diff <base>` shows the change, and `git show <base>:<file>` shows a document as it was. For each document this change touched, and each node one link away, see:
+What it does not check yet stays by hand: the comparison with the target branch, which is statuses moved along `steps`, immutable documents, and the diff rules that the change sets off. Compare with the target branch: `git merge-base HEAD <target>` is the base, `git diff <base>` shows the change, and `git show <base>:<file>` shows a document as it was. For each document this change touched, and each node one link away, see:
 
 - its status: a new node starts in a status that `new` allows, and a changed status moved along `steps`; an immutable document changed only in the fields it allows;
-- every rule of the profile, its presets, packs and bridges whose `select` matches, at its effective severity and without what a waiver drops, and every diff rule that the change sets off, unless the commit carries its trailer. `bondstone check` does not run the rules yet.
+- every diff rule that the change sets off, unless the commit carries its trailer; `bondstone check` runs the node and existence rules itself, and does not run diff rules until it compares with a base.
 
 Report each violation as a check would: place, severity, rule and hint. Fix each one as its hint says, and check again until nothing is left.
 

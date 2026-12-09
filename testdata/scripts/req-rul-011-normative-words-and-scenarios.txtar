@@ -1,0 +1,74 @@
+# bondstone: REQ-RUL-011
+# Scenario: Normative words and scenarios
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout 'error capability/normative: REQ-HAB-002 is planned and has no text that matches '
+stdout 'error capability/scenario: REQ-HAB-002 is planned and has no text that matches '
+stdout 'error capability/normative: REQ-HAB-003 is planned and has no text that matches '
+stdout 'error capability/scenario: REQ-HAB-003 is planned and has no text that matches '
+! stdout 'REQ-HAB-001'
+! stdout 'REQ-HAB-004'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Something
+
+status: planned
+
+Nothing here.
+
+### REQ-HAB-003: Something
+
+status: planned
+
+It works well.
+
+### REQ-HAB-004: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

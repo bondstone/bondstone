@@ -1,0 +1,54 @@
+# bondstone: REQ-FXT-006
+# Scenario: Nothing left behind
+
+mkdir tmp
+env TMPDIR=$WORK/tmp
+env TMP=$WORK/tmp
+env TEMP=$WORK/tmp
+cd r
+exec git init -q
+exec git add -A
+exec git commit -q -m start
+exec bondstone pack test
+status 0
+stdout '^pass  pack notes  signed$'
+exec git status --porcelain --ignored
+! stdout .
+cd ..
+empty tmp
+
+-- r/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- r/.bondstone/packs/notes/templates/note.md --
+A note.
+-- r/.bondstone/packs/notes/fixtures/signed/fixture.yaml --
+description: A fixture.
+expect: []
+-- r/.bondstone/packs/notes/fixtures/signed/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- r/.bondstone/packs/notes/fixtures/signed/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.

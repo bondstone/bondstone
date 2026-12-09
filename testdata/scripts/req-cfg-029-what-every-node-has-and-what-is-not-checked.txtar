@@ -47,7 +47,7 @@ rules:
   fourth:
     description: The fourth.
     select: {type: adr}
-    require: {file: '{dir}/plan.md', key: [colour], value: red}
+    require: {file: '{dir}/plan.yaml', key: [colour], value: red}
   fifth:
     description: The fifth.
     select: {type: adr, fields: {owner: someone}}

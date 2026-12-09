@@ -1,0 +1,56 @@
+# bondstone: REQ-RUL-001
+# Scenario: No diff rule without a base
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+! stdout 'specs-updated'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: capability}}
+
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/habits.go --
+// bondstone: REQ-HAB-001
+func A() {}

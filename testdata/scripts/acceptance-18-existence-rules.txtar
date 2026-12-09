@@ -1,0 +1,186 @@
+# Acceptance: 18. Every kind of rule
+# Without diff rules: existence-rules
+
+exec git init -q
+! exec bondstone check --format json
+status 1
+cmp stdout want.json
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [kinds@^1.0]
+managed: [docs]
+roles: {reviewed: [memo]}
+severities: {code.not-traceable: ignore}
+rules:
+  any-file-beside:
+    kind: exists
+    description: Rule any-file-beside.
+    files: "**/go.mod"
+    require: {document: '{dir}/README.md'}
+  a-document-of-a-type:
+    kind: exists
+    description: Rule a-document-of-a-type.
+    files: "src/*.go"
+    require: {document: 'docs/{stem}.md', type: doc}
+  a-document-of-another-type:
+    kind: exists
+    description: Rule a-document-of-another-type.
+    files: "memos/*.txt"
+    require: {document: 'docs/memos/{stem}.md', type: doc}
+    hint: Write {file}.
+    fix: bondstone explain {file}
+
+-- .bondstone/packs/kinds/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack kinds.
+types:
+  doc:
+    description: A document.
+    id: DOC-{n}
+    path: docs/{id}.md
+    fields:
+      area: {type: text, description: An area.}
+      due: {type: date, description: A day.}
+      urgent: {type: boolean, description: Whether it is urgent.}
+      tags: {type: text, many: true, description: Tags.}
+      version: {type: text, description: A version.}
+    traits:
+      lifecycle:
+        statuses: [draft, active, done]
+      owned: true
+      finished: [done]
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memos/{id}.md
+    fields:
+      area: {type: text, description: An area.}
+    traits:
+      lifecycle:
+        statuses: [draft, done]
+      owned: true
+      indexed: true
+  item:
+    description: An item of a document.
+    item-of: doc
+    section: Items
+    heading: "### {id}: {title}"
+    id: I-{n}
+    fields:
+      priority: {type: text, description: A priority.}
+    traits:
+      lifecycle:
+        statuses: [planned, active]
+        default: active
+links:
+  refs:
+    description: Documents that a document refers to.
+    from: doc
+    to: doc
+    inverse: referenced-by
+-- .bondstone/packs/kinds/templates/doc.md --
+A doc.
+-- .bondstone/packs/kinds/templates/memo.md --
+A memo.
+-- docs/DOC-1.md --
+---
+id: DOC-1
+type: doc
+title: DOC-1
+status: draft
+owner: kim
+---
+
+Text.
+-- docs/memos/MEMO-1.md --
+---
+id: MEMO-1
+type: memo
+title: MEMO-1
+status: draft
+owner: kim
+---
+
+Text.
+-- go.mod --
+module root
+-- README.md --
+Root.
+-- tools/go.mod --
+module tools
+-- tools/README.md --
+Tools.
+-- lib/go.mod --
+module lib
+-- lib/Readme.md --
+Lib.
+-- .gitignore --
+build/
+-- build/go.mod --
+module build
+-- src/DOC-1.go --
+package a
+-- src/DOC-2.go --
+package b
+-- memos/MEMO-1.txt --
+m
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "profile/any-file-beside",
+      "severity": "error",
+      "file": "lib/go.mod",
+      "line": null,
+      "column": null,
+      "message": "lib/go.mod needs lib/README.md, which the repository does not have",
+      "hint": "Make lib/go.mod satisfy profile/any-file-beside: Rule any-file-beside. Run bondstone explain profile/any-file-beside to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": "lib/README.md"
+    },
+    {
+      "rule": "profile/a-document-of-another-type",
+      "severity": "error",
+      "file": "memos/MEMO-1.txt",
+      "line": null,
+      "column": null,
+      "message": "memos/MEMO-1.txt needs a document of the type doc at docs/memos/MEMO-1.md, and it is a document of the type memo",
+      "hint": "Write memos/MEMO-1.txt.",
+      "fix": [
+        "bondstone",
+        "explain",
+        "memos/MEMO-1.txt"
+      ],
+      "node": null,
+      "detail": "docs/memos/MEMO-1.md"
+    },
+    {
+      "rule": "profile/a-document-of-a-type",
+      "severity": "error",
+      "file": "src/DOC-2.go",
+      "line": null,
+      "column": null,
+      "message": "src/DOC-2.go needs docs/DOC-2.md, which the repository does not have",
+      "hint": "Make src/DOC-2.go satisfy profile/a-document-of-a-type: Rule a-document-of-a-type. Run bondstone explain profile/a-document-of-a-type to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": "docs/DOC-2.md"
+    }
+  ],
+  "summary": {
+    "errors": 3,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 2,
+    "items": 0
+  }
+}

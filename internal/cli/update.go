@@ -20,7 +20,7 @@ const updateName = "update"
 // uses, or, with --restore, only verifies them.
 // bondstone: CMD-update
 func runUpdate(e *env) *diag.Report {
-	m, diags, envErr := config.Load(e.repo, e.lib)
+	m, diags, envErr := config.Load(e.repo, e.lib, nil)
 	if envErr == nil && e.opts.restore {
 		// bondstone: REQ-CMP-010
 		var pinDiags []diag.Diagnostic

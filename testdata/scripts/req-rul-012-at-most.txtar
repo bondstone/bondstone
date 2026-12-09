@@ -1,0 +1,114 @@
+# bondstone: REQ-RUL-012
+# Scenario: At most
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-b\.md: error profile/few: CAP-b is draft and has 3 requirement items that match \{status: planned\}; expected at most 2 '
+! stdout 'CAP-a\.md: error'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  few:
+    description: At most two planned requirements.
+    select: {type: capability}
+    require: {items: requirement, where: {status: planned}, min: 0, max: 2}
+
+-- docs/capabilities/CAP-a.md --
+---
+id: CAP-a
+type: capability
+title: A
+status: draft
+owner: Sam
+code: AAA
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-AAA-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-AAA-002: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- docs/capabilities/CAP-b.md --
+---
+id: CAP-b
+type: capability
+title: B
+status: draft
+owner: Sam
+code: BBB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-BBB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-BBB-002: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-BBB-003: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

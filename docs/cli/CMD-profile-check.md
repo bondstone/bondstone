@@ -13,7 +13,7 @@ implements: [CAP-configuration, CAP-components, CAP-output]
 bondstone profile check [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-Reads `.bondstone/profile.yaml` at the root of the git working tree, the presets it extends, and the packs and bridges they name, with their types, links, rules, views and templates, into one model, with the severities, locks and waivers of the presets and the profile. Takes each component from `.bondstone/<kind>s/<name>/` or, when the repository has no copy that fits, from the library installed beside the engine, and first verifies each one from the library against its pin in `.bondstone/pins.yaml`. Reports every problem it finds in the configuration, each with its place, what was found and what was expected, and warns when packs form groups that no bridge connects, at the severity the presets and the profile give that warning, and without what a waiver drops. When nothing is wrong, says what it loaded.
+Reads `.bondstone/profile.yaml` at the root of the git working tree, the presets it extends, and the packs and bridges they name, with their types, links, rules, views and templates, into one model, with the severities, locks and waivers of the presets and the profile. Takes each component from `.bondstone/<kind>s/<name>/` or, when the repository has no copy that fits, from the library installed beside the engine, and first verifies each one from the library against its pin in `.bondstone/pins.yaml`. Reports every problem it finds in the configuration, each with its place, what was found and what was expected, among them a rule whose parts do not fit together, such as a hint or a fix with a placeholder that one of its requirements does not give, or a fix that names no command of bondstone; a fix may name a command that this engine does not have yet, and warns when packs form groups that no bridge connects, at the severity the presets and the profile give that warning, and without what a waiver drops. When nothing is wrong, says what it loaded.
 
 It reads no documents and no code, so it reports no check on waivers: `check` does. It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, in the repository and in the installed library.
 
@@ -41,6 +41,15 @@ Check the configuration after editing a pack:
 $ bondstone profile check
 .bondstone/packs/adr/pack.yaml:14:5: error config.invalid: unknown key "descripton" in the type adr; expected one of description, id, path, fields, sections, traits Hint: Correct the key to one of those expected, or remove it.
 1 error, 0 warnings
+```
+
+A rule whose hint uses a value that its requirement does not give, and a fix that names no command:
+
+```text
+$ bondstone profile check
+.bondstone/profile.yaml:24:11: error config.invalid: the hint of profile/implemented uses {target}, which only a link requirement with all gives; expected no placeholders but {node}, {document}, {file}, {status} and {link} Hint: Remove the placeholder, or change the requirement to one that gives it.
+.bondstone/profile.yaml:25:10: error config.invalid: fix of the rule profile/implemented is "bondstone activate {node}", which names no command of bondstone; expected one of check, gen, profile check, init, new, status, supersede, context, rules, explain, graph, packs, pack test, report Hint: Name a bondstone command in the fix, or remove the fix and say in the hint what to do.
+2 errors, 0 warnings
 ```
 
 A valid configuration says what it loaded:

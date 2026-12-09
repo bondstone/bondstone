@@ -16,7 +16,8 @@ type Graph struct {
 	Documents []*Document // the loaded ones, sorted by path
 	Nodes     []*Node     // documents and items
 	ByID      map[string][]*Node
-	Known     map[string]bool // ids of documents that are not loaded
+	Known     map[string]bool      // ids of documents that are not loaded
+	Path      map[string]*Document // the loaded documents by path
 }
 
 // Document is a loaded document.
@@ -40,13 +41,20 @@ type Node struct {
 	Document    *Document
 	Item        bool
 	Heading     text.Place // of an item
+	Title       string     // a document's title, an item's title from its heading
+	Owner       string
 	Status      string
 	StatusPlace text.Place
 	StatusKnown bool // false when the status is missing or invalid
 	Fields      map[string]*yamlx.Node
+	Set         map[string]bool // the keys the node writes with a value, whether its type allows it or not
 	Links       []*LinkUse
 
 	written []yamlx.Pair // the keys that name links, with their values, as written
+
+	// itemFrom and itemTo are the offsets in the source of the document of the lines below an
+	// item's heading, up to the end of the item.
+	itemFrom, itemTo int
 }
 
 // LinkUse is one key of a node that names a link.
@@ -72,12 +80,15 @@ type checker struct {
 // Check reads the documents of a repository against its model, and gives the problems that
 // the built-in checks find in them, how much it loaded, and the graph.
 func Check(r *repo.Repo, m *config.Model) ([]diag.Diagnostic, diag.Checked, *Graph) {
-	c := &checker{repo: r, model: m, graph: Graph{ByID: map[string][]*Node{}, Known: map[string]bool{}}}
+	c := &checker{repo: r, model: m, graph: Graph{ByID: map[string][]*Node{}, Known: map[string]bool{}, Path: map[string]*Document{}}}
 	for _, path := range c.find() {
 		c.read(path)
 	}
 	for _, d := range c.graph.Documents {
 		c.fill(d)
+	}
+	for _, d := range c.graph.Documents {
+		c.graph.Path[d.Path] = d
 	}
 	c.derive()
 	c.ids()
@@ -106,4 +117,17 @@ func (c *checker) fill(d *Document) {
 	c.sections(d)
 	c.placeholders(d)
 	c.items(d)
+	c.names(d)
+}
+
+// names keeps the title and the owner of a document and its items as text.
+func (c *checker) names(d *Document) {
+	for _, n := range append([]*Node{d.Node}, d.Items...) {
+		if v := n.Fields["title"]; v != nil {
+			n.Title = v.Text
+		}
+		if v := n.Fields["owner"]; v != nil {
+			n.Owner = v.Text
+		}
+	}
 }

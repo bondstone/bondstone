@@ -1,0 +1,17 @@
+# bondstone: REQ-RUL-019
+# Scenario: Diff rules are listed
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone rules
+status 0
+stdout '^starter/living-specs-updated\s\s+diff\s\s+error\s\s+default$'
+stdout '^starter-cli/change-recorded\s\s+diff\s\s+'
+stdout '^starter-cli/references-updated\s\s+diff\s\s+'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

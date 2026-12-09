@@ -1,0 +1,69 @@
+# bondstone: REQ-RUL-018
+# Scenario: A fix for a command that does not exist yet
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check --format json
+status 0
+stdout '"rule": "change-capability/built-activated",\s+"severity": "warn",'
+stdout '"hint": "Code is tagged for REQ-HAB-001, which BUG-001 delivers\. '
+stdout '"fix": null,\s+"node": "BUG-001",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [bug@^1.0, capability@^1.0]
+bridges: [bug-capability@^1.0, change-capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+
+-- docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: Bug 1
+status: open
+date: 2026-01-01
+delivers: [REQ-HAB-001]
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/habits.go --
+// bondstone: REQ-HAB-001
+func A() {}

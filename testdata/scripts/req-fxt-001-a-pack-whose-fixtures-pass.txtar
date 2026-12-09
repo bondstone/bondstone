@@ -1,0 +1,18 @@
+# bondstone: REQ-FXT-001
+# Scenario: A pack whose fixtures pass
+
+source library/packs/adr src/packs/adr
+rm src/packs/adr/fixtures/accepted-edited
+rm src/packs/adr/fixtures/decided-deleted
+rm src/packs/adr/fixtures/start-status
+rm src/packs/adr/fixtures/status-step
+rm src/packs/adr/fixtures/supersede-passes
+exec bondstone pack test src/packs/adr
+status 0
+stdout '^pass  pack adr  alternatives-missing$'
+stdout '^pass  pack adr  fields-broken$'
+stdout '^pass  pack adr  passes$'
+stdout '^pass  pack adr  placeholder-left$'
+stdout '^pass  pack adr  supersession-broken$'
+! stdout '^(fail|skip)'
+stdout '^5 fixtures: 5 passed, 0 failed, 0 skipped$'
