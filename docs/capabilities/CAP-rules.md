@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: RUL
 depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-output]
-constrained-by: [ADR-005, ADR-020, ADR-021, ADR-023, ADR-024, ADR-031, ADR-032, ADR-035, ADR-036, ADR-037, ADR-038]
+constrained-by: [ADR-005, ADR-020, ADR-021, ADR-023, ADR-024, ADR-031, ADR-032, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039]
 ---
 
 ## Purpose
