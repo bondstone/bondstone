@@ -3,8 +3,8 @@ id: CMD-check
 type: command
 title: check
 status: experimental
-summary: Checks the repository's documents against its configuration, after checking the configuration itself.
-implements: [CAP-documents, CAP-configuration, CAP-components, CAP-output]
+summary: Checks the repository's documents and code tags against its configuration, after checking the configuration itself.
+implements: [CAP-documents, CAP-code, CAP-configuration, CAP-components, CAP-output]
 ---
 
 ## Synopsis
@@ -13,9 +13,9 @@ implements: [CAP-documents, CAP-configuration, CAP-components, CAP-output]
 bondstone check [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession, and waivers that are invalid, expired or unused. Each problem is reported at the severity that the presets and the profile give its check, and nothing that a waiver drops is reported. Says how many documents and items it checked.
+First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession, and waivers that are invalid, expired or unused. It then reads the code tags in the files that the profile names under `code.include` and not under `code.exclude`, and reports a tag that names no node, a node that code may not be tagged for or that is retired, a tag that covers no code, and a node whose status needs code that no tag names. Without `code.include` no file is code. Each problem is reported at the severity that the presets and the profile give its check, and nothing that a waiver drops is reported. Says how many documents and items it checked.
 
-It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without.
+It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, documents and code alike, and code may be in any encoding that writes ASCII as ASCII, such as UTF-8 or Latin-1.
 
 ## Options
 
@@ -27,7 +27,7 @@ It compares nothing with a base, needs no network and changes no file. Files wit
 ## Exit codes
 
 - `0`: nothing fails. Warnings, such as a placeholder left in a document in its first status, do not change that without `--strict`, and infos never do.
-- `1`: at least one error in the documents or the waivers, or, with `--strict`, a warning.
+- `1`: at least one error in the documents, the code tags or the waivers, or, with `--strict`, a warning, such as a node that needs code and has no tag.
 - `2`: the configuration is wrong: at least one `config.invalid` error, or a `config.unconnected` that the presets or the profile raise to `error`. No document is checked then.
 - `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned. No document is checked then.
 
@@ -52,6 +52,16 @@ $ bondstone check
 docs/adr/ADR-005-store-reminders.md:12:1: warn document.placeholder: a placeholder is left in ADR-005 Hint: Replace the placeholder with the text it asks for; it becomes an error once ADR-005 leaves the status proposed.
 Checked 13 documents and 31 items.
 0 errors, 1 warning
+```
+
+A tag that names no node is an error, and a requirement that needs code and has no tag a warning, at the severity its type gives:
+
+```text
+$ bondstone check
+docs/capabilities/CAP-reminders.md:31:1: warn code.uncovered: REQ-REM-003 is active, which needs code, and no tag that covers code names it Hint: Tag the code that implements REQ-REM-003 with a comment line "bondstone: REQ-REM-003" directly above it; a file is read for tags only when code.include in the profile names it. If REQ-REM-003 is not built yet, give it a status that needs no code.
+src/reminders/snooze.go:12:15: error code.unknown-node: the tag names REQ-REM-009, which is no node Hint: Write the id of an existing node in the tag, or remove REQ-REM-009 from it.
+Checked 12 documents and 31 items.
+1 error, 1 warning
 ```
 
 A waiver that expired drops nothing any more, and is reported itself:
@@ -81,7 +91,7 @@ $ bondstone check
 | `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
 | `command` | `"check"`. |
 | `outcome` | `"ok"`, `"violations"`, `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
-| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message, without what a waiver drops. Each has `rule` (such as `"link.broken"`), `severity` (`"error"`, `"warn"` or `"info"`, the effective severity of the rule), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix` (a bondstone command, or `null`), `node` (the id of the node the problem lies on, or `null`) and `detail` (what tells the problem apart from others of its rule on the same node, such as the missing section or the broken target, or `null`). |
+| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message, without what a waiver drops. Each has `rule` (such as `"link.broken"`), `severity` (`"error"`, `"warn"` or `"info"`, the effective severity of the rule), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix` (a bondstone command, or `null`), `node` (the id of the node the problem lies on, or `null`, as for a problem of a code tag, which lies on its file) and `detail` (what tells the problem apart from others of its rule on the same node or file, such as the missing section, the broken target or the id that a tag names, or `null`). |
 | `summary` | The counts `errors`, `warnings` and `infos`. |
 | `checked` | Only when the configuration has no error: the counts `documents` and `items` that were loaded. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. `diagnostics` is then empty. |
