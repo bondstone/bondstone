@@ -1,9 +1,11 @@
 package config
 
 import (
+	"sort"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
+	"github.com/bondstone/bondstone/internal/library"
 	"github.com/bondstone/bondstone/internal/repo"
 	"github.com/bondstone/bondstone/internal/text"
 	"github.com/bondstone/bondstone/internal/yamlx"
@@ -24,11 +26,54 @@ func (l *loader) symlinkOn(path string) string {
 	parts := strings.Split(path, "/")
 	for i := 1; i <= len(parts); i++ {
 		p := strings.Join(parts[:i], "/")
-		if e, ok := l.repo.Lookup(p); ok && e.Symlink {
+		if e, ok := l.lookup(p); ok && e.Symlink {
 			return p
 		}
 	}
 	return ""
+}
+
+// lookup finds a path in the file set: a path that starts with <library>/ in the listing of
+// the installed library, any other in the git file set.
+func (l *loader) lookup(path string) (repo.Entry, bool) {
+	if strings.HasPrefix(path, library.Prefix) {
+		if l.lib == nil {
+			return repo.Entry{}, false
+		}
+		e, ok := l.lib.Files[path]
+		return e, ok
+	}
+	return l.repo.Lookup(path)
+}
+
+// read gives the bytes of a path of the file set or of the installed library.
+func (l *loader) read(path string) ([]byte, error) {
+	if strings.HasPrefix(path, library.Prefix) {
+		if l.lib == nil {
+			return nil, library.ErrAbsent
+		}
+		return l.lib.Read(path)
+	}
+	return l.repo.Read(path)
+}
+
+// under lists the paths of the file set, or of the installed library, below a folder.
+func (l *loader) under(dir string) []string {
+	if !strings.HasPrefix(dir, library.Prefix) {
+		return l.repo.Under(dir)
+	}
+	if l.lib == nil {
+		return nil
+	}
+	prefix := strings.TrimSuffix(dir, "/") + "/"
+	var out []string
+	for p := range l.lib.Files {
+		if strings.HasPrefix(p, prefix) {
+			out = append(out, p)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // reportSymlink reports a file or folder that is a symbolic link, at that path.
@@ -46,10 +91,10 @@ func (l *loader) source(path string) (*text.Source, fileState) {
 		l.reportSymlink(link)
 		return nil, fileFailed
 	}
-	if _, ok := l.repo.Lookup(path); !ok {
+	if _, ok := l.lookup(path); !ok {
 		return nil, fileAbsent
 	}
-	b, err := l.repo.Read(path)
+	b, err := l.read(path)
 	if err != nil {
 		l.sink.Invalid(text.FileOnly(path), diag.ProblemUnreadable, "the file cannot be read: %v", err)
 		return nil, fileFailed

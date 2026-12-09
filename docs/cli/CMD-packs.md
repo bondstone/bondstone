@@ -2,7 +2,7 @@
 id: CMD-packs
 type: command
 title: packs
-status: planned
+status: experimental
 summary: Lists the packs, bridges and presets that are available, in the repository and in the installed library, and which of them are in use.
 implements: [CAP-components, CAP-output]
 ---

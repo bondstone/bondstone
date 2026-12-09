@@ -42,7 +42,12 @@ var builtinColumns = []string{"id", "type", "title", "status", "owner", "documen
 // use records a name that a rule or a view refers to.
 func (l *loader) use(kind useKind, n *yamlx.Node, name, subject string, types []*NameRef) *NameRef {
 	ref := &NameRef{Text: name, Place: n.Place}
-	l.uses = append(l.uses, nameUse{kind: kind, ref: ref, subject: subject, owner: l.cur, types: types})
+	owner := l.cur
+	if owner != nil && owner.Kind == PresetKind {
+		// A preset names what the profile may name.
+		owner = nil
+	}
+	l.uses = append(l.uses, nameUse{kind: kind, ref: ref, subject: subject, owner: owner, types: types})
 	return ref
 }
 

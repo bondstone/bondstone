@@ -12,4 +12,4 @@ engine: ^1.0
 target: main
 -- want.txt --
 bondstone: unknown option "--frmat" for "profile check"
-Hint: profile check takes --format text|json and -C <dir>.
+Hint: profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.

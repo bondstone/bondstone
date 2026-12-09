@@ -3,9 +3,9 @@
 package config
 
 import (
-	"sort"
-
 	"github.com/bondstone/bondstone/internal/diag"
+	"github.com/bondstone/bondstone/internal/library"
+	"github.com/bondstone/bondstone/internal/pins"
 	"github.com/bondstone/bondstone/internal/repo"
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
@@ -13,17 +13,25 @@ import (
 // Model is the configuration of a repository, read and resolved.
 type Model struct {
 	Profile     *Profile
+	Presets     []*Component // in the order they are applied
 	Packs       map[string]*Component
 	Bridges     map[string]*Component
+	Library     *library.Library
+	Pins        []pins.Pin
+	PinsRead    bool                           // .bondstone/pins.yaml was read and holds no problem
 	Index       map[string]map[string][]string // kind (type, link, rule, view) → short name → components
 	RoleHolders map[string][]*Type
 	Counts      diag.Counts
 
 	linksFrom, linksTo map[*Type][]*Link
+	sev                *severityLayers
 }
 
 type loader struct {
 	repo      *repo.Repo
+	lib       *library.Library
+	peeked    map[string]*peek
+	copies    map[key][]*Copy
 	sink      *diag.Sink
 	r         yamlx.Reader
 	m         *Model
@@ -34,12 +42,17 @@ type loader struct {
 	uses      []nameUse  // the names that rules and views refer to, resolved once all is loaded
 }
 
-// Load reads the configuration of a repository in two passes: it loads the profile and each
-// component the profile names, every file on its own, and then resolves what they name
-// across components, so that the result does not depend on the order of the profile's
-// lists. It gives the diagnostics it found, or an environment error that ends the run.
-func Load(r *repo.Repo) (*Model, []diag.Diagnostic, *diag.EnvError) {
-	l := &loader{repo: r, m: &Model{Packs: map[string]*Component{}, Bridges: map[string]*Component{}}}
+// Load reads the configuration of a repository in two passes: it loads the profile, the
+// presets it extends and each component they name, every file on its own, and then resolves
+// what they name across components, so that the result does not depend on the order of the
+// lists. A component is taken from the repository or from the installed library, whichever
+// copy fits first. It gives the diagnostics it found, or an environment error that ends the
+// run. lib is the installed library, or nil.
+func Load(r *repo.Repo, lib *library.Library) (*Model, []diag.Diagnostic, *diag.EnvError) {
+	l := &loader{
+		repo: r, lib: lib, peeked: map[string]*peek{}, copies: map[key][]*Copy{},
+		m: &Model{Packs: map[string]*Component{}, Bridges: map[string]*Component{}, Library: lib},
+	}
 	// The profile is read into a sink of its own: when its engine range does not accept this
 	// engine, nothing else is reported.
 	l.setSink(&diag.Sink{})
@@ -64,6 +77,7 @@ func Load(r *repo.Repo) (*Model, []diag.Diagnostic, *diag.EnvError) {
 	l.setSink(&diag.Sink{})
 	l.sink.Merge(profileSink)
 
+	l.readPins()
 	l.loadAll()
 	l.resolve()
 	l.indexLinks()
@@ -76,21 +90,14 @@ func (l *loader) setSink(s *diag.Sink) {
 	l.r.Sink = s
 }
 
-// loadAll loads the packs and bridges the profile names, each on its own, by kind and name,
-// and goes on after one that cannot be read or parsed.
+// loadAll loads the presets that the profile extends, in order, and the packs and bridges
+// that the profile and the presets name, each on its own, and goes on after one that cannot
+// be read or parsed.
 // bondstone: REQ-CFG-004, REQ-CFG-009
 func (l *loader) loadAll() {
-	for _, kind := range []Kind{PackKind, BridgeKind} {
-		refs, into := l.m.Profile.Packs, l.m.Packs
-		if kind == BridgeKind {
-			refs, into = l.m.Profile.Bridges, l.m.Bridges
-		}
-		sorted := append(refs[:0:0], refs...)
-		sort.Slice(sorted, func(i, j int) bool { return sorted[i].Name < sorted[j].Name })
-		for _, ref := range sorted {
-			into[ref.Name] = l.loadComponent(kind, ref)
-		}
-	}
+	picks := l.settle()
+	l.loadPresets(picks)
+	l.loadPacksAndBridges()
 }
 
 // resolve checks, once every component is loaded, what they name across each other.
@@ -117,6 +124,7 @@ func (l *loader) resolve() {
 	l.resolveUses()
 	l.viewFiles()
 	l.groups()
+	l.applySeverities()
 }
 
 // count counts what was loaded: packs, bridges, types of both kinds, links, and rules and
@@ -124,7 +132,10 @@ func (l *loader) resolve() {
 // bondstone: REQ-CFG-028
 func (l *loader) count() {
 	c := &l.m.Counts
-	c.Packs, c.Bridges = len(l.m.Packs), len(l.m.Bridges)
+	c.Presets, c.Packs, c.Bridges = len(l.m.Presets), len(l.m.Packs), len(l.m.Bridges)
+	for _, p := range l.m.Presets {
+		c.Rules += len(p.Rules)
+	}
 	for _, comp := range l.components() {
 		c.Types += len(comp.Types)
 		c.Links += len(comp.Links)

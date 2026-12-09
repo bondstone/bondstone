@@ -1,0 +1,38 @@
+# bondstone: REQ-CFG-034
+# Scenario: Locked where it is declared
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/presets/team/preset\.yaml:6:17: error config\.invalid: the rule notes/signed is locked at warn where it is declared, so it cannot be set to info Hint: '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [notes@^1.0]
+severities:
+  notes/signed: info
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+rules:
+  signed:
+    description: A note is signed.
+    severity: warn
+    lock: true
+    select: {type: note}
+    require: {section: Signature}
+-- .bondstone/packs/notes/templates/note.md --
+A note.

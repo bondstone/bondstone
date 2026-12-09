@@ -8,7 +8,10 @@ import (
 
 // Every built-in check is explained.
 func TestEveryCheckIsExplained(t *testing.T) {
-	want := map[string]Severity{ConfigInvalid: Error, ConfigUnconnected: Warn, "supersession.dangling": Warn}
+	want := map[string]Severity{
+		ConfigInvalid: Error, ConfigUnconnected: Warn, "supersession.dangling": Warn,
+		WaiverInvalid: Error, WaiverExpired: Error, WaiverUnused: Warn,
+	}
 	for _, id := range []string{
 		"document.unreadable", "document.no-frontmatter", "document.no-type", "document.unknown-type",
 		"document.misplaced", "document.ambiguous-type", "document.untyped", "document.item-heading",
@@ -31,6 +34,9 @@ func TestEveryCheckIsExplained(t *testing.T) {
 	}
 	if c, _ := LookupCheck("document.placeholder"); !strings.Contains(c.Fires, "a warning while the document is in the first status of its lifecycle") {
 		t.Errorf("document.placeholder does not say when it is a warning: %q", c.Fires)
+	}
+	if c, _ := LookupCheck(WaiverUnused); !strings.Contains(c.Fires, "waiver of a diff rule is not reported for dropping nothing") {
+		t.Errorf("waiver.unused does not say that a diff rule is not reported: %q", c.Fires)
 	}
 	idRe := regexp.MustCompile(`^[a-z]+\.[a-z]+(-[a-z]+)*$`)
 	seen := map[string]bool{}
@@ -57,7 +63,7 @@ func TestEveryCheckIsExplained(t *testing.T) {
 
 // Every kind of problem has a hint that ends with a full stop.
 func TestEveryProblemHasAHint(t *testing.T) {
-	for p := ProblemSyntax; p <= ProblemUnconnected; p++ {
+	for p := ProblemSyntax; p <= ProblemWaiverValue; p++ {
 		h, ok := hints[p]
 		if !ok || strings.TrimSpace(h) == "" {
 			t.Errorf("problem %d has no hint", p)

@@ -1,0 +1,61 @@
+# bondstone: REQ-CMP-005
+# Scenario: Entries that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/pins\.yaml:2:11: error config\.invalid: "kind" in entry 1 of pins is "plugin"; expected one of pack, bridge, preset Hint: '
+stdout '^\.bondstone/pins\.yaml:11:18: error config\.invalid: "fingerprint" in entry 2 of pins is "md5:0cc175b9"; expected sha256: and 64 lowercase hexadecimal digits Hint: '
+stdout '^\.bondstone/pins\.yaml:17:3: error config\.invalid: the file of pins holds the pack adr twice; expected each pin once Hint: '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/pins.yaml --
+pins:
+  - kind: plugin
+    name: a
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  - kind: pack
+    name: b
+    version: 1.0.0
+    source: library
+    fingerprint: md5:0cc175b9
+  - kind: pack
+    name: adr
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  - kind: pack
+    name: adr
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

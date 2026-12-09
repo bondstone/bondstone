@@ -2,7 +2,7 @@
 id: ADR-034
 type: adr
 title: Keep the library separate from the engine and optional
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-08
 ---

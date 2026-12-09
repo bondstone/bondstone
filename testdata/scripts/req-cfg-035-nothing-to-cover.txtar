@@ -1,0 +1,62 @@
+# bondstone: REQ-CFG-035
+# Scenario: Nothing to cover
+
+exec git init -q
+! exec bondstone check --date 2027-01-01
+status 1
+stdout 'error waiver\.invalid: the waiver is invalid: ADR-099 is no node of the graph '
+stdout 'error waiver\.invalid: the waiver is invalid: docs/adr/none\.md is no file of the repository '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: section.missing
+    node: ADR-099
+    until: 2027-06-30
+    reason: Known.
+  - rule: document.no-frontmatter
+    file: docs/adr/none.md
+    until: 2027-06-30
+    reason: Known.
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.
+
+## Consequences
+
+Text.

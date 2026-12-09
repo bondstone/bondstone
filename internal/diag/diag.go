@@ -5,6 +5,7 @@ package diag
 import (
 	"fmt"
 
+	"github.com/bondstone/bondstone/internal/pins"
 	"github.com/bondstone/bondstone/internal/text"
 )
 
@@ -106,6 +107,7 @@ func (o Outcome) ExitStatus() int { return int(o) }
 
 // Counts says how much of each kind the configuration holds.
 type Counts struct {
+	Presets int `json:"presets"`
 	Packs   int `json:"packs"`
 	Bridges int `json:"bridges"`
 	Types   int `json:"types"`
@@ -133,7 +135,59 @@ type Report struct {
 	Outcome     Outcome
 	Diagnostics []Diagnostic
 	Summary     Summary
-	Loaded      *Counts  // only when there is no error
-	Checked     *Checked // only when the documents were checked
+	Loaded      *Counts     // only when there is no error
+	Checked     *Checked    // only when the documents were checked
+	Packs       *PacksPart  // only for packs
+	Update      *UpdatePart // only for update
 	Error       *EnvError
+}
+
+// PacksPart is what bondstone packs lists.
+type PacksPart struct {
+	Library    *string // the library read, or nil when none is installed
+	LookedIn   []string
+	Components []ComponentLine
+}
+
+// ComponentLine is one copy of a component that packs lists.
+type ComponentLine struct {
+	Kind        string
+	Name        string
+	Version     *string
+	Source      string // repository or library
+	Description *string
+	Used        bool
+	Pin         *string // pinned, not pinned, differs or not installed
+	NamedBy     []string
+}
+
+// State says, for people, whether the copy is in use and how its pin stands.
+func (c ComponentLine) State() string {
+	switch {
+	case c.Pin != nil && *c.Pin == "not installed":
+		return "pinned, not installed"
+	case !c.Used:
+		return "available"
+	case c.Pin == nil:
+		return "in use"
+	case *c.Pin == "differs":
+		return "in use, differs from its pin"
+	}
+	return "in use, " + *c.Pin
+}
+
+// PinCounts counts the pins that an update changed and left alone.
+type PinCounts struct {
+	Pinned    int `json:"pinned"`
+	Moved     int `json:"moved"`
+	Unpinned  int `json:"unpinned"`
+	Unchanged int `json:"unchanged"`
+}
+
+// UpdatePart is what bondstone update did.
+type UpdatePart struct {
+	Changes  []pins.Change
+	Pins     PinCounts
+	Refused  *EnvError // a name that nothing has
+	Restored *int      // with --restore: how many components were verified
 }

@@ -43,7 +43,7 @@ In a scratch repository with `engine: ^1.0`, `target: main` and `extends: [start
 | `bondstone profile check` | `config.invalid` at `starter@^1.0` and at the entries of `<library>/presets/starter/preset.yaml`, not pinned, exit 2 |
 | `bondstone update` | 4 `pinned` lines and `Pins: 4 pinned, 0 moved, 0 unpinned, 0 unchanged.`; `.bondstone/pins.yaml` written |
 | `bondstone update` again | `Pins: 0 pinned, 0 moved, 0 unpinned, 4 unchanged.`; the file is not touched |
-| Change a word in `$p/share/bondstone/library/packs/adr/templates/adr.md` | `profile check` and `check` stop: `pack adr 1.0.0 differs from its pin`, exit 3 |
+| Change a word in `$p/share/bondstone/library/packs/adr/templates/adr.md` | `profile check` and `check` stop: `pack adr 1.0.0 in the installed library differs from its pin`, exit 3 |
 | `bondstone update adr` | `moved pack adr 1.0.0, content changed`, exit 0 |
 | Add `severities: {link.broken: warn}` and a decision with a broken link | `check` reports it as a warning, exit 0; `check --strict` exit 1 |
 | Add a waiver of `link.broken` on that decision `until: 2026-12-31` | `check --date 2026-12-31` reports nothing; `--date 2027-01-01` reports `waiver.expired` and the broken link |

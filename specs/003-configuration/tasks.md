@@ -45,7 +45,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 **Purpose**: The test harness installs the engine and the library as users do. It is wiring, and it is not tagged.
 
-- [ ] T001 Extend the harness in `cmd/bondstone/script_test.go` as research R11 says:
+- [X] T001 Extend the harness in `cmd/bondstone/script_test.go` as research R11 says:
   - `TestMain` keeps the original `os.Args[0]` before `testscript.Main` overwrites it, and `bondstoneMain` passes it to `cli.Main` as `args[0]`.
   - `engine PREFIX` places a copy of the test binary at `PREFIX/bin/bondstone` (`.exe` on Windows), as a hard link or a copy, and puts `PREFIX/bin` first on the script's `PATH`.
   - `library PREFIX` copies each component's manifest and `templates/` tree from this repository's `library/` to `PREFIX/share/bondstone/library/`.
@@ -53,7 +53,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `settime FILE` sets the file's time of modification to 2000-01-01T00:00:00Z, and `sametime FILE` fails unless it is still that time, for *Nothing changed* of REQ-CMP-008.
 
   Every existing script still passes.
-- [ ] T002 In `cmd/bondstone/repository_test.go`, make `checkThisRepository` install the library first. It copies the manifests and templates of `library/` to `<tmp>/share/bondstone/library/` and calls `cli.Main` with `args[0]` set to `<tmp>/bin/bondstone` (research R11). `TestThisRepository` (REQ-CFG-028 *This repository*), `TestDocumentsOfThisRepository` (REQ-DOC-001 *This repository*) and `TestRulesOfThisRepository` (REQ-CFG-022 *The rules of this repository*) all run through it. Until T074 the repository's own copies win over the library, so the three tests keep passing. `TestRulesOfThisRepository` reads a `<library>/…` file from `library/`, so that file is named by its place in the source tree (depends on T001)
+- [X] T002 In `cmd/bondstone/repository_test.go`, make `checkThisRepository` install the library first. It copies the manifests and templates of `library/` to `<tmp>/share/bondstone/library/` and calls `cli.Main` with `args[0]` set to `<tmp>/bin/bondstone` (research R11). `TestThisRepository` (REQ-CFG-028 *This repository*), `TestDocumentsOfThisRepository` (REQ-DOC-001 *This repository*) and `TestRulesOfThisRepository` (REQ-CFG-022 *The rules of this repository*) all run through it. Until T074 the repository's own copies win over the library, so the three tests keep passing. `TestRulesOfThisRepository` reads a `<library>/…` file from `library/`, so that file is named by its place in the source tree (depends on T001)
 
 ---
 
@@ -63,7 +63,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T003 [P] Add the data of `internal/config` to the files that plan.md names, with no behaviour yet:
+- [X] T003 [P] Add the data of `internal/config` to the files that plan.md names, with no behaviour yet:
   - `Kind` gains `PresetKind`.
   - `Component` gains `Source`, `NamedBy`, `Extends`, `Packs`, `Bridges`, `Severities`, `Locks`, `Fingerprint` and `Copies`, and `NamedBy` replaces `Ref` (data-model.md `Component.Source`, `Component.NamedBy`, `Component.Copies`, `Component.Fingerprint`).
   - `Copy` (data-model.md `Copy.Source`, `Copy.Dir`, `Copy.Version`, `Copy.HasVersion`, `Copy.Description`).
@@ -74,15 +74,15 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `Model.Presets`, `Model.Library`, `Model.Pins` and `Model.PinsRead`.
 
   Every existing script still passes.
-- [ ] T004 [P] Create `internal/library/library.go` with the type `Library` (data-model.md `Library.Dir`, `Library.LookedIn`, `Library.Files`, `Library.Components`). Add stubs: `Find(started)` and `Open(dir)` give no library, and `Fingerprint` is empty. The stubs are filled in T026, T027 and T035
-- [ ] T005 [P] Create `internal/pins/pins.go` with the types `Pin` (data-model.md `Pin.Kind`, `Pin.Name`, `Pin.Version`, `Pin.Source`, `Pin.Fingerprint`, `Pin.Place`) and `Change` (data-model.md `Change.Action`, `Change.Kind`, `Change.Name`, `Change.Version`, `Change.Previous`, `Change.Fingerprint`, `Change.ContentOnly`), and their sort order: kind (pack, bridge, preset), then name
-- [ ] T006 [P] Extend `internal/diag/diag.go` with data only, and no rendering yet:
+- [X] T004 [P] Create `internal/library/library.go` with the type `Library` (data-model.md `Library.Dir`, `Library.LookedIn`, `Library.Files`, `Library.Components`). Add stubs: `Find(started)` and `Open(dir)` give no library, and `Fingerprint` is empty. The stubs are filled in T026, T027 and T035
+- [X] T005 [P] Create `internal/pins/pins.go` with the types `Pin` (data-model.md `Pin.Kind`, `Pin.Name`, `Pin.Version`, `Pin.Source`, `Pin.Fingerprint`, `Pin.Place`) and `Change` (data-model.md `Change.Action`, `Change.Kind`, `Change.Name`, `Change.Version`, `Change.Previous`, `Change.Fingerprint`, `Change.ContentOnly`), and their sort order: kind (pack, bridge, preset), then name
+- [X] T006 [P] Extend `internal/diag/diag.go` with data only, and no rendering yet:
   - `Counts.Presets`.
   - `Report.Packs` and `Report.Update` (data-model.md `Report.Packs`, `Report.Update`).
   - `PacksPart` (data-model.md `PacksPart.Library`, `PacksPart.LookedIn`, `PacksPart.Components`) and `ComponentLine`.
   - `UpdatePart` (data-model.md `UpdatePart.Changes`, `UpdatePart.Pins`, `UpdatePart.Refused`, `UpdatePart.Restored`).
   - `NewReport` takes `strict`, which is ignored until T053.
-- [ ] T007 Wire the run as research R9 says (depends on T003–T006):
+- [X] T007 Wire the run as research R9 says (depends on T003–T006):
   - Create `internal/gate/gate.go` with `Run` (data-model.md `Run.Date`, `Run.Nodes`, `Run.Files`) and `Apply(m, diags, run)`, which returns the diagnostics unchanged for now.
   - `documents.Check` in `internal/documents/check.go` also returns the ids of the graph.
   - `config.Load(r, lib)` takes the library.
@@ -90,7 +90,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `profile check` applies the gate with no nodes. `check` applies it to the configuration's diagnostics, and after the documents to all of them with the graph's ids.
 
   The existing tags stay where they are.
-- [ ] T008 Extend the command line in `internal/cli/command.go` as contracts/cli.md says:
+- [X] T008 Extend the command line in `internal/cli/command.go` as contracts/cli.md says:
   - `check` and `profile check` take `--strict` and `--date`. Both are carried into the run, and `--date` is not checked yet.
   - `packs` takes `--format` and `-C`.
   - `update` takes names, `--restore`, `--format` and `-C` in any order, because the flag set is parsed again after each name.
@@ -98,7 +98,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - Each command line that cannot be parsed gets the hint of its command from contracts/cli.md. No command, or an unknown one, gets `The commands are: check, profile check, packs, update.`.
 
   Update the expected hint in `testdata/scripts/req-out-003-command-line-that-cannot-be-parsed.txtar`.
-- [ ] T009 [P] Extend `internal/cli/cli_test.go` for contracts/cli.md:
+- [X] T009 [P] Extend `internal/cli/cli_test.go` for contracts/cli.md:
   - the hint of each of the four commands for an unknown option;
   - `bondstone` alone and `bondstone nosuch`, which list the four commands;
   - `update adr --format json -C <dir>` and `update --format json adr`, which parse alike.
@@ -119,40 +119,40 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Change the scripts whose scenarios or output this story changes:
+- [X] T010 [P] [US1] Change the scripts whose scenarios or output this story changes:
   - `testdata/scripts/req-cfg-006-key-this-engine-does-not-read.txtar` now uses `adapters: [speckit@^1.0]`.
   - `req-cfg-009-missing-component.txtar` now expects the message to say that no library is installed.
   - `req-cfg-028-one-pack.txtar` expects `Configuration is valid: 0 presets, 1 pack, …`, and `req-cfg-028-counts-as-data.txtar` expects `"presets": 0` first.
   - Every other script that expects `Configuration is valid:` or `loaded` now expects the presets first. Find them with `grep -l 'Configuration is valid\|"loaded"' testdata/scripts/*`.
-- [ ] T011 [P] [US1] Write the scripts for REQ-CFG-031:
+- [X] T011 [P] [US1] Write the scripts for REQ-CFG-031:
   - `testdata/scripts/req-cfg-031-a-preset-of-the-repository.txtar`
   - `req-cfg-031-what-a-preset-does-not-have.txtar`
   - `req-cfg-031-the-presets-of-the-library.txtar`, which runs `engine`, `library` and `exec bondstone update`, and passes after US5
   - `req-cfg-031-crlf-and-a-byte-order-mark.txtar`, which makes the second copy with `crlf` and `bom`
-- [ ] T012 [P] [US1] Write the scripts for REQ-CFG-032:
+- [X] T012 [P] [US1] Write the scripts for REQ-CFG-032:
   - `testdata/scripts/req-cfg-032-each-preset-once-in-order.txtar`, which runs `check` and passes after US6
   - `req-cfg-032-a-circle.txtar`
   - `req-cfg-032-a-preset-that-extends-itself.txtar`
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] In `internal/config/profile.go`, the profile takes the keys `extends`, `severities` and `waivers` (data-model.md `Profile.Extends`, `Profile.ExtendsPlace`). `extends` is read as references. `severities` and `waivers` are only kept for T051 and T059. The tag `REQ-CFG-006` on the profile's keys stays
-- [ ] T014 [US1] In `internal/config/refs.go`, read the `extends` of the profile and of a preset as `name@range` references. A component named twice in the same list is reported as for `packs`. The tag `REQ-CFG-008` stays
-- [ ] T015 [US1] In `internal/config/component.go`, read `preset.yaml`:
+- [X] T013 [US1] In `internal/config/profile.go`, the profile takes the keys `extends`, `severities` and `waivers` (data-model.md `Profile.Extends`, `Profile.ExtendsPlace`). `extends` is read as references. `severities` and `waivers` are only kept for T051 and T059. The tag `REQ-CFG-006` on the profile's keys stays
+- [X] T014 [US1] In `internal/config/refs.go`, read the `extends` of the profile and of a preset as `name@range` references. A component named twice in the same list is reported as for `packs`. The tag `REQ-CFG-008` stays
+- [X] T015 [US1] In `internal/config/component.go`, read `preset.yaml`:
   - Its keys are `version`, `engine`, `description`, `extends`, `packs`, `bridges`, `rules`, `severities` and `locks`, under the existing tag `REQ-CFG-010`.
   - `types`, `links`, `roles` or `views` each give `config.invalid`, saying that a preset has none.
   - The rules of a preset are named `<preset>/<rule>`.
 
   Tag the preset reader with `// bondstone: REQ-CFG-031`
-- [ ] T016 [US1] Create `internal/config/presets.go` with the depth-first walk of research R3 step 2. It fills `Model.Presets` in the order of application, where each preset comes after the presets it extends and only the first time it is reached. A circle is reported once, at the entry that closes it, naming the presets on the path. A preset that names itself is reported as extending itself. Tag the walk with `// bondstone: REQ-CFG-032`
-- [ ] T017 [US1] In `internal/config/load.go` and `internal/config/component.go`:
+- [X] T016 [US1] Create `internal/config/presets.go` with the depth-first walk of research R3 step 2. It fills `Model.Presets` in the order of application, where each preset comes after the presets it extends and only the first time it is reached. A circle is reported once, at the entry that closes it, naming the presets on the path. A preset that names itself is reported as extending itself. Tag the walk with `// bondstone: REQ-CFG-032`
+- [X] T017 [US1] In `internal/config/load.go` and `internal/config/component.go`:
   - Load presets from `.bondstone/presets/<name>/`.
   - Gather the `packs` and `bridges` entries of the profile and of every preset, recording each entry in `Component.NamedBy`.
   - Read no component that neither the profile nor a preset names.
   - A missing component's message names its manifest and says that no library is installed. US3 adds the case where the library holds no such component.
 
   The tag `REQ-CFG-009` stays
-- [ ] T018 [US1] Count presets as REQ-CFG-028 says:
+- [X] T018 [US1] Count presets as REQ-CFG-028 says:
   - `Counts.Presets` comes from `Model.Presets`, and the rules of presets count among `Rules` (in `internal/config/load.go`).
   - Text writes `<n> preset(s)` first (in `internal/diag/report.go`).
   - JSON writes `presets` first in `loaded` (in `internal/diag/json.go`).
@@ -171,13 +171,13 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T019 [P] [US2] Change `testdata/scripts/req-cfg-022-hints-and-fixes.txtar` for its new scenario. Add three rules with `fix: bondstone waive {node}`, `fix: bondstone update` and `fix: bondstone baseline`, and expect one error at each, saying that a fix never adds a waiver, moves a pin or records known violations. The scripts of REQ-CFG-021, REQ-CFG-027 and REQ-CFG-029, and `TestRulesOfThisRepository` (T002), stay as they are and must pass
+- [X] T019 [P] [US2] Change `testdata/scripts/req-cfg-022-hints-and-fixes.txtar` for its new scenario. Add three rules with `fix: bondstone waive {node}`, `fix: bondstone update` and `fix: bondstone baseline`, and expect one error at each, saying that a fix never adds a waiver, moves a pin or records known violations. The scripts of REQ-CFG-021, REQ-CFG-027 and REQ-CFG-029, and `TestRulesOfThisRepository` (T002), stay as they are and must pass
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] In `internal/config/rules.go`, read the rules of presets as the profile's are read. A `fix` whose command is `waive`, `update` or `baseline` is `config.invalid` at the `fix`. Put the check of fix commands under the existing tag `REQ-CFG-022`
-- [ ] T021 [US2] In `internal/config/refnames.go` and `internal/config/resolve.go`, give a preset the scope of the profile: the types of every pack in use, and every link and inverse in use. The existing tags `REQ-CFG-021` and `REQ-CFG-029` cover the scope rules they change
-- [ ] T022 [US2] In `internal/config/groups.go`, group the packs that the profile and every preset name. Place the warning at the profile's `packs`, or at its `extends` (`Profile.ExtendsPlace`) when it names no packs. The tag `REQ-CFG-027` stays
+- [X] T020 [US2] In `internal/config/rules.go`, read the rules of presets as the profile's are read. A `fix` whose command is `waive`, `update` or `baseline` is `config.invalid` at the `fix`. Put the check of fix commands under the existing tag `REQ-CFG-022`
+- [X] T021 [US2] In `internal/config/refnames.go` and `internal/config/resolve.go`, give a preset the scope of the profile: the types of every pack in use, and every link and inverse in use. The existing tags `REQ-CFG-021` and `REQ-CFG-029` cover the scope rules they change
+- [X] T022 [US2] In `internal/config/groups.go`, group the packs that the profile and every preset name. Place the warning at the profile's `packs`, or at its `extends` (`Profile.ExtendsPlace`) when it names no packs. The tag `REQ-CFG-027` stays
 
 **Checkpoint**: Every script of REQ-CFG-021, REQ-CFG-022, REQ-CFG-027 and REQ-CFG-029 passes.
 
@@ -191,21 +191,21 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T023 [P] [US3] Write the scripts for REQ-CMP-001:
+- [X] T023 [P] [US3] Write the scripts for REQ-CMP-001:
   - `testdata/scripts/req-cmp-001-next-to-the-engine.txtar`
   - `req-cmp-001-started-through-a-symbolic-link.txtar`: starts with `[!symlink] skip`, links `$WORK/.home/other/bin/bondstone` to the installed engine, and puts that folder first on `PATH`
   - `req-cmp-001-the-path-as-started-comes-first.txtar`: runs `packs --format json`, so it passes after US10
   - `req-cmp-001-no-library.txtar`: runs `engine` without `library`
 
   The first two run `exec bondstone update` and pass after US5.
-- [ ] T024 [P] [US3] Write the scripts for REQ-CMP-002:
+- [X] T024 [P] [US3] Write the scripts for REQ-CMP-002:
   - `testdata/scripts/req-cmp-002-the-repositorys-copy-comes-first.txtar`
   - `req-cmp-002-a-copy-that-does-not-fit-is-passed-over.txtar`
   - `req-cmp-002-every-range-counts.txtar`
   - `req-cmp-002-no-copy-fits.txtar`
 
   The library's `adr` at 1.1.0 or 1.2.0 is the installed copy with its `version` changed. The first three run `packs`, so they pass after US10.
-- [ ] T025 [P] [US3] Write the scripts for REQ-CMP-003:
+- [X] T025 [P] [US3] Write the scripts for REQ-CMP-003:
   - `testdata/scripts/req-cmp-003-a-problem-in-a-component-of-the-library.txtar`: the unknown key `descripton` sits at line 14, column 5 of the installed `pack.yaml`
   - `req-cmp-003-the-same-output-wherever-the-library-is.txtar`: installs under `$WORK/.home/a` and then `$WORK/.home/b`, and compares the two outputs with `cmp`
   - `req-cmp-003-case-counts.txtar`
@@ -216,14 +216,14 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Implement `Find(started)` in `internal/library/find.go` as research R1 says:
+- [X] T026 [P] [US3] Implement `Find(started)` in `internal/library/find.go` as research R1 says:
   - The path as started is looked up with `exec.LookPath` when it has no separator, then made absolute. Its links are not resolved.
   - Next comes `os.Executable()` through `filepath.EvalSymlinks`.
   - The candidates are `<parent of its folder>/share/bondstone/library` for each path, in that order and without duplicates. The first one that `os.Stat` finds as a folder is the library.
   - No environment variable is read.
 
   `Library.LookedIn` holds the candidates (data-model.md `Library.LookedIn`), and `Library.Dir` is absolute with `/` (data-model.md `Library.Dir`). Tag `Find` with `// bondstone: REQ-CMP-001`
-- [ ] T027 [P] [US3] Implement `Open(dir)` in `internal/library/library.go` as research R2 says:
+- [X] T027 [P] [US3] Implement `Open(dir)` in `internal/library/library.go` as research R2 says:
   - It reads `packs/`, `bridges/` and `presets/` with `os.ReadDir`.
   - A component exists only when its folder's name equals the name byte for byte.
   - For each component it lists only the manifest and the `templates/` tree, with `filepath.WalkDir`, which follows no link.
@@ -231,8 +231,8 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - Keys are `<library>/<kind>s/<name>/…` (data-model.md `Library.Files`, `Library.Components`).
 
   Tag `Open` with `// bondstone: REQ-CMP-003`
-- [ ] T028 [US3] In `internal/config/files.go`, read a path that starts with `<library>/` from the library's listing and every other path from the git file set, through the same reader. A listed symbolic link is reported at its `<library>/…` path and is not read. Tag the lookup of library paths with `// bondstone: REQ-CMP-003` (depends on T027)
-- [ ] T029 [US3] In `internal/config/component.go`, choose each component's copy as research R3 steps 3–5 say:
+- [X] T028 [US3] In `internal/config/files.go`, read a path that starts with `<library>/` from the library's listing and every other path from the git file set, through the same reader. A listed symbolic link is reported at its `<library>/…` path and is not read. Tag the lookup of library paths with `// bondstone: REQ-CMP-003` (depends on T027)
+- [X] T029 [US3] In `internal/config/component.go`, choose each component's copy as research R3 steps 3–5 say:
   - Take the repository's copy, then the library's: the first one whose version every range in `Component.NamedBy` accepts.
   - A manifest whose version cannot be read counts as fitting.
   - Parse each manifest once into a scratch sink, and keep only the diagnostics of the copy taken.
@@ -253,28 +253,28 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T030 [P] [US4] Write the unit table `internal/library/fingerprint_test.go`:
+- [X] T030 [P] [US4] Write the unit table `internal/library/fingerprint_test.go`:
   - The pack `notes` of REQ-CMP-004 *The same on every platform* gives `sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c` (research R4).
   - The same files with CRLF and a byte-order mark, and with lone CRs, give the same.
   - `README.md`, `fixtures/` and `.DS_Store` do not count.
   - A word changed in the manifest or in the template changes it.
   - Files are taken in the byte order of their paths.
-- [ ] T031 [P] [US4] Write the scripts for REQ-CMP-004. Each one writes the pack `notes` under `$WORK/.home/p/share/bondstone/library/packs/notes/` from its archive, and they pass after US5:
+- [X] T031 [P] [US4] Write the scripts for REQ-CMP-004. Each one writes the pack `notes` under `$WORK/.home/p/share/bondstone/library/packs/notes/` from its archive, and they pass after US5:
   - `testdata/scripts/req-cmp-004-the-same-on-every-platform.txtar`
   - `req-cmp-004-crlf-and-a-byte-order-mark-count-for-nothing.txtar`, using `crlf`, `bom` and `cr`
   - `req-cmp-004-other-files-do-not-count.txtar`
   - `req-cmp-004-what-counts-changes-it.txtar`
-- [ ] T032 [P] [US4] Write the scripts for REQ-CMP-005:
+- [X] T032 [P] [US4] Write the scripts for REQ-CMP-005:
   - `testdata/scripts/req-cmp-005-crlf-and-a-byte-order-mark-read-alike.txtar`, which passes after US5
   - `req-cmp-005-entries-that-do-not-fit.txtar`
   - `req-cmp-005-a-merge-conflict.txtar`, which checks the hint with `--format json`
-- [ ] T033 [P] [US4] Write the scripts for REQ-CMP-006:
+- [X] T033 [P] [US4] Write the scripts for REQ-CMP-006:
   - `testdata/scripts/req-cmp-006-not-pinned.txtar`, which checks `fix` `null` in JSON
   - `req-cmp-006-pinned-at-a-version-that-is-not-accepted.txtar`
   - `req-cmp-006-pins-that-nothing-uses.txtar`
 
   The pins are written in each archive.
-- [ ] T034 [P] [US4] Write the scripts for REQ-CMP-007:
+- [X] T034 [P] [US4] Write the scripts for REQ-CMP-007:
   - `testdata/scripts/req-cmp-007-content-that-differs.txtar`
   - `req-cmp-007-another-version-installed.txtar`
   - `req-cmp-007-not-installed.txtar`, with and without a library
@@ -285,8 +285,8 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 4
 
-- [ ] T035 [P] [US4] Implement `Fingerprint(files, read)` in `internal/library/fingerprint.go` as research R4 says. It reuses the normalisation of `text.NewSource` and writes `sha256:` and 64 lowercase hex digits. Tag it with `// bondstone: REQ-CMP-004`. `Load` records `Component.Fingerprint` for each copy taken from the library (data-model.md `Component.Fingerprint`)
-- [ ] T036 [US4] Read `.bondstone/pins.yaml` in `internal/config/pins.go` as research R5 says:
+- [X] T035 [P] [US4] Implement `Fingerprint(files, read)` in `internal/library/fingerprint.go` as research R4 says. It reuses the normalisation of `text.NewSource` and writes `sha256:` and 64 lowercase hex digits. Tag it with `// bondstone: REQ-CMP-004`. `Load` records `Component.Fingerprint` for each copy taken from the library (data-model.md `Component.Fingerprint`)
+- [X] T036 [US4] Read `.bondstone/pins.yaml` in `internal/config/pins.go` as research R5 says:
   - It is read through the git file set with `yamlx`.
   - It holds only `pins`, whose entries have exactly `kind`, `name`, `version`, `source` and `fingerprint` (data-model.md `Pin.Kind`, `Pin.Version`, `Pin.Source`, `Pin.Fingerprint`).
   - A second entry with the same kind and name is reported at that entry.
@@ -294,14 +294,14 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - A file that does not parse is reported with the new problem kind `ProblemPinsUnreadable`, whose hint says to delete the file and run `bondstone update`. Add that kind in `internal/diag/`.
 
   Tag the reader with `// bondstone: REQ-CMP-005`
-- [ ] T037 [US4] Implement `VerifyPins(m)` in `internal/config/pins.go` for each component taken from the library:
+- [X] T037 [US4] Implement `VerifyPins(m)` in `internal/config/pins.go` for each component taken from the library:
   - With no pin, report `config.invalid` at each entry that names it, saying that it is not pinned and that `bondstone update` pins it, with `fix` `null`.
   - With a pin at a version that some range does not accept, report `config.invalid` at those entries.
   - Tag both with `// bondstone: REQ-CMP-006`.
   - When the component is not installed, is installed at another version, or has another fingerprint, return one `*diag.EnvError` with the message and hint of contracts/cli.md. A pinned component found nowhere also becomes this error. Tag that block with `// bondstone: REQ-CMP-007`.
 
   Pins of components not taken from the library are not looked at.
-- [ ] T038 [US4] In `internal/cli/check.go` and `internal/cli/profilecheck.go`, run `VerifyPins` after `Load` and before anything is reported. Its environment error ends the run with 3 and drops every diagnostic, and `check` reads no document then. This is wiring. Check that the code in `internal/diag/report.go` tagged `REQ-OUT-004` is what makes the environment error win and drops the diagnostics. If it is not, move that rule there under the tag
+- [X] T038 [US4] In `internal/cli/check.go` and `internal/cli/profilecheck.go`, run `VerifyPins` after `Load` and before anything is reported. Its environment error ends the run with 3 and drops every diagnostic, and `check` reads no document then. This is wiring. Check that the code in `internal/diag/report.go` tagged `REQ-OUT-004` is what makes the environment error win and drops the diagnostics. If it is not, move that rule there under the tag
 
 **Checkpoint**: `fingerprint_test.go` passes. So do the REQ-CMP-005, REQ-CMP-006 and REQ-CMP-007 scripts that give their pins, and every `req-out-004-*` script. The rest of US4 passes after US5.
 
@@ -315,44 +315,44 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T039 [P] [US5] Write the unit table `internal/pins/pins_test.go`:
+- [X] T039 [P] [US5] Write the unit table `internal/pins/pins_test.go`:
   - `Plan` gives pinned, moved by version (with `Change.Previous`), moved by content (`Change.ContentOnly`), unpinned and unchanged.
   - With names, `Plan` changes only those pins and returns the names that nothing has (data-model.md `Change.Action`, `Change.Previous`, `Change.ContentOnly`).
   - `Encode` writes the fixed form of REQ-CMP-008, sorted by kind then name.
   - `Encode` keeps CRLF and a byte-order mark taken from the old file, and gives nil when no pin is left.
-- [ ] T040 [P] [US5] Write the scripts for REQ-CMP-008:
+- [X] T040 [P] [US5] Write the scripts for REQ-CMP-008:
   - `testdata/scripts/req-cmp-008-the-first-pins.txtar`
   - `req-cmp-008-the-file.txtar`, which compares the file with `cmp`
   - `req-cmp-008-nothing-changed.txtar`, which uses `cmp`, `settime` and `sametime`
   - `req-cmp-008-moved.txtar`
   - `req-cmp-008-unpinned.txtar`, which also checks that `.bondstone/pins.yaml` no longer exists
-- [ ] T041 [P] [US5] Write the scripts for REQ-CMP-009: `testdata/scripts/req-cmp-009-only-what-is-named.txtar` and `req-cmp-009-a-name-that-nothing-has.txtar`. The second expects exit status 1, the refusal on standard error, and the file unchanged under `cmp`
-- [ ] T042 [P] [US5] Write the scripts for REQ-CMP-010: `testdata/scripts/req-cmp-010-installed-as-pinned.txtar`, `req-cmp-010-not-installed-as-pinned.txtar`, `req-cmp-010-not-pinned.txtar` and `req-cmp-010-no-names.txtar`. Write its scenario *This repository and its example* as `TestPinsOfThisRepository` in `cmd/bondstone/repository_test.go`, as research R11 says:
+- [X] T041 [P] [US5] Write the scripts for REQ-CMP-009: `testdata/scripts/req-cmp-009-only-what-is-named.txtar` and `req-cmp-009-a-name-that-nothing-has.txtar`. The second expects exit status 1, the refusal on standard error, and the file unchanged under `cmp`
+- [X] T042 [P] [US5] Write the scripts for REQ-CMP-010: `testdata/scripts/req-cmp-010-installed-as-pinned.txtar`, `req-cmp-010-not-installed-as-pinned.txtar`, `req-cmp-010-not-pinned.txtar` and `req-cmp-010-no-names.txtar`. Write its scenario *This repository and its example* as `TestPinsOfThisRepository` in `cmd/bondstone/repository_test.go`, as research R11 says:
   - It runs `update --restore` at the root.
   - It copies `example/` to a temporary folder, runs `git init` and `git add -A` there, and runs `update --restore` in it.
   - Both runs use the installed library of T002, and each expects exit status 0.
 
   The test fails until T075.
-- [ ] T043 [P] [US5] Write the scripts for REQ-CMP-011: `testdata/scripts/req-cmp-011-a-problem-of-the-configuration.txtar` and `req-cmp-011-pins-stay.txtar`. Write the scripts for REQ-CMP-012: `req-cmp-012-crlf-and-a-byte-order-mark-stay.txtar`, which compares with a copy run with LF, and `req-cmp-012-a-new-file.txtar`
+- [X] T043 [P] [US5] Write the scripts for REQ-CMP-011: `testdata/scripts/req-cmp-011-a-problem-of-the-configuration.txtar` and `req-cmp-011-pins-stay.txtar`. Write the scripts for REQ-CMP-012: `req-cmp-012-crlf-and-a-byte-order-mark-stay.txtar`, which compares with a copy run with LF, and `req-cmp-012-a-new-file.txtar`
 
 ### Implementation for User Story 5
 
-- [ ] T044 [P] [US5] Implement `Plan(current, wanted, names)` in `internal/pins/plan.go` as research R6 says. Tag the plan of changes with `// bondstone: REQ-CMP-008`, and the limit to names with its unknown names with `// bondstone: REQ-CMP-009`
-- [ ] T045 [P] [US5] Implement `Encode(pins, old)` in `internal/pins/encode.go`:
+- [X] T044 [P] [US5] Implement `Plan(current, wanted, names)` in `internal/pins/plan.go` as research R6 says. Tag the plan of changes with `// bondstone: REQ-CMP-008`, and the limit to names with its unknown names with `// bondstone: REQ-CMP-009`
+- [X] T045 [P] [US5] Implement `Encode(pins, old)` in `internal/pins/encode.go`:
   - It writes the first line, `pins:` and the keys in the order of REQ-CMP-008, with `source: library` (data-model.md `Pin.Source`). Tag that with `// bondstone: REQ-CMP-008`.
   - It gives CRLF when the old first line ends in CRLF, and a byte-order mark when the old file had one. Tag that with `// bondstone: REQ-CMP-012`.
-- [ ] T046 [US5] Implement `runUpdate` in `internal/cli/update.go` and tag it `// bondstone: CMD-update`. It runs what `profile check` runs, without `VerifyPins`, and stops with 2 while an error remains. The block that leaves out the problems `update` resolves itself (not pinned, and a pin at a version not accepted) is tagged `// bondstone: REQ-CMP-011`. Then:
+- [X] T046 [US5] Implement `runUpdate` in `internal/cli/update.go` and tag it `// bondstone: CMD-update`. It runs what `profile check` runs, without `VerifyPins`, and stops with 2 while an error remains. The block that leaves out the problems `update` resolves itself (not pinned, and a pin at a version not accepted) is tagged `// bondstone: REQ-CMP-011`. Then:
   - Wanted pins come from `Model.FromLibrary()`, with installed versions and fingerprints.
   - It calls `Plan`.
   - When a name is unknown, it refuses with exit status 1, outcome `violations` and `refused`, before anything is written.
   - It writes or deletes `.bondstone/pins.yaml` only when a pin changed. A file that cannot be written is an environment error.
-- [ ] T047 [US5] Implement `update --restore` in `internal/cli/update.go`:
+- [X] T047 [US5] Implement `update --restore` in `internal/cli/update.go`:
   - It runs what `profile check` runs, with `VerifyPins`, and writes nothing.
   - When nothing fails, it says `Every pinned component is installed as pinned: <n> component(s).`, where `n` counts the components taken from the library.
   - With a name, it writes `bondstone: --restore takes no names, and was given "<first name>"` and exits with 3.
 
   Tag it with `// bondstone: REQ-CMP-010`
-- [ ] T048 [US5] Render `Report.Update` in `internal/diag/report.go` and `internal/diag/json.go`, as contracts/cli.md *Output of `update`* says (data-model.md `UpdatePart.Changes`, `UpdatePart.Pins`, `UpdatePart.Refused`, `UpdatePart.Restored`):
+- [X] T048 [US5] Render `Report.Update` in `internal/diag/report.go` and `internal/diag/json.go`, as contracts/cli.md *Output of `update`* says (data-model.md `UpdatePart.Changes`, `UpdatePart.Pins`, `UpdatePart.Refused`, `UpdatePart.Restored`):
   - Text writes the change lines and `Pins: …`. Tag that renderer with `// bondstone: REQ-CMP-008`.
   - When the configuration stops `update`, it writes the report of `profile check` without `Configuration is valid: …`.
   - JSON writes `changes` (`[]` when empty), `pins` and `refused`, between `summary` and `error`.
@@ -369,18 +369,18 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T049 [P] [US6] Write the scripts for REQ-CFG-033:
+- [X] T049 [P] [US6] Write the scripts for REQ-CFG-033:
   - `testdata/scripts/req-cfg-033-a-built-in-check-lowered.txtar`
   - `req-cfg-033-info-and-ignore.txtar`
   - `req-cfg-033-a-built-in-check-raised.txtar`
   - `req-cfg-033-the-profile-comes-last.txtar`
   - `req-cfg-033-names-and-values.txtar`
   - `req-cfg-033-rules-of-presets.txtar`, which installs the library and runs `exec bondstone update`
-- [ ] T050 [P] [US6] Write the scripts for REQ-OUT-006: `testdata/scripts/req-out-006-a-warning-fails-when-asked.txtar`, `req-out-006-info-never-fails.txtar` and `req-out-006-a-warning-about-the-configuration.txtar`
+- [X] T050 [P] [US6] Write the scripts for REQ-OUT-006: `testdata/scripts/req-out-006-a-warning-fails-when-asked.txtar`, `req-out-006-info-never-fails.txtar` and `req-out-006-a-warning-about-the-configuration.txtar`
 
 ### Implementation for User Story 6
 
-- [ ] T051 [US6] Create `internal/config/severities.go`. It reads `severities` of each preset and of the profile into `SeverityEntry` (data-model.md `SeverityEntry.Name`, `SeverityEntry.Severity`):
+- [X] T051 [US6] Create `internal/config/severities.go`. It reads `severities` of each preset and of the profile into `SeverityEntry` (data-model.md `SeverityEntry.Name`, `SeverityEntry.Severity`):
   - A name must be a built-in check other than `config.invalid`, or the full name of a rule in use.
   - A short name that a rule in use has is reported with its full name. Any other name is reported as no rule in use. These go at the key.
   - `off` and other values are reported at the value, with the four allowed.
@@ -388,8 +388,8 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - Add `Model.Severity(name)` and `Model.RuleInUse(name)`. A built-in check that no layer sets keeps the severity of its diagnostic.
 
   Tag the reader and the layers with `// bondstone: REQ-CFG-033`
-- [ ] T052 [US6] In `internal/gate/gate.go`, apply severities. Each diagnostic but `config.invalid` takes `Model.Severity` of its rule, `ignore` drops it, and `info` is listed. Tag that step with `// bondstone: REQ-CFG-033`
-- [ ] T053 [US6] In `internal/diag/report.go`, `NewReport(strict)` raises the outcome to at least `violations` when a warning is listed. An info never does. Pass `--strict` from `check` and `profile check`. Tag the outcome rule with `// bondstone: REQ-OUT-006`
+- [X] T052 [US6] In `internal/gate/gate.go`, apply severities. Each diagnostic but `config.invalid` takes `Model.Severity` of its rule, `ignore` drops it, and `info` is listed. Tag that step with `// bondstone: REQ-CFG-033`
+- [X] T053 [US6] In `internal/diag/report.go`, `NewReport(strict)` raises the outcome to at least `violations` when a warning is listed. An info never does. Pass `--strict` from `check` and `profile check`. Tag the outcome rule with `// bondstone: REQ-OUT-006`
 
 **Checkpoint**: Every script of REQ-CFG-033 and REQ-OUT-006 passes, and so does `req-cfg-032-each-preset-once-in-order`.
 
@@ -403,7 +403,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 7 ⚠️
 
-- [ ] T054 [P] [US7] Write the scripts for REQ-CFG-034:
+- [X] T054 [P] [US7] Write the scripts for REQ-CFG-034:
   - `testdata/scripts/req-cfg-034-lowering-a-locked-check.txtar`
   - `req-cfg-034-raising-a-locked-rule.txtar`
   - `req-cfg-034-locked-where-it-is-declared.txtar`
@@ -413,7 +413,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 7
 
-- [ ] T055 [US7] In `internal/config/severities.go`, read `locks` of presets into `LockEntry`. The value must be `{}` or `{known: false}` (data-model.md `LockEntry.Known`), and the name is checked as for `severities`. In the layers:
+- [X] T055 [US7] In `internal/config/severities.go`, read `locks` of presets into `LockEntry`. The value must be `{}` or `{known: false}` (data-model.md `LockEntry.Known`), and the name is checked as for `severities`. In the layers:
   - A rule with `lock: true` is locked at its declared severity.
   - Each preset locks its names after its own `severities`.
   - A later severity below the lock is `config.invalid` at the value, naming where the rule was locked and at which severity, and is not applied.
@@ -432,7 +432,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 8 ⚠️
 
-- [ ] T056 [P] [US8] Write the scripts for REQ-CFG-035:
+- [X] T056 [P] [US8] Write the scripts for REQ-CFG-035:
   - `testdata/scripts/req-cfg-035-incomplete-waivers.txtar`
   - `req-cfg-035-rules-that-no-waiver-covers.txtar`
   - `req-cfg-035-nothing-to-cover.txtar`
@@ -440,14 +440,14 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
   - `req-cfg-035-keys-and-values.txtar`
 
   Each runs `check` with `--date`, except where the scenario runs without it.
-- [ ] T057 [P] [US8] Write the scripts for REQ-CFG-036:
+- [X] T057 [P] [US8] Write the scripts for REQ-CFG-036:
   - `testdata/scripts/req-cfg-036-on-a-node.txtar`
   - `req-cfg-036-the-day-after.txtar`, which passes after US9
   - `req-cfg-036-in-a-file-and-everywhere.txtar`
   - `req-cfg-036-severity-first.txtar`, which passes after US9
   - `req-cfg-036-the-configuration-check.txtar`
   - `req-cfg-036-crlf-and-a-byte-order-mark.txtar`
-- [ ] T058 [P] [US8] Write the scripts for REQ-CFG-038:
+- [X] T058 [P] [US8] Write the scripts for REQ-CFG-038:
   - `testdata/scripts/req-cfg-038-a-given-date.txtar`
   - `req-cfg-038-today-in-utc.txtar`: `expand` writes `$TODAY` and `$YESTERDAY` into the profile, and `env TZ=Etc/GMT-14` and `env TZ=Etc/GMT+12` set the zones
   - `req-cfg-038-a-date-that-is-not-valid.txtar`: expects empty standard output and status 3
@@ -456,9 +456,9 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 8
 
-- [ ] T059 [US8] Create `internal/config/waivers.go`. It reads the profile's `waivers` as a list of maps with only `rule`, `node`, `file`, `all`, `until` and `reason` (data-model.md `Waiver.Rule`, `Waiver.Node`, `Waiver.File`, `Waiver.All`, `Waiver.Until`, `Waiver.Reason`, `Waiver.Present`). Each value must be of its kind, and `until` is a date. Another key or kind is `config.invalid`. Pass `file` through the path check under the tag `REQ-CFG-025`. Tag the reader with `// bondstone: REQ-CFG-035`
-- [ ] T060 [US8] In `internal/gate/gate.go`, judge each waiver as research R9 step 2 says. An invalid waiver drops nothing. Under `check`, when `Run.Nodes` is set, it is reported as `waiver.invalid` at its entry, with no node and its rule as detail. Tag the judgement with `// bondstone: REQ-CFG-035`. A valid waiver whose `until` is on or after `Run.Date` drops the diagnostics of its rule on its node, in its file, or everywhere, after severities. Tag that with `// bondstone: REQ-CFG-036`. Register `waiver.invalid` (error) in `internal/diag/checks.go`
-- [ ] T061 [US8] Take the date of a run in `internal/cli/command.go` as research R9 says. Parse `--date` with `time.Parse("2006-01-02", …)`, and when it does not parse, write `bondstone: "<value>" is not a valid date YYYY-MM-DD for --date` and exit with 3. Without `--date`, take today from `time.Now().UTC()`. Fill `Run.Date` (data-model.md `Run.Date`). Tag it with `// bondstone: REQ-CFG-038`. In `internal/cli/check.go`, `check` applies the gate to the configuration's diagnostics and stops while an error remains. Otherwise it applies the gate to all diagnostics with `Run.Nodes` and `Run.Files`. That is what REQ-DOC-001 now says, under its existing tag
+- [X] T059 [US8] Create `internal/config/waivers.go`. It reads the profile's `waivers` as a list of maps with only `rule`, `node`, `file`, `all`, `until` and `reason` (data-model.md `Waiver.Rule`, `Waiver.Node`, `Waiver.File`, `Waiver.All`, `Waiver.Until`, `Waiver.Reason`, `Waiver.Present`). Each value must be of its kind, and `until` is a date. Another key or kind is `config.invalid`. Pass `file` through the path check under the tag `REQ-CFG-025`. Tag the reader with `// bondstone: REQ-CFG-035`
+- [X] T060 [US8] In `internal/gate/gate.go`, judge each waiver as research R9 step 2 says. An invalid waiver drops nothing. Under `check`, when `Run.Nodes` is set, it is reported as `waiver.invalid` at its entry, with no node and its rule as detail. Tag the judgement with `// bondstone: REQ-CFG-035`. A valid waiver whose `until` is on or after `Run.Date` drops the diagnostics of its rule on its node, in its file, or everywhere, after severities. Tag that with `// bondstone: REQ-CFG-036`. Register `waiver.invalid` (error) in `internal/diag/checks.go`
+- [X] T061 [US8] Take the date of a run in `internal/cli/command.go` as research R9 says. Parse `--date` with `time.Parse("2006-01-02", …)`, and when it does not parse, write `bondstone: "<value>" is not a valid date YYYY-MM-DD for --date` and exit with 3. Without `--date`, take today from `time.Now().UTC()`. Fill `Run.Date` (data-model.md `Run.Date`). Tag it with `// bondstone: REQ-CFG-038`. In `internal/cli/check.go`, `check` applies the gate to the configuration's diagnostics and stops while an error remains. Otherwise it applies the gate to all diagnostics with `Run.Nodes` and `Run.Files`. That is what REQ-DOC-001 now says, under its existing tag
 
 **Checkpoint**: The scripts of REQ-CFG-035, the `req-cfg-036-*` scripts not marked for US9, `req-cfg-038-a-date-that-is-not-valid`, and every `req-cfg-025-*` and `req-doc-001-*` script pass.
 
@@ -472,11 +472,11 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 9 ⚠️
 
-- [ ] T062 [P] [US9] Write the scripts for REQ-CFG-037: `testdata/scripts/req-cfg-037-expired.txtar` (its detail is checked with `--format json`), `req-cfg-037-unused.txtar` and `req-cfg-037-a-diff-rule.txtar`
+- [X] T062 [P] [US9] Write the scripts for REQ-CFG-037: `testdata/scripts/req-cfg-037-expired.txtar` (its detail is checked with `--format json`), `req-cfg-037-unused.txtar` and `req-cfg-037-a-diff-rule.txtar`
 
 ### Implementation for User Story 9
 
-- [ ] T063 [US9] In `internal/gate/gate.go`, when `Run.Nodes` is set:
+- [X] T063 [US9] In `internal/gate/gate.go`, when `Run.Nodes` is set:
   - Report `waiver.expired` at each valid waiver whose `until` is before `Run.Date`.
   - Report `waiver.unused` at each valid waiver in force that dropped nothing and whose rule is not a diff rule.
   - Each is at the waiver's entry, at its effective severity.
@@ -495,7 +495,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 10 ⚠️
 
-- [ ] T064 [P] [US10] Write the scripts for REQ-CMP-013:
+- [X] T064 [P] [US10] Write the scripts for REQ-CMP-013:
   - `testdata/scripts/req-cmp-013-in-use-and-available.txtar`
   - `req-cmp-013-who-names-a-component.txtar`
   - `req-cmp-013-pins-that-do-not-hold.txtar`, which removes `release` from the installed copy
@@ -504,15 +504,15 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Implementation for User Story 10
 
-- [ ] T065 [US10] Add `PinState(c)` in `internal/config/pins.go`, giving `pinned`, `not pinned`, `differs` or `not installed`, and `Model.FromLibrary()`. Tag `PinState` with `// bondstone: REQ-CMP-013`
-- [ ] T066 [US10] Implement `runPacks` in `internal/cli/packs.go` and tag it `// bondstone: CMD-packs`. It runs `Load` only, so an environment error of the profile still ends it with 3. It reports no diagnostic and lists what research R7 says:
+- [X] T065 [US10] Add `PinState(c)` in `internal/config/pins.go`, giving `pinned`, `not pinned`, `differs` or `not installed`, and `Model.FromLibrary()`. Tag `PinState` with `// bondstone: REQ-CMP-013`
+- [X] T066 [US10] Implement `runPacks` in `internal/cli/packs.go` and tag it `// bondstone: CMD-packs`. It runs `Load` only, so an environment error of the profile still ends it with 3. It reports no diagnostic and lists what research R7 says:
   - every copy in `.bondstone/<kind>s/` and in the library, with version and description read quietly;
   - the state of each copy, and `named-by` in order of application;
   - a line for each pin that the library does not hold;
   - sorted by kind, then name, with the repository's copy first.
 
   Tag the listing with `// bondstone: REQ-CMP-013`
-- [ ] T067 [US10] Render `Report.Packs` in `internal/diag/report.go` and `internal/diag/json.go` as contracts/cli.md *Output of `packs`* says (data-model.md `PacksPart.Library`, `PacksPart.LookedIn`, `PacksPart.Components`). Text writes `Library: …` and padded columns. JSON writes `library` (`null` when none), `looked-in` and `components`, with paths in `/`
+- [X] T067 [US10] Render `Report.Packs` in `internal/diag/report.go` and `internal/diag/json.go` as contracts/cli.md *Output of `packs`* says (data-model.md `PacksPart.Library`, `PacksPart.LookedIn`, `PacksPart.Components`). Text writes `Library: …` and padded columns. JSON writes `library` (`null` when none), `looked-in` and `components`, with paths in `/`
 
 **Checkpoint**: Every `req-cmp-*` script passes.
 
@@ -526,11 +526,11 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 11 ⚠️
 
-- [ ] T068 [P] [US11] Write `testdata/scripts/req-cfg-011-names-that-yaml-can-read-as-something-else.txtar`, which expects six errors and status 2. The two existing `req-cfg-011-*` scripts must still pass
+- [X] T068 [P] [US11] Write `testdata/scripts/req-cfg-011-names-that-yaml-can-read-as-something-else.txtar`, which expects six errors and status 2. The two existing `req-cfg-011-*` scripts must still pass
 
 ### Implementation for User Story 11
 
-- [ ] T069 [US11] In `internal/config/names.go`, refuse `y`, `n`, `yes`, `no`, `true`, `false`, `on`, `off` and `null` as names, saying that YAML can read the name as a boolean or a null. Do it in the function already tagged `REQ-CFG-011`, so the tag stays
+- [X] T069 [US11] In `internal/config/names.go`, refuse `y`, `n`, `yes`, `no`, `true`, `false`, `on`, `off` and `null` as names, saying that YAML can read the name as a boolean or a null. Do it in the function already tagged `REQ-CFG-011`, so the tag stays
 
 **Checkpoint**: Every `req-cfg-011-*` script passes.
 
@@ -544,16 +544,16 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 12 ⚠️
 
-- [ ] T070 [P] [US12] Extend *Every built-in check is explained* in `internal/diag/checks_test.go`:
+- [X] T070 [P] [US12] Extend *Every built-in check is explained* in `internal/diag/checks_test.go`:
   - The list of REQ-OUT-005 gains `waiver.invalid` and `waiver.expired` (error) and `waiver.unused` (warn).
   - The explanation of `waiver.unused` must say that a waiver of a diff rule is not reported for dropping nothing.
-- [ ] T071 [P] [US12] Extend *Every diagnostic has a hint*:
+- [X] T071 [P] [US12] Extend *Every diagnostic has a hint*:
   - `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go` also runs `req-cmp-*.txtar`.
   - `checkHints` in `cmd/bondstone/script_test.go` also runs `update` again as `update --format json`, which changes nothing because the second update has nothing to change. It runs `update --restore` and `packs` again with `--format json` too.
 
 ### Implementation for User Story 12
 
-- [ ] T072 [US12] Complete `internal/diag/checks.go` and `diag.HintFor` until T070 and T071 pass:
+- [X] T072 [US12] Complete `internal/diag/checks.go` and `diag.HintFor` until T070 and T071 pass:
   - Explain the three `waiver.*` checks.
   - Give each new problem kind of `config.invalid` a hint written for its case: presets, circles, copies, pins (`bondstone update` where it helps), severities, locks and waivers.
 
@@ -567,22 +567,22 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 **Purpose**: Before the last tasks, the repository, its example, `scripts/verify.sh` and the Spec Kit companion catch up with what the engine can do from now on. `pack test` comes with build `rules` and does not exist yet. So `scripts/verify.sh` runs no fixture in this build, and no fixture is changed or listed.
 
-- [ ] T073 Make `scripts/verify.sh` install the library as research R12 says:
+- [X] T073 Make `scripts/verify.sh` install the library as research R12 says:
   - Build the binary into `$tmp/bin/bondstone$(go env GOEXE)`.
   - Copy `library/` to `$tmp/share/bondstone/library/`.
   - Under the heading `== bondstone update --restore`, run `update --restore`. A failure is named `bondstone update --restore`.
   - Then run `check`.
 
   Update the header comment: the engine finds the library beside it, as users install it, and `pack test` comes with build `rules`. CI keeps running `verify.sh`, so no workflow changes
-- [ ] T074 Move what the engine can do from now on from `.bondstone/profile.full.yaml` to `.bondstone/profile.yaml`:
+- [X] T074 Move what the engine can do from now on from `.bondstone/profile.full.yaml` to `.bondstone/profile.yaml`:
   - The active profile takes `extends: [starter-cli@^1.0]` and the full profile's `severities`, instead of its `packs` and `bridges`.
   - The full profile then differs only by `adapters` (build `adapter`).
   - Update the comments at the top of both files. Drop the `diff -r` advice, and say that the copies are gone.
   - Delete `.bondstone/packs/` and `.bondstone/bridges/`.
   - Install the engine and the library into a scratch prefix as `specs/003-configuration/quickstart.md` says. Run `bondstone update` at the root, which writes `.bondstone/pins.yaml` with 14 pins.
-- [ ] T075 Pin the example. Copy `example/` to a scratch folder, run `git init` and `git add -A`, and run `bondstone update` there with the installed library. Copy the `.bondstone/pins.yaml` it wrote to `example/.bondstone/pins.yaml`. Update the comment in `example/.bondstone/profile.yaml`: `adr`, `capability` and `adr-capability` come from the installed library, pinned. `TestPinsOfThisRepository` now passes
-- [ ] T076 Run `bondstone check` at the root with the scratch prefix of T074. Correct this repository's documents in `docs/adr/`, `docs/capabilities/` and `docs/cli/` as its hints say, until it reports no error and no warning, and the four Go tests about this repository pass. A problem in a library component is fixed in `library/`, and then T074 and T075 are run again to pin it. A fix that would weaken the configuration, such as a severity, a waiver or a `not-documents` entry for a real document, is not made: ask the user instead
-- [ ] T077 [P] Correct this repository's documents that the build has made untrue:
+- [X] T075 Pin the example. Copy `example/` to a scratch folder, run `git init` and `git add -A`, and run `bondstone update` there with the installed library. Copy the `.bondstone/pins.yaml` it wrote to `example/.bondstone/pins.yaml`. Update the comment in `example/.bondstone/profile.yaml`: `adr`, `capability` and `adr-capability` come from the installed library, pinned. `TestPinsOfThisRepository` now passes
+- [X] T076 Run `bondstone check` at the root with the scratch prefix of T074. Correct this repository's documents in `docs/adr/`, `docs/capabilities/` and `docs/cli/` as its hints say, until it reports no error and no warning, and the four Go tests about this repository pass. A problem in a library component is fixed in `library/`, and then T074 and T075 are run again to pin it. A fix that would weaken the configuration, such as a severity, a waiver or a `not-documents` entry for a real document, is not made: ask the user instead
+- [X] T077 [P] Correct this repository's documents that the build has made untrue:
   - `AGENTS.md`:
     - *Build and run* installs the engine and the library into one prefix, since `bin/bondstone` without a library stops on `starter-cli`.
     - Describe the harness commands `engine`, `library`, `expand`, `settime` and `sametime`.
@@ -591,7 +591,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
     - After a change to a library component, pin again with `bondstone update` here and in `example/`, as T074 and T075 do.
   - `docs/format.md`, where the engine reads presets, `severities`, `locks`, `waivers` or `.bondstone/pins.yaml` differently from what it says.
   - `specs/003-configuration/quickstart.md`, where the counts or messages differ from the output.
-- [ ] T078 Let the commands in `companion/spec-kit` use the bondstone commands that exist now: `profile check`, `check`, `packs` and `update`.
+- [X] T078 Let the commands in `companion/spec-kit` use the bondstone commands that exist now: `profile check`, `check`, `packs` and `update`.
   - In `companion/spec-kit/extension/by-hand.md`:
     - The opening says that these four exist.
     - *Where things are*: components from the installed library are pinned in `.bondstone/pins.yaml`, which only `bondstone update` writes, and `bondstone packs` lists what is available, in use and pinned.
@@ -600,8 +600,8 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
     - *Always* keeps *never move a pin*: never run `bondstone update` without the user. `--restore` moves nothing.
   - In the *Check* step of `speckit.bondstone.design.md`, `speckit.bondstone.decide.md`, `speckit.bondstone.cli.md`, `speckit.bondstone.bug.md`, `speckit.bondstone.release.md` and `speckit.bondstone.finish.md` under `companion/spec-kit/extension/commands/`: when `bondstone check` stops with an environment error about pins, report it and ask the user before running `bondstone update`.
   - In *Collect* of `speckit.bondstone.release.md`: find the waivers that have expired or expire within 30 days with `bondstone check --date <today + 30 days>`, whose `waiver.expired` lists them.
-- [ ] T079 Run `scripts/build-v1.sh reinstall`. Check that `.specify/extensions/bondstone/by-hand.md` and the installed commands (`.claude/skills/speckit-bondstone-*/`) now name `bondstone packs` and `bondstone update`, so that finish uses them when this build ends
-- [ ] T080 Run the install, the scenarios and the by-hand table of `specs/003-configuration/quickstart.md`, then `scripts/verify.sh bondstone-v01`. Both pass, and the working tree holds no file that the runs wrote
+- [X] T079 Run `scripts/build-v1.sh reinstall`. Check that `.specify/extensions/bondstone/by-hand.md` and the installed commands (`.claude/skills/speckit-bondstone-*/`) now name `bondstone packs` and `bondstone update`, so that finish uses them when this build ends
+- [X] T080 Run the install, the scenarios and the by-hand table of `specs/003-configuration/quickstart.md`, then `scripts/verify.sh bondstone-v01`. Both pass, and the working tree holds no file that the runs wrote
 
 ---
 
@@ -611,53 +611,53 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 The implementing tasks above tagged the code of every requirement. Before activating a requirement, check that it is tagged in code outside tests with `grep -rn "bondstone: REQ-…" --include=*.go . | grep -v _test.go`. Statuses move as `.specify/extensions/bondstone/by-hand.md` says: `planned` to `active` for a requirement, `draft` to `active` for a capability, and `planned` to `experimental` for a command.
 
-- [ ] T081 Update CAP-components in `docs/capabilities/CAP-components.md` so that it says what was built. Correct in place every requirement and scenario whose wording the implementation showed to be wrong or unclear, such as a message, a place, a count or a fingerprint
-- [ ] T082 Update CAP-configuration in `docs/capabilities/CAP-configuration.md` so that it says what was built: REQ-CFG-006, 008 to 011, 021, 022, 025, 027 to 029, and 031 to 038, with their scenarios as the scripts run them
-- [ ] T083 Update CAP-documents in `docs/capabilities/CAP-documents.md` so that it says what was built: REQ-DOC-001 with effective severities, waivers and the checks on waivers
-- [ ] T084 Update CAP-output in `docs/capabilities/CAP-output.md` so that it says what was built:
+- [X] T081 Update CAP-components in `docs/capabilities/CAP-components.md` so that it says what was built. Correct in place every requirement and scenario whose wording the implementation showed to be wrong or unclear, such as a message, a place, a count or a fingerprint
+- [X] T082 Update CAP-configuration in `docs/capabilities/CAP-configuration.md` so that it says what was built: REQ-CFG-006, 008 to 011, 021, 022, 025, 027 to 029, and 031 to 038, with their scenarios as the scripts run them
+- [X] T083 Update CAP-documents in `docs/capabilities/CAP-documents.md` so that it says what was built: REQ-DOC-001 with effective severities, waivers and the checks on waivers
+- [X] T084 Update CAP-output in `docs/capabilities/CAP-output.md` so that it says what was built:
   - REQ-OUT-004 with the environment error of pins.
   - REQ-OUT-005 with the list of checks as the registry holds it, and the scripts of CAP-components.
   - REQ-OUT-006.
-- [ ] T085 Update the reference `docs/cli/CMD-check.md` to match the code: `--strict`, `--date`, the exit codes, the example of `waiver.expired` and its hint, and the hint of a command line that cannot be parsed. CMD-check is `experimental` already and stays so
-- [ ] T086 Update the reference `docs/cli/CMD-profile-check.md` to match the code: `--strict`, `--date`, the `presets` count, the environment error of a pin and its hint, and the hint for no command. CMD-profile-check is `experimental` already and stays so
-- [ ] T087 Update the reference `docs/cli/CMD-packs.md` to match the code: the synopsis, options, exit codes, text lines, states, and JSON keys. Check that its code is tagged `bondstone: CMD-packs`, and move CMD-packs from `planned` to `experimental`
-- [ ] T088 Update the reference `docs/cli/CMD-update.md` to match the code: the synopsis, names, `--restore`, exit codes, change lines, the refusal, the restore line, and JSON keys. Check that its code is tagged `bondstone: CMD-update`, and move CMD-update from `planned` to `experimental`
-- [ ] T089 Activate REQ-CMP-001 in `docs/capabilities/CAP-components.md`, and CAP-components with it, from `draft` to `active`
-- [ ] T090 Activate REQ-CMP-002 in `docs/capabilities/CAP-components.md`
-- [ ] T091 Activate REQ-CMP-003 in `docs/capabilities/CAP-components.md`
-- [ ] T092 Activate REQ-CMP-004 in `docs/capabilities/CAP-components.md`
-- [ ] T093 Activate REQ-CMP-005 in `docs/capabilities/CAP-components.md`
-- [ ] T094 Activate REQ-CMP-006 in `docs/capabilities/CAP-components.md`
-- [ ] T095 Activate REQ-CMP-007 in `docs/capabilities/CAP-components.md`
-- [ ] T096 Activate REQ-CMP-008 in `docs/capabilities/CAP-components.md`
-- [ ] T097 Activate REQ-CMP-009 in `docs/capabilities/CAP-components.md`
-- [ ] T098 Activate REQ-CMP-010 in `docs/capabilities/CAP-components.md`
-- [ ] T099 Activate REQ-CMP-011 in `docs/capabilities/CAP-components.md`
-- [ ] T100 Activate REQ-CMP-012 in `docs/capabilities/CAP-components.md`
-- [ ] T101 Activate REQ-CMP-013 in `docs/capabilities/CAP-components.md`
-- [ ] T102 Activate REQ-CFG-031 in `docs/capabilities/CAP-configuration.md`
-- [ ] T103 Activate REQ-CFG-032 in `docs/capabilities/CAP-configuration.md`
-- [ ] T104 Activate REQ-CFG-033 in `docs/capabilities/CAP-configuration.md`
-- [ ] T105 Activate REQ-CFG-034 in `docs/capabilities/CAP-configuration.md`
-- [ ] T106 Activate REQ-CFG-035 in `docs/capabilities/CAP-configuration.md`
-- [ ] T107 Activate REQ-CFG-036 in `docs/capabilities/CAP-configuration.md`
-- [ ] T108 Activate REQ-CFG-037 in `docs/capabilities/CAP-configuration.md`
-- [ ] T109 Activate REQ-CFG-038 in `docs/capabilities/CAP-configuration.md`
-- [ ] T110 Activate REQ-OUT-006 in `docs/capabilities/CAP-output.md`
-- [ ] T111 REQ-CFG-006 in `docs/capabilities/CAP-configuration.md` is active already. Check that the profile's keys in `internal/config/profile.go` carry `bondstone: REQ-CFG-006`, and leave its status
-- [ ] T112 REQ-CFG-008 in `docs/capabilities/CAP-configuration.md` is active already. Check that the reading of references in `internal/config/refs.go` and `internal/semver/` carries `bondstone: REQ-CFG-008`, and leave its status
-- [ ] T113 REQ-CFG-009 in `docs/capabilities/CAP-configuration.md` is active already. Check that the loading of components in `internal/config/component.go` carries `bondstone: REQ-CFG-009`, and leave its status
-- [ ] T114 REQ-CFG-010 in `docs/capabilities/CAP-configuration.md` is active already. Check that the manifest keys in `internal/config/component.go` carry `bondstone: REQ-CFG-010`, and leave its status
-- [ ] T115 REQ-CFG-011 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/names.go` carries `bondstone: REQ-CFG-011`, and leave its status
-- [ ] T116 REQ-CFG-021 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/resolve.go` carries `bondstone: REQ-CFG-021`, and leave its status
-- [ ] T117 REQ-CFG-022 in `docs/capabilities/CAP-configuration.md` is active already. Check that the check of fix commands in `internal/config/rules.go` carries `bondstone: REQ-CFG-022`, and leave its status
-- [ ] T118 REQ-CFG-025 in `docs/capabilities/CAP-configuration.md` is active already. Check that the path check in `internal/config/paths.go` carries `bondstone: REQ-CFG-025`, and leave its status
-- [ ] T119 REQ-CFG-027 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/groups.go` carries `bondstone: REQ-CFG-027`, and leave its status
-- [ ] T120 REQ-CFG-028 in `docs/capabilities/CAP-configuration.md` is active already. Check that the counts in `internal/config/load.go` and `internal/diag/` carry `bondstone: REQ-CFG-028`, and leave its status
-- [ ] T121 REQ-CFG-029 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/refnames.go` carries `bondstone: REQ-CFG-029`, and leave its status
-- [ ] T122 REQ-DOC-001 in `docs/capabilities/CAP-documents.md` is active already. Check that `check` in `internal/cli/check.go` carries `bondstone: REQ-DOC-001`, and leave its status
-- [ ] T123 REQ-OUT-004 in `docs/capabilities/CAP-output.md` is active already. Check that the outcome code in `internal/diag/report.go` carries `bondstone: REQ-OUT-004`, and leave its status
-- [ ] T124 REQ-OUT-005 in `docs/capabilities/CAP-output.md` is active already. Check that the registry in `internal/diag/checks.go` carries `bondstone: REQ-OUT-005`, and leave its status
+- [X] T085 Update the reference `docs/cli/CMD-check.md` to match the code: `--strict`, `--date`, the exit codes, the example of `waiver.expired` and its hint, and the hint of a command line that cannot be parsed. CMD-check is `experimental` already and stays so
+- [X] T086 Update the reference `docs/cli/CMD-profile-check.md` to match the code: `--strict`, `--date`, the `presets` count, the environment error of a pin and its hint, and the hint for no command. CMD-profile-check is `experimental` already and stays so
+- [X] T087 Update the reference `docs/cli/CMD-packs.md` to match the code: the synopsis, options, exit codes, text lines, states, and JSON keys. Check that its code is tagged `bondstone: CMD-packs`, and move CMD-packs from `planned` to `experimental`
+- [X] T088 Update the reference `docs/cli/CMD-update.md` to match the code: the synopsis, names, `--restore`, exit codes, change lines, the refusal, the restore line, and JSON keys. Check that its code is tagged `bondstone: CMD-update`, and move CMD-update from `planned` to `experimental`
+- [X] T089 Activate REQ-CMP-001 in `docs/capabilities/CAP-components.md`, and CAP-components with it, from `draft` to `active`
+- [X] T090 Activate REQ-CMP-002 in `docs/capabilities/CAP-components.md`
+- [X] T091 Activate REQ-CMP-003 in `docs/capabilities/CAP-components.md`
+- [X] T092 Activate REQ-CMP-004 in `docs/capabilities/CAP-components.md`
+- [X] T093 Activate REQ-CMP-005 in `docs/capabilities/CAP-components.md`
+- [X] T094 Activate REQ-CMP-006 in `docs/capabilities/CAP-components.md`
+- [X] T095 Activate REQ-CMP-007 in `docs/capabilities/CAP-components.md`
+- [X] T096 Activate REQ-CMP-008 in `docs/capabilities/CAP-components.md`
+- [X] T097 Activate REQ-CMP-009 in `docs/capabilities/CAP-components.md`
+- [X] T098 Activate REQ-CMP-010 in `docs/capabilities/CAP-components.md`
+- [X] T099 Activate REQ-CMP-011 in `docs/capabilities/CAP-components.md`
+- [X] T100 Activate REQ-CMP-012 in `docs/capabilities/CAP-components.md`
+- [X] T101 Activate REQ-CMP-013 in `docs/capabilities/CAP-components.md`
+- [X] T102 Activate REQ-CFG-031 in `docs/capabilities/CAP-configuration.md`
+- [X] T103 Activate REQ-CFG-032 in `docs/capabilities/CAP-configuration.md`
+- [X] T104 Activate REQ-CFG-033 in `docs/capabilities/CAP-configuration.md`
+- [X] T105 Activate REQ-CFG-034 in `docs/capabilities/CAP-configuration.md`
+- [X] T106 Activate REQ-CFG-035 in `docs/capabilities/CAP-configuration.md`
+- [X] T107 Activate REQ-CFG-036 in `docs/capabilities/CAP-configuration.md`
+- [X] T108 Activate REQ-CFG-037 in `docs/capabilities/CAP-configuration.md`
+- [X] T109 Activate REQ-CFG-038 in `docs/capabilities/CAP-configuration.md`
+- [X] T110 Activate REQ-OUT-006 in `docs/capabilities/CAP-output.md`
+- [X] T111 REQ-CFG-006 in `docs/capabilities/CAP-configuration.md` is active already. Check that the profile's keys in `internal/config/profile.go` carry `bondstone: REQ-CFG-006`, and leave its status
+- [X] T112 REQ-CFG-008 in `docs/capabilities/CAP-configuration.md` is active already. Check that the reading of references in `internal/config/refs.go` and `internal/semver/` carries `bondstone: REQ-CFG-008`, and leave its status
+- [X] T113 REQ-CFG-009 in `docs/capabilities/CAP-configuration.md` is active already. Check that the loading of components in `internal/config/component.go` carries `bondstone: REQ-CFG-009`, and leave its status
+- [X] T114 REQ-CFG-010 in `docs/capabilities/CAP-configuration.md` is active already. Check that the manifest keys in `internal/config/component.go` carry `bondstone: REQ-CFG-010`, and leave its status
+- [X] T115 REQ-CFG-011 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/names.go` carries `bondstone: REQ-CFG-011`, and leave its status
+- [X] T116 REQ-CFG-021 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/resolve.go` carries `bondstone: REQ-CFG-021`, and leave its status
+- [X] T117 REQ-CFG-022 in `docs/capabilities/CAP-configuration.md` is active already. Check that the check of fix commands in `internal/config/rules.go` carries `bondstone: REQ-CFG-022`, and leave its status
+- [X] T118 REQ-CFG-025 in `docs/capabilities/CAP-configuration.md` is active already. Check that the path check in `internal/config/paths.go` carries `bondstone: REQ-CFG-025`, and leave its status
+- [X] T119 REQ-CFG-027 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/groups.go` carries `bondstone: REQ-CFG-027`, and leave its status
+- [X] T120 REQ-CFG-028 in `docs/capabilities/CAP-configuration.md` is active already. Check that the counts in `internal/config/load.go` and `internal/diag/` carry `bondstone: REQ-CFG-028`, and leave its status
+- [X] T121 REQ-CFG-029 in `docs/capabilities/CAP-configuration.md` is active already. Check that `internal/config/refnames.go` carries `bondstone: REQ-CFG-029`, and leave its status
+- [X] T122 REQ-DOC-001 in `docs/capabilities/CAP-documents.md` is active already. Check that `check` in `internal/cli/check.go` carries `bondstone: REQ-DOC-001`, and leave its status
+- [X] T123 REQ-OUT-004 in `docs/capabilities/CAP-output.md` is active already. Check that the outcome code in `internal/diag/report.go` carries `bondstone: REQ-OUT-004`, and leave its status
+- [X] T124 REQ-OUT-005 in `docs/capabilities/CAP-output.md` is active already. Check that the registry in `internal/diag/checks.go` carries `bondstone: REQ-OUT-005`, and leave its status
 
 ---
 

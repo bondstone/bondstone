@@ -1,0 +1,13 @@
+# bondstone: REQ-CMP-010
+# Scenario: No names
+
+exec git init -q
+! exec bondstone update --restore adr
+status 3
+! stdout .
+stderr '^bondstone: --restore takes no names, and was given "adr"$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]

@@ -3,13 +3,19 @@
 ## Build and run
 
 ```sh
-go build -o bin/bondstone ./cmd/bondstone
-bin/bondstone check                         # checks this repository's configuration and documents
-bin/bondstone check --format json
-bin/bondstone profile check                 # checks the configuration only
+p=$(mktemp -d)                              # a prefix, as users have: <prefix>/bin and <prefix>/share
+go build -o "$p/bin/bondstone" ./cmd/bondstone
+mkdir -p "$p/share/bondstone" && cp -R library "$p/share/bondstone/library"
+"$p/bin/bondstone" update --restore         # verifies that the installed library is the one pinned
+"$p/bin/bondstone" check                    # checks this repository's configuration and documents
+"$p/bin/bondstone" check --format json
+"$p/bin/bondstone" profile check            # checks the configuration only
+"$p/bin/bondstone" packs                    # lists the components, and which are in use
 ```
 
-`bin/` is ignored by git.
+The engine finds the library only at `<prefix>/share/bondstone/library`, beside the folder that holds the executable. This repository takes its packs, bridges and presets from the library, pinned in `.bondstone/pins.yaml`, so a binary built into `bin/` without a library beside it stops on `starter-cli`. `bin/` is ignored by git.
+
+After a change to a component of `library/`, install the library again and pin again with `bondstone update`, here and in `example/` (copy `example/` to a scratch folder, run `git init` and `git add -A` there, run `bondstone update`, and copy the `.bondstone/pins.yaml` back). `TestPinsOfThisRepository` fails until both are pinned again. Only a user's decision moves a pin: never run `bondstone update` to make a check pass.
 
 ## Tests
 
@@ -20,8 +26,9 @@ scripts/verify.sh <base branch>                 # the tests, then bondstone chec
 ```
 
 - Every scenario of a requirement is one testscript file in `testdata/scripts/`, named `req-<cap>-<nnn>-<scenario>.txtar`. It writes a whole repository, runs `git init`, and runs the real binary. Its first two lines are `# bondstone: <requirement>` and `# Scenario: <name>`, exactly as the capability writes them.
-- A scenario that no repository of its own can hold, such as one about this repository or the engine's list of built-in checks, is a Go test instead, whose comment names the scenario: `TestThisRepository`, `TestDocumentsOfThisRepository` and `TestRulesOfThisRepository` in `cmd/bondstone/repository_test.go`, `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go`, `TestEveryCheckIsExplained` in `internal/diag/checks_test.go`.
-- `scripts/verify.sh` takes the base branch, such as `bondstone-v01`, as its only argument. It runs both steps even when the first fails, and fails when either does.
+- The harness has commands of its own. `engine PREFIX` places a copy of the test binary at `PREFIX/bin/bondstone` and puts `PREFIX/bin` first on `PATH`. `library PREFIX` copies the manifests and templates of `library/` to `PREFIX/share/bondstone/library/`; a script that needs another library edits that copy, or writes one of its own from its archive. Scripts install under `$WORK/.home/`, so that the repository holds nothing of the installation. `expand FILE...` replaces `$NAME` in files with the script's variable, such as `$TODAY` and `$YESTERDAY`, which are dates in UTC. `settime FILE` and `sametime FILE` check that a file was not written. `crlf`, `cr`, `bom`, `mixedeol`, `utf16le`, `latin1` and `gitlink` change files and the index.
+- A scenario that no repository of its own can hold, such as one about this repository or the engine's list of built-in checks, is a Go test instead, whose comment names the scenario: `TestThisRepository`, `TestDocumentsOfThisRepository`, `TestRulesOfThisRepository` and `TestPinsOfThisRepository` in `cmd/bondstone/repository_test.go`, which install the library beside the engine as the scripts do, `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go`, `TestEveryCheckIsExplained` in `internal/diag/checks_test.go`.
+- `scripts/verify.sh` takes the base branch, such as `bondstone-v01`, as its only argument. It runs the tests, then `update --restore` and `check` with the library installed beside the binary it builds, even when a step fails, and fails when any does.
 
 ## Tag text
 

@@ -319,7 +319,7 @@ Bondstone SHALL load each pack, bridge and preset that the profile or a preset i
 
 - GIVEN a profile with `packs: [discovery@^1.0]` and no folder `.bondstone/packs/discovery/`
 - WHEN `bondstone profile check` runs
-- THEN it reports `config.invalid` at that entry, naming `.bondstone/packs/discovery/pack.yaml` and saying that the installed library holds no pack `discovery`, or that no library is installed, and the exit status is 2
+- THEN it reports `config.invalid` at that entry, naming `.bondstone/packs/discovery/pack.yaml` and saying that neither the repository nor the installed library holds the pack `discovery`, or that no library is installed, and the exit status is 2
 
 #### Scenario: A folder without its manifest
 
@@ -391,7 +391,7 @@ A name means the same to every YAML parser, whichever version of YAML it follows
 
 #### Scenario: Names that YAML can read as something else
 
-- GIVEN a pack with a lifecycle whose `statuses` are `[open, yes, no]`, a field `on`, a link `null` and a rule `off`, and a profile with `packs: ["true@^1.0"]` and a valid pack in `.bondstone/packs/true/`
+- GIVEN a pack `adr` with a lifecycle whose `statuses` are `[open, yes, no]`, a field `on`, a link `null` and a rule `off`, and a profile with `packs: [adr@^1.0, "true@^1.0"]` and a valid pack in `.bondstone/packs/true/`
 - WHEN `bondstone profile check` runs
 - THEN it reports six errors, at `yes`, `no`, `on`, `null`, `off` and `true@^1.0`, each saying that YAML can read the name as a boolean or a null, and the exit status is 2
 
@@ -950,7 +950,7 @@ No two views of the packs, bridges and the profile SHALL have the same `file`, a
 
 ### REQ-CFG-031: Read presets
 
-status: planned
+status: active
 
 A preset SHALL be a component whose manifest is `preset.yaml`, found as packs and bridges are, that MAY name under `extends` the presets it extends, under `packs` and `bridges` the components it uses, and MAY have `rules`, `severities` (REQ-CFG-033) and `locks` (REQ-CFG-034); it SHALL have no types, links, roles and views, and a key `types`, `links`, `roles` or `views` is a configuration error that says so. The rules of a preset are named `<preset>/<rule>` and name types, links and roles as the profile's own rules do.
 
@@ -982,7 +982,7 @@ A preset shares a standard across repositories: a repository extends it instead 
 
 ### REQ-CFG-032: Apply presets in order
 
-status: planned
+status: active
 
 Bondstone SHALL apply the presets in the order the profile names them under `extends`, each after the presets it extends itself, in the order it names them, and each preset only once, at the first place where it comes in that order; the profile comes last. A preset that extends itself, directly or through other presets, is a `config.invalid` error at the entry that closes the circle, which names the presets in the circle.
 
@@ -1006,7 +1006,7 @@ Bondstone SHALL apply the presets in the order the profile names them under `ext
 
 ### REQ-CFG-033: Set severities in layers
 
-status: planned
+status: active
 
 Every rule and every built-in check SHALL have an effective severity: its default severity, as declared, changed by the `severities` of each preset in the order the presets are applied, and then by those of the profile, a later layer winning; bondstone SHALL report each diagnostic at the effective severity of its rule or check, report nothing for one that is `ignore`, and list one that is `info` without letting it fail the run. `severities` SHALL map the full name of a rule in use or of a built-in check, such as `adr/alternatives`, `profile/specs-updated`, `starter/living-specs-updated` or `link.broken`, to `error`, `warn`, `info` or `ignore`; a name that is no such rule or check, a short name, `config.invalid`, and any other severity are configuration errors.
 
@@ -1050,7 +1050,7 @@ A severity of a built-in check whose default depends on the node, such as `docum
 
 ### REQ-CFG-034: Lock rules
 
-status: planned
+status: active
 
 A rule declared with `lock: true` SHALL be locked at its default severity, and a rule or built-in check that a preset names under `locks` SHALL be locked at its severity once that preset's own `severities` are applied; a preset or the profile applied after a lock SHALL NOT set the rule below the severity it is locked at, in the order `ignore`, `info`, `warn`, `error`, and doing so is a `config.invalid` error at that severity that says where the rule was locked and at which severity. Raising a locked rule is allowed. `locks` SHALL map the full name of a rule in use or of a built-in check to `{}`, or to `{known: false}` when the rule also refuses known violations; any other name or value is a configuration error.
 
@@ -1094,7 +1094,7 @@ A lock lets a standard hold where a repository cannot quietly loosen it; no waiv
 
 ### REQ-CFG-035: Read waivers
 
-status: planned
+status: active
 
 The profile's `waivers` SHALL be a list of entries with no keys but `rule`, the full name of a rule or a built-in check; one of `node`, an id, `file`, a path, and `all`, `true`; `until`, a date; and `reason`, text; and `bondstone check` SHALL report a `waiver.invalid` error at each waiver that lacks a `rule`, an `until` or a `reason` that is not empty; that names not exactly one of a node, a file and `all: true`; whose rule is no rule in use and no built-in check; whose rule is locked; whose rule is `config.invalid` or a check on waivers; whose node is no node of the graph, or whose file is no file of the repository; or that has the same rule and the same node, file or `all` as a waiver before it. An invalid waiver drops nothing.
 
@@ -1132,7 +1132,7 @@ A key that a waiver does not have, or a value of the wrong kind, such as an `unt
 
 ### REQ-CFG-036: Drop violations by waivers
 
-status: planned
+status: active
 
 Each waiver that is valid and not expired SHALL drop every violation of its rule that lies on its node, that lies in its file, or, with `all: true`, every one, from what `bondstone check` and `bondstone profile check` report, up to and including the date of its `until`; the effective severity of the rule is applied first, and a dropped violation is neither listed nor counted.
 
@@ -1174,7 +1174,7 @@ Each waiver that is valid and not expired SHALL drop every violation of its rule
 
 ### REQ-CFG-037: Report expired and unused waivers
 
-status: planned
+status: active
 
 `bondstone check` SHALL report a `waiver.expired` error at each valid waiver whose `until` is before the date of the run, which then drops nothing, and a `waiver.unused` warning at each valid waiver that is not expired and drops no violation, unless its rule is a diff rule, which most changes do not set off; no waiver covers these checks.
 
@@ -1200,7 +1200,7 @@ A waiver that hides nothing still hides the next problem of its rule, so it is r
 
 ### REQ-CFG-038: Take the date of a run
 
-status: planned
+status: active
 
 Bondstone SHALL decide whether a waiver has expired by the date that the option `--date YYYY-MM-DD` gives, and without it by today's date in UTC, whatever the time zone of the machine; a `--date` that is not a valid date is an error of the command line.
 

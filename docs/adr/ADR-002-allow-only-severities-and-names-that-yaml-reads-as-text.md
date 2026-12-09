@@ -2,7 +2,7 @@
 id: ADR-002
 type: adr
 title: Allow only severities and names that YAML reads as text
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

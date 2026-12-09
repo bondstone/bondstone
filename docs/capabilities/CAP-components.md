@@ -2,7 +2,7 @@
 id: CAP-components
 type: capability
 title: Components from outside the repository
-status: draft
+status: active
 owner: Adam Dworzyński
 code: CMP
 depends-on: [CAP-configuration, CAP-output]
@@ -17,7 +17,7 @@ A repository takes packs, bridges and presets from its own folders and from the 
 
 ### REQ-CMP-001: Find the installed library
 
-status: planned
+status: active
 
 Bondstone SHALL look for an installed library only in the folder `<prefix>/share/bondstone/library/`, where `<prefix>` is the parent of the folder that holds the running executable, first with the executable's path as it was started and then with its symbolic links resolved, and SHALL use the first of these two folders that exists; it SHALL read no environment variable and no other folder to find it, and when neither folder exists, no library is installed.
 
@@ -49,7 +49,7 @@ Package managers such as Homebrew start the engine through a symbolic link in a 
 
 ### REQ-CMP-002: Take each component from the first place whose copy fits
 
-status: planned
+status: active
 
 Bondstone SHALL look for each pack, bridge and preset that the profile or a preset it extends names, first in the repository's folder `.bondstone/<kind>s/<name>/` and then in the installed library's folder `<kind>s/<name>/`, and SHALL take the first copy whose version is accepted by every range that the profile and those presets give for it; when no copy fits, it SHALL report a `config.invalid` error at each entry that names the component, listing each copy it found with its version and its place.
 
@@ -81,7 +81,7 @@ A repository can so replace any component of the library with its own copy. The 
 
 ### REQ-CMP-003: Read the installed library as it lies on disk
 
-status: planned
+status: active
 
 Bondstone SHALL read the files of the installed library from the file system, whatever git or a `.gitignore` file says about them; SHALL match the folders of its components by their names exactly, case included; SHALL follow no symbolic link inside the library's folder, so that a component cannot reach files outside its own source; and SHALL name a file of the library in its output as `<library>/` followed by the file's path inside the library, with `/` between folders, so that the output does not depend on where the library is installed.
 
@@ -89,9 +89,9 @@ The path to the library's folder itself may pass through symbolic links, as pack
 
 #### Scenario: A problem in a component of the library
 
-- GIVEN an installed library whose pack `adr` has the unknown key `descripton` on line 14, column 5 of its manifest, and a repository whose profile names `adr@^1.0` and whose pins `bondstone update` wrote
+- GIVEN an installed library whose pack `adr` has the unknown key `descripton` on line 14, column 5 of its manifest, and a repository whose profile names `adr@^1.0`
 - WHEN `bondstone profile check` runs
-- THEN it reports `<library>/packs/adr/pack.yaml:14:5: error config.invalid: `, followed by a message that names `descripton`, and the exit status is 2
+- THEN it reports `<library>/packs/adr/pack.yaml:14:5: error config.invalid: `, followed by a message that names `descripton`, and the exit status is 2; it reports that `adr` is not pinned too, since `bondstone update` pins nothing while the configuration is wrong (REQ-CMP-011)
 
 #### Scenario: The same output wherever the library is
 
@@ -119,7 +119,7 @@ The path to the library's folder itself may pass through symbolic links, as pack
 
 ### REQ-CMP-004: Fingerprint a component
 
-status: planned
+status: active
 
 The fingerprint of a component SHALL be `sha256:` followed by the SHA-256, in lowercase hexadecimal, of its manifest and of every file below its folder `templates/`, taken in the byte order of their paths relative to the component's folder, with `/` between folders, where each file adds its path, a NUL byte, the length in bytes of its text in decimal, a NUL byte, and its text; the text of a file is its content without a byte-order mark at its start and with every CRLF and every lone CR replaced by LF. No other file of the component counts.
 
@@ -151,7 +151,7 @@ So a fingerprint is the same on every platform, whatever line endings git checks
 
 ### REQ-CMP-005: Read the pins
 
-status: planned
+status: active
 
 Bondstone SHALL read the pins from `.bondstone/pins.yaml`, a file that holds only `pins`, a list of entries, each with exactly the keys `kind` (`pack`, `bridge` or `preset`), `name`, `version` (a semantic version), `source` (`library`) and `fingerprint` (`sha256:` followed by 64 lowercase hexadecimal digits); it SHALL read the file as it reads the rest of the configuration, so that CRLF line endings and a byte-order mark count for nothing, and SHALL report as a `config.invalid` error any other key or value, and a second entry with the same kind and name. Without the file there are no pins.
 
@@ -177,7 +177,7 @@ Only `bondstone update` writes the file. Its hint for a file that cannot be read
 
 ### REQ-CMP-006: Require a pin for every component from outside the repository
 
-status: planned
+status: active
 
 Every component that bondstone takes from the installed library SHALL have a pin of its kind and name whose version every range that names the component accepts; otherwise bondstone SHALL report a `config.invalid` error at each entry that names the component, saying that the component is not pinned, or that it is pinned at a version that the entry does not accept, and that `bondstone update` pins it; the diagnostic offers no fix, since what the repository takes from outside is for its user to decide. A pin of a component that bondstone does not take from the library is not reported.
 
@@ -201,7 +201,7 @@ Every component that bondstone takes from the installed library SHALL have a pin
 
 ### REQ-CMP-007: Verify pinned components offline
 
-status: planned
+status: active
 
 Every command but `bondstone update` SHALL compare each component that it takes from the installed library with its pin before it reports anything about the configuration, and SHALL stop with an environment error when the library does not hold a pinned component, or holds it at another version or with another fingerprint; the error names each such component with its pinned version and what is installed, says to install a library that holds the pinned versions or, if the user agrees to move the pins, to run `bondstone update`, and nothing else is reported. It uses no network.
 
@@ -237,7 +237,7 @@ Every command but `bondstone update` SHALL compare each component that it takes 
 
 ### REQ-CMP-008: Pin what the repository takes from the library
 
-status: planned
+status: active
 
 `bondstone update` SHALL pin every component that the configuration takes from the installed library, at the version and with the fingerprint that is installed; move each pin whose component is installed at another version or with another fingerprint; remove each pin of a component that it no longer takes from the library; write one line for each pin it changes and a last line that counts the pins it pinned, moved, removed and left unchanged; and write `.bondstone/pins.yaml` only when a pin changed, deleting the file when no pin is left. It uses no network.
 
@@ -275,7 +275,7 @@ The file starts with the line `# Written by bondstone update. Do not edit: run b
 
 ### REQ-CMP-009: Limit an update to named components
 
-status: planned
+status: active
 
 `bondstone update <name>...` SHALL change only the pins of the components with those names, of any kind, and leave every other pin as it is; when a name is neither that of a component that the configuration takes from the installed library nor that of a pin, it SHALL refuse, say so, change no file, and end with exit status 1.
 
@@ -293,7 +293,7 @@ status: planned
 
 ### REQ-CMP-010: Verify the pins without moving them
 
-status: planned
+status: active
 
 `bondstone update --restore` SHALL verify that every component that the configuration takes from the installed library is installed as it is pinned, as other commands do before they run, change no file, and end with exit status 0 when it is, saying how many components it verified; it takes no names.
 
@@ -331,7 +331,7 @@ It is meant for CI, before the check: an installed library is installed by its o
 
 ### REQ-CMP-011: Leave the pins alone when the configuration is wrong
 
-status: planned
+status: active
 
 `bondstone update` SHALL first check the configuration as `bondstone profile check` does, apart from the problems that it resolves itself: a component from the library that is not pinned, a pin at a version that is not accepted, and a pinned component that is not installed or differs from its pin; when anything else is wrong, it SHALL report the errors as `bondstone profile check` does, change no file, and end with exit status 2.
 
@@ -349,7 +349,7 @@ status: planned
 
 ### REQ-CMP-012: Keep the line endings of the pins
 
-status: planned
+status: active
 
 When `bondstone update` writes `.bondstone/pins.yaml` over an existing file, it SHALL end every line with CRLF when the first line of that file ends with CRLF, and with LF otherwise, and SHALL start the file with a byte-order mark when that file started with one; a new file has LF line endings and no byte-order mark.
 
@@ -367,7 +367,7 @@ When `bondstone update` writes `.bondstone/pins.yaml` over an existing file, it 
 
 ### REQ-CMP-013: List the components
 
-status: planned
+status: active
 
 `bondstone packs` SHALL list every pack, bridge and preset that it finds in the repository's own folders and in the installed library, one line per copy, with its kind, its name, its version, where it lies, and its state: in use, available, or pinned but not installed; for a copy in use from the library also whether it is pinned, not pinned, or differs from its pin. It SHALL first say which library it read, or that none is installed and where it looked. It changes no file, reports no problem of the configuration, and ends with exit status 0 unless it cannot run.
 

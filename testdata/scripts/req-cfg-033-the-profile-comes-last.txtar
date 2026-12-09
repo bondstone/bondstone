@@ -1,0 +1,61 @@
+# bondstone: REQ-CFG-033
+# Scenario: The profile comes last
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout 'error link\.broken: '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+packs: [adr@^1.0]
+managed: [docs]
+severities: {link.broken: error}
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.0]
+severities: {link.broken: info}
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+relates: ADR-099
+---
+
+## Context
+
+Text.
+
+## Consequences
+
+Text.

@@ -41,5 +41,5 @@ views:
 -- .bondstone/packs/adr/templates/adr.md --
 The body of a new adr.
 -- want.txt --
-Configuration is valid: 1 pack, 0 bridges, 1 type, 1 link, 1 rule, 1 view.
+Configuration is valid: 0 presets, 1 pack, 0 bridges, 1 type, 1 link, 1 rule, 1 view.
 0 errors, 0 warnings

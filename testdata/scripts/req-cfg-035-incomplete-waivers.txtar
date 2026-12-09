@@ -1,0 +1,67 @@
+# bondstone: REQ-CFG-035
+# Scenario: Incomplete waivers
+
+exec git init -q
+! exec bondstone check --date 2027-01-01
+status 1
+stdout '^\.bondstone/profile\.yaml:6:3: error waiver\.invalid: the waiver is invalid: it has no reason '
+stdout '^\.bondstone/profile\.yaml:9:3: error waiver\.invalid: the waiver is invalid: it names more than one of a node, a file and all: true; expected exactly one '
+stdout '^\.bondstone/profile\.yaml:14:3: error waiver\.invalid: the waiver is invalid: it names none of a node, a file and all: true; expected exactly one '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: section.missing
+    node: ADR-001
+    until: 2027-06-30
+  - rule: section.missing
+    node: ADR-001
+    file: docs/adr/ADR-001-x.md
+    until: 2027-06-30
+    reason: Known.
+  - rule: section.missing
+    all: false
+    until: 2027-06-30
+    reason: Known.
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.
+
+## Consequences
+
+Text.

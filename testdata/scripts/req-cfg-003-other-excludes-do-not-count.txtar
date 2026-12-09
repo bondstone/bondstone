@@ -8,7 +8,7 @@ exec git status --porcelain --untracked-files=all
 ! stdout 'packs/adr'
 exec bondstone profile check
 status 0
-stdout '^Configuration is valid: 1 pack, '
+stdout '^Configuration is valid: 0 presets, 1 pack, '
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

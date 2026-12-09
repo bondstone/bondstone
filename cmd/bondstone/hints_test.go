@@ -8,12 +8,12 @@ import (
 	"github.com/rogpeppe/go-internal/testscript"
 )
 
-// Every diagnostic has a hint: the scripts of the configuration and of the documents run
-// again, and after each check or profile check, the command runs it again as JSON and records
-// any diagnostic whose hint is empty.
+// Every diagnostic has a hint: the scripts of the configuration, of the documents and of the
+// components run again, and after each check, profile check, update or packs, the command runs
+// it again as JSON and records any diagnostic whose hint is empty.
 func TestEveryDiagnosticHasAHint(t *testing.T) {
 	var files []string
-	for _, pattern := range []string{"req-cfg-*.txtar", "req-doc-*.txtar"} {
+	for _, pattern := range []string{"req-cfg-*.txtar", "req-doc-*.txtar", "req-cmp-*.txtar"} {
 		found, err := filepath.Glob(filepath.Join("..", "..", "testdata", "scripts", pattern))
 		if err != nil || len(found) == 0 {
 			t.Fatalf("no scripts %s: %v", pattern, err)

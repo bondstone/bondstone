@@ -1,0 +1,20 @@
+# bondstone: REQ-CMP-001
+# Scenario: Started through a symbolic link
+
+[!symlink] skip
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+mkdir $WORK/.home/other/bin
+symlink $WORK/.home/other/bin/bondstone -> $WORK/.home/p/bin/bondstone
+env PATH=$WORK/.home/other/bin:$PATH
+exec bondstone profile check
+status 0
+! stdout 'config\.invalid'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]

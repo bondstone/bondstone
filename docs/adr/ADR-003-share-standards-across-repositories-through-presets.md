@@ -2,7 +2,7 @@
 id: ADR-003
 type: adr
 title: Share standards across repositories through presets
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

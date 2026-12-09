@@ -29,5 +29,5 @@ The input describes the behaviour to design. If it is empty, ask for it.
    - Each choice a later reader could not understand from the code: run `/speckit-bondstone-decide`, and name the decision under `constrained-by` in the capability it constrains.
    - Each command the design adds or changes, where the profile uses the `cli` pack: run `/speckit-bondstone-cli`.
    - Never touch code.
-5. **Check**: run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing; then check the rest as `by-hand.md` says. Fix what the check reports for the documents written.
+5. **Check**: run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. When it stops with an environment error about pins, report it and ask the user before running `bondstone update`, which moves a pin; then check the rest as `by-hand.md` says. Fix what the check reports for the documents written.
 6. **Report** the ids written, the decisions still proposed, and the next step: `/speckit-specify` with the requirement ids, now or after the design is merged for review.

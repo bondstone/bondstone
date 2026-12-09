@@ -16,7 +16,41 @@ type jsonReport struct {
 	Summary     Summary          `json:"summary"`
 	Loaded      *Counts          `json:"loaded,omitempty"`
 	Checked     *Checked         `json:"checked,omitempty"`
-	Error       *jsonError       `json:"error,omitempty"`
+	*jsonPacks
+	*jsonUpdate
+	Error *jsonError `json:"error,omitempty"`
+}
+
+type jsonPacks struct {
+	Library    *string         `json:"library"`
+	LookedIn   []string        `json:"looked-in"`
+	Components []jsonComponent `json:"components"`
+}
+
+type jsonComponent struct {
+	Kind        string   `json:"kind"`
+	Name        string   `json:"name"`
+	Version     *string  `json:"version"`
+	Source      string   `json:"source"`
+	Description *string  `json:"description"`
+	Used        bool     `json:"used"`
+	Pin         *string  `json:"pin"`
+	NamedBy     []string `json:"named-by"`
+}
+
+type jsonUpdate struct {
+	Changes []jsonChange `json:"changes"`
+	Pins    PinCounts    `json:"pins"`
+	Refused *jsonError   `json:"refused,omitempty"`
+}
+
+type jsonChange struct {
+	Action      string  `json:"action"`
+	Kind        string  `json:"kind"`
+	Name        string  `json:"name"`
+	Version     string  `json:"version"`
+	Previous    *string `json:"previous"`
+	Fingerprint *string `json:"fingerprint"`
 }
 
 type jsonDiagnostic struct {
@@ -68,6 +102,38 @@ func WriteJSON(w io.Writer, r *Report) error {
 			jd.Line, jd.Column = &line, &column
 		}
 		out.Diagnostics = append(out.Diagnostics, jd)
+	}
+	if p := r.Packs; p != nil {
+		jp := &jsonPacks{Library: p.Library, LookedIn: p.LookedIn, Components: []jsonComponent{}}
+		if jp.LookedIn == nil {
+			jp.LookedIn = []string{}
+		}
+		for _, c := range p.Components {
+			named := c.NamedBy
+			if named == nil {
+				named = []string{}
+			}
+			jp.Components = append(jp.Components, jsonComponent{
+				Kind: c.Kind, Name: c.Name, Version: c.Version, Source: c.Source,
+				Description: c.Description, Used: c.Used, Pin: c.Pin, NamedBy: named,
+			})
+		}
+		out.jsonPacks = jp
+	}
+	if u := r.Update; u != nil {
+		ju := &jsonUpdate{Changes: []jsonChange{}, Pins: u.Pins}
+		for _, c := range u.Changes {
+			jc := jsonChange{Action: c.Action, Kind: c.Kind, Name: c.Name, Version: c.Version.String(), Fingerprint: c.Fingerprint}
+			if c.Previous != nil {
+				prev := c.Previous.String()
+				jc.Previous = &prev
+			}
+			ju.Changes = append(ju.Changes, jc)
+		}
+		if u.Refused != nil {
+			ju.Refused = &jsonError{Message: u.Refused.Message, Hint: u.Refused.Hint}
+		}
+		out.jsonUpdate = ju
 	}
 	if r.Error != nil {
 		out.Error = &jsonError{Message: r.Error.Message, Hint: r.Error.Hint}

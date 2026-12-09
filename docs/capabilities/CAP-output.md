@@ -142,7 +142,7 @@ The built-in checks are not documents: a repository reads their explanations thr
 
 ### REQ-OUT-006: Fail on warnings when asked
 
-status: planned
+status: active
 
 With the option `--strict`, `bondstone check` and `bondstone profile check` SHALL let a warning fail the run as an error does, so that the exit status is at least 1 and `outcome` at least `"violations"` when a warning is listed; an `info` never fails the run.
 

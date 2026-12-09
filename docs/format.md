@@ -180,9 +180,11 @@ Adapters have no fields, links or rules. Of a tool's file, bondstone reads only 
 | `extends` | Presets as references, in the order in which they are applied. |
 | `sources` | Git sources: `{git: <url>, ref: <tag, branch or commit>, path: <folder>}`. |
 | `packs`, `bridges`, `adapters` | References. |
-| `rules` | As in packs. |
-| `severities` | Map from a full rule name to `error`, `warn`, `info` or `ignore`. |
+| `rules` | As in packs. Named `<preset>/<rule>`. |
+| `severities` | Map from a full rule name or a built-in check, other than `config.invalid`, to `error`, `warn`, `info` or `ignore`. |
 | `locks` | Map from a full rule name to `{}`, or to `{known: false}` when the rule also refuses known violations. |
+
+A preset has no types, links, roles or views. The presets are applied in the order the profile names them, each after the presets it extends and only once, and the profile comes last.
 
 ## 7. Rules
 
@@ -298,12 +300,12 @@ The first line of a generated file is exactly as follows, with the qualified nam
 | `roles` | Role assignments, as in bridges. |
 | `rules`, `views` | As in packs. They are named `profile/<name>`. |
 | `severities` | As in presets. |
-| `waivers` | A list of `{rule, node \| file \| all: true, until: <date>, reason}`. |
+| `waivers` | A list of `{rule, node \| file \| all: true, until: <date>, reason}`. A waiver holds up to and including `until`. |
 | `adopted` | The full id of the commit at which the repository adopted bondstone. |
 
 `pins.yaml` and `known.yaml` are written by bondstone, never by hand:
 
-- **`pins.yaml`** holds, for each component from outside the repository, its kind and name, its version, where it came from (a git URL and commit, or a library), and `sha256:<hex>` of its fingerprint. It also holds, for each git source, the ref it follows and the commit that is pinned.
+- **`pins.yaml`** is a file that holds only `pins`, a list with one entry for each component that the repository takes from the installed library. Each entry has exactly `kind` (`pack`, `bridge` or `preset`), `name`, `version`, `source` (`library`) and `fingerprint` (`sha256:` and 64 lowercase hexadecimal digits). The file starts with a line that says that bondstone update writes it, and is sorted by kind and then by name. Git sources, and the ref and commit that they pin, come with the build that reads them.
 - **`known.yaml`** is a list of `{rule, node | file, detail}`. An entry has no line numbers.
 
 ## 10. Documents

@@ -13,7 +13,7 @@ import (
 // a component in use cannot be read.
 // bondstone: REQ-CFG-027
 func (l *loader) groups() {
-	for _, c := range l.components() {
+	for _, c := range append(l.components(), l.m.Presets...) {
 		if c.Unreadable {
 			return
 		}
@@ -93,10 +93,14 @@ func (l *loader) groups() {
 	for _, g := range groups {
 		words = append(words, "["+strings.Join(g, ", ")+"]")
 	}
+	place := l.m.Profile.PacksPlace
+	if place.File == "" {
+		place = l.m.Profile.ExtendsPlace
+	}
 	l.sink.Add(diag.Diagnostic{
 		Rule:     diag.ConfigUnconnected,
 		Severity: diag.Warn,
-		Place:    l.m.Profile.PacksPlace,
+		Place:    place,
 		Message:  "the packs form groups that no bridge connects: " + strings.Join(words, ", "),
 		Hint:     diag.HintFor(diag.ProblemUnconnected),
 	})

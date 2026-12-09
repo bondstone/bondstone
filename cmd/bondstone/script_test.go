@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf16"
 
 	"github.com/rogpeppe/go-internal/testscript"
@@ -26,15 +27,22 @@ const (
 	hintsFileEnv  = "BONDSTONE_TEST_HINTS_FILE"  // where the command writes diagnostics without a hint
 )
 
+// startedAs is the path that this process was started as. testscript.Main replaces
+// os.Args[0] with the bare name of the command, so it is kept first: the engine finds the
+// library beside the path it was started at.
+var startedAs string
+
 func TestMain(m *testing.M) {
+	startedAs = os.Args[0]
 	testscript.Main(m, map[string]func(){"bondstone": bondstoneMain})
 }
 
 // bondstoneMain runs bondstone as a command of the scripts.
 func bondstoneMain() {
-	code := cli.Main(os.Args, os.Stdout, os.Stderr)
+	args := append([]string{startedAs}, os.Args[1:]...)
+	code := cli.Main(args, os.Stdout, os.Stderr)
 	if f := os.Getenv(hintsFileEnv); f != "" {
-		checkHints(os.Args, f)
+		checkHints(args, f)
 	}
 	if f := os.Getenv(statusFileEnv); f != "" {
 		os.WriteFile(f, []byte(strconv.Itoa(code)), 0o644)
@@ -42,10 +50,11 @@ func bondstoneMain() {
 	os.Exit(code)
 }
 
-// checkHints runs check or profile check again with --format json, and records every
-// diagnostic whose hint is empty.
+// checkHints runs check, profile check, update or packs again with --format json, and records
+// every diagnostic whose hint is empty. A second update changes nothing, since the first one
+// moved the pins, and update --restore and packs never write.
 func checkHints(args []string, file string) {
-	checks := len(args) >= 2 && args[1] == "check"
+	checks := len(args) >= 2 && (args[1] == "check" || args[1] == "update" || args[1] == "packs")
 	profileChecks := len(args) >= 3 && args[1] == "profile" && args[2] == "check"
 	if !checks && !profileChecks {
 		return
@@ -57,6 +66,9 @@ func checkHints(args []string, file string) {
 	}
 	var out bytes.Buffer
 	cli.Main(append(append([]string(nil), args...), "--format", "json"), &out, io.Discard)
+	if out.Len() == 0 {
+		return // a command line that cannot be parsed writes nothing to standard output
+	}
 	var report struct {
 		Diagnostics []struct {
 			File    string `json:"file"`
@@ -102,6 +114,11 @@ func scriptParams(dir string) testscript.Params {
 			"utf16le":  eachFile(toUTF16LE),
 			"latin1":   eachFile(toLatin1),
 			"gitlink":  cmdGitlink,
+			"engine":   cmdEngine,
+			"library":  cmdLibrary,
+			"expand":   cmdExpand,
+			"settime":  cmdSetTime,
+			"sametime": cmdSameTime,
 		},
 	}
 }
@@ -124,6 +141,9 @@ func setup(env *testscript.Env) error {
 	env.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	env.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(env.WorkDir))
 	env.Setenv("ENGINE", version.Engine)
+	now := time.Now().UTC()
+	env.Setenv("TODAY", now.Format("2006-01-02"))
+	env.Setenv("YESTERDAY", now.AddDate(0, 0, -1).Format("2006-01-02"))
 	env.Setenv(statusFileEnv, filepath.Join(home, "status"))
 	return nil
 }
@@ -216,4 +236,142 @@ func cmdGitlink(ts *testscript.TestScript, neg bool, args []string) {
 		return
 	}
 	ts.Check(os.Symlink(target, ts.MkAbs(link)))
+}
+
+// cmdEngine installs the engine as users do: engine PREFIX places a copy of the test binary
+// at PREFIX/bin/bondstone and puts PREFIX/bin first on the script's PATH.
+func cmdEngine(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 1 {
+		ts.Fatalf("usage: engine PREFIX")
+	}
+	ts.Check(installEngine(ts.MkAbs(args[0])))
+	bin := filepath.Join(ts.MkAbs(args[0]), "bin")
+	ts.Setenv("PATH", bin+string(filepath.ListSeparator)+ts.Getenv("PATH"))
+}
+
+// installEngine places a copy of the running test binary at prefix/bin/bondstone.
+func installEngine(prefix string) error {
+	self, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	bin := filepath.Join(prefix, "bin")
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		return err
+	}
+	dst := filepath.Join(bin, "bondstone"+exeSuffix())
+	os.Remove(dst)
+	if err := os.Link(self, dst); err == nil {
+		return nil
+	}
+	return copyFile(self, dst, 0o755)
+}
+
+func exeSuffix() string {
+	if runtime.GOOS == "windows" {
+		return ".exe"
+	}
+	return ""
+}
+
+// cmdLibrary installs the library of this repository: library PREFIX copies the manifest
+// and the templates of each component of library/ to PREFIX/share/bondstone/library/.
+func cmdLibrary(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 1 {
+		ts.Fatalf("usage: library PREFIX")
+	}
+	ts.Check(installLibrary(ts.MkAbs(args[0])))
+}
+
+// installLibrary copies the manifests and templates of library/ to
+// prefix/share/bondstone/library/.
+func installLibrary(prefix string) error {
+	src := filepath.Join("..", "..", "library")
+	dst := filepath.Join(prefix, "share", "bondstone", "library")
+	for _, kind := range []string{"packs", "bridges", "presets"} {
+		comps, err := os.ReadDir(filepath.Join(src, kind))
+		if err != nil {
+			return err
+		}
+		for _, c := range comps {
+			if !c.IsDir() {
+				continue
+			}
+			from, to := filepath.Join(src, kind, c.Name()), filepath.Join(dst, kind, c.Name())
+			manifest := strings.TrimSuffix(kind, "s") + ".yaml"
+			if err := copyFile(filepath.Join(from, manifest), filepath.Join(to, manifest), 0o644); err != nil {
+				return err
+			}
+			err := filepath.WalkDir(filepath.Join(from, "templates"), func(p string, d os.DirEntry, err error) error {
+				if err != nil {
+					if os.IsNotExist(err) {
+						return nil
+					}
+					return err
+				}
+				if d.IsDir() {
+					return nil
+				}
+				rel, _ := filepath.Rel(from, p)
+				return copyFile(p, filepath.Join(to, rel), 0o644)
+			})
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func copyFile(from, to string, mode os.FileMode) error {
+	b, err := os.ReadFile(from)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(to, b, mode)
+}
+
+// cmdExpand replaces $NAME in each file with the script's variable NAME.
+func cmdExpand(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) == 0 {
+		ts.Fatalf("usage: expand FILE...")
+	}
+	for _, a := range args {
+		path := ts.MkAbs(a)
+		b, err := os.ReadFile(path)
+		ts.Check(err)
+		out := os.Expand(string(b), func(name string) string {
+			if v := ts.Getenv(name); v != "" {
+				return v
+			}
+			return "$" + name
+		})
+		ts.Check(os.WriteFile(path, []byte(out), 0o644))
+	}
+}
+
+// the time that settime gives a file, for scripts that check that a file is not written.
+var fixedTime = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
+
+// cmdSetTime sets the time of modification of a file to 2000-01-01T00:00:00Z.
+func cmdSetTime(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 1 {
+		ts.Fatalf("usage: settime FILE")
+	}
+	ts.Check(os.Chtimes(ts.MkAbs(args[0]), fixedTime, fixedTime))
+}
+
+// cmdSameTime fails unless the file still has the time that settime gave it.
+func cmdSameTime(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 1 {
+		ts.Fatalf("usage: sametime FILE")
+	}
+	fi, err := os.Stat(ts.MkAbs(args[0]))
+	ts.Check(err)
+	if !fi.ModTime().Equal(fixedTime) {
+		ts.Fatalf("%s was written: its time is %s, want %s", args[0], fi.ModTime().UTC(), fixedTime)
+	}
 }

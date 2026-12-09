@@ -7,32 +7,93 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/bondstone/bondstone/internal/diag"
+	"github.com/bondstone/bondstone/internal/library"
 	"github.com/bondstone/bondstone/internal/repo"
 )
 
-// command runs a command that reports on a repository: it parses --format and -C, runs the
-// command on the repository there, and writes its report.
-func command(name string, run func(*repo.Repo) *diag.Report, args []string, stdout, stderr io.Writer) int {
+// hints gives the hint of a command line that cannot be parsed, for each command.
+var hints = map[string]string{
+	checkName:        "check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
+	profileCheckName: "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
+	packsName:        "packs takes --format text|json and -C <dir>.",
+	updateName:       "update takes <name>..., --restore, --format text|json and -C <dir>.",
+}
+
+// options is what a command line gives.
+type options struct {
+	format  string
+	dir     string
+	strict  bool
+	date    string // YYYY-MM-DD: the date of the run
+	restore bool
+	names   []string
+	started string // the path the engine was started as
+}
+
+// env is what a command runs on: the repository, the installed library and the options.
+type env struct {
+	repo *repo.Repo
+	lib  *library.Library
+	opts options
+}
+
+// command runs a command: it parses its options, opens the repository there, runs the
+// command on it, and writes its report. With reports set the command reports on the
+// repository, so --strict and --date are options of it.
+func command(name string, run func(*env) *diag.Report, args []string, started string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	format := fs.String("format", "text", "")
-	dir := fs.String("C", "", "")
-	if err := fs.Parse(args); err != nil {
-		return badCommandLine(stderr, name, args, err)
+	o := options{started: started}
+	fs.StringVar(&o.format, "format", "text", "")
+	fs.StringVar(&o.dir, "C", "", "")
+	var date *string
+	switch name {
+	case checkName, profileCheckName:
+		fs.BoolVar(&o.strict, "strict", false, "")
+		date = fs.String("date", "", "")
+	case updateName:
+		fs.BoolVar(&o.restore, "restore", false, "")
 	}
-	if fs.NArg() > 0 {
-		return commandLineError(stderr, name, fmt.Sprintf("unexpected argument %q for %q", fs.Arg(0), name))
+	rest := args
+	for {
+		if err := fs.Parse(rest); err != nil {
+			return badCommandLine(stderr, name, args, err)
+		}
+		if fs.NArg() == 0 {
+			break
+		}
+		if name != updateName {
+			return commandLineError(stderr, name, fmt.Sprintf("unexpected argument %q for %q", fs.Arg(0), name))
+		}
+		o.names = append(o.names, fs.Arg(0))
+		rest = fs.Args()[1:]
 	}
-	if *format != "text" && *format != "json" {
-		return commandLineError(stderr, name, fmt.Sprintf("unknown format %q for --format", *format))
+	if o.format != "text" && o.format != "json" {
+		return commandLineError(stderr, name, fmt.Sprintf("unknown format %q for --format", o.format))
 	}
-	report := open(name, *dir, run)
-	if *format == "json" {
+	// bondstone: REQ-CFG-038
+	if date != nil {
+		o.date = time.Now().UTC().Format("2006-01-02")
+		if *date != "" {
+			if _, err := time.Parse("2006-01-02", *date); err != nil || len(*date) != 10 {
+				return commandLineError(stderr, name, fmt.Sprintf("%q is not a valid date YYYY-MM-DD for --date", *date))
+			}
+			o.date = *date
+		}
+	}
+	if o.restore && len(o.names) > 0 {
+		return commandLineError(stderr, name, fmt.Sprintf("--restore takes no names, and was given %q", o.names[0]))
+	}
+	report := open(name, o, run)
+	if o.format == "json" {
 		diag.WriteJSON(stdout, report)
 	} else if report.Error != nil {
 		diag.WriteEnvText(stderr, report.Error)
+	} else if report.Update != nil && report.Update.Refused != nil {
+		diag.WriteEnvText(stderr, report.Update.Refused)
 	} else {
 		diag.WriteText(stdout, report)
 	}
@@ -40,16 +101,16 @@ func command(name string, run func(*repo.Repo) *diag.Report, args []string, stdo
 }
 
 // open runs a command on the repository that holds dir, or the current folder.
-func open(name, dir string, run func(*repo.Repo) *diag.Report) *diag.Report {
-	start, env := startDir(dir)
-	if env != nil {
-		return diag.NewEnvReport(name, env)
+func open(name string, o options, run func(*env) *diag.Report) *diag.Report {
+	start, e := startDir(o.dir)
+	if e != nil {
+		return diag.NewEnvReport(name, e)
 	}
-	r, env := repo.Open(start)
-	if env != nil {
-		return diag.NewEnvReport(name, env)
+	r, e := repo.Open(start)
+	if e != nil {
+		return diag.NewEnvReport(name, e)
 	}
-	return run(r)
+	return run(&env{repo: r, lib: library.Find(o.started), opts: o})
 }
 
 // startDir resolves -C against the current folder.
@@ -89,7 +150,7 @@ func badCommandLine(stderr io.Writer, name string, args []string, err error) int
 
 // commandLineError writes a command line error and gives the exit status of the environment.
 func commandLineError(stderr io.Writer, name, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: name + " takes --format text|json and -C <dir>."})
+	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: hints[name]})
 	return diag.Environment.ExitStatus()
 }
 

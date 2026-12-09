@@ -1,0 +1,72 @@
+# Written by bondstone update. Do not edit: run bondstone update.
+pins:
+  - kind: pack
+    name: adr
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:d2098d0ec670a8eaac4b966f78b7d81323a6886c6cf7a9d0c1341bd54c6da294
+  - kind: pack
+    name: bug
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0170c1f041875603330389f85d2c3bf03e00539f00e92f7d41376e7a832939f2
+  - kind: pack
+    name: capability
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:9e36c89f9c90cd9df0e07dc25496e5a67354e605b0b6cf104f54bb52b170a6b3
+  - kind: pack
+    name: cli
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:aafe916da1b550f8387b1e34d7c320f2eb472785a93a0161b9c05ab71c5d8743
+  - kind: pack
+    name: release
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:a60fe34ae7d618122a00a9c31afd29fb1a4dd61687d8cea82f2e75d3aa38e6a0
+  - kind: bridge
+    name: adr-capability
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:8728f28701ab7cf1ef28922b5a75dc03446039b47855bcdf65c924f09e814f85
+  - kind: bridge
+    name: bug-capability
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:303449820f1b7bd8c356dff3061706b3396226dff49d0ca52fc10a87b6ee701a
+  - kind: bridge
+    name: change-adr
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:00af827be55476f1752dbc705563020b3038c999dfb5e910929036ffdb21577f
+  - kind: bridge
+    name: change-capability
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:7f474f051f17c13c52d9e63d098b4c771c73a5ead43e27dcb030fcad38d63059
+  - kind: bridge
+    name: change-cli
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:ac192f6b75971927eee943ed1e32bddcc44b85adaf684f967bbc0ea69335f856
+  - kind: bridge
+    name: cli-capability
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:3a9e861de9d45a562b54452607a157bb06174692d7ed6ec40a474245ebaf821b
+  - kind: bridge
+    name: release-change
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:c207863e21444ca9e67a79ef5c04668fc0a212d009e9a6b2522d4ce5ed53f349
+  - kind: preset
+    name: starter
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:67ce951133fa762a13624bf43ac95d88d590938d720f84bb1776e9d769bf8305
+  - kind: preset
+    name: starter-cli
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:e47730f64d4ad5671d9efc73bb5a98f3387af6473789ddac67cf1e86993a06e5

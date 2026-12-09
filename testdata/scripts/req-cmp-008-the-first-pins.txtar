@@ -1,0 +1,24 @@
+# bondstone: REQ-CMP-008
+# Scenario: The first pins
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+status 0
+cmp stdout want.txt
+exec bondstone profile check
+status 0
+! stdout 'config\.invalid'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]
+-- want.txt --
+pinned pack adr 1.0.0
+pinned pack capability 1.0.0
+pinned bridge adr-capability 1.0.0
+pinned preset starter 1.0.0
+Pins: 4 pinned, 0 moved, 0 unpinned, 0 unchanged.

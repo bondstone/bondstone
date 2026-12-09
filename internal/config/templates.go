@@ -46,7 +46,7 @@ func (l *loader) templates(c *Component) {
 	if c.typesBroken {
 		return
 	}
-	for _, path := range l.repo.Under(dir) {
+	for _, path := range l.under(dir) {
 		if expected[path] {
 			continue
 		}

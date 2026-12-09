@@ -2,7 +2,7 @@
 id: ADR-033
 type: adr
 title: Pin every component from outside the repository and verify it offline
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-08
 ---

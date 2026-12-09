@@ -11,9 +11,13 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		args       []string
 		says, hint string
 	}{
-		{[]string{"check", "--frmat", "json"}, `"--frmat"`, "check takes --format text|json and -C <dir>."},
-		{nil, "no command given", "The commands are: check, profile check."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check."},
+		{[]string{"check", "--frmat", "json"}, `"--frmat"`, "check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>."},
+		{[]string{"profile", "check", "--frmat", "json"}, `"--frmat"`, "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>."},
+		{[]string{"packs", "--frmat", "json"}, `"--frmat"`, "packs takes --format text|json and -C <dir>."},
+		{[]string{"update", "--frmat", "json"}, `"--frmat"`, "update takes <name>..., --restore, --format text|json and -C <dir>."},
+		{[]string{"packs", "adr"}, `"adr"`, "packs takes --format text|json and -C <dir>."},
+		{nil, "no command given", "The commands are: check, profile check, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)
@@ -23,5 +27,24 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		if !strings.Contains(errs.String(), c.says) || !strings.Contains(errs.String(), "Hint: "+c.hint+"\n") {
 			t.Errorf("%v: standard error %q", c.args, errs.String())
 		}
+	}
+}
+
+// Names and options of update come in any order.
+func TestUpdateNamesInAnyOrder(t *testing.T) {
+	run := func(args ...string) (int, string) {
+		var out, errs bytes.Buffer
+		status := Main(append([]string{"bondstone", "update"}, args...), &out, &errs)
+		return status, out.String() + errs.String()
+	}
+	dir := t.TempDir() + "/nosuch"
+	s1, o1 := run("adr", "--format", "json", "-C", dir)
+	s2, o2 := run("--format", "json", "adr", "-C", dir)
+	s3, o3 := run("-C", dir, "--format", "json", "adr")
+	if s1 != 3 || s1 != s2 || s2 != s3 || o1 != o2 || o2 != o3 {
+		t.Errorf("the same command line in three orders gave %d %q, %d %q, %d %q", s1, o1, s2, o2, s3, o3)
+	}
+	if !strings.Contains(o1, `"command": "update"`) {
+		t.Errorf("update did not run: %q", o1)
 	}
 }

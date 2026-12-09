@@ -4,7 +4,7 @@
 exec git init -q
 ! exec bondstone profile check
 status 2
-stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: the pack discovery has no manifest: \.bondstone/packs/discovery/pack\.yaml is missing Hint: '
+stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: the pack discovery has no manifest: \.bondstone/packs/discovery/pack\.yaml is missing, and no library is installed Hint: '
 stdout '^1 error, 0 warnings$'
 
 -- .bondstone/profile.yaml --

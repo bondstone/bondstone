@@ -1,0 +1,79 @@
+# bondstone: REQ-CFG-035
+# Scenario: Rules that no waiver covers
+
+exec git init -q
+! exec bondstone check --date 2027-01-01
+status 1
+stdout 'error waiver\.invalid: the waiver is invalid: adr/colour is no rule in use and no built-in check '
+stdout 'error waiver\.invalid: the waiver is invalid: alternatives needs its full name adr/alternatives '
+stdout 'error waiver\.invalid: the waiver is invalid: link\.broken is locked at error, which no waiver covers '
+stdout 'error waiver\.invalid: the waiver is invalid: waiver\.unused is a check that no waiver covers '
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: adr/colour
+    all: true
+    until: 2027-06-30
+    reason: Known.
+  - rule: alternatives
+    all: true
+    until: 2027-06-30
+    reason: Known.
+  - rule: link.broken
+    all: true
+    until: 2027-06-30
+    reason: Known.
+  - rule: waiver.unused
+    all: true
+    until: 2027-06-30
+    reason: Known.
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+locks:
+  link.broken: {}
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.
+
+## Consequences
+
+Text.

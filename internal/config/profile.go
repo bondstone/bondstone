@@ -19,9 +19,13 @@ type Profile struct {
 	Doc          *yamlx.Doc
 	Engine       semver.Range
 	Target       string
+	Extends      []semver.Ref
+	ExtendsPlace text.Place // the place of the key extends
 	Packs        []semver.Ref
 	Bridges      []semver.Ref
 	PacksPlace   text.Place // the place of the key packs
+	Severities   []SeverityEntry
+	Waivers      []Waiver
 	Managed      []PathGlob
 	NotDocuments []PathGlob
 	Code         Code
@@ -53,7 +57,7 @@ type RoleAssignment struct {
 
 // profileKeys are the keys of the profile that this engine reads.
 // bondstone: REQ-CFG-006
-var profileKeys = []string{"engine", "target", "packs", "bridges", "managed", "not-documents", "code", "roles", "rules", "views"}
+var profileKeys = []string{"engine", "target", "extends", "packs", "bridges", "managed", "not-documents", "code", "roles", "rules", "views", "severities", "waivers"}
 
 // readProfile reads the profile, its engine range first. It gives an environment error when
 // that range does not accept this engine, and reads nothing else then.
@@ -105,6 +109,10 @@ func (l *loader) profileKeys(root *yamlx.Node) {
 	if n := m.Get("target"); n != nil {
 		p.Target, _ = l.r.NonEmptyText(n, yamlx.In("target", "the profile"))
 	}
+	if n := m.Get("extends"); n != nil {
+		p.ExtendsPlace = m.Key("extends").Place
+		p.Extends = l.refs(n, yamlx.In("extends", "the profile"), "preset")
+	}
 	if n := m.Get("packs"); n != nil {
 		p.PacksPlace = m.Key("packs").Place
 		p.Packs = l.refs(n, yamlx.In("packs", "the profile"), "pack")
@@ -131,6 +139,12 @@ func (l *loader) profileKeys(root *yamlx.Node) {
 	}
 	if n := m.Get("views"); n != nil {
 		p.Views = l.views(n, nil, "profile")
+	}
+	if n := m.Get("severities"); n != nil {
+		p.Severities = l.severityEntries(n, yamlx.In("severities", "the profile"))
+	}
+	if n := m.Get("waivers"); n != nil {
+		p.Waivers = l.waivers(n, p.Doc)
 	}
 }
 

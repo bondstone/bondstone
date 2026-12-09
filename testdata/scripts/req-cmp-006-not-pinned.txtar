@@ -1,0 +1,21 @@
+# bondstone: REQ-CMP-006
+# Scenario: Not pinned
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+! exec bondstone profile check --format json
+status 2
+stdout '"file": ".bondstone/profile.yaml",'
+stdout '"message": "the preset starter is not pinned; [^"]*bondstone update[^"]*",'
+stdout '"file": "<library>/presets/starter/preset.yaml",'
+stdout '"message": "the pack adr is not pinned; '
+stdout '"message": "the pack capability is not pinned; '
+stdout '"message": "the bridge adr-capability is not pinned; '
+stdout '"fix": null,'
+! stdout '"fix": "'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]

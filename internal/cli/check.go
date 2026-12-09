@@ -6,26 +6,43 @@ import (
 	"github.com/bondstone/bondstone/internal/config"
 	"github.com/bondstone/bondstone/internal/diag"
 	"github.com/bondstone/bondstone/internal/documents"
-	"github.com/bondstone/bondstone/internal/repo"
+	"github.com/bondstone/bondstone/internal/gate"
 )
 
 const checkName = "check"
 
+// loadVerified loads the configuration and verifies each component taken from the library
+// against its pin. An environment error of the profile, or of a pin, ends the run and wins
+// over every diagnostic.
+func loadVerified(e *env) (*config.Model, []diag.Diagnostic, *diag.EnvError) {
+	m, diags, envErr := config.Load(e.repo, e.lib)
+	if envErr != nil {
+		return nil, nil, envErr
+	}
+	pinDiags, envErr := m.VerifyPins()
+	if envErr != nil {
+		return nil, nil, envErr
+	}
+	return m, append(diags, pinDiags...), nil
+}
+
 // runCheck runs bondstone check: it checks the configuration, then reads the documents and
 // reports what the built-in checks find in them.
 // bondstone: CMD-check
-func runCheck(r *repo.Repo) *diag.Report {
-	m, diags, env := config.Load(r)
-	if env != nil {
-		return diag.NewEnvReport(checkName, env)
+func runCheck(e *env) *diag.Report {
+	m, diags, envErr := loadVerified(e)
+	if envErr != nil {
+		return diag.NewEnvReport(checkName, envErr)
 	}
+	run := gate.Run{Date: e.opts.date, Files: e.repo.Present}
 	// While the configuration has an error, no document is read.
 	// bondstone: REQ-DOC-001
-	if slices.ContainsFunc(diags, func(d diag.Diagnostic) bool { return d.Severity == diag.Error }) {
-		return diag.NewReport(checkName, diags, nil)
+	if gated := gate.Apply(m, diags, run); slices.ContainsFunc(gated, func(d diag.Diagnostic) bool { return d.Severity == diag.Error }) {
+		return diag.NewReport(checkName, gated, nil, e.opts.strict)
 	}
-	found, checked := documents.Check(r, m)
-	report := diag.NewReport(checkName, append(diags, found...), nil)
+	found, checked, ids := documents.Check(e.repo, m)
+	run.Nodes = ids
+	report := diag.NewReport(checkName, gate.Apply(m, append(diags, found...), run), nil, e.opts.strict)
 	report.Checked = &checked
 	return report
 }

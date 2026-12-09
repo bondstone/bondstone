@@ -2,7 +2,7 @@
 id: CMD-update
 type: command
 title: update
-status: planned
+status: experimental
 summary: Pins the components that the repository takes from outside itself, or verifies that they are installed as pinned.
 implements: [CAP-components, CAP-output]
 ---
