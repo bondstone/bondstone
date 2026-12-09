@@ -65,6 +65,8 @@ func TestRegions(t *testing.T) {
 	t.Run("the-whole-file", func(t *testing.T) { expectRegions(t, "the-whole-file") })
 	// Scenario: No code
 	t.Run("no-code", func(t *testing.T) { expectRegions(t, "no-code") })
+	// Scenario: Only blank lines below
+	t.Run("only-blank-lines-below", func(t *testing.T) { expectRegions(t, "only-blank-lines-below") })
 	// Scenario: A tab counts as one
 	t.Run("a-tab-counts-as-one", func(t *testing.T) { expectRegions(t, "a-tab-counts-as-one") })
 	// Scenario: Line endings do not move a region

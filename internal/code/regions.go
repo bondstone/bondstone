@@ -7,7 +7,8 @@ import "strings"
 //
 // A blank line directly below the group makes the region the whole file, lines 1 to the last
 // line that is not blank, when every line above the group is blank or starts with a mark after
-// its indentation, and empty otherwise; no line below makes it empty. Else the region starts
+// its indentation and a line below the group is not blank, and empty otherwise; no line below
+// makes it empty. Else the region starts
 // below the group and ends before the first later line that is a tag indented no deeper than
 // the group's last tag, or that is not blank, follows a blank line and is indented no deeper
 // than the region's first line, or at the end of the file, without the blank lines at its end.
@@ -47,6 +48,9 @@ func regionOf(f *File, marks []string, isTag map[int]bool, from, to int) (first,
 		end := len(lines)
 		for end > 0 && lines[end-1].Blank {
 			end--
+		}
+		if end <= to { // nothing but blank lines below the group
+			return empty()
 		}
 		return 1, end
 	}

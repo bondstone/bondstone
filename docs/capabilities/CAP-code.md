@@ -21,7 +21,7 @@ status: active
 
 Bondstone SHALL read as code exactly the files that a glob of the profile's `code.include` matches and no glob of `code.exclude` matches, taken from git as it takes documents, so that a file that the repository's own `.gitignore` files ignore and git does not track, or a file deleted from the working tree, does not exist; it SHALL read no file that belongs to another repository, below a folder that holds a `.bondstone/profile.yaml` of its own or in a git submodule, and no symbolic link, which it does not follow and in which it finds no tag.
 
-Without `code.include`, no file is code. What is code is always written in the profile, and a profile that forgets it finds every node that needs code uncovered instead of passing. Globs match as they do for documents. Any file can be code, Markdown included; the profile excludes files that hold tag text that is no tag, such as fixtures.
+Without `code.include`, no file is code. What is code is always written in the profile, and a profile that forgets it finds every node that needs code uncovered instead of passing. Globs match as they do for documents. Any file can be code, Markdown included; the profile excludes files that hold tag text that is no tag, such as fixtures. A code file that cannot be read, such as one without permission to read it, is skipped, and nothing is reported about it.
 
 The scenarios of this capability use the pack `capability` as the library has it, a capability `CAP-habits` with `code: HAB`, and `code: {include: ["src/**"]}` in the profile, unless they say otherwise. An id such as `REQ-HAB-099` names no node.
 
@@ -159,9 +159,9 @@ A byte-order mark is neither indentation nor part of a column, and CR is never p
 
 status: active
 
-Bondstone SHALL give each tag a region, the lines of its file that it covers: tags on lines directly under each other form a group, and every tag of a group has the region of the group's last tag, which starts at the line below it and ends before the first line that is a tag indented no deeper than it, or that follows a blank line and is indented no deeper than the region's first line, or at the end of the file, without the blank lines at its end; but when a blank line directly follows the group, the region is the whole file, without the blank lines at its end, when nothing but blank lines and lines that start with a comment mark after their indentation stand above the group, and no line anywhere else.
+Bondstone SHALL give each tag a region, the lines of its file that it covers: tags on lines directly under each other form a group, and every tag of a group has the region of the group's last tag, which starts at the line below it and ends before the first line that is a tag indented no deeper than it, or that follows a blank line and is indented no deeper than the region's first line, or at the end of the file, without the blank lines at its end; but when a blank line directly follows the group, the region is the whole file, without the blank lines at its end, when nothing but blank lines and lines that start with a comment mark after their indentation stand above the group and a line that is not blank stands below it, and no line otherwise.
 
-A line's indentation is the number of spaces and tabs before its first other character, a tab counting as one, and a blank line holds nothing but spaces and tabs. A tag deeper inside a region has a region of its own and does not end the outer one, and the tags below a tag that covers the whole file have regions of their own inside it. A neighbour that should not belong to a region needs a blank line or a tag of its own; inside a block, a line at the margin after a blank line, such as a preprocessor directive or a label, ends the region. A tag covers code when its region holds a line. Where a region ends decides which nodes a change to a line touches.
+A line's indentation is the number of spaces and tabs before its first other character, a tab counting as one, and a blank line holds nothing but spaces and tabs. A tag deeper inside a region has a region of its own and does not end the outer one, and the tags below a tag that covers the whole file have regions of their own inside it. A neighbour that should not belong to a region needs a blank line or a tag of its own; inside a block, a line at the margin after a blank line, such as a preprocessor directive or a label, ends the region. A tag followed by nothing but blank lines covers no code, wherever it stands. A tag covers code when its region holds a line. Where a region ends decides which nodes a change to a line touches.
 
 #### Scenario: A block
 
@@ -255,6 +255,12 @@ A line's indentation is the number of spaces and tabs before its first other cha
 - WHEN bondstone reads its tags
 - THEN neither tag covers code
 
+#### Scenario: Only blank lines below
+
+- GIVEN a file whose lines are `// Habits.`, `// bondstone: REQ-HAB-001` and two blank lines
+- WHEN bondstone reads its tags
+- THEN the tag covers no code
+
 #### Scenario: A tab counts as one
 
 - GIVEN a file whose line 1 is a tab and `// bondstone: REQ-HAB-001`, line 2 a tab and `b()`, line 3 blank, and line 4 two spaces and `c()`
@@ -311,7 +317,7 @@ status: active
 
 Bondstone SHALL report a `code.empty-region` warning at each tag that covers no code, at the line of the tag and the column of `bondstone:`, on the code file, with `null` under `node` and the tag's ids, joined by `, `, under `detail`; such a tag SHALL count for no node.
 
-A tag covers no code when a blank line follows it and it does not cover the whole file, or when it stands on the last line of its file. The ids of such a tag are still checked.
+A tag covers no code when a blank line follows it and it does not cover the whole file, or when nothing but blank lines follow it, as when it stands on the last line of its file. The ids of such a tag are still checked.
 
 #### Scenario: A blank line below
 
@@ -334,6 +340,12 @@ A tag covers no code when a blank line follows it and it does not cover the whol
 #### Scenario: Not at the top
 
 - GIVEN an active requirement `REQ-HAB-001`, and `src/habits.py` whose lines are `"""Habits."""`, `# bondstone: REQ-HAB-001`, a blank line and `def create(): pass`
+- WHEN `bondstone check` runs
+- THEN it reports `code.empty-region` at line 2 and `code.uncovered` for `REQ-HAB-001`
+
+#### Scenario: Only blank lines below
+
+- GIVEN an active requirement `REQ-HAB-001`, and `src/habits.go` whose lines are `// Habits.`, `// bondstone: REQ-HAB-001` and a blank line
 - WHEN `bondstone check` runs
 - THEN it reports `code.empty-region` at line 2 and `code.uncovered` for `REQ-HAB-001`
 

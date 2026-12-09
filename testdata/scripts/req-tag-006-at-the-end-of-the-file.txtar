@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git -C a init -q
 exec git -C b init -q
+noeol b/src/habits.go
 cd a
 exec bondstone update
 exec bondstone check

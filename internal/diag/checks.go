@@ -58,7 +58,7 @@ var Checks = []Check{
 		ID:      CodeEmptyRegion,
 		Default: Warn,
 		Fires: "A tag covers no code: a blank line stands directly below it and the tag does not cover " +
-			"the whole file, or it is on the last line of the file.",
+			"the whole file, or nothing but blank lines follow it, as when it is on the last line of the file.",
 		Why: "A tag that covers no code traces nothing, so it counts for no node; it usually is a " +
 			"tag that slipped away from its code.",
 		Fix: "Put the tag directly above the code it names, with no blank line between them, or, to " +
