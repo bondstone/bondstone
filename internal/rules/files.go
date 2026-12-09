@@ -264,8 +264,10 @@ func readTOML(s string, keys []string) (string, string) {
 			return "", "it holds a list there"
 		}
 	}
+	// A table at the key itself, even an empty one, is a map; a key of a scalar at the key
+	// itself was found above.
 	for _, m := range append(maps, entryPaths(entries, func(e entry) []string { return e.path })...) {
-		if len(m) > len(keys) && hasPrefix(m, keys) {
+		if len(m) >= len(keys) && hasPrefix(m, keys) {
 			return "", "it holds a map there"
 		}
 	}

@@ -2,7 +2,7 @@
 id: ADR-038
 type: adr
 title: Compare a value of a structured file by its text
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-09
 ---

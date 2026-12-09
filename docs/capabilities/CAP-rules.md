@@ -409,15 +409,15 @@ A `file` requirement SHALL read the file at its path, with `{dir}` filled in by 
 
 #### Scenario: Files that cannot be read
 
-- GIVEN the rule of *A version in package.json* and modules beside no `package.json`, beside one whose `version` is `["1.2.0"]`, beside one that is not valid JSON, beside one that is a symbolic link to a valid file, and beside one that `.gitignore` ignores and git does not track
+- GIVEN the rule of *A version in package.json* and modules beside no `package.json`, beside one whose `version` is `["1.2.0"]`, beside one that is not valid JSON, beside one that is a symbolic link to a valid file, beside one that `.gitignore` ignores and git does not track, and beside one that holds `"version": "1.2.0"` in UTF-16
 - WHEN `bondstone check` runs
-- THEN it reports the profile rule on each of the five modules, each message saying what was found at the path
+- THEN it reports the profile rule on each of the six modules, each message saying what was found at the path, and for the last that it is not valid UTF-8
 
 #### Scenario: CRLF and a byte-order mark
 
-- GIVEN the repository of *A version in package.json*, and a copy whose `package.json` files and documents have CRLF line endings and a byte-order mark, and a YAML file whose value spans two lines folded with CRLF
+- GIVEN the repository of *A version in package.json*, and a copy whose `package.json` files and documents have CRLF line endings and a byte-order mark, a YAML file whose value spans two lines folded with CRLF, and a TOML file with CRLF line endings and a byte-order mark whose multi-line string spans two lines
 - WHEN `bondstone check --format json` runs in each
-- THEN both outputs are identical, and the folded value holds no CR
+- THEN both outputs are identical, and neither the folded value nor the multi-line string holds a CR
 
 ### REQ-RUL-016: Require one of several conditions, or all of a list
 

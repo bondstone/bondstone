@@ -1,6 +1,7 @@
 # bondstone: REQ-FXT-002
 # Scenario: What a fixture lacks
 
+utf16le .bondstone/packs/notes/fixtures/f-utf16/fixture.yaml
 exec git init -q
 ! exec bondstone pack test
 status 2
@@ -9,7 +10,8 @@ stdout '^\.bondstone/packs/notes/fixtures/b-no-head: error config\.invalid: the 
 stdout '^\.bondstone/packs/notes/fixtures/c-no-profile: error config\.invalid: the fixture c-no-profile has no \.bondstone/profile\.yaml in head/ Hint: '
 stdout 'fixtures/d-no-description/fixture\.yaml:1:1: error config\.invalid: missing required key "description" '
 stdout 'fixtures/e-message/fixture\.yaml:3:1: error config\.invalid: the fixture e-message has message without base/ Hint: '
-stdout '^5 errors, 0 warnings$'
+stdout '^\.bondstone/packs/notes/fixtures/f-utf16/fixture\.yaml: error config\.invalid: the file is not UTF-8 Hint: '
+stdout '^6 errors, 0 warnings$'
 ! stdout '^(pass|fail|skip)'
 
 -- .bondstone/packs/notes/pack.yaml --
@@ -69,6 +71,23 @@ target: main
 packs: [notes@^1.0]
 managed: [docs]
 -- .bondstone/packs/notes/fixtures/e-message/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/f-utf16/fixture.yaml --
+description: A fixture.
+expect: []
+-- .bondstone/packs/notes/fixtures/f-utf16/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/f-utf16/head/docs/notes/NOTE-001.md --
 ---
 id: NOTE-001
 type: note

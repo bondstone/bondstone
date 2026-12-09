@@ -55,9 +55,9 @@ A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/
 
 #### Scenario: What a fixture lacks
 
-- GIVEN fixtures of one pack: one without `fixture.yaml`, one without `head/`, one whose `head/` holds no profile, one whose `fixture.yaml` has no `description`, and one with `message` and no `base/`
+- GIVEN fixtures of one pack: one without `fixture.yaml`, one without `head/`, one whose `head/` holds no profile, one whose `fixture.yaml` has no `description`, one with `message` and no `base/`, and one whose `fixture.yaml` is in UTF-16
 - WHEN `bondstone pack test` runs
-- THEN it reports five `config.invalid` errors, one for each, runs no fixture of the pack, and the exit status is 2
+- THEN it reports six `config.invalid` errors, one for each, the last saying that the file is not UTF-8, runs no fixture of the pack, and the exit status is 2
 
 #### Scenario: Entries of expect
 

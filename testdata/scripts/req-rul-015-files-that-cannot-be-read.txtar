@@ -1,6 +1,7 @@
 # bondstone: REQ-RUL-015
 # Scenario: Files that cannot be read
 
+utf16le modules/MOD-f/package.json
 exec git init -q
 gitlink modules/MOD-d/package.json real.json
 ! exec bondstone check
@@ -10,7 +11,8 @@ stdout '^modules/MOD-b/module\.md: error profile/versioned: MOD-b expects "1\.2\
 stdout '^modules/MOD-c/module\.md: error profile/versioned: MOD-c expects "1\.2\.0" at version of modules/MOD-c/package\.json, and it cannot be parsed as JSON: '
 stdout '^modules/MOD-d/module\.md: error profile/versioned: MOD-d expects "1\.2\.0" at version of modules/MOD-d/package\.json, and it is a symbolic link '
 stdout '^modules/MOD-e/module\.md: error profile/versioned: MOD-e expects "1\.2\.0" at version of modules/MOD-e/package\.json, and the repository has no file at this path '
-stdout '^5 errors, 0 warnings$'
+stdout '^modules/MOD-f/module\.md: error profile/versioned: MOD-f expects "1\.2\.0" at version of modules/MOD-f/package\.json, and it is not valid UTF-8 '
+stdout '^6 errors, 0 warnings$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0
@@ -81,6 +83,15 @@ version: 1.2.0
 ---
 
 Text.
+-- modules/MOD-f/module.md --
+---
+id: MOD-f
+type: module
+title: Module f
+version: 1.2.0
+---
+
+Text.
 -- modules/MOD-b/package.json --
 {"version": ["1.2.0"]}
 -- modules/MOD-c/package.json --
@@ -91,3 +102,5 @@ Text.
 {"version": "1.2.0"}
 -- .gitignore --
 modules/MOD-e/package.json
+-- modules/MOD-f/package.json --
+{"version": "1.2.0"}

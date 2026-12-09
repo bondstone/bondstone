@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/bondstone/bondstone/internal/config"
 )
 
 func TestCommandLineThatCannotBeRun(t *testing.T) {
@@ -26,6 +28,18 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		}
 		if !strings.Contains(errs.String(), c.says) || !strings.Contains(errs.String(), "Hint: "+c.hint+"\n") {
 			t.Errorf("%v: standard error %q", c.args, errs.String())
+		}
+	}
+}
+
+// A fix is offered when the engine has its command: the commands that the list of fixes marks
+// as built are those that the command line runs, and the others are unknown to it.
+func TestFixCommandsThatAreBuilt(t *testing.T) {
+	for _, c := range config.Commands {
+		var out, errs bytes.Buffer
+		Main(append(append([]string{"bondstone"}, strings.Fields(c.Name)...), "--no-such-option"), &out, &errs)
+		if unknown := strings.Contains(errs.String(), "unknown command"); unknown == c.Built {
+			t.Errorf("%s: marked built %v, and the command line says %q", c.Name, c.Built, errs.String())
 		}
 	}
 }

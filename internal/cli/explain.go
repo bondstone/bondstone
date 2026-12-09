@@ -419,9 +419,7 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 			{Key: "required", Value: f.Required}, {Key: "default", Value: nilList(f.Default)}, {Key: "values", Value: nilList(f.Values)},
 			{Key: "pattern", Value: nilText(f.Pattern)}, {Key: "description", Value: f.Description}})
 	}
-	if len(fieldWords) > 0 {
-		lines = append(lines, "Fields: "+strings.Join(fieldWords, "; "))
-	}
+	lines = append(lines, listed("Fields:", fieldWords)...)
 	fields = append(fields, diag.JSONField{Key: "fields", Value: jsonFields})
 	if len(ty.Sections) > 0 {
 		lines = append(lines, "Sections: "+strings.Join(ty.Sections, ", "))
@@ -440,7 +438,7 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 		links      []*config.Link
 		from       bool
 	}{
-		{"Links from it: ", "links-from", m.LinksFrom(ty), false}, {"Links to it: ", "links-to", m.LinksTo(ty), true},
+		{"Links from it:", "links-from", m.LinksFrom(ty), false}, {"Links to it:", "links-to", m.LinksTo(ty), true},
 	} {
 		var words []string
 		js := []any{}
@@ -471,9 +469,7 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 			js = append(js, diag.Object{{Key: "name", Value: name}, {Key: "ends", Value: names}, {Key: "inverse", Value: lk.Inverse},
 				{Key: "min", Value: lk.Min}, {Key: "max", Value: lk.Max}, {Key: "description", Value: lk.Description}})
 		}
-		if len(words) > 0 {
-			lines = append(lines, side.title+strings.Join(words, "; "))
-		}
+		lines = append(lines, listed(side.title, words)...)
 		fields = append(fields, diag.JSONField{Key: side.key, Value: js})
 	}
 	var ruleWords []string
@@ -639,5 +635,19 @@ func byComponent(m *config.Model, names []string) []string {
 		}
 		return out[i] < out[j]
 	})
+	return out
+}
+
+// listed writes a heading and, below it, each entry on a line of its own indented by two
+// spaces, since an entry's description may hold full stops and semicolons of its own; nothing
+// when there is no entry.
+func listed(heading string, entries []string) []string {
+	if len(entries) == 0 {
+		return nil
+	}
+	out := []string{heading}
+	for _, e := range entries {
+		out = append(out, "  "+e)
+	}
 	return out
 }

@@ -118,10 +118,12 @@ func scriptParams(dir string) testscript.Params {
 		Dir:   dir,
 		Setup: setup,
 		Cmds: map[string]func(*testscript.TestScript, bool, []string){
-			"status":   cmdStatus,
-			"crlf":     eachFile(func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("\n"), []byte("\r\n")) }),
-			"cr":       eachFile(func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("\n"), []byte("\r")) }),
-			"mixedeol": eachFile(mixedEOL),
+			"status": cmdStatus,
+			// A file that source copies from a checkout may have CRLF already, as on Windows,
+			// so each of these first ends every line in LF.
+			"crlf":     eachFile(func(b []byte) []byte { return bytes.ReplaceAll(lf(b), []byte("\n"), []byte("\r\n")) }),
+			"cr":       eachFile(func(b []byte) []byte { return bytes.ReplaceAll(lf(b), []byte("\n"), []byte("\r")) }),
+			"mixedeol": eachFile(func(b []byte) []byte { return mixedEOL(lf(b)) }),
 			"bom":      eachFile(func(b []byte) []byte { return append([]byte{0xEF, 0xBB, 0xBF}, b...) }),
 			// An archive ends every file in LF, so only a command writes one without it.
 			"noeol":    eachFile(func(b []byte) []byte { return bytes.TrimSuffix(b, []byte("\n")) }),
@@ -192,6 +194,9 @@ func eachFile(f func([]byte) []byte) func(*testscript.TestScript, bool, []string
 		}
 	}
 }
+
+// lf ends in LF every line that ends in CRLF.
+func lf(b []byte) []byte { return bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n")) }
 
 // mixedEOL ends the lines alternately in LF and CRLF.
 func mixedEOL(b []byte) []byte {

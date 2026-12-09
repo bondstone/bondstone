@@ -17,7 +17,7 @@ First checks the configuration as `bondstone profile check` does, and stops ther
 
 - **A rule** of a component in use or of the profile: its full name, kind and component, its description, what it selects or which files it takes, what it requires, its effective severity and the layer that set it, its lock, its hint as written, and its fix, saying when this engine does not offer it yet because it has no such command.
 - **A built-in check**, by its id such as `link.broken`: when it fires, why it exists and how to fix it, its default and effective severity, the layer that set it, and its lock.
-- **A type** of a pack in use: its description and pack, its id and place, or for an item type the type, section and heading that hold it, its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it.
+- **A type** of a pack in use: its description and pack, its id and place, or for an item type the type, section and heading that hold it, its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it. In text, each field and each link is on a line of its own, indented by two spaces below its heading.
 
 A rule is named by its full name, or by its short name when no other rule and no type has it; a type as the documents of the repository name it, with its pack where the short name is ambiguous. Only reads: it needs no network, changes no file and reads no document.
 
@@ -57,13 +57,18 @@ adr: a document type of the pack adr
 One decision that a later reader could not understand from the code alone: ...
 Id: ADR-{n:3}
 Place: docs/adr/{id}-{slug}.md
-Fields: date (date, required, default today): The day the decision was proposed.
+Fields:
+  date (date, required, default today): The day the decision was proposed.
 Sections: Context, Decision, Consequences
 Statuses: proposed, accepted, rejected, deprecated, superseded; new ones proposed or accepted
 Steps: proposed to accepted or rejected; accepted to deprecated or superseded; deprecated to superseded
 Owned. Immutable when accepted, rejected, deprecated or superseded, except status and owner. Superseded through supersedes.
-Links from it: supersedes, to adr (inverse superseded-by, at most 1): ...
-Links to it: constrained-by, from capability (inverse constrains): ...
+Links from it:
+  supersedes, to adr (inverse superseded-by, at most 1): ...
+Links to it:
+  supersedes, from adr (inverse superseded-by, at most 1): ...
+  constrained-by, from capability (inverse constrains): ...
+  decided-by, from role change (inverse decides): ...
 Rules: adr/alternatives (warn), adr-capability/accepted-constrains (warn)
 ```
 
@@ -104,8 +109,8 @@ bondstone explain: no rule, built-in check or type is named "alternative"; the c
     "what": "check",
     "name": "link.broken",
     "fires": "A link names an id that no node has.",
-    "why": "Links join the nodes into one graph, which rules, views and code tags follow; a link that leads nowhere is usually a typo.",
-    "how": "Write the id of an existing node, or remove the link.",
+    "why": "Links join the nodes into one graph, which rules, views and code tags follow; a link that leads nowhere or to the wrong node misleads.",
+    "how": "Write the id of an existing node, never a path, or remove the target.",
     "severity": "warn",
     "default": "error",
     "set-by": {

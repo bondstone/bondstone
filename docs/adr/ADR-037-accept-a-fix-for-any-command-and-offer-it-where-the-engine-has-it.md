@@ -2,7 +2,7 @@
 id: ADR-037
 type: adr
 title: Accept a fix for any command, and offer it where the engine has it
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-09
 ---

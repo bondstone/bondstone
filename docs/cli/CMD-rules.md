@@ -37,15 +37,15 @@ $ bondstone rules
 adr/alternatives              node      error   preset team
 code.empty-region             built-in  warn    default
 code.uncovered                built-in  varies  default
-config.invalid                built-in  error   default  locked by the engine
+config.invalid                built-in  error   default      locked by the engine
 config.unconnected            built-in  warn    default
 document.placeholder          built-in  varies  default
-link.broken                   built-in  error   default  locked by team at error
+link.broken                   built-in  error   default      locked by team at error
 profile/dated                 node      warn    default
 section.missing               built-in  error   default
 starter/living-specs-updated  diff      error   default
 ...
-42 rules: 4 of components and the profile, 38 built-in checks
+41 rules: 4 of components and the profile, 37 built-in checks
 ```
 
 The columns are separated by at least two spaces and aligned; the `...` stands for the lines left out here.

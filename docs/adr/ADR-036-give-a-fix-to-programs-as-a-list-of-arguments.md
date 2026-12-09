@@ -2,7 +2,7 @@
 id: ADR-036
 type: adr
 title: Give a fix to programs as a list of arguments
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-09
 ---

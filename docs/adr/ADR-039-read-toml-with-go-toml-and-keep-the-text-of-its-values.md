@@ -2,7 +2,7 @@
 id: ADR-039
 type: adr
 title: Read TOML with go-toml and keep the text of its values
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-09
 ---
