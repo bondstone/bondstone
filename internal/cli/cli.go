@@ -9,18 +9,25 @@ import (
 )
 
 // Main runs bondstone with its arguments, the program's name first, and gives its exit
-// status.
+// status. The program's name is the path that the engine was started as, which the library
+// is found beside.
 func Main(args []string, stdout, stderr io.Writer) int {
+	started := ""
 	if len(args) > 0 {
+		started = args[0]
 		args = args[1:]
 	}
 	switch {
 	case len(args) == 0:
 		return usage(stderr, "no command given")
 	case args[0] == checkName:
-		return command(checkName, runCheck, args[1:], stdout, stderr)
+		return command(checkName, runCheck, args[1:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "profile" && args[1] == "check":
-		return command(profileCheckName, profileCheck, args[2:], stdout, stderr)
+		return command(profileCheckName, profileCheck, args[2:], started, stdout, stderr)
+	case args[0] == packsName:
+		return command(packsName, runPacks, args[1:], started, stdout, stderr)
+	case args[0] == updateName:
+		return command(updateName, runUpdate, args[1:], started, stdout, stderr)
 	case args[0] == "profile" && len(args) == 1:
 		return usage(stderr, `"profile" needs a command: check`)
 	case args[0] == "profile":
@@ -32,6 +39,6 @@ func Main(args []string, stdout, stderr io.Writer) int {
 
 // usage reports a command line that cannot be run.
 func usage(stderr io.Writer, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check."})
+	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, packs, update."})
 	return diag.Environment.ExitStatus()
 }

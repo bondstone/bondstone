@@ -123,6 +123,9 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 			if !fixRe.MatchString(s) {
 				l.sink.Invalid(v.Place, diag.ProblemFix, "%s is %q, which is no bondstone command; expected a fix written as bondstone <command> <arguments>",
 					yamlx.In("fix", where), s)
+			} else if cmd := strings.Fields(s)[1]; cmd == "waive" || cmd == "update" || cmd == "baseline" {
+				l.sink.Invalid(v.Place, diag.ProblemFix, "%s is %q, which is a command that no fix runs; expected a fix that never adds a waiver, moves a pin or records known violations, since agents run a fix without asking",
+					yamlx.In("fix", where), s)
 			} else {
 				l.placeholders(v, s, yamlx.In("fix", where))
 			}

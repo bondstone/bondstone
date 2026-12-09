@@ -4,30 +4,32 @@ type: command
 title: check
 status: experimental
 summary: Checks the repository's documents against its configuration, after checking the configuration itself.
-implements: [CAP-documents, CAP-configuration, CAP-output]
+implements: [CAP-documents, CAP-configuration, CAP-components, CAP-output]
 ---
 
 ## Synopsis
 
 ```text
-bondstone check [--format text|json] [-C <dir>]
+bondstone check [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession. Says how many documents and items it checked.
+First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession, and waivers that are invalid, expired or unused. Each problem is reported at the severity that the presets and the profile give its check, and nothing that a waiver drops is reported. Says how many documents and items it checked.
 
 It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without.
 
 ## Options
 
 - `--format text|json`: how the result is written. `text`, the default, writes one line per diagnostic and a summary for people; `json` writes one JSON object for programs, as *Machine output* describes. The same option as for `profile check`.
+- `--strict`: a warning fails the run as an error does, and the exit status is 1. Without it, warnings fail nothing. An info never fails. The same option as for `profile check`.
+- `--date YYYY-MM-DD`: the date of the run, which decides whether a waiver has expired; a waiver holds up to and including its `until`. Without it, today's date in UTC counts, whatever the time zone of the machine. Give it to repeat a run exactly, as tests do. The same option as for `profile check`.
 - `-C <dir>`: run as if bondstone had started in `<dir>`, relative to the current folder. The repository is the git working tree that holds `<dir>`. Without it, the current folder counts.
 
 ## Exit codes
 
-- `0`: nothing fails. Warnings, such as a placeholder left in a document in its first status, do not change that.
-- `1`: at least one error in the documents.
-- `2`: the configuration is wrong: at least one `config.invalid` error. No document is checked then.
-- `3`: the command could not run: the command line cannot be parsed, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, or the profile's `engine` range does not accept the running engine.
+- `0`: nothing fails. Warnings, such as a placeholder left in a document in its first status, do not change that without `--strict`, and infos never do.
+- `1`: at least one error in the documents or the waivers, or, with `--strict`, a warning.
+- `2`: the configuration is wrong: at least one `config.invalid` error, or a `config.unconnected` that the presets or the profile raise to `error`. No document is checked then.
+- `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned. No document is checked then.
 
 When several hold, the highest number wins.
 
@@ -52,6 +54,16 @@ Checked 13 documents and 31 items.
 0 errors, 1 warning
 ```
 
+A waiver that expired drops nothing any more, and is reported itself:
+
+```text
+$ bondstone check --date 2027-01-01
+.bondstone/profile.yaml:31:5: error waiver.expired: the waiver of section.missing on ADR-002 expired on 2026-12-31 Hint: Fix what the waiver covered and remove the waiver, or ask the user whether to extend its until.
+docs/adr/ADR-002-store-reminders.md: error section.missing: ADR-002 has no section "Consequences" Hint: Add a level-2 heading "## Consequences" to ADR-002, followed by its text.
+Checked 12 documents and 31 items.
+2 errors, 0 warnings
+```
+
 A wrong configuration stops the check before any document is read:
 
 ```text
@@ -69,7 +81,7 @@ $ bondstone check
 | `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
 | `command` | `"check"`. |
 | `outcome` | `"ok"`, `"violations"`, `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
-| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message. Each has `rule` (such as `"link.broken"`), `severity` (`"error"`, `"warn"` or `"info"`), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix` (a bondstone command, or `null`), `node` (the id of the node the problem lies on, or `null`) and `detail` (what tells the problem apart from others of its rule on the same node, such as the missing section or the broken target, or `null`). |
+| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message, without what a waiver drops. Each has `rule` (such as `"link.broken"`), `severity` (`"error"`, `"warn"` or `"info"`, the effective severity of the rule), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix` (a bondstone command, or `null`), `node` (the id of the node the problem lies on, or `null`) and `detail` (what tells the problem apart from others of its rule on the same node, such as the missing section or the broken target, or `null`). |
 | `summary` | The counts `errors`, `warnings` and `infos`. |
 | `checked` | Only when the configuration has no error: the counts `documents` and `items` that were loaded. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. `diagnostics` is then empty. |

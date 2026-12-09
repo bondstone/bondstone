@@ -5,11 +5,13 @@ import (
 	"io"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // NewReport builds the report of a command that ran: its diagnostics sorted, counted, and
-// the outcome they give. loaded is written only when there is no error.
-func NewReport(command string, diags []Diagnostic, loaded *Counts) *Report {
+// the outcome they give. loaded is written only when there is no error. With strict, a
+// warning raises the outcome to at least violations; an info never does.
+func NewReport(command string, diags []Diagnostic, loaded *Counts, strict bool) *Report {
 	r := &Report{Command: command, Diagnostics: append([]Diagnostic(nil), diags...)}
 	Sort(r.Diagnostics)
 	r.Outcome = OK
@@ -20,6 +22,10 @@ func NewReport(command string, diags []Diagnostic, loaded *Counts) *Report {
 			r.Outcome = max(r.Outcome, outcomeOf(d))
 		case Warn:
 			r.Summary.Warnings++
+			// bondstone: REQ-OUT-006
+			if strict {
+				r.Outcome = max(r.Outcome, Violations)
+			}
 		case Info:
 			r.Summary.Infos++
 		}
@@ -72,6 +78,16 @@ func Sort(diags []Diagnostic) {
 // bondstone: REQ-OUT-001
 func WriteText(w io.Writer, r *Report) error {
 	var b strings.Builder
+	if r.Packs != nil {
+		writePacks(&b, r.Packs)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
+	if r.Update != nil && r.Outcome == OK {
+		writeUpdate(&b, r.Update)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
 	for _, d := range r.Diagnostics {
 		b.WriteString(d.Place.File)
 		if d.Place.HasLine() {
@@ -93,8 +109,8 @@ func WriteText(w io.Writer, r *Report) error {
 // writeLoaded says that the configuration is valid and what it holds.
 // bondstone: REQ-CFG-028
 func writeLoaded(b *strings.Builder, c *Counts) {
-	fmt.Fprintf(b, "Configuration is valid: %s, %s, %s, %s, %s, %s.\n",
-		count(c.Packs, "pack"), count(c.Bridges, "bridge"), count(c.Types, "type"),
+	fmt.Fprintf(b, "Configuration is valid: %s, %s, %s, %s, %s, %s, %s.\n",
+		count(c.Presets, "preset"), count(c.Packs, "pack"), count(c.Bridges, "bridge"), count(c.Types, "type"),
 		count(c.Links, "link"), count(c.Rules, "rule"), count(c.Views, "view"))
 }
 
@@ -117,4 +133,57 @@ func count(n int, noun string) string {
 		return "1 " + noun
 	}
 	return fmt.Sprintf("%d %ss", n, noun)
+}
+
+// writePacks writes the library that was read, then one line for each copy of a component,
+// each column but the last padded to its widest value plus two spaces.
+// bondstone: CMD-packs
+func writePacks(b *strings.Builder, p *PacksPart) {
+	if p.Library != nil {
+		fmt.Fprintf(b, "Library: %s\n", *p.Library)
+	} else {
+		fmt.Fprintf(b, "Library: none installed; looked in %s\n", strings.Join(p.LookedIn, ", "))
+	}
+	rows := make([][]string, len(p.Components))
+	widths := make([]int, 4)
+	for i, c := range p.Components {
+		v := "?"
+		if c.Version != nil {
+			v = *c.Version
+		}
+		rows[i] = []string{c.Kind, c.Name, v, c.Source, c.State()}
+		for j := 0; j < 4; j++ {
+			widths[j] = max(widths[j], utf8.RuneCountInString(rows[i][j]))
+		}
+	}
+	for _, row := range rows {
+		for j := 0; j < 4; j++ {
+			b.WriteString(row[j])
+			b.WriteString(strings.Repeat(" ", widths[j]-utf8.RuneCountInString(row[j])+2))
+		}
+		b.WriteString(row[4])
+		b.WriteString("\n")
+	}
+}
+
+// writeUpdate writes one line for each pin that changed, then the counts; with --restore,
+// the line that says how many components were verified.
+// bondstone: REQ-CMP-008
+func writeUpdate(b *strings.Builder, u *UpdatePart) {
+	if u.Restored != nil {
+		fmt.Fprintf(b, "Every pinned component is installed as pinned: %s.\n", count(*u.Restored, "component"))
+		return
+	}
+	for _, c := range u.Changes {
+		switch {
+		case c.Action == "moved" && c.ContentOnly:
+			fmt.Fprintf(b, "moved %s %s %s, content changed\n", c.Kind, c.Name, c.Version)
+		case c.Action == "moved":
+			fmt.Fprintf(b, "moved %s %s %s -> %s\n", c.Kind, c.Name, c.Previous, c.Version)
+		default:
+			fmt.Fprintf(b, "%s %s %s %s\n", c.Action, c.Kind, c.Name, c.Version)
+		}
+	}
+	fmt.Fprintf(b, "Pins: %d pinned, %d moved, %d unpinned, %d unchanged.\n",
+		u.Pins.Pinned, u.Pins.Moved, u.Pins.Unpinned, u.Pins.Unchanged)
 }

@@ -6,12 +6,12 @@ status: active
 owner: Adam Dworzy≈Ñski
 code: CFG
 depends-on: [CAP-output]
-constrained-by: [ADR-001, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030, ADR-032]
+constrained-by: [ADR-001, ADR-002, ADR-003, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030, ADR-032]
 ---
 
 ## Purpose
 
-Bondstone reads a repository's rules from its own configuration: the profile, and the packs and bridges the profile names, with their types, links, rules, views and templates. It reads them into one model and reports everything in them that is wrong, each problem with its place and what was expected, so that the owner of the rules can fix them all in one go. The same files give the same model and the same report on every machine, whatever their line endings.
+Bondstone reads a repository's rules from its own configuration: the profile, the presets it extends, and the packs and bridges they name, with their types, links, rules, views and templates. It reads them into one model and reports everything in them that is wrong, each problem with its place and what was expected, so that the owner of the rules can fix them all in one go. Presets share standards across repositories; severities in layers and locks say how strict each rule is, and waivers drop the violations of one rule for a while, with a reason and an expiry date. The same files give the same model and the same report on every machine, whatever their line endings.
 
 ## Requirements
 
@@ -227,7 +227,7 @@ Bondstone SHALL read each configuration file as one YAML 1.2 document and take e
 
 status: active
 
-The profile SHALL have `engine`, a range of engine versions, and `target`, the name of the target branch, and MAY have `packs` and `bridges` (references to components), `managed` (folders), `not-documents` (globs), `code` with `include` and `exclude` (globs) and `comments` (a list of entries with `files`, a glob, and `marks`, a list of comment marks that are not empty), `roles` (a map from a role to types), `rules` and `views`; any other key is a configuration error.
+The profile SHALL have `engine`, a range of engine versions, and `target`, the name of the target branch, and MAY have `extends` (references to presets, in the order they are applied), `packs` and `bridges` (references to components), `managed` (folders), `not-documents` (globs), `code` with `include` and `exclude` (globs) and `comments` (a list of entries with `files`, a glob, and `marks`, a list of comment marks that are not empty), `roles` (a map from a role to types), `rules`, `views`, `severities` (REQ-CFG-033) and `waivers` (REQ-CFG-035); any other key is a configuration error.
 
 The profile's own rules and views are named `profile/<name>`.
 
@@ -245,9 +245,9 @@ The profile's own rules and views are named `profile/<name>`.
 
 #### Scenario: A key this engine does not read
 
-- GIVEN a profile with `extends: [starter@^1.0]`
+- GIVEN a profile with `adapters: [speckit@^1.0]`
 - WHEN `bondstone profile check` runs
-- THEN it reports `extends` as an unknown key of the profile, and the exit status is 2
+- THEN it reports `adapters` as an unknown key of the profile, and the exit status is 2
 
 #### Scenario: Comment marks
 
@@ -277,7 +277,7 @@ When the profile's `engine` range does not accept the running engine's version, 
 
 status: active
 
-Bondstone SHALL read each entry of the profile's `packs` and `bridges`, and of a bridge's `requires.packs` and `requires.bridges`, as `name@range`, where a range is one or more comparators separated by commas: `^X.Y` (at least X.Y.0 and below the next major version, or below the next minor version when X is 0), `~X.Y` (at least X.Y.0 and below the next minor version), `=X.Y.Z`, `>`, `>=`, `<`, `<=`, and `*` for any version, with missing parts of a version read as 0; an entry without a range, with a range that cannot be read, or naming a component that the same list names already is a configuration error.
+Bondstone SHALL read each entry of the `extends`, `packs` and `bridges` of the profile and of a preset, and of a bridge's `requires.packs` and `requires.bridges`, as `name@range`, where a range is one or more comparators separated by commas: `^X.Y` (at least X.Y.0 and below the next major version, or below the next minor version when X is 0), `~X.Y` (at least X.Y.0 and below the next minor version), `=X.Y.Z`, `>`, `>=`, `<`, `<=`, and `*` for any version, with missing parts of a version read as 0; an entry without a range, with a range that cannot be read, or naming a component that the same list names already is a configuration error.
 
 #### Scenario: No range
 
@@ -313,13 +313,13 @@ Bondstone SHALL read each entry of the profile's `packs` and `bridges`, and of a
 
 status: active
 
-Bondstone SHALL load each pack and bridge that the profile names from `.bondstone/packs/<name>/pack.yaml` and `.bondstone/bridges/<name>/bridge.yaml`, SHALL report at the entry that names it a component whose manifest is missing or whose version its range does not accept, and SHALL read no component that the profile does not name; the result does not depend on the order of the profile's lists, except for the place of an entry in them.
+Bondstone SHALL load each pack, bridge and preset that the profile or a preset it extends names, with its manifest `pack.yaml`, `bridge.yaml` or `preset.yaml`, from the repository's `.bondstone/packs/<name>/`, `.bondstone/bridges/<name>/` or `.bondstone/presets/<name>/`, or from the installed library, as REQ-CMP-002 says; SHALL report at the entry that names it a component whose manifest neither place holds, or whose version its range does not accept; and SHALL read no component that neither the profile nor a preset it extends names. The result does not depend on the order of the lists `packs` and `bridges`, except for the place of an entry in them.
 
 #### Scenario: A missing component
 
 - GIVEN a profile with `packs: [discovery@^1.0]` and no folder `.bondstone/packs/discovery/`
 - WHEN `bondstone profile check` runs
-- THEN it reports `config.invalid` at that entry, naming `.bondstone/packs/discovery/pack.yaml`, and the exit status is 2
+- THEN it reports `config.invalid` at that entry, naming `.bondstone/packs/discovery/pack.yaml` and saying that neither the repository nor the installed library holds the pack `discovery`, or that no library is installed, and the exit status is 2
 
 #### Scenario: A folder without its manifest
 
@@ -349,7 +349,7 @@ Bondstone SHALL load each pack and bridge that the profile names from `.bondston
 
 status: active
 
-Every pack and bridge manifest SHALL have `version`, a semantic version `MAJOR.MINOR.PATCH`, `engine`, a range that accepts the running engine, and `description`, text that is not empty; a pack may also have `types`, `links`, `rules` and `views`, and a bridge `requires`, `roles`, `links`, `rules` and `views`, and nothing else.
+Every pack, bridge and preset manifest SHALL have `version`, a semantic version `MAJOR.MINOR.PATCH`, `engine`, a range that accepts the running engine, and `description`, text that is not empty; a pack may also have `types`, `links`, `rules` and `views`, a bridge `requires`, `roles`, `links`, `rules` and `views`, and a preset `extends`, `packs`, `bridges`, `rules`, `severities` and `locks`, and nothing else.
 
 #### Scenario: A version that is not semantic
 
@@ -379,13 +379,21 @@ Every pack and bridge manifest SHALL have `version`, a semantic version `MAJOR.M
 
 status: active
 
-Bondstone SHALL accept as the name of a component, type, field, status, link, inverse, role, rule or view only lowercase ASCII letters, digits and `-`, starting with a letter, and SHALL refuse `profile` and `bondstone` as names of components.
+Bondstone SHALL accept as the name of a component, type, field, status, link, inverse, role, rule or view only lowercase ASCII letters, digits and `-`, starting with a letter, SHALL refuse a name that YAML 1.1 or YAML 1.2 can read as a boolean or a null, which are `y`, `n`, `yes`, `no`, `true`, `false`, `on`, `off` and `null`, and SHALL refuse `profile` and `bondstone` as names of components.
+
+A name means the same to every YAML parser, whichever version of YAML it follows, so a status `no` never reaches a tool as `false`.
 
 #### Scenario: Names that are not well-formed
 
 - GIVEN a pack with a type `Decision`, a status `in_progress` and a field `2fa`
 - WHEN `bondstone profile check` runs
 - THEN it reports three errors, one at each name, each saying what a name may hold
+
+#### Scenario: Names that YAML can read as something else
+
+- GIVEN a pack `adr` with a lifecycle whose `statuses` are `[open, yes, no]`, a field `on`, a link `null` and a rule `off`, and a profile with `packs: [adr@^1.0, "true@^1.0"]` and a valid pack in `.bondstone/packs/true/`
+- WHEN `bondstone profile check` runs
+- THEN it reports six errors, at `yes`, `no`, `on`, `null`, `off` and `true@^1.0`, each saying that YAML can read the name as a boolean or a null, and the exit status is 2
 
 #### Scenario: A reserved component name
 
@@ -661,7 +669,7 @@ status: active
 
 Where a short name of a type, link, rule or view is declared by more than one of the components in use that it may refer to, bondstone SHALL require it to be written as `<component>/<name>`, and SHALL report a short name that is ambiguous and a qualified name whose component is not in use or does not declare it; two components may declare the same name. Roles are never qualified.
 
-A type named in a pack may refer only to that pack's own types, one named in a bridge only to the types of the packs it requires, and one named in the profile to the types of every pack in use.
+A type named in a pack may refer only to that pack's own types, one named in a bridge only to the types of the packs it requires, and one named in a preset or the profile to the types of every pack in use. The rules of a preset are named `<preset>/<rule>`.
 
 #### Scenario: The same type in two packs
 
@@ -685,7 +693,7 @@ A type named in a pack may refer only to that pack's own types, one named in a b
 
 status: active
 
-Every rule of a pack, a bridge or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and a command.
+Every rule of a pack, a bridge, a preset or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and a command that is not `waive`, `update` or `baseline`, since a fix never adds a waiver, moves a pin or records known violations: agents run it without asking.
 
 `require` is one requirement or a list of them. Each is a map with exactly one key that says what it asks, from those of its rule's kind, and no settings but that key's:
 
@@ -697,7 +705,7 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, ‚
 
 #### Scenario: The rules of this repository
 
-- GIVEN this repository's own profile and the packs and bridges it names
+- GIVEN this repository's own profile and the presets, packs and bridges it takes, with the library installed from its sources in `library/`
 - WHEN `bondstone profile check` runs
 - THEN it reports nothing about any rule
 
@@ -727,9 +735,9 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, ‚
 
 #### Scenario: Hints and fixes
 
-- GIVEN a rule whose `hint` holds `{owner}`, and another with `fix: git commit -m done`
+- GIVEN a rule whose `hint` holds `{owner}`, another with `fix: git commit -m done`, and three more with `fix: bondstone waive {node}`, `fix: bondstone update` and `fix: bondstone baseline`
 - WHEN `bondstone profile check` runs
-- THEN it reports the unknown placeholder `{owner}`, and that a fix is a bondstone command
+- THEN it reports the unknown placeholder `{owner}`, that a fix is a bondstone command, and each of the last three, saying that a fix never adds a waiver, moves a pin or records known violations
 
 ### REQ-CFG-023: Read the parts of every view
 
@@ -777,7 +785,7 @@ Every regular expression in the configuration, the `pattern` of a field and the 
 
 status: active
 
-Every path and glob in the configuration, in `managed`, `not-documents`, `code`, the `path` of a type, the files of a derived status, the paths, globs and files of rules, and the `file` of a view, SHALL be relative, use `/` between folders, and have no `..` part, no backslash and no drive letter, so that it cannot reach outside the repository.
+Every path and glob in the configuration, in `managed`, `not-documents`, `code`, the `path` of a type, the files of a derived status, the paths, globs and files of rules, the `file` of a view and the `file` of a waiver, SHALL be relative, use `/` between folders, and have no `..` part, no backslash and no drive letter, so that it cannot reach outside the repository.
 
 #### Scenario: Paths that leave the repository
 
@@ -819,7 +827,7 @@ A pack SHALL have the file `templates/<type>.md` for each of its document types 
 
 status: active
 
-When the profile's packs form more than one group, bondstone SHALL report one `config.unconnected` warning at the profile's `packs` that names the packs of each group; a bridge joins the packs it requires, the packs of the types it gives a role to, and the packs of the types that have a role it requires or names in a link.
+When the packs in use, those that the profile and the presets it extends name, form more than one group, bondstone SHALL report one `config.unconnected` warning that names the packs of each group, at the profile's `packs`, or at its `extends` when it names no packs itself; a bridge joins the packs it requires, the packs of the types it gives a role to, and the packs of the types that have a role it requires or names in a link.
 
 #### Scenario: Two packs without a bridge
 
@@ -845,27 +853,33 @@ When the profile's packs form more than one group, bondstone SHALL report one `c
 - WHEN `bondstone profile check` runs
 - THEN it reports no warning
 
+#### Scenario: Packs of a preset
+
+- GIVEN a profile with `extends: [team@^1.0]` and no packs, and the preset `team` with `packs: [adr@^1.0, cli@^1.0]` and no bridges
+- WHEN `bondstone profile check` runs
+- THEN it reports one `config.unconnected` warning at the profile's `extends` that names the groups `adr` and `cli`, and the exit status is 0
+
 ### REQ-CFG-028: Say what was loaded
 
 status: active
 
-When the configuration has no error, `bondstone profile check` SHALL say so and count the packs, bridges, types, links, rules and views it loaded, the profile's own rules and views included; with `--format json` these counts are the object `loaded`, with the keys `packs`, `bridges`, `types`, `links`, `rules` and `views`.
+When the configuration has no error, `bondstone profile check` SHALL say so and count the presets, packs, bridges, types, links, rules and views it loaded, the rules of presets and the profile's own rules and views included; with `--format json` these counts are the object `loaded`, with the keys `presets`, `packs`, `bridges`, `types`, `links`, `rules` and `views`.
 
 #### Scenario: One pack
 
 - GIVEN a profile that names only a pack with one type, one link, one rule and one view
 - WHEN `bondstone profile check` runs
-- THEN the output is the two lines `Configuration is valid: 1 pack, 0 bridges, 1 type, 1 link, 1 rule, 1 view.` and `0 errors, 0 warnings`, and the exit status is 0
+- THEN the output is the two lines `Configuration is valid: 0 presets, 1 pack, 0 bridges, 1 type, 1 link, 1 rule, 1 view.` and `0 errors, 0 warnings`, and the exit status is 0
 
 #### Scenario: Counts as data
 
 - GIVEN the same repository
 - WHEN `bondstone profile check --format json` runs
-- THEN `loaded` is `{"packs": 1, "bridges": 0, "types": 1, "links": 1, "rules": 1, "views": 1}`
+- THEN `loaded` is `{"presets": 0, "packs": 1, "bridges": 0, "types": 1, "links": 1, "rules": 1, "views": 1}`
 
 #### Scenario: This repository
 
-- GIVEN this repository's own profile and the packs and bridges it names
+- GIVEN this repository's own profile and the presets, packs and bridges it takes, with the library installed from its sources in `library/`
 - WHEN `bondstone profile check` runs
 - THEN it reports no error and no warning, and the exit status is 0
 
@@ -873,7 +887,7 @@ When the configuration has no error, `bondstone profile check` SHALL say so and 
 
 status: active
 
-Every name that a rule or a view of a pack, a bridge or the profile refers to SHALL be one that the configuration declares, and that the rule's or view's component may name, else bondstone SHALL report a `config.invalid` error at that name that says what it may be:
+Every name that a rule or a view of a pack, a bridge, a preset or the profile refers to SHALL be one that the configuration declares, and that the rule's or view's component may name, else bondstone SHALL report a `config.invalid` error at that name that says what it may be:
 
 - a `type` in a selector, and the `type` of an existence rule's requirement: a type, as REQ-CFG-021 says, and for an existence rule a document type;
 - an `items` requirement: an item type;
@@ -881,7 +895,7 @@ Every name that a rule or a view of a pack, a bridge or the profile refers to SH
 - a `trait` in a selector: one of `lifecycle`, `derived-status`, `finished`, `owned`, `immutable`, `supersedable`, `code-traceable` and `indexed`;
 - a `status` in a selector: a status of one of the types that the same selector names under `type`, or of some type in use when it names none;
 - a key of a selector's `fields`: a field of one of the types that the same selector names under `type`, or of some type in use when it names none, or one of `id`, `type`, `title`, `status` and `owner`; a `field` requirement likewise, with the types that the rule's `select` names under `type`;
-- a `link` requirement, the `link` of a `linked` requirement, a name in a tree's `follow` or a matrix's `path`, and a table column that is no field: a link or an inverse that the component may name, which is its own, those of the packs and bridges a bridge requires, and every one in use for the profile;
+- a `link` requirement, the `link` of a `linked` requirement, a name in a tree's `follow` or a matrix's `path`, and a table column that is no field: a link or an inverse that the component may name, which is its own, those of the packs and bridges a bridge requires, and every one in use for a preset and the profile;
 - a table column: `id`, `type`, `title`, `status`, `owner`, `document`, a field of a type in use, or a link or an inverse as above.
 
 Sections and the keys of a `file` requirement are not names of the configuration, since documents may hold sections and files keys that no type declares, and are not checked. Selectors are checked wherever they are: in `select`, `rows` and `columns` of a view, in `select`, `on` and the requirements of a rule, and inside `all`, `any`, `not`, `base`, `where` and `document`.
@@ -939,3 +953,285 @@ No two views of the packs, bridges and the profile SHALL have the same `file`, a
 - GIVEN the same pack, and a profile view whose `file` is `docs/adr/readme.md`
 - WHEN `bondstone profile check` runs
 - THEN it reports the two views as in the scenario before
+
+### REQ-CFG-031: Read presets
+
+status: active
+
+A preset SHALL be a component whose manifest is `preset.yaml`, found as packs and bridges are, that MAY name under `extends` the presets it extends, under `packs` and `bridges` the components it uses, and MAY have `rules`, `severities` (REQ-CFG-033) and `locks` (REQ-CFG-034); it SHALL have no types, links, roles and views, and a key `types`, `links`, `roles` or `views` is a configuration error that says so. The rules of a preset are named `<preset>/<rule>` and name types, links and roles as the profile's own rules do.
+
+A preset shares a standard across repositories: a repository extends it instead of copying its packs, bridges, rules and severities.
+
+#### Scenario: A preset of the repository
+
+- GIVEN `.bondstone/presets/team/preset.yaml` at version 1.0.0 with `packs: [adr@^1.0]` and one rule `early-alternatives`, the pack `adr` with one type, one link and one rule, and a profile with `extends: [team@^1.0]` and no `packs`
+- WHEN `bondstone profile check` runs
+- THEN the output is the two lines `Configuration is valid: 1 preset, 1 pack, 0 bridges, 1 type, 1 link, 2 rules, 0 views.` and `0 errors, 0 warnings`, and the exit status is 0
+
+#### Scenario: What a preset does not have
+
+- GIVEN a preset with the keys `types` and `views`
+- WHEN `bondstone profile check` runs
+- THEN it reports two `config.invalid` errors, at `types` and at `views`, each saying that a preset has none, and the exit status is 2
+
+#### Scenario: The presets of the library
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]` and nothing else to load, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone profile check` runs
+- THEN it writes `Configuration is valid: 2 presets, 5 packs, 7 bridges,` followed by the counts of types, links, rules and views, and the exit status is 0
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN two copies of the repository of *A preset of the repository*, one with `preset.yaml` in LF line endings and no byte-order mark, the other with CRLF line endings and a byte-order mark, and in each an unknown key at line 7, column 3 of `preset.yaml`
+- WHEN `bondstone profile check --format json` runs in each
+- THEN both outputs are identical, and both report the key at line 7, column 3
+
+### REQ-CFG-032: Apply presets in order
+
+status: active
+
+Bondstone SHALL apply the presets in the order the profile names them under `extends`, each after the presets it extends itself, in the order it names them, and each preset only once, at the first place where it comes in that order; the profile comes last. A preset that extends itself, directly or through other presets, is a `config.invalid` error at the entry that closes the circle, which names the presets in the circle.
+
+#### Scenario: Each preset once, in order
+
+- GIVEN a profile with `extends: [a@^1.0, b@^1.0]`, the preset `a` with `extends: [c@^1.0]` and `severities: {link.broken: warn}`, the preset `b` with `extends: [c@^1.0]` and nothing else, the preset `c` with `severities: {link.broken: info}`, and a document with a broken link
+- WHEN `bondstone check` runs
+- THEN it reports the broken link as a warning, since `c` comes once, before `a`, and the exit status is 0
+
+#### Scenario: A circle
+
+- GIVEN a profile with `extends: [a@^1.0]`, the preset `a` with `extends: [b@^1.0]`, and the preset `b` with `extends: [a@^1.0]`
+- WHEN `bondstone profile check` runs
+- THEN it reports one `config.invalid` error, at the entry `a@^1.0` of the preset `b`, naming `a` and `b`, and the exit status is 2
+
+#### Scenario: A preset that extends itself
+
+- GIVEN the preset `a` with `extends: [a@^1.0]`
+- WHEN `bondstone profile check` runs
+- THEN it reports that `a` extends itself, and the exit status is 2
+
+### REQ-CFG-033: Set severities in layers
+
+status: active
+
+Every rule and every built-in check SHALL have an effective severity: its default severity, as declared, changed by the `severities` of each preset in the order the presets are applied, and then by those of the profile, a later layer winning; bondstone SHALL report each diagnostic at the effective severity of its rule or check, report nothing for one that is `ignore`, and list one that is `info` without letting it fail the run. `severities` SHALL map the full name of a rule in use or of a built-in check, such as `adr/alternatives`, `profile/specs-updated`, `starter/living-specs-updated` or `link.broken`, to `error`, `warn`, `info` or `ignore`; a name that is no such rule or check, a short name, `config.invalid`, and any other severity are configuration errors.
+
+A severity of a built-in check whose default depends on the node, such as `document.placeholder`, replaces that default for every node. Rules of packs, bridges, presets and the profile take their severities now, and report at them once bondstone runs them.
+
+#### Scenario: A built-in check lowered
+
+- GIVEN a profile with `severities: {link.broken: warn}`, and a decision whose link names a decision that does not exist
+- WHEN `bondstone check` runs
+- THEN it reports `link.broken` as a warning, ends with `0 errors, 1 warning`, and the exit status is 0
+
+#### Scenario: Info and ignore
+
+- GIVEN a profile with `severities: {link.broken: info, section.missing: ignore}`, a decision with a broken link, and a decision without the section Consequences
+- WHEN `bondstone check --format json` runs
+- THEN `diagnostics` holds only `link.broken`, with `severity` `"info"`; `summary` is `{"errors": 0, "warnings": 0, "infos": 1}`; and the exit status is 0
+
+#### Scenario: A built-in check raised
+
+- GIVEN a profile with `severities: {document.placeholder: error}`, and a proposed decision with a placeholder left in it
+- WHEN `bondstone check` runs
+- THEN it reports `document.placeholder` as an error, and the exit status is 1
+
+#### Scenario: The profile comes last
+
+- GIVEN a preset with `severities: {link.broken: info}`, a profile that extends it with `severities: {link.broken: error}`, and a decision with a broken link
+- WHEN `bondstone check` runs
+- THEN it reports `link.broken` as an error, and the exit status is 1
+
+#### Scenario: Names and values
+
+- GIVEN the pack `adr` in use, with its rule `alternatives`, and a profile with `severities: {alternatives: warn, adr/colour: warn, config.invalid: warn, adr/alternatives: off}`
+- WHEN `bondstone profile check` runs
+- THEN it reports four `config.invalid` errors: that `alternatives` needs its full name `adr/alternatives`, that `adr/colour` is no rule in use, that the severity of `config.invalid` cannot change, and that `off` is none of `error`, `warn`, `info` and `ignore`; and the exit status is 2
+
+#### Scenario: Rules of presets
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]` and `severities: {starter-cli/change-recorded: error, starter-cli/references-updated: error}`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone profile check` runs
+- THEN it reports nothing, and the exit status is 0
+
+### REQ-CFG-034: Lock rules
+
+status: active
+
+A rule declared with `lock: true` SHALL be locked at its default severity, and a rule or built-in check that a preset names under `locks` SHALL be locked at its severity once that preset's own `severities` are applied; a preset or the profile applied after a lock SHALL NOT set the rule below the severity it is locked at, in the order `ignore`, `info`, `warn`, `error`, and doing so is a `config.invalid` error at that severity that says where the rule was locked and at which severity. Raising a locked rule is allowed. `locks` SHALL map the full name of a rule in use or of a built-in check to `{}`, or to `{known: false}` when the rule also refuses known violations; any other name or value is a configuration error.
+
+A lock lets a standard hold where a repository cannot quietly loosen it; no waiver covers a locked rule either (REQ-CFG-035).
+
+#### Scenario: Lowering a locked check
+
+- GIVEN a preset `team` with `locks: {link.broken: {}}`, and a profile that extends it with `severities: {link.broken: warn}`
+- WHEN `bondstone profile check` runs
+- THEN it reports `config.invalid` at the profile's `link.broken: warn`, saying that the preset `team` locks `link.broken` at `error`, and the exit status is 2
+
+#### Scenario: Raising a locked rule
+
+- GIVEN the pack `adr` in use, whose rule `alternatives` is a warning, a preset `team` with `locks: {adr/alternatives: {}}`, and a profile that extends it with `severities: {adr/alternatives: error}`
+- WHEN `bondstone profile check` runs
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: Locked where it is declared
+
+- GIVEN the pack `notes`, whose rule `signed` has `severity: warn` and `lock: true`, and a preset with `severities: {notes/signed: info}` that the profile extends
+- WHEN `bondstone profile check` runs
+- THEN it reports `config.invalid` at the preset's severity, saying that the rule is locked at `warn` where it is declared
+
+#### Scenario: Locked at the severity in force
+
+- GIVEN a preset `team` with `severities: {adr/alternatives: error}` and `locks: {adr/alternatives: {}}`, and a profile that extends it with `severities: {adr/alternatives: warn}`
+- WHEN `bondstone profile check` runs
+- THEN it reports that the preset `team` locks `adr/alternatives` at `error`, and the exit status is 2
+
+#### Scenario: Before the lock
+
+- GIVEN a profile with `extends: [a@^1.0, b@^1.0]`, the preset `a` with `severities: {adr/alternatives: info}`, the preset `b` with `locks: {adr/alternatives: {}}`, and the profile's `severities` once `{adr/alternatives: info}` and once `{adr/alternatives: ignore}`
+- WHEN `bondstone profile check` runs on each
+- THEN the first reports nothing, and the second reports that the preset `b` locks `adr/alternatives` at `info`
+
+#### Scenario: Lock values
+
+- GIVEN a preset with `locks: {adr/alternatives: {known: true}, adr/colour: {}}`
+- WHEN `bondstone profile check` runs
+- THEN it reports two `config.invalid` errors, at `known: true` and at `adr/colour`
+
+### REQ-CFG-035: Read waivers
+
+status: active
+
+The profile's `waivers` SHALL be a list of entries with no keys but `rule`, the full name of a rule or a built-in check; one of `node`, an id, `file`, a path, and `all`, `true`; `until`, a date; and `reason`, text; and `bondstone check` SHALL report a `waiver.invalid` error at each waiver that lacks a `rule`, an `until` or a `reason` that is not empty; that names not exactly one of a node, a file and `all: true`; whose rule is no rule in use and no built-in check; whose rule is locked; whose rule is `config.invalid` or a check on waivers; whose node is no node of the graph, or whose file is no file of the repository; or that has the same rule and the same node, file or `all` as a waiver before it. An invalid waiver drops nothing.
+
+A key that a waiver does not have, or a value of the wrong kind, such as an `until` that is not a date `YYYY-MM-DD`, is a configuration error, as everywhere in the configuration. Each check on a waiver is reported at the waiver's entry in the profile, on no node, with the waiver's rule as its detail. `bondstone profile check` reports no check on waivers, since it knows no nodes, and applies only the waivers that are valid.
+
+#### Scenario: Incomplete waivers
+
+- GIVEN a profile with three waivers of `section.missing`: one on the node `ADR-001` without `reason`, one with both `node: ADR-001` and `file: docs/adr/ADR-001-x.md`, and one with `all: false`, each with `until: 2027-06-30`
+- WHEN `bondstone check --date 2027-01-01` runs
+- THEN it reports three `waiver.invalid` errors, one at each entry, and the exit status is 1
+
+#### Scenario: Rules that no waiver covers
+
+- GIVEN the pack `adr` in use, a profile that extends a preset with `locks: {link.broken: {}}`, and waivers for `adr/colour`, `alternatives`, `link.broken` and `waiver.unused`, each with `all: true`, an `until` and a `reason`
+- WHEN `bondstone check` runs
+- THEN it reports four `waiver.invalid` errors: an unknown rule, a rule that needs its full name `adr/alternatives`, a locked rule, and a check on waivers
+
+#### Scenario: Nothing to cover
+
+- GIVEN a waiver of `section.missing` on the node `ADR-099`, which no document has, and a waiver of `document.no-frontmatter` on the file `docs/adr/none.md`, which does not exist
+- WHEN `bondstone check` runs
+- THEN it reports two `waiver.invalid` errors, naming `ADR-099` and `docs/adr/none.md`
+
+#### Scenario: The same waiver twice
+
+- GIVEN two waivers of `section.missing` on the node `ADR-001`, the first until 2027-06-30 and the second until 2027-12-31
+- WHEN `bondstone check --date 2027-01-01` runs
+- THEN it reports `waiver.invalid` at the second
+
+#### Scenario: Keys and values
+
+- GIVEN a waiver with `until: 31.12.2026`, and another with the key `untill`
+- WHEN `bondstone check` runs
+- THEN it reports two `config.invalid` errors, reads no document, and the exit status is 2
+
+### REQ-CFG-036: Drop violations by waivers
+
+status: active
+
+Each waiver that is valid and not expired SHALL drop every violation of its rule that lies on its node, that lies in its file, or, with `all: true`, every one, from what `bondstone check` and `bondstone profile check` report, up to and including the date of its `until`; the effective severity of the rule is applied first, and a dropped violation is neither listed nor counted.
+
+#### Scenario: On a node
+
+- GIVEN decisions `ADR-001` and `ADR-002`, neither with the section Consequences, and a waiver of `section.missing` on the node `ADR-002` until 2027-06-30
+- WHEN `bondstone check --date 2027-06-30` runs
+- THEN it reports `section.missing` on `ADR-001` only, ends with `1 error, 0 warnings`, and the exit status is 1
+
+#### Scenario: The day after
+
+- GIVEN the same repository
+- WHEN `bondstone check --date 2027-07-01` runs
+- THEN it reports `section.missing` on both decisions and `waiver.expired` at the waiver
+
+#### Scenario: In a file, and everywhere
+
+- GIVEN a file `docs/adr/README.md` without frontmatter and a waiver of `document.no-frontmatter` on that file, and two decisions with broken links and a waiver of `link.broken` with `all: true`
+- WHEN `bondstone check` runs with a date before both waivers expire
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: Severity first
+
+- GIVEN a profile with `severities: {link.broken: ignore}`, a decision with a broken link, and a waiver of `link.broken` on that decision
+- WHEN `bondstone check` runs with a date before the waiver expires
+- THEN it reports only `waiver.unused` at the waiver, since the ignored check left the waiver nothing to drop
+
+#### Scenario: The configuration check
+
+- GIVEN a profile with `packs: [adr@^1.0, cli@^1.0]`, no bridges, and a waiver of `config.unconnected` on the file `.bondstone/profile.yaml`
+- WHEN `bondstone profile check` runs with a date before the waiver expires
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN the repository of *On a node*, and a copy whose profile has CRLF line endings and a byte-order mark
+- WHEN `bondstone check --date 2027-06-30 --format json` runs in each
+- THEN both outputs are identical
+
+### REQ-CFG-037: Report expired and unused waivers
+
+status: active
+
+`bondstone check` SHALL report a `waiver.expired` error at each valid waiver whose `until` is before the date of the run, which then drops nothing, and a `waiver.unused` warning at each valid waiver that is not expired and drops no violation, unless its rule is a diff rule, which most changes do not set off; no waiver covers these checks.
+
+A waiver that hides nothing still hides the next problem of its rule, so it is reported to be removed. Rules of packs, bridges, presets and the profile do not run in `bondstone check` yet, so a waiver of such a rule that is not a diff rule drops nothing yet and is reported as unused.
+
+#### Scenario: Expired
+
+- GIVEN a decision without the section Consequences, and a waiver of `section.missing` on it until 2026-12-31
+- WHEN `bondstone check --date 2027-01-01` runs
+- THEN it reports `waiver.expired` at the waiver, with `section.missing` as its detail, and `section.missing` on the decision, and the exit status is 1
+
+#### Scenario: Unused
+
+- GIVEN a complete decision `ADR-001`, and a waiver of `section.missing` on it until 2027-06-30
+- WHEN `bondstone check --date 2027-01-01` runs
+- THEN it reports one `waiver.unused` warning at the waiver, and the exit status is 0
+
+#### Scenario: A diff rule
+
+- GIVEN a profile with a diff rule `specs-updated` and a waiver of `profile/specs-updated` with `all: true` until 2027-06-30
+- WHEN `bondstone check --date 2027-01-01` runs
+- THEN it reports nothing about the waiver
+
+### REQ-CFG-038: Take the date of a run
+
+status: active
+
+Bondstone SHALL decide whether a waiver has expired by the date that the option `--date YYYY-MM-DD` gives, and without it by today's date in UTC, whatever the time zone of the machine; a `--date` that is not a valid date is an error of the command line.
+
+The date and the repository decide the result, so a test, or a run that repeats an earlier one, gives the date.
+
+#### Scenario: A given date
+
+- GIVEN a decision without the section Consequences, and a waiver of `section.missing` on it until 2026-12-31
+- WHEN `bondstone check --date 2026-12-31` runs, and again with `--date 2027-01-01`
+- THEN the first reports nothing, and the second reports `waiver.expired`
+
+#### Scenario: Today in UTC
+
+- GIVEN two decisions without the section Consequences, a waiver of `section.missing` on the first until yesterday's date in UTC, and one on the second until today's date in UTC
+- WHEN `bondstone check` runs without `--date`, once with `TZ=Etc/GMT-14` and once with `TZ=Etc/GMT+12`
+- THEN each run reports `waiver.expired` at the first waiver and `section.missing` on the first decision only
+
+#### Scenario: A date that is not valid
+
+- GIVEN any repository
+- WHEN `bondstone check --date 2026-02-30` runs
+- THEN standard error says that `2026-02-30` is not a valid date `YYYY-MM-DD`, standard output is empty, and the exit status is 3
+
+#### Scenario: An update
+
+- GIVEN a profile with `packs: [adr@^1.0, cli@^1.0]` from the library of this repository, no bridges, `severities: {config.unconnected: error}`, a waiver of `config.unconnected` on the file `.bondstone/profile.yaml` until yesterday's date in UTC, and no `.bondstone/pins.yaml`
+- WHEN `bondstone update` runs, which takes no `--date`
+- THEN it reports `config.unconnected` as an error, since the waiver has expired, writes no `.bondstone/pins.yaml`, and the exit status is 2

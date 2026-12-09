@@ -48,6 +48,11 @@ func (l *loader) buildIndex() {
 			add("view", name, c.Name)
 		}
 	}
+	for _, p := range l.m.Presets {
+		for name := range p.Rules {
+			add("rule", name, p.Name)
+		}
+	}
 	for name := range l.m.Profile.Rules {
 		add("rule", name, "profile")
 	}

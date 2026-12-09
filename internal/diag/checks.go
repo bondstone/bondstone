@@ -41,6 +41,9 @@ const (
 	SupersessionFinal     = "supersession.final"
 	SupersessionMultiple  = "supersession.multiple"
 	SupersessionStatus    = "supersession.status"
+	WaiverExpired         = "waiver.expired"
+	WaiverInvalid         = "waiver.invalid"
+	WaiverUnused          = "waiver.unused"
 )
 
 // Checks lists every built-in check, ordered by id.
@@ -286,6 +289,35 @@ var Checks = []Check{
 			"holds today.",
 		Fix: "Give the replaced document that status, or remove the link.",
 	},
+	{
+		ID:      WaiverExpired,
+		Default: Error,
+		Fires: "A valid waiver in the profile has an until date before the date of the run. It " +
+			"drops nothing then.",
+		Why: "A waiver is for a known problem, for a while. After its date the problem counts " +
+			"again, and the waiver is reported so that it is not forgotten.",
+		Fix: "Fix what the waiver covered and remove the waiver, or ask the user whether to extend " +
+			"its until.",
+	},
+	{
+		ID:      WaiverInvalid,
+		Default: Error,
+		Fires: "A waiver in the profile lacks a rule, an until date or a reason that is not " +
+			"empty; names not exactly one of a node, a file and all: true; names a rule that is " +
+			"no rule in use and no built-in check, a locked rule, config.invalid or a check on " +
+			"waivers; names a node that no document has or a file that the repository does not " +
+			"have; or repeats an earlier waiver. It drops nothing.",
+		Why: "A waiver that cannot be applied would hide nothing, or something that was not meant.",
+		Fix: "Correct the waiver as the message says, or remove it.",
+	},
+	{
+		ID:      WaiverUnused,
+		Default: Warn,
+		Fires: "A valid waiver that has not expired drops no violation. A waiver of a diff rule " +
+			"is not reported for dropping nothing, since most changes do not set such a rule off.",
+		Why: "A waiver that hides nothing still hides the next problem of its rule.",
+		Fix: "Remove the waiver.",
+	},
 }
 
 // LookupCheck gives the built-in check with an id.
@@ -348,6 +380,18 @@ const (
 	ProblemDefaultStatus
 	ProblemViewFile
 	ProblemUnconnected
+	ProblemPresetKey
+	ProblemPresetCircle
+	ProblemNoCopyFits
+	ProblemNotPinned
+	ProblemPinNotAccepted
+	ProblemPinsUnreadable
+	ProblemPinEntry
+	ProblemSeverityName
+	ProblemSeverityValue
+	ProblemLockValue
+	ProblemLockLowered
+	ProblemWaiverValue
 )
 
 // hints gives the hint for each kind of problem.
@@ -412,6 +456,29 @@ var hints = map[Problem]string{
 	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case.",
 	ProblemUnconnected: "Add a bridge that connects these packs, or remove the packs that this " +
 		"repository does not need.",
+	ProblemPresetKey: "Remove the key: a preset only combines packs and bridges, and has rules, " +
+		"severities and locks of its own.",
+	ProblemPresetCircle: "Remove the entry that closes the circle, so that no preset extends " +
+		"itself, directly or through others.",
+	ProblemNoCopyFits: "Change the range so that it accepts one of the copies listed, or add or " +
+		"install a copy of the component in a version that every range accepts.",
+	ProblemNotPinned: "Run bondstone update to pin it, if the user agrees to take the component " +
+		"from the installed library; bondstone never moves a pin by itself.",
+	ProblemPinNotAccepted: "Change the range so that it accepts the pinned version, or, if the " +
+		"user agrees to move the pin, run bondstone update.",
+	ProblemPinsUnreadable: "Delete .bondstone/pins.yaml and run bondstone update, as after a " +
+		"merge conflict in it.",
+	ProblemPinEntry: "Write each pin with exactly kind (pack, bridge or preset), name, version, " +
+		"source (library) and fingerprint (sha256: and 64 lowercase hexadecimal digits), or " +
+		"delete .bondstone/pins.yaml and run bondstone update.",
+	ProblemSeverityName: "Name a built-in check other than config.invalid, or a rule in use by " +
+		"its full name, such as adr/alternatives or profile/specs-updated.",
+	ProblemSeverityValue: "Use one of error, warn, info and ignore.",
+	ProblemLockValue:     "Write the lock as {}, or as {known: false} for a rule that also refuses known violations.",
+	ProblemLockLowered: "Remove the severity, or raise it to the severity that the rule is locked " +
+		"at; a locked rule may be raised and never lowered.",
+	ProblemWaiverValue: "Write the waiver with only the keys rule, node, file, all, until and reason, " +
+		"and until as a date YYYY-MM-DD.",
 }
 
 // HintFor gives the hint for a kind of problem. It is never empty.

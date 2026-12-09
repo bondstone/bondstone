@@ -1,27 +1,15 @@
-# The active profile: only what the engine reads so far. bondstone check reads it and
-# checks this repository's configuration and documents with it. The full profile, which
-# this one grows into build by build, is .bondstone/profile.full.yaml. Still to move
-# from it: extends and severities (build configuration) and adapters (build adapter).
+# The active profile: what bondstone reads of the full profile, .bondstone/profile.full.yaml,
+# which differs from it only by adapters (build adapter). bondstone check reads this one and
+# checks this repository's configuration and documents with it.
 #
-# The first build reads no presets, adapters or installed libraries. So the packs and
-# bridges of starter-cli are named one by one, and they come from copies of the
-# library's manifests and templates in .bondstone/packs and .bondstone/bridges, which
-# must stay equal to library/. This shows any difference:
-#   for c in .bondstone/packs/* .bondstone/bridges/*; do
-#     diff -r -x fixtures "library/${c#.bondstone/}" "$c"; done
-# The build that reads installed libraries deletes the copies, since a component of the
-# repository would win over the library's.
+# starter-cli comes from the library installed beside the engine, pinned in
+# .bondstone/pins.yaml by bondstone update: this repository holds no copy of its packs,
+# bridges and presets, since a copy would win over the library's. Its two rules are raised
+# to errors. After a change to a component of library/, install the library as AGENTS.md
+# says and run bondstone update, here and in example/.
 engine: ^1.0
 target: bondstone-v01
-packs: [adr@^1.0, capability@^1.0, cli@^1.0, release@^1.0, bug@^1.0]
-bridges:
-  - adr-capability@^1.0
-  - change-capability@^1.0
-  - change-adr@^1.0
-  - cli-capability@^1.0
-  - change-cli@^1.0
-  - bug-capability@^1.0
-  - release-change@^1.0
+extends: [starter-cli@^1.0]
 managed: [docs]
 not-documents:
   # The design and the format reference are not documents of a type; they quote ids,
@@ -50,3 +38,7 @@ code:
     - .github/**
     - .git*
     - LICENSE
+
+severities:
+  starter-cli/change-recorded: error
+  starter-cli/references-updated: error

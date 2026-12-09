@@ -94,7 +94,7 @@ A command that cannot run SHALL say what is wrong and what helps: in text on sta
 
 status: active
 
-Every command SHALL end with exit status 0 when nothing fails, warnings included; 1 when violations fail the run or the command refuses what it was asked; 2 when the configuration is wrong; and 3 when the environment is, which includes a command line that cannot be parsed, a folder outside a git working tree, a missing profile and an engine version that the profile does not accept. When several hold, the highest number wins.
+Every command SHALL end with exit status 0 when nothing fails, warnings included; 1 when violations fail the run or the command refuses what it was asked; 2 when the configuration is wrong; and 3 when the environment is, which includes a command line that cannot be parsed, a folder outside a git working tree, a missing profile, an engine version that the profile does not accept, and a pinned component that is not installed as it is pinned. When several hold, the highest number wins.
 
 #### Scenario: Warnings do not fail
 
@@ -130,12 +130,38 @@ The built-in checks are not documents: a repository reads their explanations thr
 
 #### Scenario: Every built-in check is explained
 
-- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error), `config.unconnected` (warn), `document.unreadable`, `document.no-frontmatter`, `document.no-type`, `document.unknown-type`, `document.misplaced`, `document.ambiguous-type`, `document.untyped`, `document.item-heading`, `document.placeholder`, `id.missing`, `id.format`, `id.place`, `id.duplicate`, `field.missing`, `field.unknown`, `field.invalid`, `section.missing`, `link.broken`, `link.target-type`, `link.self`, `link.count`, `link.ambiguous`, `supersession.status`, `supersession.multiple`, `supersession.final`, `supersession.cycle` (all error) and `supersession.dangling` (warn)
+- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error), `config.unconnected` (warn), `document.unreadable`, `document.no-frontmatter`, `document.no-type`, `document.unknown-type`, `document.misplaced`, `document.ambiguous-type`, `document.untyped`, `document.item-heading`, `document.placeholder`, `id.missing`, `id.format`, `id.place`, `id.duplicate`, `field.missing`, `field.unknown`, `field.invalid`, `section.missing`, `link.broken`, `link.target-type`, `link.self`, `link.count`, `link.ambiguous`, `supersession.status`, `supersession.multiple`, `supersession.final`, `supersession.cycle`, `waiver.invalid`, `waiver.expired` (all error), `supersession.dangling` and `waiver.unused` (warn)
 - WHEN a test reads each check's id, default severity and explanation
-- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty; the explanation of `document.placeholder` says that it is a warning while the document is in the first status of its lifecycle
+- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty; the explanation of `document.placeholder` says that it is a warning while the document is in the first status of its lifecycle, and that of `waiver.unused` says that a waiver of a diff rule is not reported for dropping nothing
 
 #### Scenario: Every diagnostic has a hint
 
-- GIVEN the test repositories of every scenario of CAP-configuration and CAP-documents that reports a problem
-- WHEN `bondstone profile check --format json` runs in each of CAP-configuration, and `bondstone check --format json` in each of CAP-documents
+- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components and CAP-documents that reports a problem
+- WHEN the command of the scenario runs in each, with `--format json`
 - THEN every diagnostic has a `hint` that is not empty
+
+### REQ-OUT-006: Fail on warnings when asked
+
+status: active
+
+With the option `--strict`, `bondstone check` and `bondstone profile check` SHALL let a warning fail the run as an error does, so that the exit status is at least 1 and `outcome` at least `"violations"` when a warning is listed; an `info` never fails the run.
+
+Without the option, a warning is listed and fails nothing, so a team can tighten a gate, such as CI, without raising each rule to an error.
+
+#### Scenario: A warning fails when asked
+
+- GIVEN a valid configuration and a proposed decision with a placeholder left in it, its only problem
+- WHEN `bondstone check --strict` runs, and again without `--strict`
+- THEN both report one `document.placeholder` warning; the first ends with exit status 1 and, with `--format json`, `outcome` `"violations"`; the second with exit status 0
+
+#### Scenario: Info never fails
+
+- GIVEN a profile with `severities: {link.broken: info}`, and a decision with a broken link
+- WHEN `bondstone check --strict` runs
+- THEN it lists `link.broken` as info, and the exit status is 0
+
+#### Scenario: A warning about the configuration
+
+- GIVEN a valid configuration whose only diagnostic is a `config.unconnected` warning
+- WHEN `bondstone profile check --strict` runs
+- THEN the warning is listed, and the exit status is 1

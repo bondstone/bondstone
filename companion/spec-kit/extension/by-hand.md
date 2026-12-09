@@ -1,11 +1,11 @@
 # Bondstone by hand
 
-The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check` and `bondstone check` exist yet: the first checks the configuration, the profile and the packs and bridges it names; the second checks that too, and then the documents. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
+The bondstone commands read this file. Of the `bondstone` commands, only `bondstone profile check`, `bondstone check`, `bondstone packs` and `bondstone update` exist yet: the first checks the configuration, the profile, the presets it extends and the packs and bridges they name; the second checks that too, and then the documents; the third lists the components that are available and in use; the fourth pins them. Each other step below says what its command will do and how to do it by hand until then. When a command exists, this file says so, and the command is used instead.
 
 ## Where things are
 
 - **The profile** is `.bondstone/profile.yaml`; only this file counts. It names the components it uses under `packs`, `bridges`, `adapters` and `extends` (presets, whose components and rules count as well), and adds rules, severities and waivers of its own. `target` is the target branch.
-- **A component** named `x` is the folder `.bondstone/packs/x/` (or `bridges`, `adapters`, `presets`) in the repository, else in the library it comes from. Its manifest is `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml`.
+- **A component** named `x` is the folder `.bondstone/packs/x/` (or `bridges`, `adapters`, `presets`) in the repository, else in the library it comes from. Its manifest is `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml`. A component from the installed library is pinned in `.bondstone/pins.yaml`, which only `bondstone update` writes; `bondstone packs` lists what is available, what is in use and whether its pin holds.
 - **A type** is declared in a pack or an adapter: its `description` says when to write one, `id` and `path` give the id and the place, then `fields`, `sections` and `traits`. A pack's template for type `t` is the file `t.md` in the `templates` folder of the pack.
 - **A link** is declared in a pack or a bridge, with `from`, `to` and an `inverse`. A `{role: change}` end means any type that a bridge or adapter gives that role, such as a bug or a Spec Kit feature.
 - **A rule** has `select` (the nodes it asks something of), `require`, a `severity` (error unless it says otherwise; the profile and presets may change it under `severities`) and a `hint`, which says how to satisfy it.
@@ -23,6 +23,9 @@ The bondstone commands read this file. Of the `bondstone` commands, only `bondst
 | Change a status | `bondstone status <id> <status>` | Only to a status that `steps` allows from the current one. Never in a file of another tool, such as a Spec Kit spec: its status is derived from its files. |
 | Replace a document | `bondstone supersede <id>` | Create the successor as a new document, with the replaced id under the supersedable link (`supersedes` for decisions). Give the old one the superseded status. Move every link to the old id over to the successor, except in finished nodes, immutable documents and files of other tools, which keep it as history. |
 | Write views | `bondstone gen` | Write no view. A file whose first line says that bondstone generated it is never edited. |
+| List the components | `bondstone packs`, which exists | It changes nothing: run it to see what a profile could extend or name, and which copy of a component is in use. |
+| Pin components | `bondstone update`, which exists | Only when the user agrees: it pins what the repository takes from the installed library, and moves a pin when a newer or changed component is installed. Never run it to make a check pass. |
+| Verify the pins | `bondstone update --restore`, which exists | It moves nothing: it verifies that the installed library is the one pinned, as CI does before `bondstone check`. |
 | Check the configuration | `bondstone profile check`, which exists; `bondstone check` runs it too | Nothing by hand: run it after any change under `.bondstone/`, and follow its hints until it reports nothing. |
 | Check | `bondstone check`, which exists; `--base <target>` comes later | What it does not check yet: see *Check*. |
 
@@ -53,7 +56,7 @@ The bondstone commands read this file. Of the `bondstone` commands, only `bondst
 
 ## Check
 
-First run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. It checks the configuration and every document: types, places, ids, fields, sections, placeholders, items, links and supersession. Without the command, check these by hand, for each document this change touched and each node one link away:
+First run `bondstone check` where the `bondstone` command is available, and follow its hints until it reports nothing. It checks the configuration and every document: types, places, ids, fields, sections, placeholders, items, links and supersession, at the severity that the presets and the profile give each check, without what a valid waiver drops, and it reports waivers that are invalid, expired or unused. When it stops with an environment error about pins, report it and ask the user before running `bondstone update`. Without the command, check these by hand, for each document this change touched and each node one link away:
 
 - its frontmatter: `id`, `type`, `title`, the type's required fields and their values, no unknown key, its place and id as the type says;
 - its required sections, not empty, and no placeholder left;
@@ -63,13 +66,13 @@ What it does not check yet stays by hand. Compare with the target branch: `git m
 
 - its status: a new node starts in a status that `new` allows, and a changed status moved along `steps`; an immutable document changed only in the fields it allows;
 - every code tag names a node that exists and is code-traceable;
-- every rule of the profile, its presets, packs and bridges whose `select` matches, with its severity, and every diff rule that the change sets off, unless the commit carries its trailer.
+- every rule of the profile, its presets, packs and bridges whose `select` matches, at its effective severity and without what a waiver drops, and every diff rule that the change sets off, unless the commit carries its trailer. `bondstone check` does not run the rules yet.
 
 Report each violation as a check would: place, severity, rule and hint. Fix each one as its hint says, and check again until nothing is left.
 
 ## Always
 
 - Never weaken the configuration to make a check pass, by a severity or a waiver: ask the user instead.
-- Never move a pin, and never add a known violation.
+- Never move a pin: never run `bondstone update` without the user. `bondstone update --restore` moves nothing. Never add a known violation.
 - Never accept a decision, make a command stable or add a trailer unless the user agrees.
 - Never edit code in design, decide, cli or release, except a version number in release.

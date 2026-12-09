@@ -2,7 +2,7 @@
 id: ADR-029
 type: adr
 title: Install the engine and the library into one prefix
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

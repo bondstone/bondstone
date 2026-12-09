@@ -4,7 +4,7 @@
 exec git init -q
 ! exec bondstone profile check
 status 2
-stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: the pack adr has no manifest: \.bondstone/packs/adr/pack\.yaml is missing Hint: '
+stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: the pack adr has no manifest: \.bondstone/packs/adr/pack\.yaml is missing, and no library is installed Hint: '
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

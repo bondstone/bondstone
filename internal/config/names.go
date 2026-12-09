@@ -15,6 +15,14 @@ var reservedComponents = []string{"profile", "bondstone"}
 // isName tells whether a text is a well-formed name.
 func isName(s string) bool { return nameRe.MatchString(s) }
 
+// yamlWords are the names that YAML 1.1 or YAML 1.2 can read as a boolean or a null.
+var yamlWords = []string{"y", "n", "yes", "no", "true", "false", "on", "off", "null"}
+
+// yamlWord tells whether a well-formed name is one that a YAML parser may read as a boolean or
+// a null, so that a status no never reaches a tool as false.
+// bondstone: REQ-CFG-011
+func yamlWord(s string) bool { return contains(yamlWords, s) }
+
 // name reads a name of a component, type, field, status, link, inverse, role, rule or view:
 // lowercase ASCII letters, digits and -, starting with a letter. what says what it names,
 // such as "type".
@@ -33,6 +41,10 @@ func (l *loader) name(n *yamlx.Node, what string) (string, bool) {
 			n.Text, what)
 		return n.Text, false
 	}
+	if yamlWord(n.Text) {
+		l.yamlName(n, n.Text, what)
+		return n.Text, false
+	}
 	return n.Text, true
 }
 
@@ -45,6 +57,10 @@ func (l *loader) componentName(s string, n *yamlx.Node, kind string) bool {
 			s, kind)
 		return false
 	}
+	if yamlWord(s) {
+		l.yamlName(n, s, kind)
+		return false
+	}
 	for _, r := range reservedComponents {
 		if s == r {
 			l.sink.Invalid(n.Place, diag.ProblemReserved,
@@ -53,4 +69,11 @@ func (l *loader) componentName(s string, n *yamlx.Node, kind string) bool {
 		}
 	}
 	return true
+}
+
+// yamlName reports a name that YAML can read as a boolean or a null.
+func (l *loader) yamlName(n *yamlx.Node, name, what string) {
+	l.sink.Invalid(n.Place, diag.ProblemName,
+		"%q is a name that YAML can read as a boolean or a null; expected another %s name, since a name means the same to every YAML parser",
+		name, what)
 }

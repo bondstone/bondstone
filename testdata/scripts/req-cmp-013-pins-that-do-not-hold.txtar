@@ -1,0 +1,75 @@
+# bondstone: REQ-CMP-013
+# Scenario: Pins that do not hold
+
+engine $WORK/.home/p
+exec git init -q
+exec bondstone packs
+status 0
+stdout '(?m)^pack\s+adr\s+1\.0\.0\s+library\s+in use, differs from its pin$'
+stdout '(?m)^pack\s+capability\s+1\.0\.0\s+library\s+in use, not pinned$'
+stdout '(?m)^pack\s+release\s+1\.0\.0\s+library\s+pinned, not installed$'
+! stdout 'config\.invalid'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0, release@^1.0]
+-- .bondstone/pins.yaml --
+pins:
+  - kind: pack
+    name: adr
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  - kind: pack
+    name: release
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+-- .home/p/share/bondstone/library/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .home/p/share/bondstone/library/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .home/p/share/bondstone/library/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+-- .home/p/share/bondstone/library/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .home/p/share/bondstone/library/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+-- .home/p/share/bondstone/library/presets/starter/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset starter.
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]

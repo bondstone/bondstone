@@ -52,6 +52,7 @@ The body of a new adr.
     "infos": 0
   },
   "loaded": {
+    "presets": 0,
     "packs": 1,
     "bridges": 0,
     "types": 1,

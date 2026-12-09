@@ -1,0 +1,30 @@
+# bondstone: REQ-CMP-003
+# Scenario: A problem in a component of the library
+
+engine $WORK/.home/p
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^<library>/packs/adr/pack\.yaml:14:5: error config\.invalid: unknown key "descripton" in the type adr; '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .home/p/share/bondstone/library/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    # padding
+    # padding
+    # padding
+    # padding
+    # padding
+    descripton: oops
+-- .home/p/share/bondstone/library/packs/adr/templates/adr.md --
+The body of a new adr.

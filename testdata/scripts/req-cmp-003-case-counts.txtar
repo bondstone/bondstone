@@ -1,0 +1,38 @@
+# bondstone: REQ-CMP-003
+# Scenario: Case counts
+
+engine $WORK/.home/p
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: the pack adr has no manifest: \.bondstone/packs/adr/pack\.yaml is missing, and neither the repository nor the installed library holds the pack adr Hint: '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .home/p/share/bondstone/library/packs/Adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .home/p/share/bondstone/library/packs/Adr/templates/adr.md --
+The body of a new adr.

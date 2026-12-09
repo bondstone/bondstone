@@ -1,0 +1,78 @@
+# bondstone: REQ-CFG-038
+# Scenario: Today in UTC
+
+expand .bondstone/profile.yaml
+exec git init -q
+env TZ=Etc/GMT-14
+! exec bondstone check
+status 1
+stdout 'error waiver\.expired: the waiver of section\.missing on ADR-001 expired on '
+stdout '^docs/adr/ADR-001-x\.md: error section\.missing: '
+! stdout 'ADR-002'
+stdout '^2 errors, 0 warnings$'
+env TZ=Etc/GMT+12
+! exec bondstone check
+status 1
+stdout 'error waiver\.expired: the waiver of section\.missing on ADR-001 expired on '
+stdout '^docs/adr/ADR-001-x\.md: error section\.missing: '
+! stdout 'ADR-002'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: section.missing
+    node: ADR-001
+    until: $YESTERDAY
+    reason: Known.
+  - rule: section.missing
+    node: ADR-002
+    until: $TODAY
+    reason: Known.
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.
+-- docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+---
+
+## Context
+
+Text.

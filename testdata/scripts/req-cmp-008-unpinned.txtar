@@ -1,0 +1,61 @@
+# bondstone: REQ-CMP-008
+# Scenario: Unpinned
+
+engine $WORK/.home/p
+cd a
+exec git init -q
+exec bondstone update
+exists .bondstone/pins.yaml
+mkdir .bondstone/packs/notes/templates
+cp ../notes-copy.yaml .bondstone/packs/notes/pack.yaml
+cp ../notes-copy.md .bondstone/packs/notes/templates/note.md
+exec bondstone update
+status 0
+cmp stdout ../want.txt
+! exists .bondstone/pins.yaml
+cd ../b
+exec git init -q
+exec bondstone update
+exists .bondstone/pins.yaml
+cp ../profile-without.yaml .bondstone/profile.yaml
+exec bondstone update
+status 0
+cmp stdout ../want.txt
+! exists .bondstone/pins.yaml
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- profile-without.yaml --
+engine: ^1.0
+target: main
+-- notes-copy.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- notes-copy.md --
+{{ What the note says. }}
+-- want.txt --
+unpinned pack notes 1.0.0
+Pins: 0 pinned, 0 moved, 1 unpinned, 0 unchanged.
+-- .home/p/share/bondstone/library/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- .home/p/share/bondstone/library/packs/notes/templates/note.md --
+{{ What the note says. }}

@@ -1,6 +1,6 @@
 # The example of section 17 of docs/design.md: a solo habit tracker. adr, capability and
-# adr-capability come from the installed library; their pins come once bondstone update
-# exists. discovery and discovery-capability are this repository's own.
+# adr-capability come from the installed library, pinned in .bondstone/pins.yaml by
+# bondstone update. discovery and discovery-capability are this repository's own.
 engine: ^1.0
 target: main
 packs: [adr@^1.0, capability@^1.0, discovery@^1.0]

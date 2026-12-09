@@ -1,0 +1,54 @@
+# bondstone: REQ-CFG-037
+# Scenario: Expired
+
+exec git init -q
+! exec bondstone check --date 2027-01-01 --format json
+status 1
+stdout '"rule": "waiver\.expired",\s+"severity": "error",\s+"file": ".bondstone/profile\.yaml",\s+"line": 6,\s+"column": 3,'
+stdout '"node": null,\s+"detail": "section\.missing"'
+stdout '"rule": "section\.missing",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: section.missing
+    node: ADR-001
+    until: 2026-12-31
+    reason: Known.
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.

@@ -5,7 +5,7 @@ exec git init -q
 exec bondstone profile check
 status 0
 stdout '^\.bondstone/profile\.yaml:3:1: warn config\.unconnected: '
-stdout '^Configuration is valid: 2 packs, '
+stdout '^Configuration is valid: 0 presets, 2 packs, '
 stdout '^0 errors, 1 warning$'
 
 -- .bondstone/profile.yaml --

@@ -14,16 +14,49 @@ type Kind string
 const (
 	PackKind   Kind = "pack"
 	BridgeKind Kind = "bridge"
+	PresetKind Kind = "preset"
 )
 
-// Component is a pack or a bridge that the profile names. A pack declares types; a bridge
-// requires packs, bridges and roles and gives roles to types.
+// folder gives the name of the folder that holds the components of a kind: packs.
+func (k Kind) folder() string { return string(k) + "s" }
+
+// The two places a component can be taken from.
+const (
+	FromRepository = "repository"
+	FromLibrary    = "library"
+)
+
+// Naming is one entry that names a component: in the profile, or in a preset.
+type Naming struct {
+	By  string // profile, or the name of a preset
+	Ref semver.Ref
+}
+
+// Copy is a copy of a component that was found, taken or not.
+type Copy struct {
+	Source      string // repository or library
+	Dir         string
+	Manifest    string
+	Version     semver.Version
+	HasVersion  bool
+	Description string
+}
+
+// where gives the place of a copy for messages: its folder.
+func (c *Copy) where() string { return c.Dir + "/" }
+
+// Component is a pack, a bridge or a preset that the profile or a preset names. A pack
+// declares types; a bridge requires packs, bridges and roles and gives roles to types; a
+// preset combines packs and bridges and has rules, severities and locks.
 type Component struct {
 	Kind        Kind
 	Name        string
 	Dir         string
 	Manifest    string
-	Ref         semver.Ref // the entry of the profile that named it
+	Source      string   // repository or library
+	NamedBy     []Naming // every entry that names it, in the order the layers are applied
+	Copies      []*Copy  // every copy that was found
+	Fingerprint string   // of a copy taken from the library
 	Version     semver.Version
 	HasVersion  bool
 	Engine      semver.Range
@@ -43,6 +76,12 @@ type Component struct {
 
 	Requires Requires         // bridges only
 	Roles    []RoleAssignment // bridges only
+
+	Extends    []semver.Ref // presets only
+	Packs      []semver.Ref // presets only
+	Bridges    []semver.Ref // presets only
+	Severities []SeverityEntry
+	Locks      []LockEntry
 
 	// broken marks a part of the manifest that could not be read as a whole, so that a
 	// name that could lie in it is never reported as unknown.
@@ -65,33 +104,25 @@ type RoleRef struct {
 // describe names a component for messages: "the pack adr".
 func (c *Component) describe() string { return "the " + string(c.Kind) + " " + c.Name }
 
+var presetKeys = []string{"version", "engine", "description", "extends", "packs", "bridges", "rules", "severities", "locks"}
+var presetForbidden = []string{"types", "links", "roles", "views"}
 var packKeys = []string{"version", "engine", "description", "types", "links", "rules", "views"}
 var bridgeKeys = []string{"version", "engine", "description", "requires", "roles", "links", "rules", "views"}
 
-// loadComponent finds a component that the profile names in the repository's own folders and
-// reads its manifest. A component whose manifest is missing is reported at the profile's
-// entry, and so is a version that the entry's range does not accept.
+// loadComponent reads the manifest of the copy of a component that was taken. A component
+// whose manifest cannot be read is Unreadable, and reported where it is.
 // bondstone: REQ-CFG-009
-func (l *loader) loadComponent(kind Kind, ref semver.Ref) *Component {
-	folder := "packs"
-	if kind == BridgeKind {
-		folder = "bridges"
-	}
+func (l *loader) loadComponent(kind Kind, name string, cp *Copy) *Component {
 	c := &Component{
-		Kind: kind, Name: ref.Name, Ref: ref,
-		Dir:      configPath(folder, ref.Name),
-		Manifest: configPath(folder, ref.Name, string(kind)+".yaml"),
-		Types:    map[string]*Type{}, Links: map[string]*Link{},
+		Kind: kind, Name: name, Dir: cp.Dir, Manifest: cp.Manifest, Source: cp.Source,
+		Types: map[string]*Type{}, Links: map[string]*Link{},
 		Rules: map[string]*Rule{}, Views: map[string]*View{},
 	}
+	if cp.Source == FromLibrary {
+		c.Fingerprint, _ = l.lib.Fingerprint(string(kind), name)
+	}
 	doc, st := l.doc(c.Manifest)
-	switch st {
-	case fileAbsent:
-		l.sink.Invalid(ref.Place, diag.ProblemMissingComponent,
-			"the %s %s has no manifest: %s is missing", kind, ref.Name, c.Manifest)
-		c.Unreadable = true
-		return c
-	case fileFailed:
+	if st != fileRead {
 		c.Unreadable = true
 		return c
 	}
@@ -99,11 +130,36 @@ func (l *loader) loadComponent(kind Kind, ref semver.Ref) *Component {
 		c.Unreadable = true
 		return c
 	}
-	if c.HasVersion && !ref.Range.Accepts(c.Version) {
-		l.sink.Invalid(ref.Place, diag.ProblemVersionNotAccepted,
-			"the %s %s is at version %s, which %s does not accept", kind, ref.Name, c.Version, ref.Range.Text)
-	}
 	return c
+}
+
+// presetManifest reads what only a preset has: the presets it extends, the packs and
+// bridges it uses, and its severities and locks. A key that a preset does not have is
+// reported.
+// bondstone: REQ-CFG-031
+func (l *loader) presetManifest(c *Component, m *yamlx.Map) {
+	for _, k := range presetForbidden {
+		if m.Has(k) {
+			l.sink.Invalid(m.Key(k).Place, diag.ProblemPresetKey,
+				"%s is not allowed; expected no types, links, roles or views, since a preset has none", yamlx.In(k, c.describe()))
+		}
+	}
+	where := c.describe()
+	if n := m.Get("extends"); n != nil {
+		c.Extends = l.refs(n, yamlx.In("extends", where), "preset")
+	}
+	if n := m.Get("packs"); n != nil {
+		c.Packs = l.refs(n, yamlx.In("packs", where), "pack")
+	}
+	if n := m.Get("bridges"); n != nil {
+		c.Bridges = l.refs(n, yamlx.In("bridges", where), "bridge")
+	}
+	if n := m.Get("severities"); n != nil {
+		c.Severities = l.severityEntries(n, yamlx.In("severities", where))
+	}
+	if n := m.Get("locks"); n != nil {
+		c.Locks = l.lockEntries(n, yamlx.In("locks", where))
+	}
 }
 
 // manifest reads the keys of a manifest: version, engine and description, which every
@@ -111,13 +167,19 @@ func (l *loader) loadComponent(kind Kind, ref semver.Ref) *Component {
 // bondstone: REQ-CFG-010
 func (l *loader) manifest(c *Component, doc *yamlx.Doc) bool {
 	keys := packKeys
-	if c.Kind == BridgeKind {
+	switch c.Kind {
+	case BridgeKind:
 		keys = bridgeKeys
+	case PresetKind:
+		keys = append(append([]string(nil), presetKeys...), presetForbidden...)
 	}
 	where := c.describe()
 	m, _ := l.r.Map(doc.Root, where, keys, []string{"version", "engine", "description"})
 	if m == nil {
 		return false
+	}
+	if c.Kind == PresetKind {
+		l.presetManifest(c, m)
 	}
 	if n := m.Get("version"); n != nil {
 		c.Version, c.HasVersion = l.r.Version(n, yamlx.In("version", where))
@@ -138,7 +200,7 @@ func (l *loader) manifest(c *Component, doc *yamlx.Doc) bool {
 		if n := m.Get("types"); n != nil {
 			l.readTypes(c, n)
 		}
-	} else {
+	} else if c.Kind == BridgeKind {
 		if n := m.Get("requires"); n != nil {
 			l.requires(c, n)
 		}
@@ -148,13 +210,13 @@ func (l *loader) manifest(c *Component, doc *yamlx.Doc) bool {
 			c.rolesBroken = !ok
 		}
 	}
-	if n := m.Get("links"); n != nil {
+	if n := m.Get("links"); n != nil && c.Kind != PresetKind {
 		l.readLinks(c, n)
 	}
 	if n := m.Get("rules"); n != nil {
 		c.Rules = l.rules(n, c, c.Name)
 	}
-	if n := m.Get("views"); n != nil {
+	if n := m.Get("views"); n != nil && c.Kind != PresetKind {
 		c.Views = l.views(n, c, c.Name)
 	}
 	return true

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 
@@ -29,9 +30,21 @@ func checkThisRepository(t *testing.T, command ...string) (jsonReport, int) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return runInstalled(t, root, command...)
+}
+
+// runInstalled runs a command as JSON in a folder, with the library of this repository
+// installed beside the engine as users have it: the engine is started as <tmp>/bin/bondstone,
+// and finds the library at <tmp>/share/bondstone/library.
+func runInstalled(t *testing.T, dir string, command ...string) (jsonReport, int) {
+	t.Helper()
+	prefix := t.TempDir()
+	if err := installLibrary(prefix); err != nil {
+		t.Fatal(err)
+	}
 	var out bytes.Buffer
-	args := append([]string{"bondstone"}, command...)
-	status := cli.Main(append(args, "--format", "json", "-C", root), &out, io.Discard)
+	args := append([]string{filepath.Join(prefix, "bin", "bondstone")}, command...)
+	status := cli.Main(append(args, "--format", "json", "-C", dir), &out, io.Discard)
 	var r jsonReport
 	if err := json.Unmarshal(out.Bytes(), &r); err != nil {
 		t.Fatalf("the output does not parse: %v\n%s", err, out.String())
@@ -59,6 +72,47 @@ func TestThisRepository(t *testing.T) {
 func TestDocumentsOfThisRepository(t *testing.T) {
 	r, status := checkThisRepository(t, "check")
 	wantNothing(t, r, status)
+}
+
+// This repository and its example: the pins of each hold for the library installed from the
+// sources in library/, so that a change to a component of the library fails this test until
+// both repositories are pinned again with bondstone update.
+func TestPinsOfThisRepository(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, status := runInstalled(t, root, "update", "--restore")
+	wantNothing(t, r, status)
+
+	// Inside this repository example/ is no repository, so it is copied and given a git of its own.
+	scratch := filepath.Join(t.TempDir(), "example")
+	if err := copyTree(filepath.Join(root, "example"), scratch); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"init", "-q"}, {"add", "-A"}} {
+		cmd := exec.Command("git", append([]string{"-C", scratch}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	r, status = runInstalled(t, scratch, "update", "--restore")
+	wantNothing(t, r, status)
+}
+
+// copyTree copies the files of a folder.
+func copyTree(from, to string) error {
+	return filepath.WalkDir(from, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(from, p)
+		if d.IsDir() {
+			return os.MkdirAll(filepath.Join(to, rel), 0o755)
+		}
+		return copyFile(p, filepath.Join(to, rel), 0o644)
+	})
 }
 
 // wantNothing fails on any diagnostic, and on an outcome other than ok.

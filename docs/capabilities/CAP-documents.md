@@ -19,9 +19,9 @@ Bondstone reads a repository's documents, the Markdown files with frontmatter in
 
 status: active
 
-`bondstone check` SHALL first check the configuration as `bondstone profile check` does, and while that finds an error SHALL report only the problems of the configuration and read no document; otherwise it SHALL read every document into one graph, report every problem that the built-in checks of documents, ids, fields and sections, links and supersession find in it, at their default severities, and say how many documents and items it checked: in text, the line `Checked <n> documents and <m> items.` before the summary line, and with `--format json`, the object `checked` with the keys `documents` and `items`.
+`bondstone check` SHALL first check the configuration as `bondstone profile check` does, and while that finds an error SHALL report only the problems of the configuration and read no document; otherwise it SHALL read every document into one graph, report every problem that the built-in checks of documents, ids, fields and sections, links and supersession find in it, at their effective severities and without the violations that waivers drop, together with the checks on waivers, and say how many documents and items it checked: in text, the line `Checked <n> documents and <m> items.` before the summary line, and with `--format json`, the object `checked` with the keys `documents` and `items`.
 
-Documents that cannot be loaded are not counted. Rules of packs and bridges, code tags and the comparison with a base are not part of this check yet.
+Documents that cannot be loaded are not counted. Rules of packs, bridges, presets and the profile, code tags and the comparison with a base are not part of this check yet.
 
 #### Scenario: Nothing wrong
 
@@ -55,7 +55,7 @@ Documents that cannot be loaded are not counted. Rules of packs and bridges, cod
 
 #### Scenario: This repository
 
-- GIVEN this repository's own profile, configuration and documents
+- GIVEN this repository's own profile, configuration and documents, with the library installed from its sources in `library/`
 - WHEN `bondstone check` runs
 - THEN it reports no error and no warning, and the exit status is 0
 

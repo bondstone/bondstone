@@ -1,0 +1,23 @@
+# bondstone: REQ-CMP-007
+# Scenario: The check reads no document
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp changed.md $WORK/.home/p/share/bondstone/library/packs/adr/templates/adr.md
+! exec bondstone check
+status 3
+! stdout .
+stderr 'pack adr 1\.0\.0 in the installed library differs from its pin'
+! stderr 'frontmatter'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- changed.md --
+The body of a changed adr.
+-- docs/adr/ADR-001-x.md --
+No frontmatter here.

@@ -1,0 +1,16 @@
+# bondstone: REQ-CMP-013
+# Scenario: A configuration with errors
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone packs
+status 0
+stdout '(?m)^pack\s+adr\s+1\.0\.0\s+library\s+in use, not pinned$'
+! stdout 'config\.invalid'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+colour: red
