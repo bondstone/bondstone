@@ -1,0 +1,46 @@
+# bondstone: REQ-TAG-007
+# Scenario: Without needs-code
+
+exec git init -q
+exec bondstone check
+status 0
+stdout '^docs/modules/MOD-001\.md: warn code\.uncovered: MOD-001 needs code, and no tag that covers code names it'
+! stdout 'If MOD-001 is not built yet'
+stdout '^0 errors, 1 warning$'
+mkdir src
+cp extra/mod.py src/mod.py
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [module@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- .bondstone/packs/module/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Modules.
+types:
+  module:
+    description: A module of the system.
+    id: MOD-{n:3}
+    path: docs/modules/{id}.md
+    traits:
+      code-traceable: {}
+-- .bondstone/packs/module/templates/module.md --
+Text.
+-- docs/modules/MOD-001.md --
+---
+id: MOD-001
+type: module
+title: Core
+---
+
+Text.
+-- extra/mod.py --
+# bondstone: MOD-001
+code()

@@ -1,0 +1,52 @@
+# bondstone: REQ-TAG-005
+# Scenario: No node
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "code\.unknown-node",\n\s+"severity": "error",\n\s+"file": "src/a\.go",\n\s+"line": 1,\n\s+"column": 15,\n\s+"message": "[^\n]*",\n\s+"hint": "[^\n]*",\n\s+"fix": null,\n\s+"node": null,\n\s+"detail": "REQ-HAB-099"'
+stdout '"rule": "code\.unknown-node",\n\s+"severity": "error",\n\s+"file": "src/a\.go",\n\s+"line": 1,\n\s+"column": 28,\n\s+"message": "[^\n]*",\n\s+"hint": "[^\n]*",\n\s+"fix": null,\n\s+"node": null,\n\s+"detail": "REQ-hab-001"'
+stdout '"rule": "code\.uncovered",'
+stdout '^\s+"node": "REQ-HAB-001",$'
+stdout '"errors": 2,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/a.go --
+// bondstone: REQ-HAB-099, REQ-hab-001
+code()

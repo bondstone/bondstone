@@ -11,6 +11,8 @@ func TestEveryCheckIsExplained(t *testing.T) {
 	want := map[string]Severity{
 		ConfigInvalid: Error, ConfigUnconnected: Warn, "supersession.dangling": Warn,
 		WaiverInvalid: Error, WaiverExpired: Error, WaiverUnused: Warn,
+		"code.unknown-node": Error, "code.not-traceable": Error,
+		"code.retired": Warn, "code.empty-region": Warn, "code.uncovered": Warn,
 	}
 	for _, id := range []string{
 		"document.unreadable", "document.no-frontmatter", "document.no-type", "document.unknown-type",
@@ -37,6 +39,9 @@ func TestEveryCheckIsExplained(t *testing.T) {
 	}
 	if c, _ := LookupCheck(WaiverUnused); !strings.Contains(c.Fires, "waiver of a diff rule is not reported for dropping nothing") {
 		t.Errorf("waiver.unused does not say that a diff rule is not reported: %q", c.Fires)
+	}
+	if c, _ := LookupCheck(CodeUncovered); !strings.Contains(c.Fires, "default severity is the one that the node's type gives under code-traceable, and warn when the type gives none") {
+		t.Errorf("code.uncovered does not say where its default severity comes from: %q", c.Fires)
 	}
 	idRe := regexp.MustCompile(`^[a-z]+\.[a-z]+(-[a-z]+)*$`)
 	seen := map[string]bool{}

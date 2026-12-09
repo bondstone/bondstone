@@ -1,9 +1,9 @@
 # The full profile of this repository, which bondstone does not read: bondstone check reads
-# only the active profile, .bondstone/profile.yaml, and checks this repository's documents
-# with it. The two differ only by adapters (build adapter), which this file names and the
-# active profile does not yet; this file is deleted when build adapter has moved it. The
-# copies of the library's components are gone: starter-cli comes from the installed library,
-# pinned by bondstone update.
+# only the active profile, .bondstone/profile.yaml, and checks this repository's
+# configuration, documents and code tags with it. The two differ only by adapters (build
+# adapter), which this file names and the active profile does not yet; this file is deleted
+# when build adapter has moved it. The copies of the library's components are gone:
+# starter-cli comes from the installed library, pinned by bondstone update.
 engine: ^1.0
 target: bondstone-v01
 extends: [starter-cli@^1.0]

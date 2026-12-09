@@ -111,6 +111,8 @@ func scriptParams(dir string) testscript.Params {
 			"cr":       eachFile(func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("\n"), []byte("\r")) }),
 			"mixedeol": eachFile(mixedEOL),
 			"bom":      eachFile(func(b []byte) []byte { return append([]byte{0xEF, 0xBB, 0xBF}, b...) }),
+			// An archive ends every file in LF, so only a command writes one without it.
+			"noeol":    eachFile(func(b []byte) []byte { return bytes.TrimSuffix(b, []byte("\n")) }),
 			"utf16le":  eachFile(toUTF16LE),
 			"latin1":   eachFile(toLatin1),
 			"gitlink":  cmdGitlink,

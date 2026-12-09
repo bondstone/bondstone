@@ -15,7 +15,7 @@
 **Purpose**: The living docs say what was built. One task per node that the frontmatter of spec.md names; the bondstone finish command runs after the last task and is no task itself.
 
 - [ ] TXXX Tag the code that implements REQ-XXX-001 with a comment `bondstone: REQ-XXX-001` above it, in src/[file]
-- [ ] TXXX Activate REQ-XXX-001 in docs/capabilities/CAP-xxx.md, and CAP-xxx if it is a draft
+- [ ] TXXX Activate REQ-XXX-001 in docs/capabilities/CAP-xxx.md, and CAP-xxx if it is a draft; once its code is tagged, `bondstone check` reports no `code.uncovered` for it
 - [ ] TXXX Update CAP-xxx so that it says what was built: requirements and scenarios changed in this feature
 - [ ] TXXX Update the reference docs/cli/CMD-xxx.md to match the code, and move CMD-xxx to experimental
 

@@ -1,0 +1,52 @@
+# bondstone: REQ-TAG-001
+# Scenario: Deleted and not staged
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec git add -A
+exec git commit -q -m old
+rm src/old.go
+exec bondstone update
+exec bondstone check
+status 0
+! stdout 'src/old\.go'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/old.go --
+// bondstone: REQ-HAB-099
+code()

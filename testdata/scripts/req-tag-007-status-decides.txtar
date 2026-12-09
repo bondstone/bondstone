@@ -1,0 +1,82 @@
+# bondstone: REQ-TAG-007
+# Scenario: Status decides
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+stdout '^docs/capabilities/CAP-habits\.md:16:1: warn code\.uncovered: REQ-HAB-001 is active, which needs code, and no tag that covers code names it'
+stdout '^docs/capabilities/CAP-habits\.md:52:1: warn code\.uncovered: REQ-HAB-004 is active, which needs code, and no tag that covers code names it'
+! stdout 'REQ-HAB-00[23]'
+stdout '^0 errors, 2 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-003: Something
+
+status: removed
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-004: Something
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

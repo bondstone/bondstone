@@ -1,0 +1,51 @@
+# bondstone: REQ-TAG-006
+# Scenario: Only blank lines below
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check
+status 0
+stdout '^src/habits\.go:2:4: warn code\.empty-region: the tag of REQ-HAB-001 covers no code'
+stdout '^docs/capabilities/CAP-habits\.md:16:1: warn code\.uncovered: REQ-HAB-001 '
+stdout '^0 errors, 2 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: active
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/habits.go --
+// Habits.
+// bondstone: REQ-HAB-001
+

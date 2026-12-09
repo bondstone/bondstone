@@ -1,0 +1,53 @@
+# bondstone: REQ-TAG-002
+# Scenario: Several ids
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^src/a\.go:3:15: error code\.unknown-node: the tag names REQ-HAB-097, which is no node'
+stdout '^src/a\.go:3:28: error code\.unknown-node: the tag names REQ-HAB-098, which is no node'
+stdout '^src/a\.go:3:40: error code\.unknown-node: the tag names REQ-HAB-099, which is no node'
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/a.go --
+package habits
+
+// bondstone: REQ-HAB-097, REQ-HAB-098 REQ-HAB-099
+func F() {}

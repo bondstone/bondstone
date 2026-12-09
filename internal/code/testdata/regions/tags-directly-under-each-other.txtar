@@ -1,0 +1,8 @@
+-- code --
+# bondstone: REQ-HAB-001
+# bondstone: REQ-HAB-002
+def create_habit(name):
+    return {"name": name}
+-- regions --
+1 3-4
+2 3-4

@@ -1,0 +1,62 @@
+# bondstone: REQ-TAG-001
+# Scenario: Another repository
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec git -C src/vendor init -q
+exec git -C src/vendor add y.go
+exec git -C src/vendor commit -q -m y
+exec git add src/vendor
+exec git ls-files -s src/vendor
+stdout '^160000 '
+exec bondstone update
+exec bondstone check
+status 0
+! stdout 'src/example'
+! stdout 'src/vendor'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["**"]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- src/example/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+-- src/example/x.go --
+// bondstone: REQ-HAB-099
+code()
+-- src/vendor/y.go --
+// bondstone: REQ-HAB-099
+code()

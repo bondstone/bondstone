@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/bondstone/bondstone/internal/cli"
@@ -68,7 +69,7 @@ func TestThisRepository(t *testing.T) {
 	wantNothing(t, r, status)
 }
 
-// This repository: its documents have no error and no warning.
+// This repository: its documents and its code tags have no error and no warning.
 func TestDocumentsOfThisRepository(t *testing.T) {
 	r, status := checkThisRepository(t, "check")
 	wantNothing(t, r, status)
@@ -98,6 +99,20 @@ func TestPinsOfThisRepository(t *testing.T) {
 		}
 	}
 	r, status = runInstalled(t, scratch, "update", "--restore")
+	wantNothing(t, r, status)
+	// Its documents and code tags are checked as well: no error and no warning, but the one
+	// that its waiver of a rule of a bridge earns. Rules of packs and bridges do not run in
+	// check yet, so that waiver drops nothing and is reported as unused (see REQ-CFG-037);
+	// this exception goes when the rules run.
+	r, status = runInstalled(t, scratch, "check")
+	kept := r.Diagnostics[:0]
+	for _, d := range r.Diagnostics {
+		if d.Rule == "waiver.unused" && strings.Contains(d.Message, "discovery-capability/realised on CAP-habits") {
+			continue
+		}
+		kept = append(kept, d)
+	}
+	r.Diagnostics = kept
 	wantNothing(t, r, status)
 }
 

@@ -1,0 +1,11 @@
+-- code --
+// bondstone: REQ-HAB-001
+void create(void) {
+    open();
+
+#ifdef LOG
+    log();
+#endif
+}
+-- regions --
+1 2-3

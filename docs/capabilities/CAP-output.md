@@ -130,13 +130,13 @@ The built-in checks are not documents: a repository reads their explanations thr
 
 #### Scenario: Every built-in check is explained
 
-- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error), `config.unconnected` (warn), `document.unreadable`, `document.no-frontmatter`, `document.no-type`, `document.unknown-type`, `document.misplaced`, `document.ambiguous-type`, `document.untyped`, `document.item-heading`, `document.placeholder`, `id.missing`, `id.format`, `id.place`, `id.duplicate`, `field.missing`, `field.unknown`, `field.invalid`, `section.missing`, `link.broken`, `link.target-type`, `link.self`, `link.count`, `link.ambiguous`, `supersession.status`, `supersession.multiple`, `supersession.final`, `supersession.cycle`, `waiver.invalid`, `waiver.expired` (all error), `supersession.dangling` and `waiver.unused` (warn)
+- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error), `config.unconnected` (warn), `document.unreadable`, `document.no-frontmatter`, `document.no-type`, `document.unknown-type`, `document.misplaced`, `document.ambiguous-type`, `document.untyped`, `document.item-heading`, `document.placeholder`, `id.missing`, `id.format`, `id.place`, `id.duplicate`, `field.missing`, `field.unknown`, `field.invalid`, `section.missing`, `link.broken`, `link.target-type`, `link.self`, `link.count`, `link.ambiguous`, `supersession.status`, `supersession.multiple`, `supersession.final`, `supersession.cycle`, `waiver.invalid`, `waiver.expired`, `code.unknown-node`, `code.not-traceable` (all error), `supersession.dangling`, `waiver.unused`, `code.retired`, `code.empty-region` and `code.uncovered` (warn)
 - WHEN a test reads each check's id, default severity and explanation
-- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty; the explanation of `document.placeholder` says that it is a warning while the document is in the first status of its lifecycle, and that of `waiver.unused` says that a waiver of a diff rule is not reported for dropping nothing
+- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty; the explanation of `document.placeholder` says that it is a warning while the document is in the first status of its lifecycle, that of `waiver.unused` says that a waiver of a diff rule is not reported for dropping nothing, and that of `code.uncovered` says that its default severity is the one that the node's type gives under `code-traceable`
 
 #### Scenario: Every diagnostic has a hint
 
-- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components and CAP-documents that reports a problem
+- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components, CAP-documents and CAP-code that reports a problem
 - WHEN the command of the scenario runs in each, with `--format json`
 - THEN every diagnostic has a `hint` that is not empty
 
