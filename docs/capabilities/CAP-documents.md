@@ -11,7 +11,7 @@ constrained-by: [ADR-004, ADR-007, ADR-010, ADR-013, ADR-014, ADR-015, ADR-016, 
 
 ## Purpose
 
-Bondstone reads a repository's documents, the Markdown files with frontmatter in its managed folders and in the places of its types, into one graph of nodes and links, and checks that graph against the model its configuration declares: every document has a known type and lives in that type's place, has a valid id that no other node has, the fields and sections its type asks for, and links to nodes that exist and that the link allows, and replacements form single chains. Every problem is reported with its place, on the node it concerns, so that the author can fix them all in one go. The same files give the same graph and the same report on every machine, whatever their line endings.
+Bondstone reads a repository's documents, the Markdown files with frontmatter in its managed folders and in the places of its types, and the files of other tools that adapters read, into one graph of nodes and links, and checks that graph against the model its configuration declares: every document has a known type and lives in that type's place, has a valid id that no other node has, the fields and sections its type asks for, and links to nodes that exist and that the link allows, and replacements form single chains. Every problem is reported with its place, on the node it concerns, so that the author can fix them all in one go. The same files give the same graph and the same report on every machine, whatever their line endings.
 
 ## Requirements
 
@@ -63,7 +63,7 @@ Documents that cannot be loaded are not counted, and neither are code files. Dif
 
 status: active
 
-Bondstone SHALL read as documents exactly the files whose names end in `.md` that lie in a folder of the profile's `managed`, or below it, or in the place of a document type, which is every folder its `path` pattern allows, except files that a glob of `not-documents` matches, files whose first line says that bondstone generated them, and files that belong to another repository: below a folder that holds a `.bondstone/profile.yaml` of its own, or in a git submodule. It SHALL take the files from git as it does for the configuration, so that a file that the repository's own `.gitignore` files ignore and git does not track does not exist, SHALL match paths and patterns exactly as git records the paths, case and Unicode form included, and SHALL report a document that is a symbolic link as `document.unreadable` without following it.
+Bondstone SHALL read as documents exactly the files whose names end in `.md` that lie in a folder of the profile's `managed`, or below it, or in the place of a document type of a pack, which is every folder its `path` pattern allows, or in the place of an adapter's type, as REQ-ADP-003 says, except files that a glob of `not-documents` matches, files whose first line says that bondstone generated them, and files that belong to another repository: below a folder that holds a `.bondstone/profile.yaml` of its own, or in a git submodule. It SHALL take the files from git as it does for the configuration, so that a file that the repository's own `.gitignore` files ignore and git does not track does not exist, SHALL match paths and patterns exactly as git records the paths, case and Unicode form included, and SHALL report a document that is a symbolic link as `document.unreadable` without following it.
 
 A glob matches the whole path of a file, relative to the root of the repository with `/` between folders, from its first character to its last: `*` stands for any characters but `/`, `**` for any number of whole folders, none included, `?` for one character but `/`, and every other character for itself. A Markdown file anywhere else, such as a template, a fixture or a README outside managed folders and places, is no document and is not read. A file that is deleted from the working tree does not exist either, also before git records the deletion.
 
@@ -175,7 +175,9 @@ A byte-order mark is not counted as a column, and CR is never part of an id, a v
 
 status: active
 
-A document SHALL start with frontmatter: on its first line, after a byte-order mark if there is one, a line that holds only `---`, then one YAML mapping, then a line that holds only `---`. Bondstone SHALL read the frontmatter as it reads configuration, each value as its key expects, and SHALL report a document that does not start so as `document.no-frontmatter`, and one whose frontmatter is not closed, is not valid YAML, is not a mapping, or holds a duplicate key, an anchor, an alias, a merge key or a tag as `document.unreadable`; neither is loaded.
+A document of a pack's type SHALL start with frontmatter: on its first line, after a byte-order mark if there is one, a line that holds only `---`, then one YAML mapping, then a line that holds only `---`. Bondstone SHALL read the frontmatter as it reads configuration, each value as its key expects, and SHALL report a document of a pack's type that does not start so as `document.no-frontmatter`, and any document whose frontmatter is not closed, is not valid YAML, is not a mapping, or holds a duplicate key, an anchor, an alias, a merge key or a tag as `document.unreadable`; neither is loaded.
+
+A file of another tool needs no frontmatter, as REQ-ADP-008 says.
 
 #### Scenario: No frontmatter
 
@@ -207,7 +209,7 @@ status: active
 
 Bondstone SHALL take a document's type from its frontmatter key `type`, written as the type's short name or as `<component>/<type>`, and load a document only when that is a document type of a component in use and the document is in its place, or when it states no type and is in the place of exactly one type, which it is then checked as. It SHALL report a document that states no type as `document.no-type`; one whose type no component in use declares, or is an item type, as `document.unknown-type`; one whose short type name more than one component in use declares as `document.ambiguous-type`; one that is not in the place of the type it states as `document.misplaced`; and one in a managed folder that states no type and is in no type's place as `document.untyped`.
 
-Two types may share a folder; the type that a document states tells them apart.
+Two types may share a folder; the type that a document states tells them apart. A file in the place of an adapter's type is a document of that type whatever it states, as REQ-ADP-003 says, and none of these checks concerns it.
 
 #### Scenario: No type, one place
 
@@ -299,9 +301,9 @@ A document without an id is checked further with the id that its place names, if
 
 status: active
 
-The frontmatter of a document SHALL hold `id`, `type`, `title`, `status` when its type has a lifecycle, `owner` when it is owned, and every required field of its type, and no key but these, the other fields of the type and the links from it; each value SHALL be what its field expects: text that is not empty for `title` and `owner`, one of the lifecycle's statuses for `status`, and for a declared field a value of its `type` (text exactly as written, a date `YYYY-MM-DD`, a decimal integer, `true` or `false`, or a semantic version `MAJOR.MINOR.PATCH`), a list of such values when it is `many` and one value otherwise, one of its `values` when it has them, and text that matches its `pattern` when it has one. Bondstone SHALL report a missing field as `field.missing`, a key that is no field and no link as `field.unknown`, and a value that does not fit as `field.invalid`.
+The frontmatter of a document of a pack's type SHALL hold `id`, `type`, `title`, `status` when its type has a lifecycle, `owner` when it is owned, and every required field of its type, and no key but these, the other fields of the type and the links from it; each value SHALL be what its field expects: text that is not empty for `title` and `owner`, one of the lifecycle's statuses for `status`, and for a declared field a value of its `type` (text exactly as written, a date `YYYY-MM-DD`, a decimal integer, `true` or `false`, or a semantic version `MAJOR.MINOR.PATCH`), a list of such values when it is `many` and one value otherwise, one of its `values` when it has them, and text that matches its `pattern` when it has one. Bondstone SHALL report a missing field as `field.missing`, a key that is no field and no link as `field.unknown`, and a value that does not fit as `field.invalid`.
 
-A key without a value counts as missing. A `status` in a document whose type has a derived status is unknown, since the status follows from files; a key that is the inverse of a link to the type is unknown too, and its message names the link to write in the other node.
+A file of another tool has no fields that bondstone checks, as REQ-ADP-008 says. A key without a value counts as missing. A `status` in a document whose type has a derived status is unknown, since the status follows from files; a key that is the inverse of a link to the type is unknown too, and its message names the link to write in the other node.
 
 #### Scenario: Missing fields
 
@@ -431,7 +433,7 @@ Deeper headings, such as a scenario's, are part of the item above them. Headings
 
 status: active
 
-Bondstone SHALL report each placeholder in the body of a document, text from `{{` to the next `}}` outside code blocks and inline code, also when it spans lines, as `document.placeholder` at its start: a warning while the document is in the first status of its type's lifecycle, and an error in any other status and in a type without a lifecycle.
+Bondstone SHALL report each placeholder in the body of a document of a pack's type, text from `{{` to the next `}}` outside code blocks and inline code, also when it spans lines, as `document.placeholder` at its start: a warning while the document is in the first status of its type's lifecycle, and an error in any other status and in a type without a lifecycle.
 
 #### Scenario: In the first status
 
@@ -467,7 +469,7 @@ Bondstone SHALL report each placeholder in the body of a document, text from `{{
 
 status: active
 
-Bondstone SHALL read as links the top-level frontmatter keys of a document, and the keys of an item's field block, that name a link from the node's type, by its short name or as `<component>/<link>`, each with one id or a list of ids, and SHALL report a target that is no node as `link.broken`, a target whose type the link's `to` does not allow, by type or by role, as `link.target-type`, a node that names itself as `link.self`, fewer distinct targets than the link's `min` or more than its `max` as `link.count`, an id named twice under one link as `field.invalid`, and a short name that more than one component in use declares as a link from the type as `link.ambiguous`, which is then not read.
+Bondstone SHALL read as links the top-level frontmatter keys of a document of a pack's type, the keys of an item's field block, and the keys of a file of another tool that REQ-ADP-007 names, that name a link from the node's type, by its short name or as `<component>/<link>`, each with one id or a list of ids, and SHALL report a target that is no node as `link.broken`, a target whose type the link's `to` does not allow, by type or by role, as `link.target-type`, a node that names itself as `link.self`, fewer distinct targets than the link's `min` or more than its `max` as `link.count`, an id named twice under one link as `field.invalid`, and a short name that more than one component in use declares as a link from the type as `link.ambiguous`, which is then not read.
 
 A value that is not an id or a list of ids is `field.invalid`. A path is no id: a link to one is broken.
 

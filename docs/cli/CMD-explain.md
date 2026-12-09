@@ -4,7 +4,7 @@ type: command
 title: explain
 status: experimental
 summary: Explains what one rule, built-in check or type asks, why, and how to satisfy it, with the severity in force.
-implements: [CAP-rules, CAP-configuration, CAP-components, CAP-output]
+implements: [CAP-rules, CAP-configuration, CAP-adapters, CAP-components, CAP-output]
 ---
 
 ## Synopsis
@@ -17,7 +17,7 @@ First checks the configuration as `bondstone profile check` does, and stops ther
 
 - **A rule** of a component in use or of the profile: its full name, kind and component, its description, what it selects or which files it takes, what it requires, its effective severity and the layer that set it, its lock, its hint as written, and its fix, saying when this engine does not offer it yet because it has no such command.
 - **A built-in check**, by its id such as `link.broken`: when it fires, why it exists and how to fix it, its default and effective severity, the layer that set it, and its lock.
-- **A type** of a pack in use: its description and pack, its id and place, or for an item type the type, section and heading that hold it, its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it. In text, each field and each link is on a line of its own, indented by two spaces below its heading.
+- **A type** of a pack or an adapter in use: its description and component, its id and place, or for an item type the type, section and heading that hold it; for the type of an adapter, the tool and the versions it was tested with, and where the title, the status and the links of the tool's files are read; its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it. In text, each field and each link is on a line of its own, indented by two spaces below its heading.
 
 A rule is named by its full name, or by its short name when no other rule and no type has it; a type as the documents of the repository name it, with its pack where the short name is ambiguous. Only reads: it needs no network, changes no file and reads no document.
 
@@ -72,6 +72,29 @@ Links to it:
 Rules: adr/alternatives (warn), adr-capability/accepted-constrains (warn)
 ```
 
+What the type of an adapter reads of a tool's files:
+
+```text
+$ bondstone explain feature
+feature: a document type of the adapter speckit, for the tool spec-kit, tested with =1.4.5
+One Spec Kit feature: a folder under specs/ with its spec, plan and task list, ...
+Id: {n:3}-{slug}
+Place: specs/{id}/spec.md, recognised by its place alone
+Title: the first group of ^Feature Specification: (.+)$ in the first level-1 heading it matches
+Status: derived: implemented when every task of tasks.md is ticked; planned when plan.md exists; specified when spec.md exists
+Finished when implemented.
+Links: top-level keys of the frontmatter
+Roles: change
+Links from it:
+  modifies, to capability (inverse modified-by): ...
+  delivers, to requirement (inverse delivered-by): ...
+  decided-by, to adr (inverse decides): ...
+  delivers-commands, to command (inverse delivered-by): ...
+Links to it:
+  includes, from release (inverse included-in): ...
+Rules: change-adr/decided (error), change-capability/built-activated (warn), change-capability/capabilities-updated (warn), change-capability/delivered-built (error), change-capability/names-something (warn), change-cli/built-moved-on (warn), change-cli/commands-built (error), release-change/change-released (warn)
+```
+
 A name that names nothing:
 
 ```text
@@ -90,7 +113,7 @@ bondstone explain: no rule, built-in check or type is named "alternative"; the c
 | `outcome` | `"ok"`, `"violations"` (the command refused), `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
 | `diagnostics` | The problems of the configuration, as `profile check` gives them; an empty list when it is valid. |
 | `summary` | The counts `errors`, `warnings` and `infos` of `diagnostics`. |
-| `explained` | Only with exit status 0. `what` is `"rule"`, `"check"` or `"type"`, and `name` its full name. A rule adds `kind`, `component`, `description`, `select` (or `files` or `on`, as written), `require` (as written), `severity`, `default`, `set-by` and `locked` as `rules` gives them, `hint` (or `null`), `fix` (as written, or `null`) and `fix-offered` (a boolean). A check adds `fires`, `why`, `how`, `severity`, `default`, `set-by` and `locked`. A type adds `component`, `description`, `id`, `path` or `item-of`, `section` and `heading`, `fields`, `sections`, `traits`, `roles`, `links-from`, `links-to` and `rules` (full names). |
+| `explained` | Only with exit status 0. `what` is `"rule"`, `"check"` or `"type"`, and `name` its full name. A rule adds `kind`, `component`, `description`, `select` (or `files` or `on`, as written), `require` (as written), `severity`, `default`, `set-by` and `locked` as `rules` gives them, `hint` (or `null`), `fix` (as written, or `null`) and `fix-offered` (a boolean). A check adds `fires`, `why`, `how`, `severity`, `default`, `set-by` and `locked`. A type adds `component`, `description`, `id`, `path` or `item-of`, `section` and `heading`, `fields`, `sections`, `traits`, `roles`, `links-from`, `links-to` and `rules` (full names); the type of an adapter also adds `tool`, with `name` and `tested`, and `title`, `status` and `links` as the adapter writes them, or `null`. |
 | `refused` | Only when the command refused: `message`, and `names`, the full names that are closest or that `<name>` could mean. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
 

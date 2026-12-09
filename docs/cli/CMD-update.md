@@ -14,7 +14,7 @@ bondstone update [<name>...] [--format text|json] [-C <dir>]
 bondstone update --restore [--format text|json] [-C <dir>]
 ```
 
-Pins every pack, bridge and preset that the configuration takes from the library installed beside the engine: writes its kind, name, version and fingerprint to `.bondstone/pins.yaml`, moves a pin whose component is now installed at another version or with other content, and removes the pin of a component that is no longer taken from the library. With names, changes only the pins of the components with those names. Writes one line per pin it changes, and the file only when a pin changed.
+Pins every pack, bridge, adapter and preset that the configuration takes from the library installed beside the engine: writes its kind, name, version and fingerprint to `.bondstone/pins.yaml`, moves a pin whose component is now installed at another version or with other content, and removes the pin of a component that is no longer taken from the library. With names, changes only the pins of the components with those names. Writes one line per pin it changes, and the file only when a pin changed.
 
 With `--restore`, moves nothing and writes nothing: verifies that every pinned component is installed as it is pinned, for CI before `check`. An installed library is installed by its own package manager; bondstone only verifies it.
 

@@ -69,7 +69,7 @@ A violation of a node rule lies on its node: at the node's document without a li
 
 status: active
 
-A selector's `type` SHALL hold for a node whose type is the one named or one of a list, read as REQ-CFG-021 says; its `role` for a node whose type has the role named or one of a list, given by a bridge or the profile; and its `trait` for a node whose type has the trait named or one of a list.
+A selector's `type` SHALL hold for a node whose type is the one named or one of a list, read as REQ-CFG-021 says; its `role` for a node whose type has the role named or one of a list, given by a bridge, an adapter or the profile; and its `trait` for a node whose type has the trait named or one of a list.
 
 #### Scenario: By type
 
@@ -94,6 +94,12 @@ A selector's `type` SHALL hold for a node whose type is the one named or one of 
 - GIVEN the pack `notes` and a profile with `roles: {change: [memo]}` and a rule with `select: {role: change}` and `require: {field: summary}`, and a note and a memo without a summary
 - WHEN `bondstone check` runs
 - THEN it reports `profile/<rule>` on the memo only
+
+#### Scenario: By a role that an adapter gives
+
+- GIVEN a profile with `adapters: [speckit@^1.0]` and a rule with `select: {role: change}` and `require: {section: Never}`, the library of this repository installed, pins that `bondstone update` wrote, and the feature `001-a`
+- WHEN `bondstone check` runs
+- THEN it reports `profile/<rule>` on `001-a`
 
 #### Scenario: By trait
 
@@ -561,13 +567,19 @@ status: active
 
 status: active
 
-`bondstone explain <type>` SHALL say, for a type of a pack in use, named as REQ-CFG-021 says: its description and the pack that declares it; its id pattern and its place, or for an item type the type that holds it, its section and its heading; its fields with their types, values, defaults, whether they are required, and descriptions; its sections; its traits, with the statuses of its lifecycle, those allowed for new nodes, the steps between them, its default and its finished, immutable, retired and needs-code statuses; its roles; the links from it and to it, each with its description, the other end, the inverse and the number of targets allowed; and the rules that concern it. A rule concerns a type when its selectors can match a node of it, judged by `type`, `role`, `trait` and `status` alone, every other key counting as possibly true, through `all`, `any` and `not`; an existence rule concerns the type its requirement names.
+`bondstone explain <type>` SHALL say, for a type of a pack or an adapter in use, named as REQ-CFG-021 says: its description and the component that declares it; its id pattern and its place, or for an item type the type that holds it, its section and its heading; for the type of an adapter, the tool, the versions it was tested with, and where the title, the status and the links of its files are read; its fields with their types, values, defaults, whether they are required, and descriptions; its sections; its traits, with the statuses of its lifecycle, those allowed for new nodes, the steps between them, its default and its finished, immutable, retired and needs-code statuses; its roles; the links from it and to it, each with its description, the other end, the inverse and the number of targets allowed; and the rules that concern it. A rule concerns a type when its selectors can match a node of it, judged by `type`, `role`, `trait` and `status` alone, every other key counting as possibly true, through `all`, `any` and `not`; an existence rule concerns the type its requirement names.
 
 #### Scenario: A type of the library
 
 - GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
 - WHEN `bondstone explain requirement` runs
 - THEN it says that requirements are items of `capability` in the section Requirements with the heading `### {id}: {title}`, the id `REQ-{document.code}-{n:3}`, the statuses planned, active and removed with their steps, the default status active, that code is needed while active and retired when removed, the link `delivers` to it from the role `change`, and the rules `capability/normative`, `capability/scenario`, and `capability/active-in-active`, and neither `cli/machine-output` nor `change-capability/delivered-built`, whose selector takes changes
+
+#### Scenario: A type of an adapter
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]` and `adapters: [speckit@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone explain feature` runs
+- THEN it says that `feature` is a document type of the adapter `speckit` for the tool `spec-kit`, tested with `=1.4.5`; its place `specs/{id}/spec.md` and its id `{n:3}-{slug}`; that its title is the first group of `^Feature Specification: (.+)$` in a level-1 heading, its status derived from its files, `implemented` when every task of `tasks.md` is ticked, `planned` when `plan.md` exists, `specified` when `spec.md` exists, and finished when implemented, and its links top-level keys of the frontmatter; the role `change`; the links `modifies`, `delivers`, `decided-by` and `delivers-commands` from it and `includes` to it; and among its rules `change-capability/delivered-built` and `release-change/change-released`; and the exit status is 0
 
 #### Scenario: Rules that concern a type
 

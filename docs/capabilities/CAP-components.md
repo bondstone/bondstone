@@ -11,7 +11,7 @@ constrained-by: [ADR-010, ADR-012, ADR-029, ADR-033, ADR-034]
 
 ## Purpose
 
-A repository takes packs, bridges and presets from its own folders and from the library installed beside the engine. Bondstone finds each component in the first place that holds a copy in a version the repository accepts, pins every component from outside the repository with its version and a fingerprint of its content, and verifies that pin offline before every check, so that the same commit is judged the same way on every machine. `bondstone update` writes and moves the pins, and verifies them for CI; `bondstone packs` lists what is available and what is in use. Line endings and byte-order marks never change a fingerprint or a pin.
+A repository takes packs, bridges, adapters and presets from its own folders and from the library installed beside the engine. Bondstone finds each component in the first place that holds a copy in a version the repository accepts, pins every component from outside the repository with its version and a fingerprint of its content, and verifies that pin offline before every check, so that the same commit is judged the same way on every machine. `bondstone update` writes and moves the pins, and verifies them for CI; `bondstone packs` lists what is available and what is in use. Line endings and byte-order marks never change a fingerprint or a pin.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ Package managers such as Homebrew start the engine through a symbolic link in a 
 
 status: active
 
-Bondstone SHALL look for each pack, bridge and preset that the profile or a preset it extends names, first in the repository's folder `.bondstone/<kind>s/<name>/` and then in the installed library's folder `<kind>s/<name>/`, and SHALL take the first copy whose version is accepted by every range that the profile and those presets give for it; when no copy fits, it SHALL report a `config.invalid` error at each entry that names the component, listing each copy it found with its version and its place.
+Bondstone SHALL look for each pack, bridge, adapter and preset that the profile or a preset it extends names, first in the repository's folder `.bondstone/<kind>s/<name>/` and then in the installed library's folder `<kind>s/<name>/`, and SHALL take the first copy whose version is accepted by every range that the profile and those presets give for it; when no copy fits, it SHALL report a `config.invalid` error at each entry that names the component, listing each copy it found with its version and its place.
 
 A repository can so replace any component of the library with its own copy. The ranges under a bridge's `requires` do not choose a copy; they are checked against the copy that was chosen.
 
@@ -60,6 +60,12 @@ A repository can so replace any component of the library with its own copy. The 
 - GIVEN a profile that names `adr@^1.0`, the pack `adr` at version 1.0.0 in `.bondstone/packs/adr/`, the library of this repository installed, and no `.bondstone/pins.yaml`
 - WHEN `bondstone profile check` runs
 - THEN it reports nothing, and the exit status is 0; `bondstone packs` lists the repository's copy as in use and the library's as available
+
+#### Scenario: An adapter of the repository comes first
+
+- GIVEN a profile with `adapters: [speckit@^1.0]`, a copy of the library's adapter `speckit` at version 1.0.0 in `.bondstone/adapters/speckit/`, the library of this repository installed, and no `.bondstone/pins.yaml`
+- WHEN `bondstone profile check` runs
+- THEN it reports nothing, and the exit status is 0; `bondstone packs` lists the repository's copy of `speckit` as in use and the library's as available
 
 #### Scenario: A copy that does not fit is passed over
 
@@ -143,6 +149,12 @@ So a fingerprint is the same on every platform, whatever line endings git checks
 - WHEN `bondstone update --restore` runs
 - THEN the exit status is 0
 
+#### Scenario: An adapter
+
+- GIVEN a repository whose profile names `speckit@^1.0` from the library of this repository, with the pins that `bondstone update` wrote, and the adapter `speckit` installed again once with CRLF line endings and a byte-order mark in its `adapter.yaml`, and once with a word changed in a spec of its fixtures
+- WHEN `bondstone update --restore` runs with each
+- THEN each reports that every pinned component is installed as pinned, and the exit status is 0
+
 #### Scenario: What counts changes it
 
 - GIVEN the same repository, and the pack `notes` installed again once with `Notes.` changed to `Note.` in its manifest, and once with `says` changed to `said` in its template
@@ -153,7 +165,7 @@ So a fingerprint is the same on every platform, whatever line endings git checks
 
 status: active
 
-Bondstone SHALL read the pins from `.bondstone/pins.yaml`, a file that holds only `pins`, a list of entries, each with exactly the keys `kind` (`pack`, `bridge` or `preset`), `name`, `version` (a semantic version), `source` (`library`) and `fingerprint` (`sha256:` followed by 64 lowercase hexadecimal digits); it SHALL read the file as it reads the rest of the configuration, so that CRLF line endings and a byte-order mark count for nothing, and SHALL report as a `config.invalid` error any other key or value, and a second entry with the same kind and name. Without the file there are no pins.
+Bondstone SHALL read the pins from `.bondstone/pins.yaml`, a file that holds only `pins`, a list of entries, each with exactly the keys `kind` (`pack`, `bridge`, `adapter` or `preset`), `name`, `version` (a semantic version), `source` (`library`) and `fingerprint` (`sha256:` followed by 64 lowercase hexadecimal digits); it SHALL read the file as it reads the rest of the configuration, so that CRLF line endings and a byte-order mark count for nothing, and SHALL report as a `config.invalid` error any other key or value, and a second entry with the same kind and name. Without the file there are no pins.
 
 Only `bondstone update` writes the file. Its hint for a file that cannot be read says to delete it and run `bondstone update`, as after a merge conflict in it.
 
@@ -186,6 +198,12 @@ Every component that bondstone takes from the installed library SHALL have a pin
 - GIVEN a profile with `extends: [starter@^1.0]`, the library of this repository installed, and no `.bondstone/pins.yaml`
 - WHEN `bondstone profile check --format json` runs
 - THEN it reports `config.invalid` at the profile's entry `starter@^1.0` and at the entries of `<library>/presets/starter/preset.yaml` that name `adr`, `capability` and `adr-capability`, each saying that the component is not pinned and naming `bondstone update`, each with `fix` `null`, and the exit status is 2
+
+#### Scenario: An adapter that is not pinned
+
+- GIVEN a profile with `adapters: [speckit@^1.0]`, the library of this repository installed, and no `.bondstone/pins.yaml`
+- WHEN `bondstone profile check` runs
+- THEN it reports `config.invalid` at the entry `speckit@^1.0`, saying that the adapter `speckit` is not pinned and naming `bondstone update`, and the exit status is 2
 
 #### Scenario: Pinned at a version that is not accepted
 
@@ -241,7 +259,7 @@ status: active
 
 `bondstone update` SHALL pin every component that the configuration takes from the installed library, at the version and with the fingerprint that is installed; move each pin whose component is installed at another version or with another fingerprint; remove each pin of a component that it no longer takes from the library; write one line for each pin it changes and a last line that counts the pins it pinned, moved, removed and left unchanged; and write `.bondstone/pins.yaml` only when a pin changed, deleting the file when no pin is left. It uses no network.
 
-The file starts with the line `# Written by bondstone update. Do not edit: run bondstone update.`, then `pins:`, then one entry per pin, sorted by kind, packs before bridges before presets, and then by name, each entry with the keys `kind`, `name`, `version`, `source` and `fingerprint` in this order, one per line.
+The file starts with the line `# Written by bondstone update. Do not edit: run bondstone update.`, then `pins:`, then one entry per pin, sorted by kind, packs, then bridges, then adapters, then presets, and then by name, each entry with the keys `kind`, `name`, `version`, `source` and `fingerprint` in this order, one per line.
 
 #### Scenario: The first pins
 
@@ -254,6 +272,12 @@ The file starts with the line `# Written by bondstone update. Do not edit: run b
 - GIVEN the repository of *The same on every platform* of REQ-CMP-004, without pins
 - WHEN `bondstone update` runs
 - THEN `.bondstone/pins.yaml` is exactly the lines `# Written by bondstone update. Do not edit: run bondstone update.`, `pins:`, `  - kind: pack`, `    name: notes`, `    version: 1.0.0`, `    source: library` and `    fingerprint: sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c`, each ending in LF
+
+#### Scenario: An adapter
+
+- GIVEN a profile with `extends: [starter@^1.0]` and `adapters: [speckit@^1.0]`, the library of this repository installed, and no `.bondstone/pins.yaml`
+- WHEN `bondstone update` runs
+- THEN the output is the lines `pinned pack adr 1.0.0`, `pinned pack capability 1.0.0`, `pinned bridge adr-capability 1.0.0`, `pinned adapter speckit 1.0.0`, `pinned preset starter 1.0.0` and `Pins: 5 pinned, 0 moved, 0 unpinned, 0 unchanged.`; in `.bondstone/pins.yaml` the entry with `kind: adapter` and `name: speckit` stands between that of the bridge and that of the preset; and the exit status is 0
 
 #### Scenario: Nothing changed
 
@@ -369,21 +393,27 @@ When `bondstone update` writes `.bondstone/pins.yaml` over an existing file, it 
 
 status: active
 
-`bondstone packs` SHALL list every pack, bridge and preset that it finds in the repository's own folders and in the installed library, one line per copy, with its kind, its name, its version, where it lies, and its state: in use, available, or pinned but not installed; for a copy in use from the library also whether it is pinned, not pinned, or differs from its pin. It SHALL first say which library it read, or that none is installed and where it looked. It changes no file, reports no problem of the configuration, and ends with exit status 0 unless it cannot run.
+`bondstone packs` SHALL list every pack, bridge, adapter and preset that it finds in the repository's own folders and in the installed library, one line per copy, with its kind, its name, its version, where it lies, and its state: in use, available, or pinned but not installed; for a copy in use from the library also whether it is pinned, not pinned, or differs from its pin. It SHALL first say which library it read, or that none is installed and where it looked. It changes no file, reports no problem of the configuration, and ends with exit status 0 unless it cannot run.
 
-A copy is in use when the profile or a preset it extends names it and it is the copy that is taken, as far as the profile and the presets can be read. A component that a newer engine reads, such as an adapter, is listed once this engine reads it.
+A copy is in use when the profile or a preset it extends names it and it is the copy that is taken, as far as the profile and the presets can be read.
 
 #### Scenario: In use and available
 
 - GIVEN the library of this repository installed, a repository whose profile has `packs: [adr@^1.0, discovery@^1.0]`, the pack `discovery` at version 1.0.0 in `.bondstone/packs/discovery/`, and pins that `bondstone update` wrote
 - WHEN `bondstone packs` runs
-- THEN the first line names the library's folder; the list shows `pack adr 1.0.0 library in use, pinned`, `pack discovery 1.0.0 repository in use`, and every other pack, bridge and preset of the library as available; and the exit status is 0
+- THEN the first line names the library's folder; the list shows `pack adr 1.0.0 library in use, pinned`, `pack discovery 1.0.0 repository in use`, and every other pack, bridge, adapter and preset of the library as available; and the exit status is 0
 
 #### Scenario: Who names a component
 
 - GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
 - WHEN `bondstone packs --format json` runs
 - THEN the pack `adr` has `used` `true`, `pin` `"pinned"` and `named-by` `["starter"]`, the preset `starter` has `named-by` `["starter-cli"]`, and the preset `starter-cli` has `named-by` `["profile"]`
+
+#### Scenario: An adapter in use
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]` and `adapters: [speckit@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone packs --format json` runs
+- THEN the adapter `speckit` has `kind` `"adapter"`, `used` `true`, `pin` `"pinned"` and `named-by` `["profile"]`, and stands after the last bridge and before the first preset; and in text its line is `adapter speckit 1.0.0 library in use, pinned`
 
 #### Scenario: Pins that do not hold
 
