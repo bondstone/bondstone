@@ -125,9 +125,11 @@ var Checks = []Check{
 	{
 		ID:      DocumentAmbiguousType,
 		Default: Error,
-		Fires:   "A document states a short type name that more than one component in use declares.",
-		Why:     "The type says what is asked of a document; without it nothing can be checked.",
-		Fix:     "Write the type with its component, as <component>/<type>.",
+		Fires: "A document states a short type name that more than one component in use declares, " +
+			"or a file lies in the places of types of more than one adapter.",
+		Why: "The type says what is asked of a document; without it nothing can be checked.",
+		Fix: "Write the type with its component, as <component>/<type>; for a file of another " +
+			"tool, change the path of one of the adapters' types, or use only one of the adapters.",
 	},
 	{
 		ID:      DocumentItemHeading,
@@ -533,8 +535,8 @@ var hints = map[Problem]string{
 	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case.",
 	ProblemUnconnected: "Add a bridge that connects these packs, or remove the packs that this " +
 		"repository does not need.",
-	ProblemPresetKey: "Remove the key: a preset only combines packs and bridges, and has rules, " +
-		"severities and locks of its own.",
+	ProblemPresetKey: "Remove the key: a preset only combines packs, bridges and adapters, and has " +
+		"rules, severities and locks of its own.",
 	ProblemPresetCircle: "Remove the entry that closes the circle, so that no preset extends " +
 		"itself, directly or through others.",
 	ProblemNoCopyFits: "Change the range so that it accepts one of the copies listed, or add or " +

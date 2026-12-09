@@ -1,5 +1,6 @@
-// Package config reads a repository's configuration into one model: the profile, and the
-// packs and bridges it names, with their types, links, rules, views and templates.
+// Package config reads a repository's configuration into one model: the profile, the presets
+// it extends, and the packs, bridges and adapters they name, with their types, links, rules,
+// views and templates.
 package config
 
 import (
@@ -93,9 +94,9 @@ func (l *loader) setSink(s *diag.Sink) {
 	l.r.Sink = s
 }
 
-// loadAll loads the presets that the profile extends, in order, and the packs and bridges
-// that the profile and the presets name, each on its own, and goes on after one that cannot
-// be read or parsed.
+// loadAll loads the presets that the profile extends, in order, and the packs, bridges and
+// adapters that the profile and the presets name, each on its own, and goes on after one that
+// cannot be read or parsed.
 // bondstone: REQ-CFG-004, REQ-CFG-009
 func (l *loader) loadAll() {
 	picks := l.settle()

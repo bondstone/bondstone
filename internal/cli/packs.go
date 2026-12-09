@@ -8,8 +8,8 @@ import (
 const packsName = "packs"
 
 // runPacks runs bondstone packs: it says which library it read, and lists every copy of
-// every pack, bridge and preset, whether it is in use, and whether its pin holds. It reports
-// no problem of the configuration and a pin that does not hold is listed, not an error.
+// every pack, bridge, adapter and preset, whether it is in use, and whether its pin holds. It
+// reports no problem of the configuration and a pin that does not hold is listed, not an error.
 // bondstone: CMD-packs
 func runPacks(e *env) *diag.Report {
 	m, _, envErr := config.Load(e.repo, e.lib, nil)

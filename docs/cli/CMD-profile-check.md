@@ -3,7 +3,7 @@ id: CMD-profile-check
 type: command
 title: profile check
 status: experimental
-summary: Checks the configuration alone, the profile and the presets, packs and bridges it takes, without reading documents or code.
+summary: Checks the configuration alone, the profile and the presets, packs, bridges and adapters it takes, without reading documents or code.
 implements: [CAP-configuration, CAP-adapters, CAP-components, CAP-output]
 ---
 

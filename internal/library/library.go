@@ -44,8 +44,9 @@ func Open(dir string, lookedIn []string) *Library {
 	return OpenAs(dir, lookedIn, Prefix)
 }
 
-// OpenAs lists a folder that holds packs, bridges and presets, as Open does, naming its files
-// with a prefix of its own: the source of a component under test is no installed library.
+// OpenAs lists a folder that holds packs, bridges, adapters and presets, as Open does, naming
+// its files with a prefix of its own: the source of a component under test is no installed
+// library.
 func OpenAs(dir string, lookedIn []string, prefix string) *Library {
 	l := &Library{
 		Dir: filepath.ToSlash(dir), Prefix: prefix, LookedIn: lookedIn,

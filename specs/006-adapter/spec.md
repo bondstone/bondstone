@@ -112,7 +112,7 @@ Bondstone checks living specs, decisions and code, but the change records that t
 ## Out of Scope
 
 - **Adapters for other tools**, such as OpenSpec and BMAD: later, not part of v1.
-- **The companion of an adapter**: the Spec Kit extension and preset of bondstone are installed by Spec Kit, and the engine does not know them. This build changes none of them.
+- **The companion of an adapter**: the Spec Kit extension and preset of bondstone are installed by Spec Kit, and the engine does not know them. This build changes no behaviour of theirs; it only lets their text name the bondstone commands that now read Spec Kit features, as each build does for the commands it adds.
 - **Writing a view**, the adapter's `features` among them: views are read and checked, and written once `gen` exists.
 - **Creating or changing a tool's files** with `new`, `status` or `supersede`: never, since the tool owns them; a duplicate id is renamed by hand.
 - **Comparing a tool's files with a base**, where a change to a plan or a task list counts as a change to its feature: build `history` and `diff-rules`.

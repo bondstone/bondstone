@@ -915,7 +915,7 @@ When the configuration has no error, `bondstone profile check` SHALL say so and 
 
 #### Scenario: This repository
 
-- GIVEN this repository's own profile and the presets, packs and bridges it takes, with the library installed from its sources in `library/`
+- GIVEN this repository's own profile and the presets, packs, bridges and adapters it takes, with the library installed from its sources in `library/`
 - WHEN `bondstone profile check` runs
 - THEN it reports no error and no warning, and the exit status is 0
 

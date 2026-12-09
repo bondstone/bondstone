@@ -72,7 +72,7 @@ func (p *PathPattern) compile() {
 }
 
 // Match tells whether a whole path fits the pattern, and gives the text that {id} stands for.
-// A pattern that holds {id} more than once matches only where each stands for the same text.
+// It serves the place of an adapter's type, which holds {id} exactly once.
 // bondstone: REQ-ADP-003, REQ-ADP-004
 func (p *PathPattern) Match(path string) (id string, ok bool) {
 	if p == nil {

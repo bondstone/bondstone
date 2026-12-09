@@ -177,7 +177,7 @@ Bondstone reads a title from a heading only in a file it does not own, whose too
 
 #### Scenario: The first heading that matches
 
-- GIVEN the same repository, where the body of `specs/003-snooze-reminder/spec.md` holds, before its heading, a fenced code block with the line `# Feature Specification: Example`, and the heading `# Overview`
+- GIVEN the same repository, where the body of `specs/003-snooze-reminder/spec.md` holds, before its heading, a fenced code block with the line `# Feature Specification: Example`, the block quote `> # Feature Specification: Quoted`, the list item `- # Feature Specification: Listed`, and the heading `# Overview`
 - WHEN `bondstone check --format json` runs
 - THEN it reports `profile/snooze` on `003-snooze-reminder`, as before
 

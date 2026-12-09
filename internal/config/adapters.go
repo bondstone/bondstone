@@ -16,9 +16,6 @@ import (
 var adapterKeys = []string{"version", "engine", "description", "tool", "types", "roles", "views"}
 var adapterForbidden = []string{"links", "rules"}
 
-// adapterTypeKeys are the keys of a type of an adapter.
-var adapterTypeKeys = []string{"description", "path", "id", "title", "status", "links", "traits"}
-
 // adapterTraits are the traits that a type of an adapter may have.
 var adapterTraits = []string{"lifecycle", "derived-status", "finished", "indexed"}
 
