@@ -22,8 +22,14 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return usage(stderr, "no command given")
 	case args[0] == checkName:
 		return command(checkName, runCheck, args[1:], started, stdout, stderr)
+	case len(args) >= 2 && args[0] == "pack" && args[1] == "test":
+		return command(packTestName, runPackTest, args[2:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "profile" && args[1] == "check":
 		return command(profileCheckName, profileCheck, args[2:], started, stdout, stderr)
+	case args[0] == explainName:
+		return command(explainName, runExplain, args[1:], started, stdout, stderr)
+	case args[0] == rulesName:
+		return command(rulesName, runRules, args[1:], started, stdout, stderr)
 	case args[0] == packsName:
 		return command(packsName, runPacks, args[1:], started, stdout, stderr)
 	case args[0] == updateName:
@@ -32,6 +38,10 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return usage(stderr, `"profile" needs a command: check`)
 	case args[0] == "profile":
 		return usage(stderr, fmt.Sprintf("unknown command %q", "profile "+args[1]))
+	case args[0] == "pack" && len(args) == 1:
+		return usage(stderr, `"pack" needs a command: test`)
+	case args[0] == "pack":
+		return usage(stderr, fmt.Sprintf("unknown command %q", "pack "+args[1]))
 	default:
 		return usage(stderr, fmt.Sprintf("unknown command %q", args[0]))
 	}
@@ -39,6 +49,6 @@ func Main(args []string, stdout, stderr io.Writer) int {
 
 // usage reports a command line that cannot be run.
 func usage(stderr io.Writer, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, packs, update."})
+	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, rules, explain, pack test, packs, update."})
 	return diag.Environment.ExitStatus()
 }

@@ -1,0 +1,56 @@
+# bondstone: REQ-RUL-023
+# Scenario: Ambiguous
+
+exec git init -q
+! exec bondstone explain note
+status 1
+stdout '^bondstone explain: "note" names more than one thing: a/note and b/note$'
+! exec bondstone explain signed
+status 1
+stdout '^bondstone explain: "signed" names more than one thing: a/signed and b/signed$'
+! exec bondstone explain signed --format json
+stdout '"outcome": "violations",'
+stdout '"refused": \{\s+"message": "\\"signed\\" names more than one thing: a/signed and b/signed",\s+"names": \[\s+"a/signed",\s+"b/signed"\s+\]'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+managed: [docs]
+severities: {config.unconnected: ignore}
+-- .bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  note:
+    description: A note of a.
+    id: A-{n}
+    path: docs/a/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+rules:
+  signed:
+    description: A note of a is signed.
+    select: {type: note}
+    require: {field: summary}
+-- .bondstone/packs/a/templates/note.md --
+A note.
+-- .bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  note:
+    description: A note of b.
+    id: B-{n}
+    path: docs/b/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+rules:
+  signed:
+    description: A note of b is signed.
+    select: {type: note}
+    require: {field: summary}
+-- .bondstone/packs/b/templates/note.md --
+A note.

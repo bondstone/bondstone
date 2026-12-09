@@ -214,7 +214,7 @@ A preset has no types, links, roles or views. The presets are applied in the ord
 | `{link}`, `{field}`, `{section}` | The link, field or section that the requirement names. |
 | `{status}` | The node's status. |
 
-A `fix` is written as `bondstone <command> <arguments>`. It is split at spaces first, and the placeholders are filled in afterwards, so a value never becomes more than one argument and no shell is involved.
+A `fix` is written as `bondstone <command> <arguments>`, and names one of the commands `check`, `gen`, `profile check`, `init`, `new`, `status`, `supersede`, `context`, `rules`, `explain`, `graph`, `packs`, `pack test` and `report`; `waive`, `update` and `baseline` are refused, since a fix never adds a waiver, moves a pin or records known violations. It is split at spaces first, and the placeholders are filled in afterwards, so a value never becomes more than one argument and no shell is involved. A fix is offered only when the running engine has its command: a violation then ends with ` Fix: ` and the arguments in text, and has `fix` as a list in JSON; otherwise `fix` is `null` and the hint stays. A rule without a `hint` gets one that names the node or the file, holds the rule's description and says to run `bondstone explain <rule>`.
 
 ### 7.1 Selectors
 
@@ -246,7 +246,7 @@ Each requirement is a map with one key that says what it asks, plus its settings
 | `file: <path>` | `key: [<key>, …]`, and either `field: <field>` or `value: <value>` | The node; the path. |
 | `any: [<requirement>, …]` | — | The node. |
 
-A link requirement sees only targets that exist. A broken link is reported by `link.broken`.
+A link requirement sees only targets that exist, each once, and a node without targets holds `all`. A broken link is reported by `link.broken`. `min` is 1 unless given and `max` is unbounded unless given, for `link` and `items`; a requirement that no node or file could satisfy is a configuration error where the rule is written: a `min` above the `max`, a `file` without `key` or with a path that does not end in `.json`, `.yaml`, `.yml` or `.toml`, a path with a placeholder or brace other than `{dir}` and `{stem}`, a `document` with a `type` whose path does not end in `.md`, a `document` requirement in a rule that does not select only item types, and `items` that no selected type holds. `file` compares the node's field, or `value`, with the scalar at `key` by its text as written, after the folder and the name of the node's document are filled in.
 
 **Existence rules:** `require: {document: <path>, type: <type>}`. The `type` setting is optional. The violation lies on the file, with the expected path as the detail.
 
@@ -395,15 +395,15 @@ fixtures/<name>/
 | `date` | The date of the run, which decides whether waivers have expired. Required when there are waivers. |
 | `message` | With `base/` only: the commit message of the change. |
 | `gen` | `true` by default: views are generated before each state is committed, so fixtures hold no views. Set it to `false` to test the view checks. |
-| `expect` | The violations, as a list of `{rule, node \| file, severity, suppressed, detail}`. Without `node` and `file`, a violation lies on the change as a whole. `suppressed` is `exempted` or `known`. `detail` is compared only when it is given. |
+| `expect` | The violations, as a list of `{rule, node \| file, severity, suppressed, detail}`, `rule` and `severity` required. Without `node` and `file`, a violation lies on the change as a whole. `suppressed` is `exempted` or `known`. `detail` is compared only when it is given. |
 
 **How `pack test` runs a fixture:**
 
-1. It copies the fixture into a new git repository.
-2. With a base, it commits `base/`, then commits `head/` with `message`, and checks against the first commit. Without a base, it commits `head/` and checks without a base.
-3. It compares the violations with `expect`, in any order, but with as many of each as listed.
+1. It copies the fixture into a new git repository outside the working tree, byte for byte, with an author, a committer and settings of its own, so that the user's git configuration changes nothing, and removes it afterwards.
+2. With a base, it commits `base/`, then commits `head/` with `message`, and checks against the first commit. Without a base, it commits `head/` and checks without a base; a fixture with a base is skipped until bondstone checks against one.
+3. It compares the diagnostics of the check, whatever their severity, with `expect`, in any order, but with as many of each as listed. A check that cannot run in a fixture is a `config.invalid` error at its `head/.bondstone/profile.yaml`.
 
-The component under test, and the components in the same source, need no pin. A fixture's folders hold a profile of their own, so the repository around them never reads them.
+The component under test, and the components in the same source, need no pin; the others come from the repository's own `.bondstone/` or the installed library, and need theirs. A fixture's folders hold a profile of their own, so the repository around them never reads them.
 
 What a fixture cannot hold is left to the engine's own tests: several commits in one change, merge commits, uncommitted work and the trailer given for the next commit, the target branch's remote copy, an adoption commit (its id is not known when the fixture is written), git sources and pins.
 

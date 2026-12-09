@@ -37,6 +37,29 @@ type CodeTraceable struct {
 	Severity  string
 }
 
+// Has tells whether a type has a trait, by the trait's name.
+func (t Traits) Has(name string) bool {
+	switch name {
+	case "lifecycle":
+		return t.Lifecycle != nil
+	case "derived-status":
+		return len(t.DerivedStatus) > 0
+	case "finished":
+		return t.Finished != nil
+	case "owned":
+		return t.Owned
+	case "immutable":
+		return t.Immutable != nil
+	case "supersedable":
+		return t.Supersedable != nil
+	case "code-traceable":
+		return t.CodeTraceable != nil
+	case "indexed":
+		return t.Indexed
+	}
+	return false
+}
+
 // traitNames is the fixed table of traits that this engine knows.
 var traitNames = []string{"lifecycle", "derived-status", "finished", "owned", "immutable", "supersedable", "code-traceable", "indexed"}
 

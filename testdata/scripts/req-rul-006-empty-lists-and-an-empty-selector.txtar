@@ -1,0 +1,77 @@
+# bondstone: REQ-RUL-006
+# Scenario: Empty lists and an empty selector
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-001-x\.md: error profile/all-empty: '
+stdout '^docs/adr/ADR-002-x\.md: error profile/all-empty: '
+stdout '^docs/adr/ADR-001-x\.md: error profile/empty: '
+stdout '^docs/adr/ADR-002-x\.md: error profile/empty: '
+! stdout 'profile/any-empty'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  all-empty:
+    description: Has alternatives.
+    select: {all: []}
+    require: {section: Alternatives}
+  any-empty:
+    description: Has alternatives.
+    select: {any: []}
+    require: {section: Alternatives}
+  empty:
+    description: Has alternatives.
+    select: {}
+    require: {section: Alternatives}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

@@ -1,0 +1,75 @@
+# bondstone: REQ-CFG-037
+# Scenario: A rule of a pack
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone check --date 2027-01-01
+status 0
+stdout '^\.bondstone/profile\.yaml:\d+:3: warn waiver\.unused: the waiver of adr/alternatives on ADR-001 drops no violation '
+! stdout 'ADR-002'
+! stdout 'warn adr/alternatives'
+stdout '^0 errors, 1 warning$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: adr/alternatives
+    node: ADR-001
+    until: 2027-06-30
+    reason: Known.
+  - rule: adr/alternatives
+    node: ADR-002
+    until: 2027-06-30
+    reason: Known.
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

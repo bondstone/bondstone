@@ -2,7 +2,7 @@
 id: CMD-explain
 type: command
 title: explain
-status: planned
+status: experimental
 summary: Explains what one rule, built-in check or type asks, why, and how to satisfy it, with the severity in force.
 implements: [CAP-rules, CAP-configuration, CAP-components, CAP-output]
 ---
@@ -62,7 +62,7 @@ Sections: Context, Decision, Consequences
 Statuses: proposed, accepted, rejected, deprecated, superseded; new ones proposed or accepted
 Steps: proposed to accepted or rejected; accepted to deprecated or superseded; deprecated to superseded
 Owned. Immutable when accepted, rejected, deprecated or superseded, except status and owner. Superseded through supersedes.
-Links from it: supersedes, to adr (inverse superseded-by): ...
+Links from it: supersedes, to adr (inverse superseded-by, at most 1): ...
 Links to it: constrained-by, from capability (inverse constrains): ...
 Rules: adr/alternatives (warn), adr-capability/accepted-constrains (warn)
 ```

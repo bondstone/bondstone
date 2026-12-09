@@ -16,8 +16,8 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		{[]string{"packs", "--frmat", "json"}, `"--frmat"`, "packs takes --format text|json and -C <dir>."},
 		{[]string{"update", "--frmat", "json"}, `"--frmat"`, "update takes <name>..., --restore, --format text|json and -C <dir>."},
 		{[]string{"packs", "adr"}, `"adr"`, "packs takes --format text|json and -C <dir>."},
-		{nil, "no command given", "The commands are: check, profile check, packs, update."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, packs, update."},
+		{nil, "no command given", "The commands are: check, profile check, rules, explain, pack test, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, rules, explain, pack test, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)

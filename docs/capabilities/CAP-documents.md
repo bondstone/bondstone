@@ -19,13 +19,13 @@ Bondstone reads a repository's documents, the Markdown files with frontmatter in
 
 status: active
 
-`bondstone check` SHALL first check the configuration as `bondstone profile check` does, and while that finds an error SHALL report only the problems of the configuration and read no document; otherwise it SHALL read every document into one graph, report every problem that the built-in checks of documents, ids, fields and sections, links and supersession find in it, and those of code tags and coverage find in the code, at their effective severities and without the violations that waivers drop, together with the checks on waivers, and say how many documents and items it checked: in text, the line `Checked <n> documents and <m> items.` before the summary line, and with `--format json`, the object `checked` with the keys `documents` and `items`.
+`bondstone check` SHALL first check the configuration as `bondstone profile check` does, and while that finds an error SHALL report only the problems of the configuration and read no document; otherwise it SHALL read every document into one graph, report every problem that the built-in checks of documents, ids, fields and sections, links and supersession find in it, and those of code tags and coverage find in the code, then the violations that the node rules and existence rules of the packs, bridges, presets and the profile find in the documents and the files, as REQ-RUL-001 says, at their effective severities and without the violations that waivers drop, together with the checks on waivers, and say how many documents and items it checked: in text, the line `Checked <n> documents and <m> items.` before the summary line, and with `--format json`, the object `checked` with the keys `documents` and `items`.
 
-Documents that cannot be loaded are not counted, and neither are code files. The node and existence rules of packs, bridges, presets and the profile run in this check too, as REQ-RUL-001 says; diff rules and the comparison with a base are not part of it yet.
+Documents that cannot be loaded are not counted, and neither are code files. Diff rules and the comparison with a base are not part of this check yet.
 
 #### Scenario: Nothing wrong
 
-- GIVEN a repository with the pack `adr`, whose type `adr` has the sections Context, Decision and Consequences, and two complete decisions `ADR-001` and `ADR-002` in `docs/adr/`
+- GIVEN a repository with the pack `adr`, whose type `adr` has the sections Context, Decision and Consequences, and two complete decisions `ADR-001` and `ADR-002` in `docs/adr/`, each with whatever the rules of the pack ask, such as a section Alternatives
 - WHEN `bondstone check` runs
 - THEN the output is the two lines `Checked 2 documents and 0 items.` and `0 errors, 0 warnings`, and the exit status is 0
 
@@ -49,7 +49,7 @@ Documents that cannot be loaded are not counted, and neither are code files. The
 
 #### Scenario: Items are counted
 
-- GIVEN a repository with the pack `capability` and one capability with three requirements, each planned, so that none needs code
+- GIVEN a repository with the pack `capability` and one capability with three requirements, each planned, so that none needs code, and each with a SHALL and a scenario, as the rules of the pack ask
 - WHEN `bondstone check` runs
 - THEN it writes `Checked 1 document and 3 items.` and `0 errors, 0 warnings`, and the exit status is 0
 

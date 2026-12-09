@@ -31,6 +31,7 @@ type nameUse struct {
 	subject string     // where the name is, such as "status" in "select" in the rule adr/x
 	owner   *Component // nil for the profile
 	types   []*NameRef // for a status or a field: the types named beside it
+	link    *LinkRef   // for a link of a requirement: what the name resolves to
 }
 
 // builtinFields are the keys that every node may have.
@@ -347,6 +348,8 @@ func (l *loader) resolveLink(u nameUse, column bool) {
 				name, u.subject, c.describe(), oneOf(linkNames([]*Component{c}), "a link or an inverse"))
 		case !inScope(c):
 			l.linkOutOfScope(u, c, scope)
+		default:
+			u.record(c, short)
 		}
 		return
 	}
@@ -363,6 +366,11 @@ func (l *loader) resolveLink(u nameUse, column bool) {
 	}
 	switch {
 	case len(found) == 1:
+		for _, c := range scope {
+			if !linksUncertain(c) && declaresLink(c, name) {
+				u.record(c, name)
+			}
+		}
 		return
 	case len(found) > 1:
 		sort.Strings(found)
@@ -385,6 +393,22 @@ func (l *loader) resolveLink(u nameUse, column bool) {
 	}
 	l.sink.Invalid(u.ref.Place, diag.ProblemUnknownName, "%q in %s is no link or inverse of %s; expected %s",
 		name, u.subject, linkWords(u.owner), oneOf(linkNames(scope), "a link or an inverse"))
+}
+
+// record notes on the link of a requirement what a name of a component stands for: the link
+// of that name, and the links whose inverse has it.
+func (u nameUse) record(c *Component, name string) {
+	if u.link == nil {
+		return
+	}
+	if lk := c.Links[name]; lk != nil {
+		u.link.Links = append(u.link.Links, lk)
+	}
+	for _, o := range c.LinkOrder {
+		if lk := c.Links[o]; lk.Inverse == name {
+			u.link.Inverses = append(u.link.Inverses, lk)
+		}
+	}
 }
 
 // linkOutOfScope reports a link of a component that the owner may not name.

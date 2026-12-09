@@ -1,0 +1,107 @@
+# bondstone: REQ-RUL-007
+# Scenario: An inverse
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/binds-active",\s+"severity": "error",\s+"file": "docs/adr/ADR-001-x\.md",\s+"line": null,\s+"column": null,'
+stdout '"node": "ADR-001",\s+"detail": "CAP-export"'
+! stdout '"detail": "CAP-habits"'
+stdout '"errors": 1,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+rules:
+  binds-active:
+    description: An accepted decision binds only active capabilities.
+    select: {type: adr, status: accepted}
+    require: {link: constrains, all: {status: active}}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+constrained-by: [ADR-001]
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- docs/capabilities/CAP-export.md --
+---
+id: CAP-export
+type: capability
+title: Export
+status: draft
+owner: Sam
+constrained-by: [ADR-001]
+code: EXP
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-EXP-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

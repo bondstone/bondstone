@@ -1,0 +1,600 @@
+# Acceptance: 18. Every kind of rule
+# Without diff rules: selectors
+
+exec git init -q
+! exec bondstone check --format json
+status 1
+cmp stdout want.json
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [kinds@^1.0]
+managed: [docs]
+roles: {reviewed: [memo]}
+code:
+  include: ["src/**"]
+severities: {code.not-traceable: ignore}
+rules:
+  select-type:
+    description: Rule select-type.
+    select: {type: doc}
+    require: {section: Notes}
+  select-type-list:
+    description: Rule select-type-list.
+    select: {type: [doc, memo]}
+    require: {section: Notes}
+  select-type-qualified:
+    description: Rule select-type-qualified.
+    select: {type: kinds/memo}
+    require: {section: Notes}
+  select-role:
+    description: Rule select-role.
+    select: {role: reviewed}
+    require: {section: Notes}
+  select-trait:
+    description: Rule select-trait.
+    select: {trait: finished}
+    require: {section: Notes}
+  select-status:
+    description: Rule select-status.
+    select: {type: doc, status: [draft, done]}
+    require: {section: Notes}
+  select-finished:
+    description: Rule select-finished.
+    select: {finished: true}
+    require: {section: Notes}
+  select-not-finished:
+    description: Rule select-not-finished.
+    select: {type: memo, finished: false}
+    require: {section: Notes}
+  select-tagged:
+    description: Rule select-tagged.
+    select: {type: doc, tagged: true}
+    require: {section: Notes}
+  select-untagged:
+    description: Rule select-untagged.
+    select: {type: doc, tagged: false}
+    require: {section: Notes}
+  select-fields-text:
+    description: Rule select-fields-text.
+    select: {fields: {area: [billing, search]}}
+    require: {section: Notes}
+  select-fields-date:
+    description: Rule select-fields-date.
+    select: {fields: {due: 2027-01-31}}
+    require: {section: Notes}
+  select-fields-boolean:
+    description: Rule select-fields-boolean.
+    select: {fields: {urgent: true}}
+    require: {section: Notes}
+  select-fields-list:
+    description: Rule select-fields-list.
+    select: {fields: {tags: billing}}
+    require: {section: Notes}
+  select-fields-builtin:
+    description: Rule select-fields-builtin.
+    select: {fields: {owner: sam}}
+    require: {section: Notes}
+  select-keys:
+    description: Rule select-keys.
+    select: {type: doc, status: draft, fields: {owner: kim}}
+    require: {section: Notes}
+  select-all:
+    description: Rule select-all.
+    select: {all: [{type: doc}, {status: done}]}
+    require: {section: Notes}
+  select-any:
+    description: Rule select-any.
+    select: {type: doc, any: [{status: draft}, {fields: {owner: sam}}]}
+    require: {section: Notes}
+  select-not:
+    description: Rule select-not.
+    select: {type: doc, not: {status: draft}}
+    require: {section: Notes}
+
+-- .bondstone/packs/kinds/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack kinds.
+types:
+  doc:
+    description: A document.
+    id: DOC-{n}
+    path: docs/{id}.md
+    fields:
+      area: {type: text, description: An area.}
+      due: {type: date, description: A day.}
+      urgent: {type: boolean, description: Whether it is urgent.}
+      tags: {type: text, many: true, description: Tags.}
+      version: {type: text, description: A version.}
+    traits:
+      lifecycle:
+        statuses: [draft, active, done]
+      owned: true
+      finished: [done]
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memos/{id}.md
+    fields:
+      area: {type: text, description: An area.}
+    traits:
+      lifecycle:
+        statuses: [draft, done]
+      owned: true
+      indexed: true
+  item:
+    description: An item of a document.
+    item-of: doc
+    section: Items
+    heading: "### {id}: {title}"
+    id: I-{n}
+    fields:
+      priority: {type: text, description: A priority.}
+    traits:
+      lifecycle:
+        statuses: [planned, active]
+        default: active
+links:
+  refs:
+    description: Documents that a document refers to.
+    from: doc
+    to: doc
+    inverse: referenced-by
+-- .bondstone/packs/kinds/templates/doc.md --
+A doc.
+-- .bondstone/packs/kinds/templates/memo.md --
+A memo.
+-- docs/DOC-1.md --
+---
+id: DOC-1
+type: doc
+title: DOC-1
+status: draft
+owner: kim
+area: billing
+due: 2027-01-31
+urgent: true
+tags: [ui, billing]
+---
+
+Text.
+-- docs/DOC-2.md --
+---
+id: DOC-2
+type: doc
+title: DOC-2
+status: done
+owner: sam
+area: search
+due: "2027-02-01"
+urgent: false
+tags: [ui]
+---
+
+Text.
+-- docs/DOC-3.md --
+---
+id: DOC-3
+type: doc
+title: DOC-3
+status: active
+owner: kim
+---
+
+## Notes
+
+Text.
+-- docs/memos/MEMO-1.md --
+---
+id: MEMO-1
+type: memo
+title: MEMO-1
+status: draft
+owner: kim
+---
+
+Text.
+-- docs/memos/MEMO-2.md --
+---
+id: MEMO-2
+type: memo
+title: MEMO-2
+status: done
+owner: sam
+---
+
+Text.
+-- src/doc1.go --
+// bondstone: DOC-1
+func One() {}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "profile/select-any",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-any: Rule select-any. Run bondstone explain profile/select-any to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-fields-boolean",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-fields-boolean: Rule select-fields-boolean. Run bondstone explain profile/select-fields-boolean to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-fields-date",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-fields-date: Rule select-fields-date. Run bondstone explain profile/select-fields-date to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-fields-list",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-fields-list: Rule select-fields-list. Run bondstone explain profile/select-fields-list to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-fields-text",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-fields-text: Rule select-fields-text. Run bondstone explain profile/select-fields-text to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-keys",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-keys: Rule select-keys. Run bondstone explain profile/select-keys to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-status",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-status: Rule select-status. Run bondstone explain profile/select-status to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-tagged",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-tagged: Rule select-tagged. Run bondstone explain profile/select-tagged to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-trait",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-trait: Rule select-trait. Run bondstone explain profile/select-trait to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-type: Rule select-type. Run bondstone explain profile/select-type to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type-list",
+      "severity": "error",
+      "file": "docs/DOC-1.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-1 is draft and has no section \"Notes\"",
+      "hint": "Make DOC-1 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
+      "fix": null,
+      "node": "DOC-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-all",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-all: Rule select-all. Run bondstone explain profile/select-all to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-any",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-any: Rule select-any. Run bondstone explain profile/select-any to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-fields-builtin",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-fields-builtin: Rule select-fields-builtin. Run bondstone explain profile/select-fields-builtin to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-fields-text",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-fields-text: Rule select-fields-text. Run bondstone explain profile/select-fields-text to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-finished",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-finished: Rule select-finished. Run bondstone explain profile/select-finished to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-not",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-not: Rule select-not. Run bondstone explain profile/select-not to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-status",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-status: Rule select-status. Run bondstone explain profile/select-status to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-trait",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-trait: Rule select-trait. Run bondstone explain profile/select-trait to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-type: Rule select-type. Run bondstone explain profile/select-type to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type-list",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-untagged",
+      "severity": "error",
+      "file": "docs/DOC-2.md",
+      "line": null,
+      "column": null,
+      "message": "DOC-2 is done and has no section \"Notes\"",
+      "hint": "Make DOC-2 satisfy profile/select-untagged: Rule select-untagged. Run bondstone explain profile/select-untagged to see what it asks.",
+      "fix": null,
+      "node": "DOC-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-not-finished",
+      "severity": "error",
+      "file": "docs/memos/MEMO-1.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-1 is draft and has no section \"Notes\"",
+      "hint": "Make MEMO-1 satisfy profile/select-not-finished: Rule select-not-finished. Run bondstone explain profile/select-not-finished to see what it asks.",
+      "fix": null,
+      "node": "MEMO-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-role",
+      "severity": "error",
+      "file": "docs/memos/MEMO-1.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-1 is draft and has no section \"Notes\"",
+      "hint": "Make MEMO-1 satisfy profile/select-role: Rule select-role. Run bondstone explain profile/select-role to see what it asks.",
+      "fix": null,
+      "node": "MEMO-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type-list",
+      "severity": "error",
+      "file": "docs/memos/MEMO-1.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-1 is draft and has no section \"Notes\"",
+      "hint": "Make MEMO-1 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
+      "fix": null,
+      "node": "MEMO-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type-qualified",
+      "severity": "error",
+      "file": "docs/memos/MEMO-1.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-1 is draft and has no section \"Notes\"",
+      "hint": "Make MEMO-1 satisfy profile/select-type-qualified: Rule select-type-qualified. Run bondstone explain profile/select-type-qualified to see what it asks.",
+      "fix": null,
+      "node": "MEMO-1",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-fields-builtin",
+      "severity": "error",
+      "file": "docs/memos/MEMO-2.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-2 is done and has no section \"Notes\"",
+      "hint": "Make MEMO-2 satisfy profile/select-fields-builtin: Rule select-fields-builtin. Run bondstone explain profile/select-fields-builtin to see what it asks.",
+      "fix": null,
+      "node": "MEMO-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-not-finished",
+      "severity": "error",
+      "file": "docs/memos/MEMO-2.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-2 is done and has no section \"Notes\"",
+      "hint": "Make MEMO-2 satisfy profile/select-not-finished: Rule select-not-finished. Run bondstone explain profile/select-not-finished to see what it asks.",
+      "fix": null,
+      "node": "MEMO-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-role",
+      "severity": "error",
+      "file": "docs/memos/MEMO-2.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-2 is done and has no section \"Notes\"",
+      "hint": "Make MEMO-2 satisfy profile/select-role: Rule select-role. Run bondstone explain profile/select-role to see what it asks.",
+      "fix": null,
+      "node": "MEMO-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type-list",
+      "severity": "error",
+      "file": "docs/memos/MEMO-2.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-2 is done and has no section \"Notes\"",
+      "hint": "Make MEMO-2 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
+      "fix": null,
+      "node": "MEMO-2",
+      "detail": "Notes"
+    },
+    {
+      "rule": "profile/select-type-qualified",
+      "severity": "error",
+      "file": "docs/memos/MEMO-2.md",
+      "line": null,
+      "column": null,
+      "message": "MEMO-2 is done and has no section \"Notes\"",
+      "hint": "Make MEMO-2 satisfy profile/select-type-qualified: Rule select-type-qualified. Run bondstone explain profile/select-type-qualified to see what it asks.",
+      "fix": null,
+      "node": "MEMO-2",
+      "detail": "Notes"
+    }
+  ],
+  "summary": {
+    "errors": 31,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 5,
+    "items": 0
+  }
+}

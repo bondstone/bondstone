@@ -1,0 +1,48 @@
+# bondstone: REQ-OUT-001
+# Scenario: A fix after the hint
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/cli/CMD-add\.md: error profile/needs-output: CMD-add is stable and has no section "Machine output" Hint: .* Fix: bondstone explain "Machine output"$'
+! stdout '^docs/cli/CMD-add\.md: error cli/machine-output: .*Fix:'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0]
+managed: [docs]
+rules:
+  needs-output:
+    description: A stable command documents its output.
+    select: {type: command, status: stable}
+    require: {section: Machine output}
+    fix: bondstone explain {section}
+
+-- docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: stable
+summary: Does add.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+Text.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.

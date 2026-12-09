@@ -1,0 +1,83 @@
+# bondstone: REQ-RUL-010
+# Scenario: A section of an item
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-habits\.md:\d+:1: error profile/rationale: REQ-HAB-002 is planned and has no section "Rationale" '
+! stdout 'error profile/rationale: REQ-HAB-00[13]'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  rationale:
+    description: A requirement has a rationale.
+    select: {type: requirement}
+    require: {section: Rationale}
+
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: draft
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+#### Rationale
+
+Because.
+
+### REQ-HAB-002: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-003: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+#### Rationale
+
+Because.

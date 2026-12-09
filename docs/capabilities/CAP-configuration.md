@@ -920,7 +920,7 @@ Sections and the keys of a `file` requirement are not names of the configuration
 
 #### Scenario: What every node has, and what is not checked
 
-- GIVEN the same pack and rules with `require: {field: title}`, `require: {link: superseded-by}`, `require: {section: Alternatives}`, `require: {file: '{dir}/plan.md', key: [colour], value: red}` and `select: {type: adr, fields: {owner: someone}}`
+- GIVEN the same pack and rules with `require: {field: title}`, `require: {link: superseded-by}`, `require: {section: Alternatives}`, `require: {file: '{dir}/plan.yaml', key: [colour], value: red}` and `select: {type: adr, fields: {owner: someone}}`
 - WHEN `bondstone profile check` runs
 - THEN it reports nothing about them
 
@@ -1250,7 +1250,7 @@ The date and the repository decide the result, so a test, or a run that repeats 
 
 ### REQ-CFG-039: Let a hint or a fix use only what every requirement of its rule gives
 
-status: planned
+status: active
 
 In a node rule or an existence rule, a placeholder in `hint` or `fix` SHALL be one that every requirement of the rule gives, else bondstone SHALL report a `config.invalid` error at the hint or the fix that names the placeholder and the requirement that does not give it, and says which placeholders the rule may use: every requirement of a node rule gives `{node}`, `{document}`, `{file}` and `{status}`; `link` gives `{link}`, and `{target}` too with `all`; `field`, and `file` with `field`, give `{field}`; `section`, and `text` with `section`, give `{section}`; `any` gives no more than every node rule does; and the `document` requirement of an existence rule gives `{file}` only. Placeholders of diff rules are checked once bondstone runs them.
 
@@ -1282,7 +1282,7 @@ A violation whose requirement does not give a value would show the placeholder i
 
 ### REQ-CFG-040: Let the parts of a requirement fit together
 
-status: planned
+status: active
 
 Bondstone SHALL report as a `config.invalid` error at its place: a `link` or `items` requirement whose `min`, 1 unless given, is above its `max`; a `file` requirement without `key`, or with an empty `key`, or whose path does not end in `.json`, `.yaml`, `.yml` or `.toml`; a path of a `file` requirement or of an existence rule's `document` that holds a placeholder other than `{dir}` and `{stem}`, or a brace that opens or closes none; an existence rule's `document` with a `type` whose path does not end in `.md`; a `document` requirement in a rule whose `select` does not name under its own `type` only item types; and an `items` requirement whose item type is held by none of the types that the rule's `select` names under its own `type`, when it names any.
 

@@ -1,0 +1,127 @@
+# bondstone: REQ-RUL-008
+# Scenario: Where, and min by default
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-a\.md: error profile/accepted-bound: CAP-a is draft and has 0 constrained-by links that match \{status: accepted\}; expected at least 1 '
+! stdout 'error profile/accepted-bound: CAP-b'
+stdout '^1 error, '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+rules:
+  accepted-bound:
+    description: A capability is constrained by an accepted decision.
+    select: {type: capability}
+    require: {link: constrained-by, where: {status: accepted}}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- docs/capabilities/CAP-a.md --
+---
+id: CAP-a
+type: capability
+title: A
+status: draft
+owner: Sam
+constrained-by: [ADR-001]
+code: AAA
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-AAA-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- docs/capabilities/CAP-b.md --
+---
+id: CAP-b
+type: capability
+title: B
+status: draft
+owner: Sam
+constrained-by: [ADR-002]
+code: BBB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-BBB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

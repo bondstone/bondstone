@@ -89,11 +89,32 @@ func WriteText(w io.Writer, r *Report) error {
 		return err
 	}
 	for _, d := range r.Diagnostics {
-		b.WriteString(d.Place.File)
-		if d.Place.HasLine() {
-			fmt.Fprintf(&b, ":%d:%d", d.Place.Line, d.Place.Column)
+		b.WriteString(Line(d))
+	}
+	if r.Rules != nil {
+		writeRules(&b, r.Rules)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
+	if r.Explained != nil {
+		for _, l := range r.Explained.Lines {
+			b.WriteString(l + "\n")
 		}
-		fmt.Fprintf(&b, ": %s %s: %s Hint: %s\n", d.Severity, d.Rule, d.Message, d.Hint)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
+	if r.Refused != nil {
+		b.WriteString("bondstone explain: " + r.Refused.Message + "\n")
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
+	if r.Fixtures != nil {
+		writeFixtures(&b, r.Fixtures)
+		if len(r.Diagnostics) > 0 {
+			fmt.Fprintf(&b, "%s, %s\n", count(r.Summary.Errors, "error"), count(r.Summary.Warnings, "warning"))
+		}
+		_, err := io.WriteString(w, b.String())
+		return err
 	}
 	if r.Loaded != nil {
 		writeLoaded(&b, r.Loaded)
@@ -104,6 +125,37 @@ func WriteText(w io.Writer, r *Report) error {
 	fmt.Fprintf(&b, "%s, %s\n", count(r.Summary.Errors, "error"), count(r.Summary.Warnings, "warning"))
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+// Line writes a diagnostic as one line for people, ending in LF: its place, severity, rule,
+// message and hint, and its fix after the hint when it has one.
+func Line(d Diagnostic) string {
+	var b strings.Builder
+	b.WriteString(d.Place.File)
+	if d.Place.HasLine() {
+		fmt.Fprintf(&b, ":%d:%d", d.Place.Line, d.Place.Column)
+	}
+	fmt.Fprintf(&b, ": %s %s: %s Hint: %s", d.Severity, d.Rule, d.Message, d.Hint)
+	if len(d.Fix) > 0 {
+		b.WriteString(" Fix: ")
+		b.WriteString(QuoteFix(d.Fix))
+	}
+	b.WriteString("\n")
+	return b.String()
+}
+
+// QuoteFix writes the arguments of a fix joined by spaces, each that is empty or holds a space,
+// a tab or a double quote in double quotes, with " and \ escaped by \.
+// bondstone: REQ-OUT-001
+func QuoteFix(args []string) string {
+	out := make([]string, len(args))
+	for i, a := range args {
+		if a == "" || strings.ContainsAny(a, " \t\"") {
+			a = `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(a) + `"`
+		}
+		out[i] = a
+	}
+	return strings.Join(out, " ")
 }
 
 // writeLoaded says that the configuration is valid and what it holds.

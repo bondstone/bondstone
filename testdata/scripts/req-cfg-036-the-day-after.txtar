@@ -53,6 +53,10 @@ title: Decision 1
 ## Context
 
 Text.
+
+## Alternatives
+
+Text.
 -- docs/adr/ADR-002-x.md --
 ---
 id: ADR-002
@@ -61,5 +65,9 @@ title: Decision 2
 ---
 
 ## Context
+
+Text.
+
+## Alternatives
 
 Text.

@@ -1,0 +1,45 @@
+# bondstone: REQ-FXT-002
+# Scenario: A check that cannot run
+
+exec git init -q
+! exec bondstone pack test
+status 2
+stdout '^\.bondstone/packs/notes/fixtures/engine/head/\.bondstone/profile\.yaml: error config\.invalid: the check of the fixture engine cannot run: '
+stdout '^1 error, 0 warnings$'
+! stdout '^(pass|fail)'
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/engine/fixture.yaml --
+description: A fixture.
+expect: []
+-- .bondstone/packs/notes/fixtures/engine/head/.bondstone/profile.yaml --
+engine: ^2.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/engine/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.

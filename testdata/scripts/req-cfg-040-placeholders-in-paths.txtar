@@ -1,0 +1,25 @@
+# bondstone: REQ-CFG-040
+# Scenario: Placeholders in paths
+
+source library/packs/capability .bondstone/packs/capability
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout 'error config\.invalid: "file" in "require" in the rule profile/first holds the placeholder \{name\}; expected no placeholders but \{dir\} and \{stem\} Hint: '
+stdout 'error config\.invalid: "document" in "require" in the rule profile/second is "\{dir\}/README\.md\}", whose closing brace opens none; expected braces only around \{dir\} and \{stem\} Hint: '
+stdout '^2 errors, 0 warnings$'
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  first:
+    description: Rule first.
+    select: {type: capability}
+    require: {file: '{dir}/{name}.json', key: [version], field: title}
+  second:
+    kind: exists
+    description: Rule second.
+    files: "**/go.mod"
+    require: {document: '{dir}/README.md}'}

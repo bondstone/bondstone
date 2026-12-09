@@ -1,0 +1,86 @@
+# bondstone: REQ-FXT-007
+# Scenario: Pass, fail and skip as data
+
+exec git init -q
+! exec bondstone pack test --format json
+status 1
+stdout '"command": "pack test",\s+"outcome": "violations",\s+"diagnostics": \[\],'
+stdout '"component": \{\s+"kind": "pack",\s+"name": "notes",\s+"folder": "\.bondstone/packs/notes"\s+\},\s+"fixture": "a-passes",\s+"result": "pass",\s+"reason": null,\s+"missing": \[\],\s+"unexpected": \[\]'
+stdout '"fixture": "b-fails",\s+"result": "fail",\s+"reason": null,\s+"missing": \[\s+\{\s+"rule": "notes/signed",\s+"node": "NOTE-001",\s+"severity": "error"\s+\}\s+\],\s+"unexpected": \[\]'
+stdout '"fixture": "c-base",\s+"result": "skip",\s+"reason": "it has a base, and this engine does not check against a base yet",'
+stdout '"tested": \{\s+"passed": 1,\s+"failed": 1,\s+"skipped": 1\s+\}'
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/a-passes/fixture.yaml --
+description: A fixture.
+expect: []
+-- .bondstone/packs/notes/fixtures/a-passes/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/a-passes/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/b-fails/fixture.yaml --
+description: A fixture.
+expect: 
+  - { rule: notes/signed, node: NOTE-001, severity: error }
+-- .bondstone/packs/notes/fixtures/b-fails/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/b-fails/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/c-base/fixture.yaml --
+description: A fixture.
+expect: []
+-- .bondstone/packs/notes/fixtures/c-base/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/c-base/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/c-base/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]

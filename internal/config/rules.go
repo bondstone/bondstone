@@ -25,6 +25,9 @@ type Rule struct {
 	Require     []Requirement
 	Exempt      string
 	Hint, Fix   string
+
+	// The parts as written, in flow YAML, for explain.
+	SelectWritten, FilesWritten, OnWritten, RequireWritten string
 }
 
 // FullName gives owner/name.
@@ -111,23 +114,26 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 			}
 		}
 	}
+	var hintNode, fixNode *yamlx.Node
 	if v := m.Get("hint"); v != nil {
 		if s, ok := l.r.Text(v, yamlx.In("hint", where)); ok {
 			r.Hint = s
 			l.placeholders(v, s, yamlx.In("hint", where))
+			hintNode = v
 		}
 	}
 	if v := m.Get("fix"); v != nil {
 		if s, ok := l.r.Text(v, yamlx.In("fix", where)); ok {
 			r.Fix = s
-			if !fixRe.MatchString(s) {
-				l.sink.Invalid(v.Place, diag.ProblemFix, "%s is %q, which is no bondstone command; expected a fix written as bondstone <command> <arguments>",
-					yamlx.In("fix", where), s)
-			} else if cmd := strings.Fields(s)[1]; cmd == "waive" || cmd == "update" || cmd == "baseline" {
+			if words := strings.Fields(s); fixRe.MatchString(s) && len(words) > 1 && (words[1] == "waive" || words[1] == "update" || words[1] == "baseline") {
 				l.sink.Invalid(v.Place, diag.ProblemFix, "%s is %q, which is a command that no fix runs; expected a fix that never adds a waiver, moves a pin or records known violations, since agents run a fix without asking",
 					yamlx.In("fix", where), s)
+			} else if CommandOf(s) == "" {
+				l.sink.Invalid(v.Place, diag.ProblemFixCommand, "fix of the rule %s is %q, which names no command of bondstone; expected one of %s",
+					r.FullName(), s, strings.Join(CommandNames(), ", "))
 			} else {
 				l.placeholders(v, s, yamlx.In("fix", where))
+				fixNode = v
 			}
 		}
 	}
@@ -145,6 +151,7 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 	case "node":
 		if v := m.Get("select"); v != nil {
 			r.Select = l.selector(v, yamlx.In("select", where), diff)
+			r.SelectWritten = yamlx.Flow(v)
 		}
 		if r.Select != nil {
 			l.ruleTypes = r.Select.TypeRefs
@@ -152,10 +159,12 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 	case "exists":
 		if v := m.Get("files"); v != nil {
 			r.Files = l.pathOrPaths(v, yamlx.In("files", where))
+			r.FilesWritten = yamlx.Flow(v)
 		}
 	case "diff":
 		if v := m.Get("on"); v != nil {
 			r.On = l.triggers(v, yamlx.In("on", where))
+			r.OnWritten = yamlx.Flow(v)
 		}
 		if v := m.Get("exempt"); v != nil {
 			if s, ok := l.r.Text(v, yamlx.In("exempt", where)); ok {
@@ -169,6 +178,8 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 	}
 	if v := m.Get("require"); v != nil {
 		r.Require = l.requirements(v, yamlx.In("require", where), r.Kind)
+		r.RequireWritten = yamlx.Flow(v)
+		l.givenPlaceholders(r, hintNode, fixNode)
 	}
 	l.ruleTypes = nil
 	return r
@@ -191,6 +202,115 @@ func (l *loader) placeholders(n *yamlx.Node, s, subject string) {
 		l.sink.Invalid(n.Place, diag.ProblemPlaceholder, "%s holds the unknown placeholder %s; expected no placeholders but %s",
 			subject, strings.Join(unknown, ", "), listOr(allowed))
 	}
+}
+
+// gives lists the placeholders that a requirement gives to the hint and the fix of its rule.
+func (r *Requirement) gives(exists bool) []string {
+	if exists {
+		return []string{"file"}
+	}
+	out := []string{"node", "document", "file", "status"}
+	switch r.Asks {
+	case "link":
+		out = append(out, "link")
+		if r.All != nil {
+			out = append(out, "target")
+		}
+	case "field":
+		out = append(out, "field")
+	case "file":
+		if r.Field != "" {
+			out = append(out, "field")
+		}
+	case "section":
+		out = append(out, "section")
+	case "text":
+		if r.Section != "" {
+			out = append(out, "section")
+		}
+	}
+	return out
+}
+
+// whoGives says which requirements give a placeholder, for the message.
+var whoGives = map[string]string{
+	"target":  "a link requirement with all",
+	"link":    "a link requirement",
+	"field":   "a field requirement, or a file requirement with field,",
+	"section": "a section requirement, or a text requirement with section,",
+}
+
+// givenPlaceholders checks that the hint and the fix of a node or existence rule use only the
+// placeholders that every one of its requirements gives, once for each that is not.
+// bondstone: REQ-CFG-039
+func (l *loader) givenPlaceholders(r *Rule, hint, fix *yamlx.Node) {
+	if r.Kind == "diff" || len(r.Require) == 0 {
+		return
+	}
+	exists := r.Kind == "exists"
+	var common []string
+	for i, req := range r.Require {
+		g := req.gives(exists)
+		if i == 0 {
+			common = g
+			continue
+		}
+		var keep []string
+		for _, p := range common {
+			if contains(g, p) {
+				keep = append(keep, p)
+			}
+		}
+		common = keep
+	}
+	var allowed []string
+	for _, p := range []string{"node", "document", "file", "status", "link", "target", "field", "section"} {
+		if contains(common, p) {
+			allowed = append(allowed, "{"+p+"}")
+		}
+	}
+	for _, t := range []struct {
+		word string
+		n    *yamlx.Node
+		text string
+	}{{"hint", hint, r.Hint}, {"fix", fix, r.Fix}} {
+		if t.n == nil {
+			continue
+		}
+		var reported []string
+		for _, m := range placeholderRe.FindAllStringSubmatch(t.text, -1) {
+			p := m[1]
+			if !contains(hintPlaceholders, p) || contains(common, p) || contains(reported, p) {
+				continue
+			}
+			reported = append(reported, p)
+			why := "only " + whoGives[p] + " gives"
+			switch {
+			case exists:
+				why = "an existence rule does not give"
+			case len(r.Require) > 1:
+				for _, req := range r.Require {
+					if !contains(req.gives(false), p) {
+						why = "the requirement " + req.Asks + " does not give"
+						break
+					}
+				}
+			}
+			l.sink.Invalid(t.n.Place, diag.ProblemPlaceholderGiven, "the %s of %s uses {%s}, which %s; expected no placeholders but %s",
+				t.word, r.FullName(), p, why, andList(allowed))
+		}
+	}
+}
+
+// andList joins names as a sentence does: a, b and c.
+func andList(names []string) string {
+	switch len(names) {
+	case 0:
+		return "none"
+	case 1:
+		return names[0]
+	}
+	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
 }
 
 func kindWord(kind string) string {

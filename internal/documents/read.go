@@ -187,7 +187,7 @@ func (c *checker) statedType(d *Document, v *yamlx.Node) *config.Type {
 // add adds a document to the graph as a type.
 func (c *checker) add(d *Document, t *config.Type) {
 	d.Type = t
-	d.Node = &Node{Type: t, Document: d, Fields: map[string]*yamlx.Node{}}
+	d.Node = &Node{Type: t, Document: d, Fields: map[string]*yamlx.Node{}, Set: map[string]bool{}}
 	c.graph.Documents = append(c.graph.Documents, d)
 	c.graph.Nodes = append(c.graph.Nodes, d.Node)
 }

@@ -1,0 +1,93 @@
+# bondstone: REQ-RUL-015
+# Scenario: Files that cannot be read
+
+exec git init -q
+gitlink modules/MOD-d/package.json real.json
+! exec bondstone check
+status 1
+stdout '^modules/MOD-a/module\.md: error profile/versioned: MOD-a expects "1\.2\.0" at version of modules/MOD-a/package\.json, and the repository has no file at this path '
+stdout '^modules/MOD-b/module\.md: error profile/versioned: MOD-b expects "1\.2\.0" at version of modules/MOD-b/package\.json, and it holds a list there '
+stdout '^modules/MOD-c/module\.md: error profile/versioned: MOD-c expects "1\.2\.0" at version of modules/MOD-c/package\.json, and it cannot be parsed as JSON: '
+stdout '^modules/MOD-d/module\.md: error profile/versioned: MOD-d expects "1\.2\.0" at version of modules/MOD-d/package\.json, and it is a symbolic link '
+stdout '^modules/MOD-e/module\.md: error profile/versioned: MOD-e expects "1\.2\.0" at version of modules/MOD-e/package\.json, and the repository has no file at this path '
+stdout '^5 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [mods@^1.0]
+managed: [modules]
+rules:
+  versioned:
+    description: A module has the version of its package.json.
+    select: {type: module}
+    require: {file: '{dir}/package.json', key: [version], field: version}
+
+-- .bondstone/packs/mods/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack mods.
+types:
+  module:
+    description: A module.
+    id: MOD-{slug}
+    path: modules/{id}/module.md
+    fields:
+      version: {type: text, description: A version.}
+-- .bondstone/packs/mods/templates/module.md --
+A module.
+-- modules/MOD-a/module.md --
+---
+id: MOD-a
+type: module
+title: Module a
+version: 1.2.0
+---
+
+Text.
+-- modules/MOD-b/module.md --
+---
+id: MOD-b
+type: module
+title: Module b
+version: 1.2.0
+---
+
+Text.
+-- modules/MOD-c/module.md --
+---
+id: MOD-c
+type: module
+title: Module c
+version: 1.2.0
+---
+
+Text.
+-- modules/MOD-d/module.md --
+---
+id: MOD-d
+type: module
+title: Module d
+version: 1.2.0
+---
+
+Text.
+-- modules/MOD-e/module.md --
+---
+id: MOD-e
+type: module
+title: Module e
+version: 1.2.0
+---
+
+Text.
+-- modules/MOD-b/package.json --
+{"version": ["1.2.0"]}
+-- modules/MOD-c/package.json --
+{"version": 
+-- modules/MOD-d/real.json --
+{"version": "1.2.0"}
+-- modules/MOD-e/package.json --
+{"version": "1.2.0"}
+-- .gitignore --
+modules/MOD-e/package.json

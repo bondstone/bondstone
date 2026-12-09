@@ -5,6 +5,7 @@ package diag
 type Check struct {
 	ID      string // area.check
 	Default Severity
+	Varies  bool   // its default depends on the node, so that rules shows it as varies
 	Fires   string // when it fires
 	Why     string // why it exists
 	Fix     string // how to fix what it reports
@@ -82,6 +83,7 @@ var Checks = []Check{
 	{
 		ID:      CodeUncovered,
 		Default: Warn,
+		Varies:  true,
 		Fires: "A node of a code-traceable type has a status that needs code, and no tag that covers " +
 			"code names it. Its default severity is the one that the node's type gives under " +
 			"code-traceable, and warn when the type gives none; the profile and presets may set " +
@@ -160,6 +162,7 @@ var Checks = []Check{
 	{
 		ID:      DocumentPlaceholder,
 		Default: Error,
+		Varies:  true,
 		Fires: "The body of a document holds a placeholder, text from {{ to the next }} outside code. " +
 			"It is a warning while the document is in the first status of its lifecycle, and an " +
 			"error in any other status and in a type without a lifecycle.",
@@ -419,6 +422,10 @@ const (
 	ProblemFrontmatter
 	ProblemPlaceholder
 	ProblemFix
+	ProblemFixCommand
+	ProblemPlaceholderGiven
+	ProblemFit
+	ProblemFixture
 	ProblemRequirement
 	ProblemKeyOfKind
 	ProblemKeyOfLayout
@@ -493,6 +500,10 @@ var hints = map[Problem]string{
 		"{link}, {field}, {section} and {status}.",
 	ProblemFix: "Write the fix as one bondstone command, such as bondstone status {node} " +
 		"active, or remove it.",
+	ProblemFixCommand:       "Name a bondstone command in the fix, or remove the fix and say in the hint what to do.",
+	ProblemPlaceholderGiven: "Remove the placeholder, or change the requirement to one that gives it.",
+	ProblemFixture:          "Correct the fixture as the message says; none of the component's fixtures runs until then.",
+	ProblemFit:              "Change the requirement so that a node or a file can satisfy it, as the message says.",
 	ProblemRequirement: "Write each requirement as a map with one key that says what it asks, " +
 		"and only the settings of that key.",
 	ProblemKeyOfKind:     "Remove the key, or change the rule's kind to one that has it.",

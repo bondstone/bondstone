@@ -119,6 +119,7 @@ type state struct {
 	locked   bool
 	lockedAt diag.Severity
 	lockedBy string // a preset, or "" where the rule is declared
+	setBy    string // "preset <name>" or "profile" once a layer set it
 }
 
 // severityLayers holds the effective severity of every rule and check.
@@ -149,6 +150,38 @@ func (m *Model) Locked(name string) (diag.Severity, bool) {
 		return st.lockedAt, true
 	}
 	return "", false
+}
+
+// SetBy says which layer set the severity of a rule or a check: "" when none did, "preset
+// <name>" or "profile".
+func (m *Model) SetBy(name string) string {
+	if m.sev == nil {
+		return ""
+	}
+	if st := m.sev.byName[name]; st != nil && st.set {
+		return st.setBy
+	}
+	return ""
+}
+
+// LockedBy says who locked a rule or a check, and at which severity: "declaration" for a rule
+// locked where it is declared, the name of a preset, or "engine" for config.invalid, whose
+// severity never changes.
+func (m *Model) LockedBy(name string) (by string, sev diag.Severity, locked bool) {
+	if name == diag.ConfigInvalid {
+		return "engine", diag.Error, true
+	}
+	if m.sev == nil {
+		return "", "", false
+	}
+	st := m.sev.byName[name]
+	if st == nil || !st.locked {
+		return "", "", false
+	}
+	if st.lockedBy == "" {
+		return "declaration", st.lockedAt, true
+	}
+	return st.lockedBy, st.lockedAt, true
 }
 
 // RuleInUse tells whether a full name is that of a rule of a component in use, a preset
@@ -233,12 +266,12 @@ func (l *loader) applySeverities() {
 			}
 			return
 		}
-		st.sev, st.set = e.Severity, true
+		st.sev, st.set, st.setBy = e.Severity, true, by
 	}
 	for _, p := range l.m.Presets {
 		for _, e := range p.Severities {
 			if valid(e, e.KeyPlace, e.Name) && e.Severity != "" {
-				apply(e, p.Name)
+				apply(e, "preset "+p.Name)
 			}
 		}
 		for _, e := range p.Locks {

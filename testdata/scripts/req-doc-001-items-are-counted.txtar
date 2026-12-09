@@ -179,15 +179,33 @@ status: planned
 
 The app SHALL work.
 
+#### Scenario: Works
+
+- GIVEN a thing
+- WHEN it runs
+- THEN it works
+
 ### REQ-HAB-002: Something
 
 status: planned
 
 The app SHALL work.
 
+#### Scenario: Works
+
+- GIVEN a thing
+- WHEN it runs
+- THEN it works
+
 ### REQ-HAB-003: Something
 
 status: planned
 
 The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a thing
+- WHEN it runs
+- THEN it works
 

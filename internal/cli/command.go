@@ -18,6 +18,9 @@ import (
 var hints = map[string]string{
 	checkName:        "check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	profileCheckName: "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
+	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
+	explainName:      "explain takes one name, --format text|json and -C <dir>.",
+	rulesName:        "rules takes --format text|json and -C <dir>.",
 	packsName:        "packs takes --format text|json and -C <dir>.",
 	updateName:       "update takes <name>..., --restore, --format text|json and -C <dir>.",
 }
@@ -35,9 +38,11 @@ type options struct {
 
 // env is what a command runs on: the repository, the installed library and the options.
 type env struct {
-	repo *repo.Repo
-	lib  *library.Library
-	opts options
+	repo  *repo.Repo // nil for pack test with folders, which needs no git working tree
+	lib   *library.Library
+	opts  options
+	start string // the folder the command runs in: the current folder, or -C
+
 }
 
 // command runs a command: it parses its options, opens the repository there, runs the
@@ -65,7 +70,7 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		if fs.NArg() == 0 {
 			break
 		}
-		if name != updateName {
+		if name != updateName && name != explainName && name != packTestName {
 			return commandLineError(stderr, name, fmt.Sprintf("unexpected argument %q for %q", fs.Arg(0), name))
 		}
 		o.names = append(o.names, fs.Arg(0))
@@ -84,6 +89,9 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 			}
 			o.date = *date
 		}
+	}
+	if name == explainName && len(o.names) != 1 {
+		return commandLineError(stderr, name, fmt.Sprintf("explain takes one name, and was given %d", len(o.names)))
 	}
 	if o.restore && len(o.names) > 0 {
 		return commandLineError(stderr, name, fmt.Sprintf("--restore takes no names, and was given %q", o.names[0]))
@@ -107,11 +115,15 @@ func open(name string, o options, run func(*env) *diag.Report) *diag.Report {
 	if e != nil {
 		return diag.NewEnvReport(name, e)
 	}
+	// pack test names the folders of its components, and needs a git working tree only without them.
+	if name == packTestName && len(o.names) > 0 {
+		return run(&env{lib: library.Find(o.started), opts: o, start: start})
+	}
 	r, e := repo.Open(start)
 	if e != nil {
 		return diag.NewEnvReport(name, e)
 	}
-	return run(&env{repo: r, lib: library.Find(o.started), opts: o})
+	return run(&env{repo: r, lib: library.Find(o.started), opts: o, start: start})
 }
 
 // startDir resolves -C against the current folder.

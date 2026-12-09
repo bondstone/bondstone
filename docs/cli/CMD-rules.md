@@ -2,7 +2,7 @@
 id: CMD-rules
 type: command
 title: rules
-status: planned
+status: experimental
 summary: Lists every rule and built-in check with its kind, its effective severity, the layer that set it and its lock.
 implements: [CAP-rules, CAP-configuration, CAP-components, CAP-output]
 ---

@@ -1,0 +1,46 @@
+# bondstone: REQ-FXT-001
+# Scenario: A fixture that fails
+
+exec git init -q
+! exec bondstone pack test
+status 1
+stdout '^fail  pack notes  unsigned$'
+stdout '^  expected, not reported: \{rule: notes/signed, node: NOTE-001, severity: error\}$'
+stdout '^1 fixture: 0 passed, 1 failed, 0 skipped$'
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/unsigned/fixture.yaml --
+description: A fixture.
+expect: 
+  - { rule: notes/signed, node: NOTE-001, severity: error }
+-- .bondstone/packs/notes/fixtures/unsigned/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/unsigned/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.

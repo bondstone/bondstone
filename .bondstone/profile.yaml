@@ -1,12 +1,14 @@
 # The active profile: what bondstone reads of the full profile, .bondstone/profile.full.yaml,
 # which differs from it only by adapters (build adapter). bondstone check reads this one and
-# checks this repository's configuration, documents and code tags with it.
+# checks this repository's configuration, documents, code tags and the node and existence
+# rules of the components it takes and of the profile; the two rules it raises to errors are
+# diff rules, which run once a check compares with a base.
 #
 # starter-cli comes from the library installed beside the engine, pinned in
 # .bondstone/pins.yaml by bondstone update: this repository holds no copy of its packs,
-# bridges and presets, since a copy would win over the library's. Its two rules are raised
-# to errors. After a change to a component of library/, install the library as AGENTS.md
-# says and run bondstone update, here and in example/.
+# bridges and presets, since a copy would win over the library's. After a change to a
+# component of library/, install the library as AGENTS.md says and run bondstone update, here
+# and in example/.
 engine: ^1.0
 target: bondstone-v01
 extends: [starter-cli@^1.0]
@@ -22,7 +24,7 @@ code:
   exclude:
     # Fixtures, the example and test data are repositories or files of their own: their
     # tags name ids that this repository does not have.
-    - "**/fixtures/**"
+    - "library/**/fixtures/**"
     - example/**
     - "**/testdata/**"
     - docs/design.md

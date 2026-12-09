@@ -78,7 +78,7 @@ A rule whose fix this engine has offers it after the hint:
 
 ```text
 $ bondstone check
-docs/cli/CMD-add.md: error profile/machine-output: CMD-add has no section "Machine output" Hint: Add a section "## Machine output" to CMD-add. Fix: bondstone explain "Machine output"
+docs/cli/CMD-add.md: error profile/machine-output: CMD-add is stable and has no section "Machine output" Hint: Add a section "## Machine output" to CMD-add. Fix: bondstone explain "Machine output"
 Checked 4 documents and 0 items.
 1 error, 0 warnings
 ```

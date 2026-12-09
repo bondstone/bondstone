@@ -2,7 +2,7 @@
 id: CAP-rules
 type: capability
 title: Rules
-status: draft
+status: active
 owner: Adam Dworzyński
 code: RUL
 depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-output]
@@ -17,7 +17,7 @@ Packs, bridges, presets and the profile ask things of a repository that the engi
 
 ### REQ-RUL-001: Run node and existence rules in every check
 
-status: planned
+status: active
 
 `bondstone check` SHALL run every node rule and every existence rule of the packs, bridges and presets in use and of the profile, after the built-in checks, and report each violation under the rule's full name, such as `adr/alternatives`, `team/signed` or `profile/readme`, at the rule's effective severity, without the violations that a waiver drops, with the node it lies on under `node` and the detail of its requirement under `detail`; a rule whose effective severity is `ignore` reports nothing. Diff rules SHALL NOT run in a check without a base.
 
@@ -67,7 +67,7 @@ A violation of a node rule lies on its node: at the node's document without a li
 
 ### REQ-RUL-002: Select nodes by type, role and trait
 
-status: planned
+status: active
 
 A selector's `type` SHALL hold for a node whose type is the one named or one of a list, read as REQ-CFG-021 says; its `role` for a node whose type has the role named or one of a list, given by a bridge or the profile; and its `trait` for a node whose type has the trait named or one of a list.
 
@@ -103,7 +103,7 @@ A selector's `type` SHALL hold for a node whose type is the one named or one of 
 
 ### REQ-RUL-003: Select nodes by status and whether they are finished
 
-status: planned
+status: active
 
 A selector's `status` SHALL hold for a node whose status is the one named or one of a list: the status it writes, its type's default status when it is an item that writes none, or the status derived from its files; a node without a status matches no `status`. `finished: true` SHALL hold for a node whose status is one that its type lists under `finished`, and `finished: false` for every other node, those of a type without the trait `finished` included.
 
@@ -133,7 +133,7 @@ A selector's `status` SHALL hold for a node whose status is the one named or one
 
 ### REQ-RUL-004: Select nodes by whether code is tagged for them
 
-status: planned
+status: active
 
 A selector's `tagged: true` SHALL hold for a node that a tag names whose region covers code, in a file that the profile reads as code, and `tagged: false` for every other node; a tag that covers no code, a tag of a node's item and a tag in a file that is not code do not tag the node.
 
@@ -157,7 +157,7 @@ A selector's `tagged: true` SHALL hold for a node that a tag names whose region 
 
 ### REQ-RUL-005: Select nodes by the values of their fields
 
-status: planned
+status: active
 
 A selector's `fields` SHALL hold for a node when, for each field it names, the node's value equals the value given or one of a list, compared as the field's type reads them, so that a date with or without quotes is the same date; a field that holds a list matches when one of its values does; a node that does not set the field never matches. The fields `id`, `title`, `status` and `owner` are compared as text.
 
@@ -193,7 +193,7 @@ A selector's `fields` SHALL hold for a node when, for each field it names, the n
 
 ### REQ-RUL-006: Combine selectors with all, any and not
 
-status: planned
+status: active
 
 The keys of one selector SHALL all have to hold; `all` SHALL hold when every selector of its list holds, and holds for an empty list; `any` SHALL hold when at least one selector of its list holds, and never for an empty list; and `not` SHALL hold when its selector does not; these nest to any depth. An empty selector holds for every node.
 
@@ -211,7 +211,7 @@ The keys of one selector SHALL all have to hold; `all` SHALL hold when every sel
 
 #### Scenario: Nested
 
-- GIVEN the same decisions and a rule with `select: {not: {any: [{type: capability}, {all: [{status: accepted}, {fields: {owner: sam}}]}]}}` and the same requirement, with only the pack `adr` in use
+- GIVEN the same decisions and a rule with `select: {not: {any: [{type: capability}, {all: [{status: accepted}, {fields: {owner: sam}}]}]}}` and the same requirement, with the pack `capability` in use besides `adr`, since a selector names only types that are in use
 - WHEN `bondstone check` runs
 - THEN it reports the rule on every decision but the accepted one of `sam`
 
@@ -223,7 +223,7 @@ The keys of one selector SHALL all have to hold; `all` SHALL hold when every sel
 
 ### REQ-RUL-007: Require that every target of a link matches
 
-status: planned
+status: active
 
 A `link` requirement with `all: <selector>` SHALL break once for each target of the link, or each source when it names an inverse, that exists and does not match the selector, with that target's id as the detail; it lies on the node, at the target's id in the node's frontmatter or field block for a link, and at the node itself for an inverse. A target that does not exist is no target, since `link.broken` reports it, and a node without targets holds.
 
@@ -247,7 +247,7 @@ A `link` requirement with `all: <selector>` SHALL break once for each target of 
 
 ### REQ-RUL-008: Require a number of linked nodes
 
-status: planned
+status: active
 
 A `link` requirement without `all` SHALL count the distinct targets of the link, or the sources when it names an inverse, that exist and match its `where` selector, or all that exist without one, and break when the count is below `min`, 1 unless given, or above `max`, unbounded unless given, with the link's name as written in the rule as the detail.
 
@@ -277,7 +277,7 @@ A `link` requirement without `all` SHALL count the distinct targets of the link,
 
 ### REQ-RUL-009: Require a field
 
-status: planned
+status: active
 
 A `field` requirement SHALL break, with the field as the detail, when the node does not set the field: when it does not write it, or writes it with no value, with empty text or with an empty list; a value that its type does not allow still sets the field, since `field.invalid` reports it.
 
@@ -285,7 +285,7 @@ A `field` requirement SHALL break, with the field as the detail, when the node d
 
 - GIVEN the pack `bug`, whose rule `cause-stated` requires the field `cause` of a fixed or rejected bug, and fixed bugs with `cause: silent`, without `cause`, with `cause:` and with `cause: ""`, and one with `cause: maybe`, which the field does not allow
 - WHEN `bondstone check --format json` runs
-- THEN it reports `bug/cause-stated` on the second, third and fourth bug, each with the detail `cause`, and `field.invalid` on the last
+- THEN it reports `bug/cause-stated` on the second, third and fourth bug, each with the detail `cause`, and `field.invalid` on the last, and on the fourth too, since empty text is no value that the field allows
 
 #### Scenario: A field of an item
 
@@ -295,7 +295,7 @@ A `field` requirement SHALL break, with the field as the detail, when the node d
 
 ### REQ-RUL-010: Require a section
 
-status: planned
+status: active
 
 A `section` requirement SHALL break, with the section as the detail, unless the node has a section of that heading text, exactly, that holds more than blank lines: for a document, a level-2 heading and what follows it up to the next heading of level 2 or higher; for an item, a heading below the item's own, inside it, and what follows it up to the next heading of the same level or higher. Headings in code blocks, inline code, block quotes and lists do not count.
 
@@ -313,15 +313,15 @@ A `section` requirement SHALL break, with the section as the detail, unless the 
 
 ### REQ-RUL-011: Require text that matches a pattern
 
-status: planned
+status: active
 
 A `text` requirement SHALL break unless its pattern matches somewhere in the node's text: a document's body below its frontmatter, an item's lines below its heading up to its end, or, with `section`, the lines of that section as REQ-RUL-010 finds it, which breaks when there is no such section; the detail is the section, or none. The text is read as principle 5 says: every line ends in LF, a CR before it is no part of the text, and a byte-order mark is not there; `^` and `$` match at the start and the end of each line.
 
 #### Scenario: Normative words and scenarios
 
-- GIVEN the pack `capability` and a capability with three requirements: one with a SHALL and a scenario, one with neither, and one whose only SHALL stands in the next requirement
+- GIVEN the pack `capability` and a capability with four requirements: the first and the last with a SHALL and a scenario, the second and the third with neither, so that the SHALL and the scenario that stand in the fourth do not count for the third
 - WHEN `bondstone check` runs
-- THEN it reports `capability/normative` and `capability/scenario` on the second and the third requirement, and nothing on the first
+- THEN it reports `capability/normative` and `capability/scenario` on the second and the third requirement, and nothing on the first and the last
 
 #### Scenario: In a section
 
@@ -337,7 +337,7 @@ A `text` requirement SHALL break unless its pattern matches somewhere in the nod
 
 ### REQ-RUL-012: Require a number of items
 
-status: planned
+status: active
 
 An `items` requirement SHALL count the items of the item type in the node that match its `where` selector, or all of them without one, and break when the count is below `min`, 1 unless given, or above `max`, unbounded unless given, with the item type as written in the rule as the detail; a node that holds no items of that type counts none.
 
@@ -355,7 +355,7 @@ An `items` requirement SHALL count the items of the item type in the node that m
 
 ### REQ-RUL-013: Require that an item's document matches
 
-status: planned
+status: active
 
 A `document` requirement SHALL break, with no detail, when the document that holds the item does not match its selector; the violation lies on the item.
 
@@ -367,7 +367,7 @@ A `document` requirement SHALL break, with no detail, when the document that hol
 
 ### REQ-RUL-014: Require that a node is, or is not, tagged in code
 
-status: planned
+status: active
 
 A `tagged` requirement SHALL break, with no detail, when `tagged: true` is required of a node that is not tagged in code, or `tagged: false` of one that is, as REQ-RUL-004 tells them apart.
 
@@ -385,7 +385,7 @@ A `tagged` requirement SHALL break, with no detail, when `tagged: true` is requi
 
 ### REQ-RUL-015: Require a value in a structured file
 
-status: planned
+status: active
 
 A `file` requirement SHALL read the file at its path, with `{dir}` filled in by the folder of the node's document and `{stem}` by that document's name without its extension, as JSON when the path ends in `.json`, as YAML when it ends in `.yaml` or `.yml` and as TOML when it ends in `.toml`, follow its `key`, one map key after another, and break, with the path as filled in as the detail, unless the value there is a scalar that equals the node's `field`, or the `value` given, by its text as ADR-038 says. A file that the repository does not have, as git sees it, a symbolic link, a file that is not valid UTF-8 or cannot be parsed, a missing key, and a value that is a list, a map or a null break it too. The file is read as principle 5 says.
 
@@ -421,7 +421,7 @@ A `file` requirement SHALL read the file at its path, with `{dir}` filled in by 
 
 ### REQ-RUL-016: Require one of several conditions, or all of a list
 
-status: planned
+status: active
 
 An `any` requirement SHALL hold when at least one of its requirements holds, and otherwise break once, on the node, with no detail; a rule whose `require` is a list SHALL check each requirement of the list on its own, and report the violations of each.
 
@@ -439,7 +439,7 @@ An `any` requirement SHALL hold when at least one of its requirements holds, and
 
 ### REQ-RUL-017: Require a document beside a file
 
-status: planned
+status: active
 
 An existence rule SHALL take every file of the repository, as git sees it, that one of its `files` globs matches, fill in the path of its `document` requirement, `{dir}` with the file's folder and `{stem}` with the file's name without its extension, and break, on that file, with the filled-in path as the detail, unless the repository has a file at that path, compared as git records paths, case included; with `type`, unless that file is a document of that type that bondstone read. For a file at the root of the repository, `{dir}` is empty, and a `/` that follows it at the start of the path is dropped.
 
@@ -469,7 +469,7 @@ An existence rule SHALL take every file of the repository, as git sees it, that 
 
 ### REQ-RUL-018: Give each violation its hint and fix
 
-status: planned
+status: active
 
 The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; without a `hint`, it SHALL say to make the node or the file satisfy the rule, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered only when the running engine has its command; otherwise `fix` is `null`, and the hint stays.
 
@@ -505,7 +505,7 @@ The hint of a rule's violation SHALL be the rule's `hint` with each placeholder 
 
 ### REQ-RUL-019: List every rule with its severity and where it comes from
 
-status: planned
+status: active
 
 `bondstone rules` SHALL list every rule of the packs, bridges and presets in use and of the profile, and every built-in check, one line each, sorted by full name, with its full name, its kind (`node`, `exists`, `diff` or `built-in`), its effective severity, the layer that set it (`default`, `preset <name>` or `profile`) and, when it is locked, where and at which severity; it SHALL first check the configuration as `bondstone profile check` does, and list nothing while it has an error. A built-in check whose default severity depends on the node, and that no layer sets, shows `varies` as its severity.
 
@@ -535,7 +535,7 @@ status: planned
 
 ### REQ-RUL-020: Explain a rule
 
-status: planned
+status: active
 
 `bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects or which files it takes; what it requires; its effective severity and the layer that set it, and its lock; its hint, as written; and its fix, saying when the running engine does not offer it because it has no such command.
 
@@ -559,7 +559,7 @@ status: planned
 
 ### REQ-RUL-021: Explain a type
 
-status: planned
+status: active
 
 `bondstone explain <type>` SHALL say, for a type of a pack in use, named as REQ-CFG-021 says: its description and the pack that declares it; its id pattern and its place, or for an item type the type that holds it, its section and its heading; its fields with their types, values, defaults, whether they are required, and descriptions; its sections; its traits, with the statuses of its lifecycle, those allowed for new nodes, the steps between them, its default and its finished, immutable, retired and needs-code statuses; its roles; the links from it and to it, each with its description, the other end, the inverse and the number of targets allowed; and the rules that concern it. A rule concerns a type when its selectors can match a node of it, judged by `type`, `role`, `trait` and `status` alone, every other key counting as possibly true, through `all`, `any` and `not`; an existence rule concerns the type its requirement names.
 
@@ -583,7 +583,7 @@ status: planned
 
 ### REQ-RUL-022: Explain a built-in check
 
-status: planned
+status: active
 
 `bondstone explain <check>` SHALL say, for a built-in check named by its id: when it fires, why it exists and how to fix it, its default severity, its effective severity and the layer that set it, and whether it is locked; the text is the one the engine holds for the check (REQ-OUT-005).
 
@@ -601,7 +601,7 @@ status: planned
 
 ### REQ-RUL-023: Refuse a name that names nothing or more than one thing
 
-status: planned
+status: active
 
 `bondstone explain` SHALL refuse, with exit status 1, a name that is no rule, built-in check or type of the configuration, saying so and naming those whose names are closest, and a name that names more than one of them, naming each by its full name; like every command that reads the configuration, it SHALL report the problems of a wrong configuration and explain nothing, with exit status 2.
 

@@ -1,0 +1,87 @@
+# bondstone: REQ-RUL-014
+# Scenario: Required to be tagged
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/cli/CMD-log\.md: error profile/tagged: CMD-log is stable and is not tagged in code '
+! stdout 'error profile/tagged: CMD-add'
+stdout '^src/log\.go:1:\d+: warn code\.empty-region: '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  tagged:
+    description: A stable command is tagged.
+    select: {type: command, status: stable}
+    require: {tagged: true}
+
+-- docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: stable
+summary: Does add.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+Text.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.
+
+## Machine output
+
+Text.
+-- docs/cli/CMD-log.md --
+---
+id: CMD-log
+type: command
+title: log
+status: stable
+summary: Does log.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+Text.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.
+
+## Machine output
+
+Text.
+-- src/add.go --
+// bondstone: CMD-add
+func Add() {}
+-- src/log.go --
+// bondstone: CMD-log

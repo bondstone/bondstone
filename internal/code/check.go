@@ -14,7 +14,7 @@ import (
 
 // Check reads the code of the repository and gives what the checks of code find: the ids that
 // tags name, the tags that cover no code, and the nodes that need code and have no tag.
-func Check(r *repo.Repo, m *config.Model, g *documents.Graph) []diag.Diagnostic {
+func Check(r *repo.Repo, m *config.Model, g *documents.Graph) ([]diag.Diagnostic, map[string]bool) {
 	var diags []diag.Diagnostic
 	covered := map[string]bool{}
 	for _, path := range Files(r, m) {
@@ -33,7 +33,7 @@ func Check(r *repo.Repo, m *config.Model, g *documents.Graph) []diag.Diagnostic 
 			}
 		}
 	}
-	return append(diags, checkCoverage(g, covered)...)
+	return append(diags, checkCoverage(g, covered)...), covered
 }
 
 // checkIDs checks each id of each tag of a file, whether or not the tag covers code: an id

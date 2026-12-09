@@ -13,23 +13,9 @@ import (
 // followed by something other than blank lines before the next heading of level 1 or 2.
 // bondstone: REQ-DOC-008
 func (c *checker) sections(d *Document) {
-	body := d.Source.Text[d.BodyStart:]
 	for _, name := range d.Type.Sections {
-		present, filled := false, false
-		for i, b := range d.body.Blocks {
-			if b.Kind != markdown.Heading || b.Level != 2 || b.Text != name {
-				continue
-			}
-			present = true
-			end := len(body)
-			for _, next := range d.body.Blocks[i+1:] {
-				if next.Kind == markdown.Heading && next.Level <= 2 {
-					end = next.Start
-					break
-				}
-			}
-			filled = filled || strings.TrimSpace(body[b.End:end]) != ""
-		}
+		got, present := d.Node.Section(name)
+		filled := got != ""
 		f := finding{rule: diag.SectionMissing, at: text.FileOnly(d.Path), node: d.Node, detail: name,
 			hint: fmt.Sprintf("Add a level-2 heading \"## %s\" to %s, followed by its text.", name, d.Node.name())}
 		switch {
@@ -40,6 +26,60 @@ func (c *checker) sections(d *Document) {
 			c.report(f, "the section %q of %s holds only blank lines", name, d.Node.name())
 		}
 	}
+}
+
+// Text gives the text that a rule reads in a node: a document's body below its frontmatter, or
+// an item's lines below its heading up to its end, from the normalised source, in which every
+// line ends in LF.
+// bondstone: REQ-RUL-011
+func (n *Node) Text() string {
+	d := n.Document
+	if !n.Item {
+		return d.Source.Text[d.BodyStart:]
+	}
+	return d.Source.Text[n.itemFrom:n.itemTo]
+}
+
+// Section gives the text of a section of a node, and whether it has one. For a document it is a
+// level-2 heading of exactly that text, up to the next heading of level 2 or higher; for an
+// item it is a heading deeper than its own, inside it, up to the next heading of the same
+// level or higher. Only top-level blocks are headings. A section that holds only blank lines
+// is found with empty text; of several of one name the first that holds more is given.
+// bondstone: REQ-RUL-010
+func (n *Node) Section(name string) (string, bool) {
+	d := n.Document
+	body := d.Source.Text[d.BodyStart:]
+	from, to, min, exact := 0, len(body), 0, 2
+	if n.Item {
+		from, to = n.itemFrom-d.BodyStart, n.itemTo-d.BodyStart
+		min, exact = n.Type.Heading.Level+1, 0
+	}
+	found, first := false, ""
+	for i, b := range d.body.Blocks {
+		if b.Start < from || b.Start >= to || b.Kind != markdown.Heading || b.Text != name {
+			continue
+		}
+		if (exact > 0 && b.Level != exact) || (exact == 0 && b.Level < min) {
+			continue
+		}
+		end := to
+		for _, next := range d.body.Blocks[i+1:] {
+			if next.Start >= to {
+				break
+			}
+			if next.Kind == markdown.Heading && next.Level <= b.Level {
+				end = next.Start
+				break
+			}
+		}
+		if strings.TrimSpace(body[b.End:end]) != "" {
+			return body[b.End:end], true
+		}
+		if !found {
+			found, first = true, ""
+		}
+	}
+	return first, found
 }
 
 // placeholders reports each placeholder of the body outside code, from {{ to the next }}: a

@@ -1,0 +1,165 @@
+# bondstone: REQ-RUL-011
+# Scenario: CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+crlf b/docs/adr/ADR-001-x.md b/docs/adr/ADR-002-x.md b/docs/adr/ADR-003-x.md
+bom b/docs/adr/ADR-001-x.md b/docs/adr/ADR-002-x.md b/docs/adr/ADR-003-x.md
+cd a
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+cp stdout ../a.json
+cd ../b
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+! grep 'ADR-001' a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  approved:
+    description: A decision is approved.
+    select: {type: adr}
+    require: {text: '^Owner approved\.$', section: Decision}
+
+-- a/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+Owner approved.
+
+## Consequences
+
+Text.
+-- a/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Owner approved.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- a/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Consequences
+
+Text.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  approved:
+    description: A decision is approved.
+    select: {type: adr}
+    require: {text: '^Owner approved\.$', section: Decision}
+
+-- b/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+Owner approved.
+
+## Consequences
+
+Text.
+-- b/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Owner approved.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- b/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Consequences
+
+Text.

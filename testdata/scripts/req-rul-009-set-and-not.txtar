@@ -1,0 +1,106 @@
+# bondstone: REQ-RUL-009
+# Scenario: Set and not
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout -count=3 '"rule": "bug/cause-stated",'
+stdout '"node": "BUG-002",\s+"detail": "cause"'
+stdout '"node": "BUG-003",\s+"detail": "cause"'
+stdout '"node": "BUG-004",\s+"detail": "cause"'
+! stdout '"message": "BUG-00[15] is fixed and does not set'
+stdout '"rule": "field\.invalid",\s+"severity": "error",\s+"file": "docs/bugs/BUG-005-x\.md",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [bug@^1.0]
+managed: [docs]
+
+-- docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: Bug 1
+status: fixed
+date: 2026-01-01
+cause: silent
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/bugs/BUG-002-x.md --
+---
+id: BUG-002
+type: bug
+title: Bug 2
+status: fixed
+date: 2026-01-01
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/bugs/BUG-003-x.md --
+---
+id: BUG-003
+type: bug
+title: Bug 3
+status: fixed
+date: 2026-01-01
+cause: 
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/bugs/BUG-004-x.md --
+---
+id: BUG-004
+type: bug
+title: Bug 4
+status: fixed
+date: 2026-01-01
+cause: ""
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/bugs/BUG-005-x.md --
+---
+id: BUG-005
+type: bug
+title: Bug 5
+status: fixed
+date: 2026-01-01
+cause: maybe
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.

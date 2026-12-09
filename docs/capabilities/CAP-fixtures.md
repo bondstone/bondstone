@@ -2,7 +2,7 @@
 id: CAP-fixtures
 type: capability
 title: Fixtures
-status: draft
+status: active
 owner: Adam Dworzyński
 code: FXT
 depends-on: [CAP-rules, CAP-components, CAP-output]
@@ -17,7 +17,7 @@ Whoever writes a pack, a bridge or a preset shows what it does with fixtures: sm
 
 ### REQ-FXT-001: Test components by their fixtures
 
-status: planned
+status: active
 
 `bondstone pack test [<folder>...]` SHALL run the fixtures of each component folder given, a folder that holds `pack.yaml`, `bridge.yaml` or `preset.yaml` and lies in a folder named `packs`, `bridges` or `presets` to match, or, without a folder, of every component in the repository's own `.bondstone/packs/`, `.bondstone/bridges/` and `.bondstone/presets/`; each fixture is a folder in the component's `fixtures/`. It SHALL write one line per fixture, sorted by component and fixture, that says whether it passed, failed or was skipped, under a failed one what differed, and a summary that counts the fixtures that passed, failed and were skipped, and SHALL end with exit status 1 when a fixture failed.
 
@@ -49,9 +49,9 @@ A folder that holds none of those manifests, or lies in no such folder, is refus
 
 ### REQ-FXT-002: Read a fixture
 
-status: planned
+status: active
 
-A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/`; `fixture.yaml` SHALL have `description`, text that is not empty, and `expect`, a list of entries with `rule`, the full name of a rule or a built-in check, at most one of `node`, an id, and `file`, a path, `severity`, one of `error`, `warn` and `info`, and MAY have `suppressed`, `exempted` or `known`, and `detail`, text; it MAY have `date`, a date, which it SHALL have when the profile in `head/` has waivers, `message`, text, only with `base/`, and `gen`, a boolean. `head/` SHALL hold `.bondstone/profile.yaml`. `bondstone pack test` SHALL report what is wrong in a fixture as a `config.invalid` error at its place, run none of the component's fixtures then, and end with exit status 2. `fixture.yaml` is read as configuration is: as UTF-8, without a byte-order mark and with every line ending read as LF.
+A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/`; `fixture.yaml` SHALL have `description`, text that is not empty, and `expect`, a list of entries with `rule`, the full name of a rule or a built-in check, at most one of `node`, an id, and `file`, a path, `severity`, one of `error`, `warn` and `info`, and MAY have `suppressed`, `exempted` or `known`, and `detail`, text; it MAY have `date`, a date, which it SHALL have when the profile in `head/` has waivers, `message`, text, only with `base/`, and `gen`, a boolean. `head/` SHALL hold `.bondstone/profile.yaml`. `bondstone pack test` SHALL report what is wrong in a fixture as a `config.invalid` error at its place, run none of the component's fixtures then, and end with exit status 2. `fixture.yaml` is read as configuration is: as UTF-8, without a byte-order mark and with every line ending read as LF. A fixture whose check cannot run, such as a head profile whose `engine` range does not accept this engine or a pin of a component that the installed library does not hold, is reported as a `config.invalid` error at its `head/.bondstone/profile.yaml`, is listed neither as passed nor as failed, and the command ends with exit status 2.
 
 #### Scenario: What a fixture lacks
 
@@ -71,6 +71,12 @@ A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/
 - WHEN `bondstone pack test` runs
 - THEN it reports that the fixture needs a `date`, and the exit status is 2
 
+#### Scenario: A check that cannot run
+
+- GIVEN a fixture whose head profile has `engine: ^2.0`, which this engine does not accept
+- WHEN `bondstone pack test` runs
+- THEN it reports a `config.invalid` error at the head profile of the fixture, saying that the check of the fixture cannot run, lists the fixture as neither passed nor failed, and the exit status is 2
+
 #### Scenario: CRLF and a byte-order mark
 
 - GIVEN a pack whose fixture passes, and a copy in which `fixture.yaml` and every file of `head/` have CRLF line endings and a byte-order mark
@@ -79,7 +85,7 @@ A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/
 
 ### REQ-FXT-003: Run a fixture as a repository of its own
 
-status: planned
+status: active
 
 `bondstone pack test` SHALL copy the fixture's `head/` byte for byte into a new git repository outside the repository it runs in, commit it, and check it as `bondstone check` does without a base, with the fixture's `date` as the date of the run, taking components from that repository's own `.bondstone/` first, then from the source of the component under test, the folder that holds its `packs/`, `bridges/` and `presets/`, and then from the installed library; components of the source under test need no pin, every other one from outside the fixture does. Until bondstone writes views, `gen` changes nothing.
 
@@ -103,7 +109,7 @@ status: planned
 
 ### REQ-FXT-004: Compare what a fixture expects with what is reported
 
-status: planned
+status: active
 
 A fixture without a base SHALL pass when the diagnostics of its check, every one that is listed whatever its severity, and the entries of its `expect` can be paired one to one, in any order: a diagnostic pairs with an entry when its rule, node or file, severity and suppression are those of the entry, and its detail is the entry's `detail` when the entry gives one; an entry without `node` and `file` pairs with a diagnostic on neither. Under a failed fixture, `bondstone pack test` SHALL list every entry that no diagnostic paired with, and every diagnostic that no entry paired with, as `bondstone check` writes it.
 
@@ -133,13 +139,13 @@ A fixture without a base SHALL pass when the diagnostics of its check, every one
 
 #### Scenario: A wrong configuration in a fixture
 
-- GIVEN a fixture of a bridge whose head profile does not name a pack that the bridge requires, and which expects that `config.invalid` error at `.bondstone/profile.yaml`
+- GIVEN a fixture of a bridge whose head profile does not name a pack that the bridge requires, and which expects that `config.invalid` error at the manifest of the bridge, which the check of a fixture names `<source>/bridges/<name>/bridge.yaml`
 - WHEN `bondstone pack test` runs
 - THEN the fixture passes
 
 ### REQ-FXT-005: Skip fixtures with a base
 
-status: planned
+status: active
 
 `bondstone pack test` SHALL skip a fixture that has `base/`, list it as skipped, saying that it needs a check against a base, which this engine does not have yet, and let it fail nothing.
 
@@ -151,7 +157,7 @@ status: planned
 
 ### REQ-FXT-006: Run fixtures apart from the repository and the user's git settings
 
-status: planned
+status: active
 
 `bondstone pack test` SHALL write nothing in the repository it runs in and leave no folder behind, and SHALL create and commit each fixture's repository with an author, a committer and settings of its own, so that the user's or the system's git configuration, such as a missing identity, commit signing, hooks, a template folder or line-ending conversion, changes neither whether it runs nor what it reports.
 
@@ -169,7 +175,7 @@ status: planned
 
 ### REQ-FXT-007: Give programs the result of the fixtures
 
-status: planned
+status: active
 
 With `--format json`, `bondstone pack test` SHALL write the shape of REQ-OUT-002, with `command` `"pack test"`, the problems of fixtures in `diagnostics`, and `fixtures`, a list in the order of the text output, each with `component` (`kind`, `name` and `folder`), `fixture`, `result` (`"pass"`, `"fail"` or `"skip"`), `reason` (for a skipped fixture, else `null`), `missing` (the entries of `expect` that no diagnostic paired with, as written) and `unexpected` (the diagnostics that no entry paired with, in the shape of `diagnostics`), and `tested`, the counts `passed`, `failed` and `skipped`.
 
@@ -181,7 +187,7 @@ With `--format json`, `bondstone pack test` SHALL write the shape of REQ-OUT-002
 
 ### REQ-FXT-008: Pass the fixtures of the library
 
-status: planned
+status: active
 
 Every fixture without a base of each pack, bridge and preset in this repository's `library/` SHALL pass `bondstone pack test`.
 

@@ -50,11 +50,13 @@ func bondstoneMain() {
 	os.Exit(code)
 }
 
-// checkHints runs check, profile check, update or packs again with --format json, and records
-// every diagnostic whose hint is empty. A second update changes nothing, since the first one
-// moved the pins, and update --restore and packs never write.
+// checkHints runs check, profile check, update, packs, rules, explain or pack test again with
+// --format json, and records every diagnostic whose hint is empty, those that a fixture does not
+// expect included. A second update changes nothing, since the first one moved the pins, and
+// update --restore, packs, rules, explain and pack test never write.
 func checkHints(args []string, file string) {
-	checks := len(args) >= 2 && (args[1] == "check" || args[1] == "update" || args[1] == "packs")
+	checks := len(args) >= 2 && (args[1] == "check" || args[1] == "update" || args[1] == "packs" ||
+		args[1] == "rules" || args[1] == "explain") || len(args) >= 3 && args[1] == "pack" && args[2] == "test"
 	profileChecks := len(args) >= 3 && args[1] == "profile" && args[2] == "check"
 	if !checks && !profileChecks {
 		return
@@ -70,21 +72,31 @@ func checkHints(args []string, file string) {
 		return // a command line that cannot be parsed writes nothing to standard output
 	}
 	var report struct {
-		Diagnostics []struct {
-			File    string `json:"file"`
-			Message string `json:"message"`
-			Hint    string `json:"hint"`
-		} `json:"diagnostics"`
+		Diagnostics []hinted `json:"diagnostics"`
+		Fixtures    []struct {
+			Unexpected []hinted `json:"unexpected"`
+		} `json:"fixtures"`
 	}
 	if err := json.Unmarshal(out.Bytes(), &report); err != nil {
 		appendFile(file, fmt.Sprintf("the JSON output does not parse: %v\n", err))
 		return
 	}
-	for _, d := range report.Diagnostics {
+	all := report.Diagnostics
+	for _, f := range report.Fixtures {
+		all = append(all, f.Unexpected...)
+	}
+	for _, d := range all {
 		if strings.TrimSpace(d.Hint) == "" {
 			appendFile(file, fmt.Sprintf("%s: %s: no hint\n", d.File, d.Message))
 		}
 	}
+}
+
+// hinted is the part of a diagnostic that checkHints reads.
+type hinted struct {
+	File    string `json:"file"`
+	Message string `json:"message"`
+	Hint    string `json:"hint"`
 }
 
 func appendFile(path, s string) {
@@ -118,6 +130,8 @@ func scriptParams(dir string) testscript.Params {
 			"gitlink":  cmdGitlink,
 			"engine":   cmdEngine,
 			"library":  cmdLibrary,
+			"source":   cmdSource,
+			"empty":    cmdEmpty,
 			"expand":   cmdExpand,
 			"settime":  cmdSetTime,
 			"sametime": cmdSameTime,
@@ -323,6 +337,27 @@ func installLibrary(prefix string) error {
 		}
 	}
 	return nil
+}
+
+// cmdSource copies a folder of this repository, such as library/packs/adr, with every file
+// below it, fixtures included, byte for byte to DIR in the script's work folder: source PATH DIR.
+func cmdSource(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 2 {
+		ts.Fatalf("usage: source PATH DIR")
+	}
+	ts.Check(copyTree(filepath.Join("..", "..", filepath.FromSlash(args[0])), ts.MkAbs(args[1])))
+}
+
+// cmdEmpty fails unless a folder holds nothing: empty DIR.
+func cmdEmpty(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 1 {
+		ts.Fatalf("usage: empty DIR")
+	}
+	entries, err := os.ReadDir(ts.MkAbs(args[0]))
+	ts.Check(err)
+	if len(entries) > 0 {
+		ts.Fatalf("%s holds %s", args[0], entries[0].Name())
+	}
 }
 
 func copyFile(from, to string, mode os.FileMode) error {

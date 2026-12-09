@@ -35,7 +35,7 @@ const (
 	DoubleQuoted
 	Literal
 	Folded
-	Flow
+	FlowStyle
 )
 
 // Node is one value of a document, with its place.
@@ -177,7 +177,7 @@ func (w walker) node(y *yaml.Node) *Node {
 	case yaml.SequenceNode:
 		n.Kind = Sequence
 		if y.Style&yaml.FlowStyle != 0 {
-			n.Style = Flow
+			n.Style = FlowStyle
 		}
 		for _, c := range y.Content {
 			n.Items = append(n.Items, w.node(c))
@@ -185,7 +185,7 @@ func (w walker) node(y *yaml.Node) *Node {
 	case yaml.MappingNode:
 		n.Kind = Mapping
 		if y.Style&yaml.FlowStyle != 0 {
-			n.Style = Flow
+			n.Style = FlowStyle
 		}
 		first := map[string]*Node{}
 		for i := 0; i+1 < len(y.Content); i += 2 {

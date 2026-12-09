@@ -1,0 +1,61 @@
+# bondstone: REQ-RUL-019
+# Scenario: As data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone rules --format json
+status 0
+stdout '"command": "rules",\s+"outcome": "ok",\s+"diagnostics": \[\],'
+stdout '"name": "adr/alternatives",\s+"kind": "node",\s+"component": "adr",\s+"description": "[^"]*",\s+"severity": "error",\s+"default": "warn",\s+"set-by": \{\s+"layer": "preset",\s+"preset": "team"\s+\},\s+"locked": null'
+stdout '"name": "link\.broken",\s+"kind": "built-in",\s+"component": null,\s+"description": "[^"]*",\s+"severity": "error",\s+"default": "error",\s+"set-by": \{\s+"layer": "default"\s+\},\s+"locked": \{\s+"by": "team",\s+"severity": "error"\s+\}'
+stdout '"name": "document\.placeholder",\s+"kind": "built-in",\s+"component": null,\s+"description": "[^"]*",\s+"severity": null,\s+"default": null,'
+stdout '"name": "profile/dated",\s+"kind": "node",\s+"component": "profile",'
+stdout '"name": "config\.invalid",.*\s.*\s.*\s.*\s.*\s.*\s.*\s.*\s.*\s+"locked": \{\s+"by": "engine",'
+exec bondstone rules
+cp stdout text.out
+exec bondstone rules --format json
+cp stdout json.out
+grep -count=1 '"name": "adr/alternatives"' json.out
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+managed: [docs]
+rules:
+  dated:
+    description: A decision has a date.
+    severity: warn
+    select: {type: adr}
+    require: {field: date}
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.0]
+severities: {adr/alternatives: error}
+locks: {link.broken: {}}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

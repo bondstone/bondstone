@@ -1,0 +1,16 @@
+# bondstone: REQ-FXT-001
+# Scenario: Not a component
+
+! exec bondstone pack test docs
+status 3
+! stdout .
+stderr '^bondstone: docs is no component folder: it holds none of pack\.yaml, bridge\.yaml and preset\.yaml$'
+! exec bondstone pack test tools/adr
+status 3
+! stdout .
+stderr '^bondstone: tools/adr is no component folder: it holds pack\.yaml and lies in a folder named tools, not packs$'
+
+-- docs/readme.txt --
+Docs.
+-- tools/adr/pack.yaml --
+version: 1.0.0

@@ -1,0 +1,45 @@
+# bondstone: REQ-RUL-018
+# Scenario: A rule without a hint
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/dated",'
+stdout '"hint": "Make ADR-001 satisfy profile/dated: A decision has a date\. Run bondstone explain profile/dated to see what it asks\.",'
+stdout '"fix": null,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  dated:
+    description: A decision has a date.
+    select: {type: adr}
+    require: {section: Rationale}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

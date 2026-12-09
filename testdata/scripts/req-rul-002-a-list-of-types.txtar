@@ -1,0 +1,61 @@
+# bondstone: REQ-RUL-002
+# Scenario: A list of types
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/notes/NOTE-1\.md: error profile/needs-summary: NOTE-1 does not set the field "summary" '
+stdout '^docs/memos/MEMO-1\.md: error profile/needs-summary: MEMO-1 does not set the field "summary" '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  needs-summary:
+    description: A rule.
+    select: {type: [note, memo]}
+    require: {field: summary}
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memos/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+    traits:
+      owned: true
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/templates/memo.md --
+A memo.
+-- docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: NOTE-1
+---
+
+Text.
+-- docs/memos/MEMO-1.md --
+---
+id: MEMO-1
+type: memo
+title: MEMO-1
+owner: kim
+---
+
+Text.

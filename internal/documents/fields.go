@@ -18,6 +18,9 @@ func (c *checker) fields(d *Document) {
 	n, t := d.Node, d.Type
 	for _, p := range d.Front.Pairs {
 		key := p.Key.Text
+		if p.Key.Kind == yamlx.Scalar && isSet(p.Value) {
+			n.Set[key] = true
+		}
 		switch {
 		case p.Key.Kind != yamlx.Scalar:
 			c.report(finding{rule: diag.FieldUnknown, at: p.Key.Place, node: n,
@@ -53,6 +56,19 @@ func (c *checker) fields(d *Document) {
 			c.missingField(n, name)
 		}
 	}
+}
+
+// isSet tells whether a value is one: not null, not empty text and not an empty list.
+func isSet(v *yamlx.Node) bool {
+	switch v.Kind {
+	case yamlx.Null:
+		return false
+	case yamlx.Scalar:
+		return v.Text != ""
+	case yamlx.Sequence:
+		return len(v.Items) > 0
+	}
+	return true
 }
 
 // missingField reports a field that a node lacks, at the file of a document or the heading of

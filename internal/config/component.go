@@ -24,6 +24,7 @@ func (k Kind) folder() string { return string(k) + "s" }
 const (
 	FromRepository = "repository"
 	FromLibrary    = "library"
+	FromSource     = "source" // the source of a component under test
 )
 
 // Naming is one entry that names a component: in the profile, or in a preset.

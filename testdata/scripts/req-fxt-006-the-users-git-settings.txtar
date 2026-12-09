@@ -1,0 +1,64 @@
+# bondstone: REQ-FXT-006
+# Scenario: The user's git settings
+
+expand home/.gitconfig
+chmod 755 hooks/pre-commit
+chmod 755 template/hooks/pre-commit
+env HOME=$WORK/home
+env USERPROFILE=$WORK/home
+env XDG_CONFIG_HOME=$WORK/home/.config
+exec git init -q
+exec bondstone pack test
+status 0
+stdout '^pass  pack notes  signed$'
+stdout '^1 fixture: 1 passed, 0 failed, 0 skipped$'
+
+-- home/.gitconfig --
+[commit]
+	gpgsign = true
+[core]
+	autocrlf = true
+	hooksPath = $WORK/hooks
+[init]
+	templateDir = $WORK/template
+-- hooks/pre-commit --
+#!/bin/sh
+exit 1
+-- template/hooks/pre-commit --
+#!/bin/sh
+exit 1
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/signed/fixture.yaml --
+description: A fixture.
+expect: []
+-- .bondstone/packs/notes/fixtures/signed/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/signed/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.

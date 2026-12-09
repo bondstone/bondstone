@@ -18,7 +18,38 @@ type jsonReport struct {
 	Checked     *Checked         `json:"checked,omitempty"`
 	*jsonPacks
 	*jsonUpdate
-	Error *jsonError `json:"error,omitempty"`
+	*jsonRules
+	*jsonExplain
+	*jsonFixtures
+	Refusal *jsonRefused `json:"refused,omitempty"` // of explain; update has its own, one level down
+	Error   *jsonError   `json:"error,omitempty"`
+}
+
+type jsonRules struct {
+	Rules []Object `json:"rules"`
+}
+
+type jsonExplain struct {
+	Explained Object `json:"explained,omitempty"`
+}
+
+type jsonRefused struct {
+	Message string   `json:"message"`
+	Names   []string `json:"names"`
+}
+
+type jsonFixtures struct {
+	Fixtures []jsonFixture `json:"fixtures"`
+	Tested   Tested        `json:"tested"`
+}
+
+type jsonFixture struct {
+	Component  Object           `json:"component"`
+	Fixture    string           `json:"fixture"`
+	Result     string           `json:"result"`
+	Reason     *string          `json:"reason"`
+	Missing    []Entry          `json:"missing"`
+	Unexpected []jsonDiagnostic `json:"unexpected"`
 }
 
 type jsonPacks struct {
@@ -54,21 +85,40 @@ type jsonChange struct {
 }
 
 type jsonDiagnostic struct {
-	Rule     string  `json:"rule"`
-	Severity string  `json:"severity"`
-	File     string  `json:"file"`
-	Line     *int    `json:"line"`
-	Column   *int    `json:"column"`
-	Message  string  `json:"message"`
-	Hint     string  `json:"hint"`
-	Fix      *string `json:"fix"`
-	Node     *string `json:"node"`
-	Detail   *string `json:"detail"`
+	Rule     string   `json:"rule"`
+	Severity string   `json:"severity"`
+	File     string   `json:"file"`
+	Line     *int     `json:"line"`
+	Column   *int     `json:"column"`
+	Message  string   `json:"message"`
+	Hint     string   `json:"hint"`
+	Fix      []string `json:"fix"`
+	Node     *string  `json:"node"`
+	Detail   *string  `json:"detail"`
 }
 
 type jsonError struct {
 	Message string `json:"message"`
 	Hint    string `json:"hint"`
+}
+
+// toJSON gives a diagnostic as the machine output writes it.
+func toJSON(d Diagnostic) jsonDiagnostic {
+	jd := jsonDiagnostic{
+		Rule:     d.Rule,
+		Severity: string(d.Severity),
+		File:     d.Place.File,
+		Message:  d.Message,
+		Hint:     d.Hint,
+		Fix:      d.Fix,
+		Node:     d.Node,
+		Detail:   d.Detail,
+	}
+	if d.Place.HasLine() {
+		line, column := d.Place.Line, d.Place.Column
+		jd.Line, jd.Column = &line, &column
+	}
+	return jd
 }
 
 // WriteJSON writes a report for programs: one JSON object with its keys in a fixed order,
@@ -87,21 +137,42 @@ func WriteJSON(w io.Writer, r *Report) error {
 	// bondstone: REQ-DOC-001
 	out.Checked = r.Checked
 	for _, d := range r.Diagnostics {
-		jd := jsonDiagnostic{
-			Rule:     d.Rule,
-			Severity: string(d.Severity),
-			File:     d.Place.File,
-			Message:  d.Message,
-			Hint:     d.Hint,
-			Fix:      d.Fix,
-			Node:     d.Node,
-			Detail:   d.Detail,
+		out.Diagnostics = append(out.Diagnostics, toJSON(d))
+	}
+	if r.Rules != nil {
+		out.jsonRules = &jsonRules{Rules: rulesJSON(r.Rules)}
+	}
+	if r.Explained != nil {
+		out.jsonExplain = &jsonExplain{Explained: r.Explained.Fields}
+	}
+	if r.Refused != nil {
+		names := r.Refused.Names
+		if names == nil {
+			names = []string{}
 		}
-		if d.Place.HasLine() {
-			line, column := d.Place.Line, d.Place.Column
-			jd.Line, jd.Column = &line, &column
+		out.Refusal = &jsonRefused{Message: r.Refused.Message, Names: names}
+	}
+	// bondstone: REQ-FXT-007
+	if f := r.Fixtures; f != nil {
+		jf := &jsonFixtures{Fixtures: []jsonFixture{}, Tested: f.Tested}
+		for _, l := range f.Lines {
+			if l.Result == "none" {
+				continue
+			}
+			missing := l.Missing
+			if missing == nil {
+				missing = []Entry{}
+			}
+			unexpected := []jsonDiagnostic{}
+			for _, d := range l.Unexpected {
+				unexpected = append(unexpected, toJSON(d))
+			}
+			jf.Fixtures = append(jf.Fixtures, jsonFixture{
+				Component: Object{{"kind", l.Kind}, {"name", l.Name}, {"folder", l.Folder}},
+				Fixture:   l.Fixture, Result: l.Result, Reason: l.Reason, Missing: missing, Unexpected: unexpected,
+			})
 		}
-		out.Diagnostics = append(out.Diagnostics, jd)
+		out.jsonFixtures = jf
 	}
 	if p := r.Packs; p != nil {
 		jp := &jsonPacks{Library: p.Library, LookedIn: p.LookedIn, Components: []jsonComponent{}}

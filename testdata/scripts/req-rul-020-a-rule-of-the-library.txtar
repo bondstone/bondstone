@@ -1,0 +1,20 @@
+# bondstone: REQ-RUL-020
+# Scenario: A rule of the library
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain change-capability/built-activated
+status 0
+stdout '^change-capability/built-activated: a node rule of the bridge change-capability$'
+stdout '^Selects: \{role: change, finished: false\}$'
+stdout '^Requires: \{link: delivers, all: \{not: \{status: planned, tagged: true\}\}\}$'
+stdout '^Severity: warn, by default$'
+stdout '^Hint: Code is tagged for \{target\}, which \{node\} delivers\. '
+stdout '^Fix: bondstone status \{target\} active \(not offered: this engine has no command status\)$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

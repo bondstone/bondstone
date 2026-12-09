@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Every built-in check is explained.
+// Every built-in check is explained, and the default severity of the two that depend on the node is marked as varying.
 func TestEveryCheckIsExplained(t *testing.T) {
 	want := map[string]Severity{
 		ConfigInvalid: Error, ConfigUnconnected: Warn, "supersession.dangling": Warn,
@@ -53,6 +53,9 @@ func TestEveryCheckIsExplained(t *testing.T) {
 			t.Errorf("%s is listed twice", c.ID)
 		}
 		seen[c.ID] = true
+		if wantVaries := c.ID == DocumentPlaceholder || c.ID == CodeUncovered; c.Varies != wantVaries {
+			t.Errorf("%s: Varies is %v, want %v: only document.placeholder and code.uncovered have a default that depends on the node", c.ID, c.Varies, wantVaries)
+		}
 		switch c.Default {
 		case Error, Warn, Info, Ignore:
 		default:

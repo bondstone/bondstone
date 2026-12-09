@@ -152,3 +152,24 @@ func TestMap(t *testing.T) {
 		t.Errorf("keys %v", m.Keys())
 	}
 }
+
+func TestFlow(t *testing.T) {
+	for _, c := range []struct{ name, in, want string }{
+		{"selector", "{type: adr, status: accepted}", "{type: adr, status: accepted}"},
+		{"nested", "{all: [{type: adr}, {not: {status: draft}}]}", "{all: [{type: adr}, {not: {status: draft}}]}"},
+		{"pattern in single quotes", "{text: '^Owner approved\\.$', section: Notes}", "{text: '^Owner approved\\.$', section: Notes}"},
+		{"quote doubled", "{text: 'it''s'}", "{text: 'it''s'}"},
+		{"globs", "[\"src/**\", docs/*.md]", "[\"src/**\", docs/*.md]"},
+		{"quoted date", "{date: '2027-01-01', until: 2027-06-30}", "{date: '2027-01-01', until: 2027-06-30}"},
+		{"block map", "type: adr\nstatus: [accepted, proposed]\n", "{type: adr, status: [accepted, proposed]}"},
+		{"plain that flow reads otherwise", "{a: \"x, y\"}", "{a: \"x, y\"}"},
+	} {
+		d, sink := parse(t, c.in)
+		if sink.Len() > 0 {
+			t.Fatalf("%s: %v", c.name, messages(sink))
+		}
+		if got := Flow(d.Root); got != c.want {
+			t.Errorf("%s: Flow = %s, want %s", c.name, got, c.want)
+		}
+	}
+}

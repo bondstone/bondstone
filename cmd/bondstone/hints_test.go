@@ -3,19 +3,23 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/rogpeppe/go-internal/testscript"
 )
 
-// Every diagnostic has a hint: the scripts of the configuration, of the documents and of the
-// components and of the code tags run again, and after each check, profile check, update or packs, the command runs
-// it again as JSON and records any diagnostic whose hint is empty.
+// Every diagnostic has a hint: the scripts of the configuration, of the documents, of the
+// components, of the code tags, of the rules, of the fixtures and of the acceptance scenarios
+// run again, and after each check, profile check, update, packs, rules, explain or pack test, the
+// command runs again as JSON and records any diagnostic whose hint is empty, those of a fixture
+// that it does not expect included.
 func TestEveryDiagnosticHasAHint(t *testing.T) {
 	var files []string
-	for _, pattern := range []string{"req-cfg-*.txtar", "req-doc-*.txtar", "req-cmp-*.txtar", "req-tag-*.txtar"} {
+	for _, pattern := range []string{"req-cfg-*.txtar", "req-doc-*.txtar", "req-cmp-*.txtar", "req-tag-*.txtar",
+		"req-rul-*.txtar", "req-fxt-*.txtar", "acceptance-*.txtar"} {
 		found, err := filepath.Glob(filepath.Join("..", "..", "testdata", "scripts", pattern))
-		if err != nil || len(found) == 0 {
+		if err != nil || (len(found) == 0 && !strings.HasPrefix(pattern, "acceptance-")) {
 			t.Fatalf("no scripts %s: %v", pattern, err)
 		}
 		files = append(files, found...)

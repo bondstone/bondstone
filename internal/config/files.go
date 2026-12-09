@@ -36,38 +36,51 @@ func (l *loader) symlinkOn(path string) string {
 // lookup finds a path in the file set: a path that starts with <library>/ in the listing of
 // the installed library, any other in the git file set.
 func (l *loader) lookup(path string) (repo.Entry, bool) {
-	if strings.HasPrefix(path, library.Prefix) {
-		if l.lib == nil {
+	if lib, ok := l.libraryOf(path); ok {
+		if lib == nil {
 			return repo.Entry{}, false
 		}
-		e, ok := l.lib.Files[path]
+		e, ok := lib.Files[path]
 		return e, ok
 	}
 	return l.repo.Lookup(path)
 }
 
+// libraryOf gives the library that a path belongs to, by its prefix: the installed library, or
+// the source of a component under test. ok is false for a path of the repository.
+func (l *loader) libraryOf(path string) (lib *library.Library, ok bool) {
+	switch {
+	case strings.HasPrefix(path, library.Prefix):
+		return l.lib, true
+	case strings.HasPrefix(path, library.SourcePrefix):
+		return l.srcLib, true
+	}
+	return nil, false
+}
+
 // read gives the bytes of a path of the file set or of the installed library.
 func (l *loader) read(path string) ([]byte, error) {
-	if strings.HasPrefix(path, library.Prefix) {
-		if l.lib == nil {
+	if lib, ok := l.libraryOf(path); ok {
+		if lib == nil {
 			return nil, library.ErrAbsent
 		}
-		return l.lib.Read(path)
+		return lib.Read(path)
 	}
 	return l.repo.Read(path)
 }
 
 // under lists the paths of the file set, or of the installed library, below a folder.
 func (l *loader) under(dir string) []string {
-	if !strings.HasPrefix(dir, library.Prefix) {
+	lib, ok := l.libraryOf(dir)
+	if !ok {
 		return l.repo.Under(dir)
 	}
-	if l.lib == nil {
+	if lib == nil {
 		return nil
 	}
 	prefix := strings.TrimSuffix(dir, "/") + "/"
 	var out []string
-	for p := range l.lib.Files {
+	for p := range lib.Files {
 		if strings.HasPrefix(p, prefix) {
 			out = append(out, p)
 		}

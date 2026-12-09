@@ -1,0 +1,27 @@
+# bondstone: REQ-RUL-021
+# Scenario: A type of the library
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain requirement
+status 0
+stdout '^requirement: an item type of the pack capability$'
+stdout '^Id: REQ-\{document\.code\}-\{n:3\}$'
+stdout '^Item of: capability, in the section Requirements, under headings ### \{id\}: \{title\}$'
+stdout '^Statuses: planned, active, removed; new ones planned or active$'
+stdout '^Steps: planned to active or removed; active to removed$'
+stdout '^Default status: active$'
+stdout '^Code needed while active; retired when removed\.$'
+stdout '^Links to it: delivers, from role change \(inverse delivered-by\): '
+stdout '^Rules: .*capability/active-in-active \(error\)'
+stdout '^Rules: .*capability/normative \(error\)'
+stdout '^Rules: .*capability/scenario \(error\)'
+! stdout 'cli/machine-output'
+! stdout 'change-capability/delivered-built'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

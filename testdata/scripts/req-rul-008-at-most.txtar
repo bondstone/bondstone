@@ -1,0 +1,108 @@
+# bondstone: REQ-RUL-008
+# Scenario: At most
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-c\.md: error profile/few-deps: CAP-c is draft and has 2 depends-on links; expected at most 1 '
+! stdout 'CAP-a\.md: error'
+! stdout 'CAP-b\.md: error'
+stdout '^1 error, '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  few-deps:
+    description: A capability depends on at most one.
+    select: {type: capability}
+    require: {link: depends-on, min: 0, max: 1}
+
+-- docs/capabilities/CAP-a.md --
+---
+id: CAP-a
+type: capability
+title: A
+status: draft
+owner: Sam
+code: AAA
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-AAA-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- docs/capabilities/CAP-b.md --
+---
+id: CAP-b
+type: capability
+title: B
+status: draft
+owner: Sam
+depends-on: [CAP-a]
+code: BBB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-BBB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- docs/capabilities/CAP-c.md --
+---
+id: CAP-c
+type: capability
+title: C
+status: draft
+owner: Sam
+depends-on: [CAP-a, CAP-b]
+code: CCC
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-CCC-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

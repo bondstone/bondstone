@@ -5,11 +5,12 @@ exec git init -q
 ! exec bondstone profile check
 status 2
 stdout '"hint" in the rule profile/first holds the unknown placeholder \{owner\}; expected no placeholders but '
-stdout '"fix" in the rule profile/second is "git commit -m done", which is no bondstone command; expected a fix written as bondstone <command> <arguments> '
-stdout '"fix" in the rule profile/third is "bondstone waive \{node\}", which is a command that no fix runs; expected a fix that never adds a waiver, moves a pin or records known violations, since agents run a fix without asking Hint: '
-stdout '"fix" in the rule profile/fourth is "bondstone update", which is a command that no fix runs; '
-stdout '"fix" in the rule profile/fifth is "bondstone baseline", which is a command that no fix runs; '
-stdout '^5 errors, 0 warnings$'
+stdout '^\.bondstone/profile\.yaml:14:10: error config\.invalid: fix of the rule profile/second is "git commit -m done", which names no command of bondstone; expected one of check, gen, profile check, init, new, status, supersede, context, rules, explain, graph, packs, pack test, report Hint: Name a bondstone command in the fix, or remove the fix and say in the hint what to do\.$'
+stdout '^\.bondstone/profile\.yaml:19:10: error config\.invalid: fix of the rule profile/third is "bondstone frobnicate \{node\}", which names no command of bondstone; expected one of check, gen, profile check, init, new, status, supersede, context, rules, explain, graph, packs, pack test, report Hint: Name a bondstone command in the fix, or remove the fix and say in the hint what to do\.$'
+stdout '"fix" in the rule profile/fourth is "bondstone waive \{node\}", which is a command that no fix runs; expected a fix that never adds a waiver, moves a pin or records known violations, since agents run a fix without asking Hint: '
+stdout '"fix" in the rule profile/fifth is "bondstone update", which is a command that no fix runs; '
+stdout '"fix" in the rule profile/sixth is "bondstone baseline", which is a command that no fix runs; '
+stdout '^6 errors, 0 warnings$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0
@@ -30,14 +31,19 @@ rules:
     description: The third.
     select: {type: note}
     require: {field: date}
-    fix: bondstone waive {node}
+    fix: bondstone frobnicate {node}
   fourth:
     description: The fourth.
     select: {type: note}
     require: {field: date}
-    fix: bondstone update
+    fix: bondstone waive {node}
   fifth:
     description: The fifth.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone update
+  sixth:
+    description: The sixth.
     select: {type: note}
     require: {field: date}
     fix: bondstone baseline
