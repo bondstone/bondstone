@@ -1,0 +1,119 @@
+---
+id: CMD-pack-test
+type: command
+title: pack test
+status: planned
+summary: Runs the fixtures of packs, bridges and presets and says which produce exactly the violations they expect.
+implements: [CAP-fixtures, CAP-rules, CAP-output]
+---
+
+## Synopsis
+
+```text
+bondstone pack test [<folder>...] [--format text|json] [-C <dir>]
+```
+
+Runs the fixtures of each component folder given, or, without one, of every pack, bridge and preset in the repository's own `.bondstone/`. A component folder holds `pack.yaml`, `bridge.yaml` or `preset.yaml` and lies in a folder `packs`, `bridges` or `presets` to match; the folder above that is the component's source, such as `library/` or `.bondstone/`. Each fixture in the component's `fixtures/` is copied into a new git repository outside the working tree, committed, and checked as `bondstone check` does without a base, with the fixture's `date`; components of the source under test need no pin there. A fixture passes when its diagnostics and the entries of its `expect` pair up one to one. A fixture with `base/` is skipped until bondstone checks against a base.
+
+It writes nothing in the repository and leaves no folder behind, needs no network, and gives the same result whatever the line endings of the fixture's files and whatever the user's git configuration, such as a missing identity, signing, hooks or line-ending conversion.
+
+## Options
+
+- `<folder>...`: the component folders to test, relative to the current folder. Without one, the components of `.bondstone/` at the root of the git working tree.
+- `--format text|json`: how the result is written. `text`, the default, writes one line per fixture and a summary for people; `json` writes one JSON object for programs, as *Machine output* describes. The same option as for every command that reports.
+- `-C <dir>`: run as if bondstone had started in `<dir>`, relative to the current folder. Without it, the current folder counts.
+
+## Exit codes
+
+- `0`: every fixture that ran passed. Skipped fixtures and components without fixtures fail nothing.
+- `1`: at least one fixture failed.
+- `2`: a fixture is wrong: a `fixture.yaml` that is missing or invalid, a fixture without `head/` or without a profile in it, `message` without `base/`, or waivers without `date`. None of that component's fixtures runs then.
+- `3`: the command could not run: the command line cannot be parsed, a folder given is no component folder, or no folder is given and the current folder is in no git working tree.
+
+When several hold, the highest number wins.
+
+## Examples
+
+Test a pack of the library while changing it:
+
+```text
+$ bondstone pack test library/packs/adr
+pass  pack adr  alternatives-missing
+skip  pack adr  accepted-edited: it has a base, and this engine does not check against a base yet
+skip  pack adr  decided-deleted: it has a base, and this engine does not check against a base yet
+pass  pack adr  fields-broken
+pass  pack adr  passes
+pass  pack adr  placeholder-left
+skip  pack adr  start-status: it has a base, and this engine does not check against a base yet
+skip  pack adr  status-step: it has a base, and this engine does not check against a base yet
+skip  pack adr  supersede-passes: it has a base, and this engine does not check against a base yet
+pass  pack adr  supersession-broken
+10 fixtures: 5 passed, 0 failed, 5 skipped
+```
+
+A fixture that fails lists what differed:
+
+```text
+$ bondstone pack test
+pass  pack notes  passes
+fail  pack notes  unsigned
+  expected, not reported: {rule: notes/signed, node: NOTE-001, severity: error}
+  reported, not expected: docs/notes/NOTE-002.md: error notes/signed: NOTE-002 does not set the field "signer" Hint: Add "signer: <name>" to NOTE-002.
+2 fixtures: 1 passed, 1 failed, 0 skipped
+```
+
+## Machine output
+
+`--format json` writes one JSON object to standard output, in UTF-8, ending in LF, indented by two spaces, with its keys in the order of the table:
+
+| Field | Meaning |
+| --- | --- |
+| `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
+| `command` | `"pack test"`. |
+| `outcome` | `"ok"`, `"violations"` (a fixture failed), `"configuration"` (a fixture is wrong) or `"environment"`, matching the exit statuses 0 to 3. |
+| `diagnostics` | The problems of fixtures, as `config.invalid` errors at their places. |
+| `summary` | The counts `errors`, `warnings` and `infos` of `diagnostics`. |
+| `fixtures` | A list in the order of the text output. Each has `component` (`kind`, `name`, and `folder`, relative to the current folder with `/`), `fixture` (its folder's name), `result` (`"pass"`, `"fail"` or `"skip"`), `reason` (why it was skipped, or `null`), `missing` (the entries of `expect` that no diagnostic paired with, as written) and `unexpected` (the diagnostics that no entry paired with, in the shape of `diagnostics`). A component without fixtures has no entry. |
+| `tested` | The counts `passed`, `failed` and `skipped`. |
+| `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
+
+```json
+{
+  "version": 1,
+  "command": "pack test",
+  "outcome": "violations",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "fixtures": [
+    {
+      "component": {
+        "kind": "pack",
+        "name": "notes",
+        "folder": ".bondstone/packs/notes"
+      },
+      "fixture": "unsigned",
+      "result": "fail",
+      "reason": null,
+      "missing": [
+        {
+          "rule": "notes/signed",
+          "node": "NOTE-001",
+          "severity": "error"
+        }
+      ],
+      "unexpected": []
+    }
+  ],
+  "tested": {
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0
+  }
+}
+```
+
+When the command line cannot be parsed, nothing is written to standard output, and the message goes to standard error.

@@ -5,7 +5,7 @@ title: Output
 status: active
 owner: Adam Dworzyński
 code: OUT
-constrained-by: [ADR-024, ADR-025]
+constrained-by: [ADR-024, ADR-025, ADR-036, ADR-037]
 ---
 
 ## Purpose
@@ -18,7 +18,7 @@ What every command reports, and how it ends. People read one line per problem, w
 
 status: active
 
-A command SHALL write each diagnostic on one line of the form `<place>: <severity> <rule>: <message> Hint: <hint>`, where the place is `<file>:<line>:<column>` when a line is known and `<file>` otherwise, and end its output with one summary line that counts errors and warnings; files are relative to the root of the repository with `/` between folders, lines and columns count from 1, a column counts characters, and every line of output ends in LF.
+A command SHALL write each diagnostic on one line of the form `<place>: <severity> <rule>: <message> Hint: <hint>`, followed by ` Fix: <command>` when it offers a fix, its arguments separated by spaces and each one that is empty or holds a space, a tab or a `"` written in double quotes, with `"` and `\` escaped by `\`, where the place is `<file>:<line>:<column>` when a line is known and `<file>` otherwise, and end its output with one summary line that counts errors and warnings; files are relative to the root of the repository with `/` between folders, lines and columns count from 1, a column counts characters, and every line of output ends in LF.
 
 The same repository gives the same output, byte for byte, on every platform and in every run: diagnostics are sorted by file, line, column, rule and message, whatever order they were found in.
 
@@ -40,11 +40,17 @@ The same repository gives the same output, byte for byte, on every platform and 
 - WHEN `bondstone profile check` runs
 - THEN the place of the problem is `.bondstone/packs/<name>/pack.yaml:4:3`, the same as for an ASCII key at that place
 
+#### Scenario: A fix after the hint
+
+- GIVEN the pack `cli`, a profile rule with `select: {type: command}`, `require: {section: Machine output}`, a hint and `fix: bondstone explain {section}`, and a command `CMD-add` without that section
+- WHEN `bondstone check` runs
+- THEN the line of the violation ends with `Hint: ` and the rule's hint, then ` Fix: bondstone explain "Machine output"`
+
 ### REQ-OUT-002: Give programs structured output
 
 status: active
 
-With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint`, `fix` (a bondstone command, or `null` when no single command resolves it), `node` (the id of the node the problem lies on, or `null` when it lies on no node) and `detail` (what tells the problem apart from others of its rule on the same node, or `null`), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line.
+With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint`, `fix` (the bondstone command that resolves it, as a list of its arguments whose first is `"bondstone"`, or `null` when no single command of the running engine resolves it), `node` (the id of the node the problem lies on, or `null` when it lies on no node) and `detail` (what tells the problem apart from others of its rule on the same node, or `null`), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line.
 
 A field is only ever added to this shape while its `version` stays the same; a change that removes or changes a field raises `version`.
 
@@ -65,6 +71,12 @@ A field is only ever added to this shape while its `version` stays the same; a c
 - GIVEN a repository whose configuration is valid
 - WHEN `bondstone profile check --format json` runs
 - THEN `outcome` is `"ok"`, `diagnostics` is an empty list, and the exit status is 0
+
+#### Scenario: A fix as data
+
+- GIVEN the repository of *A fix after the hint* of REQ-OUT-001
+- WHEN `bondstone check --format json` runs
+- THEN the violation's `fix` is `["bondstone", "explain", "Machine output"]`
 
 #### Scenario: Text and data agree
 
@@ -136,7 +148,7 @@ The built-in checks are not documents: a repository reads their explanations thr
 
 #### Scenario: Every diagnostic has a hint
 
-- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components, CAP-documents and CAP-code that reports a problem
+- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components, CAP-documents, CAP-code, CAP-rules and CAP-fixtures that reports a problem
 - WHEN the command of the scenario runs in each, with `--format json`
 - THEN every diagnostic has a `hint` that is not empty
 

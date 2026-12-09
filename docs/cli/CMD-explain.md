@@ -1,0 +1,119 @@
+---
+id: CMD-explain
+type: command
+title: explain
+status: planned
+summary: Explains what one rule, built-in check or type asks, why, and how to satisfy it, with the severity in force.
+implements: [CAP-rules, CAP-configuration, CAP-components, CAP-output]
+---
+
+## Synopsis
+
+```text
+bondstone explain <name> [--format text|json] [-C <dir>]
+```
+
+First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise explains what `<name>` names:
+
+- **A rule** of a component in use or of the profile: its full name, kind and component, its description, what it selects or which files it takes, what it requires, its effective severity and the layer that set it, its lock, its hint as written, and its fix, saying when this engine does not offer it yet because it has no such command.
+- **A built-in check**, by its id such as `link.broken`: when it fires, why it exists and how to fix it, its default and effective severity, the layer that set it, and its lock.
+- **A type** of a pack in use: its description and pack, its id and place, or for an item type the type, section and heading that hold it, its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it.
+
+A rule is named by its full name, or by its short name when no other rule and no type has it; a type as the documents of the repository name it, with its pack where the short name is ambiguous. Only reads: it needs no network, changes no file and reads no document.
+
+## Options
+
+- `<name>`: the rule, built-in check or type to explain. Required.
+- `--format text|json`: how the result is written. `text`, the default, writes the explanation for people; `json` writes one JSON object for programs, as *Machine output* describes. The same option as for every command that reports.
+- `-C <dir>`: run as if bondstone had started in `<dir>`, relative to the current folder. The repository is the git working tree that holds `<dir>`. Without it, the current folder counts.
+
+## Exit codes
+
+- `0`: the name was explained.
+- `1`: the command refuses: `<name>` names no rule, built-in check or type, and the closest names are given, or it names more than one, and each is named by its full name.
+- `2`: the configuration is wrong: at least one `config.invalid` error, which is reported instead.
+- `3`: the command could not run: the command line cannot be parsed or has no `<name>`, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned.
+
+## Examples
+
+What a rule of a bridge wants, and that its fix needs a later engine:
+
+```text
+$ bondstone explain change-capability/built-activated
+change-capability/built-activated: a node rule of the bridge change-capability
+A change that is not finished yet delivers no planned requirement whose code is already tagged: a requirement is activated in the change that builds it.
+Selects: {role: change, finished: false}
+Requires: {link: delivers, all: {not: {status: planned, tagged: true}}}
+Severity: warn, by default
+Hint: Code is tagged for {target}, which {node} delivers. Once that code does what {target} says, activate it with bondstone status {target} active, together with its capability if that is still a draft.
+Fix: bondstone status {target} active (not offered: this engine has no command status)
+```
+
+What a type asks:
+
+```text
+$ bondstone explain adr
+adr: a document type of the pack adr
+One decision that a later reader could not understand from the code alone: ...
+Id: ADR-{n:3}
+Place: docs/adr/{id}-{slug}.md
+Fields: date (date, required, default today): The day the decision was proposed.
+Sections: Context, Decision, Consequences
+Statuses: proposed, accepted, rejected, deprecated, superseded; new ones proposed or accepted
+Steps: proposed to accepted or rejected; accepted to deprecated or superseded; deprecated to superseded
+Owned. Immutable when accepted, rejected, deprecated or superseded, except status and owner. Superseded through supersedes.
+Links from it: supersedes, to adr (inverse superseded-by): ...
+Links to it: constrained-by, from capability (inverse constrains): ...
+Rules: adr/alternatives (warn), adr-capability/accepted-constrains (warn)
+```
+
+A name that names nothing:
+
+```text
+$ bondstone explain alternative
+bondstone explain: no rule, built-in check or type is named "alternative"; the closest is adr/alternatives
+```
+
+## Machine output
+
+`--format json` writes one JSON object to standard output, in UTF-8, ending in LF, indented by two spaces, with its keys in the order of the table:
+
+| Field | Meaning |
+| --- | --- |
+| `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
+| `command` | `"explain"`. |
+| `outcome` | `"ok"`, `"violations"` (the command refused), `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
+| `diagnostics` | The problems of the configuration, as `profile check` gives them; an empty list when it is valid. |
+| `summary` | The counts `errors`, `warnings` and `infos` of `diagnostics`. |
+| `explained` | Only with exit status 0. `what` is `"rule"`, `"check"` or `"type"`, and `name` its full name. A rule adds `kind`, `component`, `description`, `select` (or `files` or `on`, as written), `require` (as written), `severity`, `default`, `set-by` and `locked` as `rules` gives them, `hint` (or `null`), `fix` (as written, or `null`) and `fix-offered` (a boolean). A check adds `fires`, `why`, `how`, `severity`, `default`, `set-by` and `locked`. A type adds `component`, `description`, `id`, `path` or `item-of`, `section` and `heading`, `fields`, `sections`, `traits`, `roles`, `links-from`, `links-to` and `rules` (full names). |
+| `refused` | Only when the command refused: `message`, and `names`, the full names that are closest or that `<name>` could mean. |
+| `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
+
+```json
+{
+  "version": 1,
+  "command": "explain",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "explained": {
+    "what": "check",
+    "name": "link.broken",
+    "fires": "A link names an id that no node has.",
+    "why": "Links join the nodes into one graph, which rules, views and code tags follow; a link that leads nowhere is usually a typo.",
+    "how": "Write the id of an existing node, or remove the link.",
+    "severity": "warn",
+    "default": "error",
+    "set-by": {
+      "layer": "profile"
+    },
+    "locked": null
+  }
+}
+```
+
+When the command line cannot be parsed, nothing is written to standard output, and the message goes to standard error.
