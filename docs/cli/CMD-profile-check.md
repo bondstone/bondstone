@@ -28,7 +28,7 @@ It reads no documents and no code, so it reports no check on waivers: `check` do
 
 - `0`: the configuration is valid. Warnings, such as `config.unconnected`, do not change that without `--strict`, and infos never do.
 - `1`: with `--strict` only: a warning was listed.
-- `2`: the configuration is wrong: at least one `config.invalid` error, such as a component from the installed library that is not pinned.
+- `2`: the configuration is wrong: at least one `config.invalid` error, such as a component from the installed library that is not pinned, or a `config.unconnected` that the presets or the profile raise to `error`.
 - `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned.
 
 When several hold, the highest number wins.

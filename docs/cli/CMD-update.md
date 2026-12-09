@@ -18,7 +18,7 @@ Pins every pack, bridge and preset that the configuration takes from the library
 
 With `--restore`, moves nothing and writes nothing: verifies that every pinned component is installed as it is pinned, for CI before `check`. An installed library is installed by its own package manager; bondstone only verifies it.
 
-It is the only command that moves a pin. Run it when the user decides to take a new component or version from outside the repository, and commit `.bondstone/pins.yaml` with that change. When the rest of the configuration is wrong, it reports that, as `profile check` does, and leaves the pins alone. It uses no network. A rewritten `pins.yaml` keeps the line endings and the byte-order mark of the file it replaces.
+It is the only command that moves a pin. Run it when the user decides to take a new component or version from outside the repository, and commit `.bondstone/pins.yaml` with that change. When the rest of the configuration is wrong, it reports that, as `profile check` does, and leaves the pins alone; it judges whether a waiver has expired by today's date in UTC, as `profile check` does without `--date`. It uses no network. A rewritten `pins.yaml` keeps the line endings and the byte-order mark of the file it replaces.
 
 ## Options
 
@@ -31,7 +31,7 @@ It is the only command that moves a pin. Run it when the user decides to take a 
 
 - `0`: the pins are written, or were up to date; with `--restore`, every pinned component is installed as pinned.
 - `1`: refused: a name that no component from the installed library and no pin has. No file changed.
-- `2`: the configuration is wrong, apart from what pins resolve: at least one `config.invalid` error. No file changed. With `--restore`, also a component from the installed library that is not pinned.
+- `2`: the configuration is wrong, apart from what pins resolve: at least one `config.invalid` error, or a `config.unconnected` that the presets or the profile raise to `error`. No file changed. With `--restore`, also a component from the installed library that is not pinned.
 - `3`: the command could not run: the command line cannot be parsed, such as names given with `--restore`, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, `.bondstone/pins.yaml` cannot be written, or, with `--restore`, a pinned component is not installed as it is pinned.
 
 When several hold, the highest number wins.

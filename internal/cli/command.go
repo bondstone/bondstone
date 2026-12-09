@@ -74,9 +74,10 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	if o.format != "text" && o.format != "json" {
 		return commandLineError(stderr, name, fmt.Sprintf("unknown format %q for --format", o.format))
 	}
+	// Every command that judges waivers, update too, takes today in UTC unless --date is given.
 	// bondstone: REQ-CFG-038
+	o.date = time.Now().UTC().Format("2006-01-02")
 	if date != nil {
-		o.date = time.Now().UTC().Format("2006-01-02")
 		if *date != "" {
 			if _, err := time.Parse("2006-01-02", *date); err != nil || len(*date) != 10 {
 				return commandLineError(stderr, name, fmt.Sprintf("%q is not a valid date YYYY-MM-DD for --date", *date))

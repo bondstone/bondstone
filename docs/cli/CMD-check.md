@@ -28,7 +28,7 @@ It compares nothing with a base, needs no network and changes no file. Files wit
 
 - `0`: nothing fails. Warnings, such as a placeholder left in a document in its first status, do not change that without `--strict`, and infos never do.
 - `1`: at least one error in the documents or the waivers, or, with `--strict`, a warning.
-- `2`: the configuration is wrong: at least one `config.invalid` error. No document is checked then.
+- `2`: the configuration is wrong: at least one `config.invalid` error, or a `config.unconnected` that the presets or the profile raise to `error`. No document is checked then.
 - `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned. No document is checked then.
 
 When several hold, the highest number wins.

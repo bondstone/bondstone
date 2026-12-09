@@ -7,8 +7,8 @@ library $WORK/.home/p
 exec git init -q
 exec bondstone update
 mkdir $WORK/.home/other/bin
-symlink $WORK/.home/other/bin/bondstone -> $WORK/.home/p/bin/bondstone
-env PATH=$WORK/.home/other/bin:$PATH
+symlink $WORK/.home/other/bin/bondstone$exe -> $WORK/.home/p/bin/bondstone$exe
+env PATH=$WORK/.home/other/bin${:}$PATH
 exec bondstone profile check
 status 0
 ! stdout 'config\.invalid'

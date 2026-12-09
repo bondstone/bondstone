@@ -853,6 +853,12 @@ When the packs in use, those that the profile and the presets it extends name, f
 - WHEN `bondstone profile check` runs
 - THEN it reports no warning
 
+#### Scenario: Packs of a preset
+
+- GIVEN a profile with `extends: [team@^1.0]` and no packs, and the preset `team` with `packs: [adr@^1.0, cli@^1.0]` and no bridges
+- WHEN `bondstone profile check` runs
+- THEN it reports one `config.unconnected` warning at the profile's `extends` that names the groups `adr` and `cli`, and the exit status is 0
+
 ### REQ-CFG-028: Say what was loaded
 
 status: active
@@ -1223,3 +1229,9 @@ The date and the repository decide the result, so a test, or a run that repeats 
 - GIVEN any repository
 - WHEN `bondstone check --date 2026-02-30` runs
 - THEN standard error says that `2026-02-30` is not a valid date `YYYY-MM-DD`, standard output is empty, and the exit status is 3
+
+#### Scenario: An update
+
+- GIVEN a profile with `packs: [adr@^1.0, cli@^1.0]` from the library of this repository, no bridges, `severities: {config.unconnected: error}`, a waiver of `config.unconnected` on the file `.bondstone/profile.yaml` until yesterday's date in UTC, and no `.bondstone/pins.yaml`
+- WHEN `bondstone update` runs, which takes no `--date`
+- THEN it reports `config.unconnected` as an error, since the waiver has expired, writes no `.bondstone/pins.yaml`, and the exit status is 2

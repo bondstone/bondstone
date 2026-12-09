@@ -108,7 +108,9 @@ pack    discovery            1.0.0  repository  in use
       "description": "Decisions that shaped the system, one document each, with context, decision and consequences. A decided record is never edited; a new decision supersedes it.",
       "used": true,
       "pin": "pinned",
-      "named-by": ["starter"]
+      "named-by": [
+        "starter"
+      ]
     }
   ]
 }
