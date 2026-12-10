@@ -3,22 +3,25 @@ id: CMD-check
 type: command
 title: check
 status: experimental
-summary: Checks the repository's documents, code tags and rules against its configuration, after checking the configuration itself.
-implements: [CAP-documents, CAP-adapters, CAP-code, CAP-rules, CAP-configuration, CAP-components, CAP-output]
+summary: Checks the repository's documents, code tags and rules against its configuration, after checking the configuration itself, and, given a base, how the documents changed since it.
+implements: [CAP-documents, CAP-adapters, CAP-code, CAP-rules, CAP-history, CAP-configuration, CAP-components, CAP-output]
 ---
 
 ## Synopsis
 
 ```text
-bondstone check [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
+bondstone check [--base[=<rev>]] [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, and the files of other tools in the places of its adapters' types, of which it reads only the id, title, status and links, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession, and waivers that are invalid, expired or unused. It then reads the code tags in the files that the profile names under `code.include` and not under `code.exclude`, and reports a tag that names no node, a node that code may not be tagged for or that is retired, a tag that covers no code, and a node whose status needs code that no tag names. Then it runs the node rules and existence rules of the packs, bridges and presets in use and of the profile: each node rule on the nodes that its selector matches, each existence rule on the files of the repository that its globs match, and reports each violation under the rule's full name, with the rule's hint filled in and, when the rule has a fix whose command this engine has, that fix. Diff rules need a base and do not run. Without `code.include` no file is code, and a code file that cannot be read is skipped without a word. Each problem is reported at the severity that the presets and the profile give its check, and nothing that a waiver drops is reported. Says how many documents and items it checked.
+First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, and the files of other tools in the places of its adapters' types, of which it reads only the id, title, status and links, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession, and waivers that are invalid, expired or unused. It then reads the code tags in the files that the profile names under `code.include` and not under `code.exclude`, and reports a tag that names no node, a node that code may not be tagged for or that is retired, a tag that covers no code, and a node whose status needs code that no tag names. Then it runs the node rules and existence rules of the packs, bridges and presets in use and of the profile: each node rule on the nodes that its selector matches, each existence rule on the files of the repository that its globs match, and reports each violation under the rule's full name, with the rule's hint filled in and, when the rule has a fix whose command this engine has, that fix. Diff rules do not run yet, with a base or without. Without `code.include` no file is code, and a code file that cannot be read is skipped without a word. Each problem is reported at the severity that the presets and the profile give its check, and nothing that a waiver drops is reported. Says how many documents and items it checked.
 
-It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, documents, files of other tools, code and the structured files that rules read alike, and code may be in any encoding that writes ASCII as ASCII, such as UTF-8 or Latin-1.
+With `--base`, it also compares the working tree, committed or not, with the base commit: the commit where the work left the profile's target branch, or the revision given. It reads that commit from git history alone, with the configuration of the working tree, never with the one the commit holds, and matches each node with its version there by its id, so a document can be moved and rewritten in one change. It reports a new node in a status its lifecycle does not allow for new ones, a status that moved other than along the steps of its lifecycle, a document that was immutable at the base and changed, was deleted or got another id, a node deleted before its lifecycle ended, as a warning, and, as an info, a node whose version at the base this configuration cannot read, which it then does not check. The files that a derived status reads count as part of their document. It names the base it compared with before the `Checked` line.
+
+It needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, documents, files of other tools, code and the structured files that rules read alike, at the base as in the working tree, and a document whose line endings or byte-order mark are all that changed since the base did not change; code may be in any encoding that writes ASCII as ASCII, such as UTF-8 or Latin-1.
 
 ## Options
 
+- `--base[=<rev>]`: also compare with a base. `--base` alone takes the profile's `target` branch: of its local copy and its remote copy, the branch it tracks or else `origin/<target>`, the one that the work left later, or the remote one when neither was; on the target branch itself, the remote copy. `--base=<rev>` names any revision that git reads, such as `origin/main`, a tag, a commit id or `HEAD`, which compares only what is not committed. Either way, the base commit is the commit where HEAD left that branch or revision, so what the branch got later does not count. The value goes after `=`: `--base main` is refused.
 - `--format text|json`: how the result is written. `text`, the default, writes one line per diagnostic and a summary for people; `json` writes one JSON object for programs, as *Machine output* describes. The same option as for `profile check`.
 - `--strict`: a warning fails the run as an error does, and the exit status is 1. Without it, warnings fail nothing. An info never fails. The same option as for `profile check`.
 - `--date YYYY-MM-DD`: the date of the run, which decides whether a waiver has expired; a waiver holds up to and including its `until`. Without it, today's date in UTC counts, whatever the time zone of the machine. Give it to repeat a run exactly, as tests do. The same option as for `profile check`.
@@ -27,9 +30,9 @@ It compares nothing with a base, needs no network and changes no file. Files wit
 ## Exit codes
 
 - `0`: nothing fails. Warnings, such as a placeholder left in a document in its first status, do not change that without `--strict`, and infos never do.
-- `1`: at least one error in the documents, the code tags, the rules or the waivers, or, with `--strict`, a warning, such as a node that needs code and has no tag.
+- `1`: at least one error in the documents, the code tags, the rules, the waivers or, with `--base`, the history of the documents, or, with `--strict`, a warning, such as a node that needs code and has no tag. An info, such as a node whose version at the base cannot be read, never fails.
 - `2`: the configuration is wrong: at least one `config.invalid` error, or a `config.unconnected` that the presets or the profile raise to `error`. No document is checked then.
-- `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned. No document is checked then.
+- `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned; or, with `--base`, the repository has no commit, the revision names no commit, the target branch has no copy to compare with, as on the target branch without a remote copy, or HEAD and the base have no commit in common, as in a shallow clone. No document is checked then.
 
 When several hold, the highest number wins.
 
@@ -93,6 +96,35 @@ Checked 12 documents and 31 items.
 2 errors, 0 warnings
 ```
 
+Compare with the target branch before a pull request; an accepted decision that was edited and a proposed one that was deleted are reported:
+
+```text
+$ bondstone check --base
+docs/adr/ADR-003-schedule-reminders.md:16:1: error history.immutable: ADR-003 was accepted at the base and its body changed; only status and owner may change in that status Hint: Restore the text of ADR-003 as it was at the base, and record the new choice as a decision that supersedes it: bondstone supersede ADR-003.
+docs/adr/ADR-005-cache-reminders.md: warn history.deleted: ADR-005 was proposed at the base and is deleted, which skips the step that would retire it Hint: Restore ADR-005 and reject it instead of deleting it, or leave the warning if it should go without a trace.
+Compared with origin/main at 3f9c2d4e7a1b0c5d6e8f9a0b1c2d3e4f5a6b7c8d.
+Checked 12 documents and 31 items.
+1 error, 1 warning
+```
+
+Check only what is not committed yet, as a commit hook does; a new command that appears as stable is reported:
+
+```text
+$ bondstone check --base=HEAD
+docs/cli/CMD-export.md:5:9: error history.new-status: CMD-export is new and stable, and a new command may only be planned or experimental Hint: Give CMD-export one of the statuses planned or experimental; it reaches stable through the steps of its lifecycle in a later change.
+Compared with HEAD at 9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b.
+Checked 13 documents and 31 items.
+1 error, 0 warnings
+```
+
+On the target branch without a remote copy there is no base, and the exit status is 3:
+
+```text
+$ bondstone check --base
+bondstone: the target branch main has no remote copy to compare with, and this is main
+Hint: Name a base with --base=<rev>, or run bondstone check without --base.
+```
+
 A wrong configuration stops the check before any document is read:
 
 ```text
@@ -113,6 +145,7 @@ $ bondstone check
 | `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message, without what a waiver drops. Each has `rule` (such as `"link.broken"`), `severity` (`"error"`, `"warn"` or `"info"`, the effective severity of the rule), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix` (the bondstone command that resolves the problem, as a list of its arguments whose first is `"bondstone"`, offered only when this engine has that command, or `null`), `node` (the id of the node the problem lies on, or `null`, as for a problem of a code tag or a violation of an existence rule, which lie on their file) and `detail` (what tells the problem apart from others of its rule on the same node or file, such as the missing section, the broken target, the id that a tag names, or the path an existence rule expected, or `null`). |
 | `summary` | The counts `errors`, `warnings` and `infos`. |
 | `checked` | Only when the configuration has no error: the counts `documents` and `items` that were loaded. |
+| `base` | Only when the configuration has no error: with `--base`, the base compared with, `ref` (the branch taken, such as `"origin/main"`, or the revision as given) and `commit` (the full id of the base commit); without `--base`, `null`. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. `diagnostics` is then empty. |
 
 ```json
@@ -142,7 +175,8 @@ $ bondstone check
   "checked": {
     "documents": 12,
     "items": 31
-  }
+  },
+  "base": null
 }
 ```
 

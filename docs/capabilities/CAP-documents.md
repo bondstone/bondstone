@@ -21,7 +21,7 @@ status: active
 
 `bondstone check` SHALL first check the configuration as `bondstone profile check` does, and while that finds an error SHALL report only the problems of the configuration and read no document; otherwise it SHALL read every document into one graph, report every problem that the built-in checks of documents, ids, fields and sections, links and supersession find in it, and those of code tags and coverage find in the code, then the violations that the node rules and existence rules of the packs, bridges, presets and the profile find in the documents and the files, as REQ-RUL-001 says, at their effective severities and without the violations that waivers drop, together with the checks on waivers, and say how many documents and items it checked: in text, the line `Checked <n> documents and <m> items.` before the summary line, and with `--format json`, the object `checked` with the keys `documents` and `items`.
 
-Documents that cannot be loaded are not counted, and neither are code files. Diff rules and the comparison with a base are not part of this check yet.
+Documents that cannot be loaded are not counted, and neither are code files. With `--base`, the check also compares the repository with a base, as REQ-HIS-001 says; diff rules are not part of the check yet, with a base or without.
 
 #### Scenario: Nothing wrong
 
