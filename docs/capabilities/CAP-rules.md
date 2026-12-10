@@ -5,13 +5,13 @@ title: Rules
 status: active
 owner: Adam Dworzyński
 code: RUL
-depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-output]
-constrained-by: [ADR-005, ADR-020, ADR-021, ADR-023, ADR-024, ADR-031, ADR-032, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039]
+depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-history, CAP-output]
+constrained-by: [ADR-005, ADR-020, ADR-021, ADR-023, ADR-024, ADR-031, ADR-032, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039, ADR-041, ADR-042, ADR-045, ADR-046, ADR-047]
 ---
 
 ## Purpose
 
-Packs, bridges, presets and the profile ask things of a repository that the engine itself does not know: an accepted decision records its alternatives, a finished change delivers only what is built, every package has a README. Bondstone runs these rules in every check: node rules on the nodes that their selectors match, and existence rules on the files that their globs match, and reports each violation with its place, the rule's hint and, where one command resolves it, that command. People and agents can list every rule with the severity in force and where it comes from, and ask the tool what a rule, a type or a built-in check wants before they write. The same repository gives the same violations on every machine, whatever the line endings of its files.
+Packs, bridges, presets and the profile ask things of a repository that the engine itself does not know: an accepted decision records its alternatives, a finished change delivers only what is built, every package has a README. Bondstone runs these rules in every check: node rules on the nodes that their selectors match, and existence rules on the files that their globs match; and in a check against a base, diff rules on the change: code, files or nodes that changed set a diff rule off, and it asks that the change created or edited a change record, that every living spec whose tagged code changed was updated too, or that the capabilities a newly finished change names were. Bondstone verifies that a change was folded into the living documents and never merges anything into them. It reports each violation with its place, the rule's hint and, where one command resolves it, that command. People and agents can list every rule with the severity in force and where it comes from, and ask the tool what a rule, a type or a built-in check wants before they write. The same repository gives the same violations on every machine, whatever the line endings of its files.
 
 ## Requirements
 
@@ -477,13 +477,19 @@ An existence rule SHALL take every file of the repository, as git sees it, that 
 
 status: active
 
-The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; without a `hint`, it SHALL say to make the node or the file satisfy the rule, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered only when the running engine has its command; otherwise `fix` is `null`, and the hint stays.
+The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; for a violation of a diff rule on a node, `{node}`, `{document}`, `{file}` and `{status}` as for a node rule, and `{link}` with the link of its `linked` requirement; without a `hint`, it SHALL say to make the node or the file satisfy the rule, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered only when the running engine has its command; otherwise `fix` is `null`, and the hint stays.
 
 #### Scenario: Placeholders filled in
 
 - GIVEN the bridge `change-capability`, whose rule `delivered-built` has a hint that names `{node}` and `{target}`, and a fixed bug `BUG-001` that delivers the planned requirement `REQ-HAB-002`
 - WHEN `bondstone check --format json` runs
 - THEN the hint of `change-capability/delivered-built` names `BUG-001` and `REQ-HAB-002`, and holds no `{`
+
+#### Scenario: The hint of a diff rule
+
+- GIVEN the repository of *A fix without its scenario* of REQ-RUL-032, and a profile rule `named-updated` with `kind: diff`, `on: {nodes: {type: bug}}`, `require: {linked: {select: {type: bug, status: fixed}, link: delivers}}` and `hint: Update {document}, which holds {node}, since a bug names it under {link}.`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN the hint of `profile/named-updated` is `Update CAP-habits, which holds REQ-HAB-002, since a bug names it under delivers.`
 
 #### Scenario: A rule without a hint
 
@@ -543,13 +549,19 @@ status: active
 
 status: active
 
-`bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects or which files it takes; what it requires; its effective severity and the layer that set it, and its lock; its hint, as written; and its fix, saying when the running engine does not offer it because it has no such command.
+`bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects, which files it takes, or, for a diff rule, what sets it off; what it requires; for a diff rule, the trailer key that it names under `exempt`, or that it names none; its effective severity and the layer that set it, and its lock; its hint, as written; and its fix, saying when the running engine does not offer it because it has no such command.
 
 #### Scenario: A rule of the library
 
 - GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
 - WHEN `bondstone explain change-capability/built-activated` runs
 - THEN it names the bridge `change-capability`, the kind `node`, the description, the selector and the requirement, the severity `warn` set by `default`, the hint with `{node}` and `{target}` as written, and the fix `bondstone status {target} active`, saying that this engine does not offer it because it has no command `status`; and the exit status is 0
+
+#### Scenario: A diff rule
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone explain starter/living-specs-updated` runs, and again with `--format json`
+- THEN the text names the preset `starter`, the kind `diff`, the description, `{code: true}` as what sets it off, the requirement `{traced: {role: living-spec}}`, the trailer key `Spec-Impact`, the severity `error` set by `default`, and the hint as written; the JSON has `on` and `require` as written and `exempt` `"Spec-Impact"`, and `exempt` is `null` for a node rule; and the exit status is 0
 
 #### Scenario: A short name
 
@@ -567,13 +579,19 @@ status: active
 
 status: active
 
-`bondstone explain <type>` SHALL say, for a type of a pack or an adapter in use, named as REQ-CFG-021 says: its description and the component that declares it; its id pattern and its place, or for an item type the type that holds it, its section and its heading; for the type of an adapter, the tool, the versions it was tested with, and where the title, the status and the links of its files are read; its fields with their types, values, defaults, whether they are required, and descriptions; its sections; its traits, with the statuses of its lifecycle, those allowed for new nodes, the steps between them, its default and its finished, immutable, retired and needs-code statuses; its roles; the links from it and to it, each with its description, the other end, the inverse and the number of targets allowed; and the rules that concern it. A rule concerns a type when its selectors can match a node of it, judged by `type`, `role`, `trait` and `status` alone, every other key counting as possibly true, through `all`, `any` and `not`; an existence rule concerns the type its requirement names.
+`bondstone explain <type>` SHALL say, for a type of a pack or an adapter in use, named as REQ-CFG-021 says: its description and the component that declares it; its id pattern and its place, or for an item type the type that holds it, its section and its heading; for the type of an adapter, the tool, the versions it was tested with, and where the title, the status and the links of its files are read; its fields with their types, values, defaults, whether they are required, and descriptions; its sections; its traits, with the statuses of its lifecycle, those allowed for new nodes, the steps between them, its default and its finished, immutable, retired and needs-code statuses; its roles; the links from it and to it, each with its description, the other end, the inverse and the number of targets allowed; and the rules that concern it. A rule concerns a type when its selectors can match a node of it, judged by `type`, `role`, `trait` and `status` alone, every other key, `base` included, counting as possibly true, through `all`, `any` and `not`; the selectors of a diff rule are those of its `on` and of its requirements, the `select` of a `linked` requirement included, and a `linked` requirement also concerns the types that its link leads to; an existence rule concerns the type its requirement names.
 
 #### Scenario: A type of the library
 
 - GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
 - WHEN `bondstone explain requirement` runs
 - THEN it says that requirements are items of `capability` in the section Requirements with the heading `### {id}: {title}`, the id `REQ-{document.code}-{n:3}`, the statuses planned, active and removed with their steps, the default status active, that code is needed while active and retired when removed, the link `delivers` to it from the role `change`, and the rules `capability/normative`, `capability/scenario`, and `capability/active-in-active`, and neither `cli/machine-output` nor `change-capability/delivered-built`, whose selector takes changes
+
+#### Scenario: Diff rules that concern a type
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone explain capability` runs, and then `bondstone explain bug`
+- THEN the first lists `starter/living-specs-updated`, whose traced selector takes the role `living-spec`, and `change-capability/capabilities-updated`, whose link `modifies` leads to capabilities, besides `capability/active-has-requirements` and `adr-capability/open-decisions`; the second lists `starter-cli/change-recorded`, `bug-capability/scenario-added` and `change-capability/capabilities-updated`, and not `starter-cli/references-updated`
 
 #### Scenario: A type of an adapter
 
@@ -634,3 +652,407 @@ status: active
 - GIVEN a pack `notes` with a type `memo` and a profile rule `memo`
 - WHEN `bondstone explain memo` runs
 - THEN it explains the type `notes/memo`, since a rule's short name counts only where no type has it; and `bondstone explain profile/memo` explains the rule
+
+### REQ-RUL-024: Run diff rules in a check against a base
+
+status: planned
+
+`bondstone check --base[=<rev>]` SHALL run every diff rule of the packs, bridges and presets in use and of the profile, after the node and existence rules, on the change from the base commit to the working tree, committed or not: a rule that something of the change sets off (REQ-RUL-026) SHALL report each violation of its requirements under the rule's full name, at the rule's effective severity, without the violations that a waiver drops; a rule that nothing sets off, or whose effective severity is `ignore`, reports nothing. A violation SHALL lie on the node that should have changed and did not, a traced document (REQ-RUL-030) or a node named under a link (REQ-RUL-032), at that node's document without a line, or at its heading when it is an item; every other violation SHALL lie on the change as a whole, on no node and in no file, as REQ-OUT-001 shows it. Each violation of a diff rule SHALL carry the files that caused it: for one on the change as a whole, the files that set the rule off; for one on a traced document, the code files whose changes trace to it; for one on a named node, the files of the changed nodes that name it.
+
+A waiver of a diff rule drops a violation that lies on its node or in its file, and one on the change as a whole only with `all: true`, since that one lies in no file; it is never reported as unused (REQ-CFG-037). Without a base, no diff rule runs (REQ-RUL-001).
+
+#### Scenario: A spec forgotten
+
+- GIVEN a profile with `extends: [starter@^1.0]` and `code: {include: ["src/**"]}`, the library of this repository installed, pins that `bondstone update` wrote, and a base commit on `main` with the accepted decision `ADR-001`, the active capability `CAP-habits` with the active requirements `REQ-HAB-001` and `REQ-HAB-002`, and `src/habits.py`, whose function `create_habit` is tagged for `REQ-HAB-001` and `log_completion` for `REQ-HAB-002`; and a branch `work` that adds a parameter to `create_habit` and leaves `CAP-habits` as it was
+- WHEN `bondstone check --base=main --format json` runs on `work`
+- THEN `diagnostics` holds one error with `rule` `"starter/living-specs-updated"`, `file` the document of `CAP-habits`, `line` `null`, `node` `"CAP-habits"`, `detail` `null`, `files` `["src/habits.py"]` and the rule's hint with `CAP-habits` in place of `{node}`; and the exit status is 1
+
+#### Scenario: The spec updated
+
+- GIVEN the repository of *A spec forgotten*, where `work` also adds a scenario for the new parameter to `REQ-HAB-001` in `CAP-habits`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: Not committed yet
+
+- GIVEN the repository of *A spec forgotten*, where the change to `create_habit` is in the working tree of `work` and not committed
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `starter/living-specs-updated` on `CAP-habits`, as when the change is committed
+
+#### Scenario: Nothing sets the rule off
+
+- GIVEN the repository of *A spec forgotten*, where `work` adds the proposed decision `ADR-002` and changes no code
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: Severity and a waiver on the node
+
+- GIVEN the repository of *A spec forgotten* with `severities: {starter/living-specs-updated: warn}`; and a copy without that severity, with a waiver of `starter/living-specs-updated` on the node `CAP-habits` until 2027-06-30
+- WHEN `bondstone check --base=main --date 2027-01-01` runs in each
+- THEN the first reports the rule as a warning, and the exit status is 0; the second reports nothing, neither the rule nor `waiver.unused`, and the exit status is 0
+
+#### Scenario: A waiver on the change as a whole
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]` and `code: {include: ["src/**"]}`, the library of this repository installed, pins that `bondstone update` wrote, a base commit as in *A spec forgotten*, a change that edits `create_habit` and `CAP-habits` and creates no change record, and a waiver of `starter-cli/change-recorded` on the file `src/habits.py` until 2027-06-30; and a copy whose waiver has `all: true` instead
+- WHEN `bondstone check --base=main --date 2027-01-01` runs in each
+- THEN the first reports `starter-cli/change-recorded` as a warning on the change as a whole, since it lies in no file; the second reports nothing about it
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN the repository of *A spec forgotten*; a copy whose base commit holds every file with CRLF line endings and a byte-order mark and whose working tree holds them with LF; and a copy whose base holds them with LF and whose working tree with CRLF line endings and a byte-order mark
+- WHEN `bondstone check --base=main --format json` runs in each
+- THEN the three outputs are identical
+
+### REQ-RUL-025: Tell what a change added, modified and deleted
+
+status: planned
+
+For diff rules, bondstone SHALL compare the files of the base commit, as REQ-HIS-005 takes them, with the files of the working tree, as `bondstone check` reads them, without the files of another repository, a folder that holds a profile of its own or a submodule: a file SHALL be added when only the working tree has its path, deleted when only the base has it, and modified when both have it and its content differs, where content is compared as bytes after a UTF-8 byte-order mark at the start is dropped, a CR directly before an LF is read as part of the line ending, and a last line without LF is read as if it had one, so that line endings, a byte-order mark and the LF at the end never make a change; a deleted file and an added file with the same content SHALL be the same file moved, which adds, deletes and modifies nothing, paired in the order of their paths when more than one could pair; a file that moves and changes is deleted and added. A symbolic link is the file that git records for it.
+
+Nodes SHALL be matched with their base versions as REQ-HIS-006 says: a node is added when the base has no match, deleted when the working tree has none, and modified when the text of its document, read as REQ-HIS-005 reads it, differs from that of its base version, or a file that its derived status reads was added, deleted or changed; a document that only moved is not modified, and an item SHALL be modified whenever its document is. A node whose base version cannot be read (REQ-HIS-012) is modified when the text of its file differs.
+
+The scenarios use the repository of *A spec forgotten* of REQ-RUL-024 with three profile rules `added`, `modified` and `deleted`, each with `kind: diff`, `on: {paths: ["**"], changes: [<its kind>]}` and `require: {changed: {type: adr}, min: 2}`, which no change here satisfies, so that each reports, on the change as a whole, the files of its kind under `files`.
+
+#### Scenario: Added, modified and deleted
+
+- GIVEN a base that also holds `src/old.py`, and a change that adds `src/streaks.py`, edits `src/habits.py` and `CAP-habits`, and deletes `src/old.py`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN `profile/added` has `files` `["src/streaks.py"]`, `profile/modified` has the document of `CAP-habits` and `src/habits.py`, and `profile/deleted` has `["src/old.py"]`
+
+#### Scenario: Only line endings and a byte-order mark
+
+- GIVEN a change that writes `src/habits.py` with CRLF line endings and a byte-order mark, and `CAP-habits` with CRLF line endings and no LF after its last line, and changes nothing else
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: A file moved
+
+- GIVEN a base that also holds `src/old.py`, and a change that moves it to `src/legacy/old.py` unchanged; and a copy of the change that also edits one line of it
+- WHEN `bondstone check --base=main --format json` runs on each
+- THEN the first reports nothing; the second reports `profile/added` with `["src/legacy/old.py"]` and `profile/deleted` with `["src/old.py"]`
+
+#### Scenario: A document moved
+
+- GIVEN a base that also holds the proposed decision `ADR-002` in `docs/adr/ADR-002-snooze.md`, a profile rule `adr-edited` with `kind: diff`, `on: {nodes: {type: adr}, changes: [modified]}` and `require: {changed: {type: capability}}`, and a change that moves `ADR-002` to `docs/adr/ADR-002-snooze-reminders.md` unchanged; and a copy of the change that also edits a line of its section Context
+- WHEN `bondstone check --base=main --format json` runs on each
+- THEN the first reports nothing; the second reports `profile/adr-edited` with `files` `["docs/adr/ADR-002-snooze-reminders.md"]`, since the node is the same, and `profile/added` with that file and `profile/deleted` with `["docs/adr/ADR-002-snooze.md"]`, since a file that moves and changes is deleted and added
+
+#### Scenario: An item changes with its document
+
+- GIVEN a profile rule `requirement-edited` with `kind: diff`, `on: {nodes: {type: requirement}, changes: [modified]}` and `require: {changed: {type: adr}}`, and a change that edits only the section Purpose of `CAP-habits`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports `profile/requirement-edited` once, on the change as a whole, with the document of `CAP-habits` under `files`
+
+#### Scenario: What is no file of the change
+
+- GIVEN a base whose `.gitignore` lists `build/`, and a change that adds `build/out.py`, which git does not track, and `example/.bondstone/profile.yaml` and `example/src/a.py`, a repository of its own
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing about `profile/added`
+
+### REQ-RUL-026: Set a diff rule off
+
+status: planned
+
+A diff rule's `on` SHALL set the rule off when at least one of its triggers matches at least one change of the kinds that its `changes` names, `added`, `modified` and `deleted` when it names none: `{code: true}` a file that the profile reads as code (REQ-TAG-001), judged by its path in the working tree, or at the base when it was deleted; `{paths: [<glob>, …]}` a file whose path, in the working tree or for a deleted file at the base, one of the globs matches, as REQ-RUL-017 matches them; and `{nodes: <selector>}` a node that matches the selector, seen as the change leaves it, or a deleted node as the base has it. The files that set the rule off SHALL be those files and the files of those nodes, for a deleted node the file it had at the base.
+
+#### Scenario: Code and other files
+
+- GIVEN the repository of *A waiver on the change as a whole* of REQ-RUL-024 without the waiver, and a change that edits only `README.md`; and a copy of the change that edits `create_habit` and `CAP-habits` and creates no change record
+- WHEN `bondstone check --base=main --format json` runs on each
+- THEN the first reports nothing; the second reports `starter-cli/change-recorded` as a warning on the change as a whole with `files` `["src/habits.py"]`, and the exit status is 0
+
+#### Scenario: Only some kinds of change
+
+- GIVEN the repository of *A spec forgotten* of REQ-RUL-024 with a profile rule `new-code` with `kind: diff`, `on: {code: true, changes: [added]}` and `require: {changed: {type: adr}}`; a change that edits `src/habits.py` and `CAP-habits`; and a change that adds `src/streaks.py`
+- WHEN `bondstone check --base=main` runs on each
+- THEN the first reports nothing about `profile/new-code`, and the second reports it on the change as a whole
+
+#### Scenario: Paths
+
+- GIVEN the same repository with a profile rule `migration-decided` with `kind: diff`, `on: {paths: ["migrations/**"]}` and `require: {changed: {type: adr}}`, and a change that adds `migrations/002-colour.sql`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports `profile/migration-decided` with `files` `["migrations/002-colour.sql"]`; with the proposed decision `ADR-002` added too, nothing
+
+#### Scenario: A deleted node
+
+- GIVEN the same repository with the proposed decision `ADR-002` at the base, a profile rule `decision-dropped` with `kind: diff`, `on: {nodes: {type: adr, status: proposed}, changes: [deleted]}` and `require: {changed: {type: capability}}`, and a change that deletes `ADR-002`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports `profile/decision-dropped` with the file that `ADR-002` had at the base under `files`, besides `history.deleted` on `ADR-002`
+
+#### Scenario: A list of triggers
+
+- GIVEN the same repository with a profile rule `recorded` with `kind: diff`, `on: [{paths: ["docs/capabilities/**"]}, {code: true}]` and `require: {changed: {type: adr}}`; a change that edits only `CAP-habits`; and a change that edits only `src/habits.py`
+- WHEN `bondstone check --base=main` runs on each
+- THEN each reports `profile/recorded` once
+
+### REQ-RUL-027: Select nodes by their version at the base
+
+status: planned
+
+A selector's `base` SHALL hold for a node whose version at the base, read with the current configuration as REQ-HIS-004 says, matches the selector inside it: by its type, role and traits, the status and fields it had at the base, whether it was finished there, and whether code of the base commit tagged it, its tags read from the base's files with the current profile; it SHALL never hold for a node that the base does not have or whose base version cannot be read (REQ-HIS-012), so that `not: {base: …}` holds for a new node.
+
+#### Scenario: The change that fixes a bug
+
+- GIVEN the repository of *A waiver on the change as a whole* of REQ-RUL-024 without the waiver, a base with the open bug `BUG-001` and the fixed bug `BUG-002`, both delivering `REQ-HAB-002`; and a change that makes `BUG-001` fixed and corrects a word in the body of `BUG-002`, and does not change `CAP-habits`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN, of the diff rules, it reports only `bug-capability/scenario-added` on `REQ-HAB-002`, with the file of `BUG-001` under `files`
+
+#### Scenario: A bug fixed in the change that records it
+
+- GIVEN the same repository, and a change that adds the fixed bug `BUG-003`, which delivers `REQ-HAB-002`, and does not change `CAP-habits`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `bug-capability/scenario-added` on `REQ-HAB-002`, since `BUG-003` has no version at the base
+
+#### Scenario: Tagged at the base
+
+- GIVEN the repository of *A spec forgotten* of REQ-RUL-024 with a profile rule `untagged` with `kind: diff`, `on: {code: true}` and `require: {exists: {type: requirement, tagged: false, base: {tagged: true}}, min: 0, max: 0}`, and a change that removes the tag above `log_completion` and keeps its code
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `profile/untagged` on the change as a whole, besides `starter/living-specs-updated` on `CAP-habits` and `code.uncovered` on `REQ-HAB-002`
+
+### REQ-RUL-028: Require that nodes changed
+
+status: planned
+
+A `changed` requirement SHALL count the distinct nodes that the change added or modified and that match its selector, seen as the change leaves them, and break once, on the change as a whole, with no detail, when the count is below `min`, 1 unless given, or above `max`, unbounded unless given; a deleted node does not count.
+
+#### Scenario: No change record
+
+- GIVEN the repository of *A waiver on the change as a whole* of REQ-RUL-024 without the waiver, and a change that edits `create_habit` and `CAP-habits` and creates no change record
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports one `starter-cli/change-recorded` warning, with `file`, `line` and `node` `null`, `files` `["src/habits.py"]`, and a message that names `src/habits.py`; and the exit status is 0
+
+#### Scenario: A change record created, edited or deleted
+
+- GIVEN the same repository with the open bug `BUG-001` at the base, and three changes that each edit `create_habit` and `CAP-habits`: the first adds the open bug `BUG-002`, the second edits the body of `BUG-001`, the third deletes `BUG-001`
+- WHEN `bondstone check --base=main` runs on each
+- THEN the first two report nothing about `starter-cli/change-recorded`, and the third reports it, besides `history.deleted` on `BUG-001`
+
+#### Scenario: At most
+
+- GIVEN the same repository with a profile rule `one-bug` with `kind: diff`, `on: {code: true}` and `require: {changed: {type: bug}, min: 0, max: 1}`, and a change that edits `create_habit` and `CAP-habits` and adds two open bugs
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `profile/one-bug` once, on the change as a whole
+
+#### Scenario: This repository
+
+- GIVEN a copy of this repository at HEAD with nothing left to commit, such as a git worktree, with the library installed from its sources in `library/`
+- WHEN `bondstone check --base=HEAD` runs, and again after a line of a Go file in `internal/` is edited and no change record is created or edited
+- THEN the first reports no error and no warning, and the exit status is 0; the second reports `starter-cli/change-recorded` as an error on the change as a whole with that file under `files`, and the exit status is 1
+
+### REQ-RUL-029: Trace a change to the documents its code implements
+
+status: planned
+
+For a diff rule, bondstone SHALL find the documents traced from the code files that set the rule off: in a modified file, each line that bondstone's own line-by-line diff of its base version and its working-tree version, both read as REQ-RUL-025 compares them, removes from the base touches the tags whose region at the base contains it, and each line it adds touches the tags whose region in the working tree contains it; an added or a deleted file touches every tag in it whose region covers code; a line that is a tag touches nothing when it is added and, when it is removed, only the nodes that it names. A touched tag SHALL trace the nodes that it names, except an id that names no node and a node whose status in the working tree its type lists as retired; a traced item SHALL stand for its document. Regions SHALL be found as REQ-TAG-004 finds them, in each version, with the current profile; git's diff SHALL NOT be used, and a file moved unchanged traces nothing.
+
+So the tag and the code of a removed requirement can go without another edit of its capability, and tagging code that does not change asks for no edit of a spec.
+
+The scenarios use the repository of *A spec forgotten* of REQ-RUL-024, where the base also holds the active capability `CAP-reminders` with the active requirement `REQ-REM-001`, tagged above the function `send_due_reminders` in `src/reminders.py`, and an untagged function `_normalise` in `src/habits.py`, after a blank line; each reports what `starter/living-specs-updated` says.
+
+#### Scenario: A line outside every region
+
+- GIVEN a change that edits the docstring at the top of `src/habits.py`, above every tag, and a line of `_normalise`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing
+
+#### Scenario: A line removed
+
+- GIVEN a change that deletes the last line of `log_completion`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports the rule on `CAP-habits`
+
+#### Scenario: Two capabilities, one updated
+
+- GIVEN a change that edits `create_habit` and `send_due_reminders`, and adds a scenario to `REQ-REM-001` in `CAP-reminders`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports the rule on `CAP-habits` only, with `files` `["src/habits.py"]`
+
+#### Scenario: A tag added and a tag removed
+
+- GIVEN a change that adds the line `# bondstone: REQ-HAB-002` directly above `_normalise` and changes its code in no way; and a change that removes the tag above `log_completion` and keeps its code
+- WHEN `bondstone check --base=main` runs on each
+- THEN the first reports nothing about the rule; the second reports it on `CAP-habits`, besides `code.uncovered` on `REQ-HAB-002`
+
+#### Scenario: New and deleted files
+
+- GIVEN a change that adds `src/streaks.py`, with a function tagged for `REQ-HAB-002`; and a change that deletes `src/reminders.py`
+- WHEN `bondstone check --base=main` runs on each
+- THEN the first reports the rule on `CAP-habits`; the second reports it on `CAP-reminders`, besides `code.uncovered` on `REQ-REM-001`
+
+#### Scenario: A removed requirement
+
+- GIVEN a base where `CAP-habits` also holds the removed requirement `REQ-HAB-003`, whose tag still stands above the function `archive_habit` in `src/habits.py`, and a change that deletes that function and its tag and leaves `CAP-habits` as it was
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: Nested regions
+
+- GIVEN a base whose `src/habits.py` holds a class tagged for `REQ-HAB-001` with a method, indented inside it, tagged for `REQ-REM-001`, and a change that edits a line of that method
+- WHEN `bondstone check --base=main` runs
+- THEN it reports the rule on `CAP-habits` and on `CAP-reminders`
+
+#### Scenario: Moved files
+
+- GIVEN a change that moves `src/habits.py` to `src/habits/core.py` unchanged; and a change that moves it and edits a line of `create_habit`
+- WHEN `bondstone check --base=main` runs on each
+- THEN the first reports nothing; the second reports the rule on `CAP-habits`
+
+#### Scenario: CRLF, a byte-order mark and Latin-1
+
+- GIVEN a change that writes `src/habits.py` with CRLF line endings and a byte-order mark; a change that does that and edits a line of `create_habit`; and a base that also holds `src/legacy.py` in Latin-1, whose comment holds the byte 0xE9 and whose function is tagged for `REQ-HAB-002`, and a change that edits a line of that function
+- WHEN `bondstone check --base=main --format json` runs on each
+- THEN the first reports nothing; the second reports the rule on `CAP-habits`, the same output as for the edit with LF; and the third reports it on `CAP-habits` with `files` `["src/legacy.py"]`
+
+### REQ-RUL-030: Require that every traced document changed
+
+status: planned
+
+A `traced` requirement SHALL break once for each document traced from the code files that set its rule off (REQ-RUL-029) that matches its selector, seen as the change leaves it, and that the change neither added, modified nor deleted; the violation lies on that document, with no detail. With `min`, it SHALL also break once, on the change as a whole, when fewer than `min` documents that are traced and match its selector changed. A rule that no code file sets off traces nothing, so its `traced` holds unless its `min` is above 0.
+
+#### Scenario: The example
+
+- GIVEN the example of this repository, committed on `main`, with the library installed from its sources in `library/`, and a branch that edits the body of `send_due_reminders` in `src/reminders.py` and no document
+- WHEN `bondstone check --base=main --date 2027-01-01 --format json` runs
+- THEN `diagnostics` holds one warning, `profile/specs-updated` on `CAP-reminders` with `files` `["src/reminders.py"]` and a hint that names `CAP-reminders`, and the exit status is 0; with a scenario added to `REQ-REM-001` as well, nothing
+
+#### Scenario: Only the documents the selector takes
+
+- GIVEN the repository of *A waiver on the change as a whole* of REQ-RUL-024 without the waiver, the complete stable command `CMD-add`, which implements `CAP-habits`, and a function `add` in `src/cli.py` tagged for both `CMD-add` and `REQ-HAB-001`, and a change that edits that function, `CAP-habits` and the open bug `BUG-001`
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports `starter-cli/references-updated` on `CMD-add`, and nothing about `starter/living-specs-updated`
+
+#### Scenario: A deleted document counts as changed
+
+- GIVEN the repository of *A spec forgotten* of REQ-RUL-024, and a change that edits `create_habit` and deletes the document of `CAP-habits`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports no `starter/living-specs-updated`, besides what the built-in checks say about the tags and the deletion
+
+#### Scenario: At least one traced document
+
+- GIVEN the repository of *A spec forgotten* with a profile rule `traced-somewhere` with `kind: diff`, `on: {code: true}` and `require: {traced: {role: living-spec}, min: 1}`; a change that edits only `_normalise`, which no tag covers; and a change that edits `create_habit` and `CAP-habits`
+- WHEN `bondstone check --base=main --format json` runs on each
+- THEN the first reports `profile/traced-somewhere` once, on the change as a whole, with `files` `["src/habits.py"]`; the second reports nothing
+
+#### Scenario: Set off by nodes only
+
+- GIVEN the repository of *A spec forgotten* with a profile rule `decided-traced` with `kind: diff`, `on: {nodes: {type: adr}}` and `require: {traced: {type: capability}}`, and a change that adds the proposed decision `ADR-002` and edits `create_habit` and `CAP-habits`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing about `profile/decided-traced`
+
+### REQ-RUL-031: Require that nodes exist
+
+status: planned
+
+An `exists` requirement SHALL count the nodes of the working tree that match its selector, changed or not, and break once, on the change as a whole, with no detail, when the count is below `min`, 1 unless given, or above `max`, unbounded unless given.
+
+#### Scenario: A planned release
+
+- GIVEN the repository of *A spec forgotten* of REQ-RUL-024 with the pack `release` and a profile rule `release-planned` with `kind: diff`, `on: {code: true}` and `require: {exists: {type: release, status: planned}}`, and a change that edits `create_habit` and `CAP-habits`; and a copy whose base also holds the planned release `1.1.0`, which the change does not touch
+- WHEN `bondstone check --base=main` runs on each
+- THEN the first reports `profile/release-planned` on the change as a whole, and the second reports nothing
+
+#### Scenario: At most
+
+- GIVEN the second repository of *A planned release*, with `min: 0` and `max: 1` in the requirement, and a change that also adds the planned release `1.2.0`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `profile/release-planned` once
+
+### REQ-RUL-032: Require that the nodes a changed node names changed too
+
+status: planned
+
+A `linked` requirement SHALL take every node that the change added, modified or deleted and that matches its `select`, seen as the change leaves it or a deleted one as the base has it, and the nodes that it names under `link`, with its links in the working tree or, when it was deleted, at the base, or, when `link` names an inverse, the nodes that name it under that link; it SHALL break once for each such named node that the working tree has and that the change neither added nor modified, on that node, with no detail. A named node that the change deleted counts as changed, an id that names no node names nothing, and a node that several changed nodes name breaks it once.
+
+#### Scenario: A fix without its scenario
+
+- GIVEN the repository of *A waiver on the change as a whole* of REQ-RUL-024 without the waiver, a base with the open bug `BUG-001`, which delivers `REQ-HAB-002`, whose heading is on line 24 of the document of `CAP-habits`; and a change that makes `BUG-001` fixed and leaves `CAP-habits` as it was
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports `bug-capability/scenario-added` as an error at line 24, column 1 of the document of `CAP-habits`, with `node` `"REQ-HAB-002"`, `files` the file of `BUG-001`, and a hint that names `REQ-HAB-002` and holds no `{`; and the exit status is 1
+
+#### Scenario: Its scenario added
+
+- GIVEN the repository of *A fix without its scenario*, where the change also adds a scenario to `REQ-HAB-002`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing about `bug-capability/scenario-added`
+
+#### Scenario: Named by two
+
+- GIVEN the repository of *A fix without its scenario* with a second open bug `BUG-002` that delivers `REQ-HAB-002`, and a change that makes both fixed
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports `bug-capability/scenario-added` once, on `REQ-HAB-002`, with the files of both bugs under `files`
+
+#### Scenario: An inverse
+
+- GIVEN the packs `adr` and `capability` and the bridge `adr-capability`, a base with the proposed decision `ADR-002` and the active capability `CAP-reminders` constrained by it, a profile rule `constrained-updated` with `kind: diff`, `on: {nodes: {type: adr}}` and `require: {linked: {select: {type: adr, status: accepted, not: {base: {status: accepted}}}, link: constrains}}`, and a change that accepts `ADR-002` and leaves `CAP-reminders` as it was
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `profile/constrained-updated` on `CAP-reminders`
+
+#### Scenario: A link that names nothing
+
+- GIVEN the repository of *A fix without its scenario*, where `BUG-001` delivers `REQ-HAB-009` instead, which no node has
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `link.broken` for `REQ-HAB-009`, and nothing about `bug-capability/scenario-added`
+
+#### Scenario: A deleted node with its links at the base
+
+- GIVEN the packs `adr` and `capability`, a base with the proposed decision `ADR-002` and the active capability `CAP-reminders` constrained by it, a profile rule `withdrawn` with `kind: diff`, `on: {nodes: {type: capability}, changes: [deleted]}` and `require: {linked: {select: {type: capability}, link: constrained-by}}`, and a change that deletes `CAP-reminders`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `profile/withdrawn` on `ADR-002`, besides what the other checks say about the deletion
+
+### REQ-RUL-033: Require one of several conditions of a change
+
+status: planned
+
+In a diff rule, an `any` requirement SHALL hold when at least one of its requirements holds, and otherwise break once, on the change as a whole, with no detail, without reporting the violations of its requirements on their own; a `require` that is a list SHALL check each requirement on its own and report the violations of each.
+
+#### Scenario: One of two
+
+- GIVEN the repository of *A spec forgotten* of REQ-RUL-024 with the pack `bug` and a profile rule `accounted` with `kind: diff`, `on: {code: true}` and `require: {any: [{changed: {type: bug}}, {traced: {role: living-spec}, min: 1}]}`; a change that edits `create_habit` and `CAP-habits`; and a change that edits only `_normalise`, which no tag covers
+- WHEN `bondstone check --base=main --format json` runs on each
+- THEN the first reports nothing about `profile/accounted`; the second reports it once, on the change as a whole, with the detail `null`
+
+#### Scenario: A list of requirements
+
+- GIVEN the same repository with a profile rule `both` with `kind: diff`, `on: {code: true}` and `require: [{changed: {type: bug}}, {changed: {type: adr}}]`, and a change that edits only `_normalise`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports `profile/both` twice, on the change as a whole
+
+### REQ-RUL-034: Pass a design and its build with the rules of starter-cli
+
+status: planned
+
+With the library's preset `starter-cli` and its adapter `speckit`, `bondstone check --base` SHALL report a finished change that rests on a decision that is still proposed, and SHALL report no error and no warning for a change that designs behaviour, nor for one that builds it once every decision it rests on is accepted, whether design and build are one change or two, also when the decision is proposed and accepted in the change that builds it.
+
+So no change that does what the hints say ends in a dead end: each step of the work passes.
+
+The scenarios use a profile with `extends: [starter-cli@^1.0]`, `adapters: [speckit@^1.0]` and `code: {include: ["src/**"]}`, the library of this repository installed, pins that `bondstone update` wrote, and a base commit on `main` with the accepted decision `ADR-001` and its alternatives, the active capability `CAP-reminders`, constrained by `ADR-001`, with the active requirement `REQ-REM-001` tagged in `src/reminders.py`, and the planned release `1.1.0`. The design adds the proposed decision `ADR-002` on snoozing, constrains `CAP-reminders` by it, adds to it the planned requirement `REQ-REM-002` with a SHALL and a scenario, and adds the feature `001-snooze-reminder` with only its `spec.md`, which has `decided-by: [ADR-002]`, `modifies: [CAP-reminders]` and `delivers: [REQ-REM-002]`. The build adds code tagged for `REQ-REM-002` to `src/reminders.py`, activates `REQ-REM-002`, adds the feature's `plan.md` and a `tasks.md` whose every task is ticked, and adds the feature to `includes` of `1.1.0`.
+
+#### Scenario: The design alone
+
+- GIVEN a branch `design` from `main` with the design
+- WHEN `bondstone check --base=main` runs
+- THEN it reports no error and no warning, and the exit status is 0
+
+#### Scenario: The build on a decision still proposed
+
+- GIVEN the branch `design` merged into `main`, and a branch `build` from it with the build
+- WHEN `bondstone check --base=main --format json` runs
+- THEN it reports only `change-adr/decided` on `001-snooze-reminder`, with the detail `ADR-002` and a hint that says to accept `ADR-002` in this change; and the exit status is 1
+
+#### Scenario: The decision accepted in the build
+
+- GIVEN the repository of *The build on a decision still proposed*, where `build` also gives `ADR-002` its alternatives and makes it accepted
+- WHEN `bondstone check --base=main` runs
+- THEN it reports no error and no warning, and the exit status is 0
+
+#### Scenario: Design and build in one change
+
+- GIVEN a branch from `main` with the design and the build, where `ADR-002` is proposed; and a copy where it is accepted, with its alternatives
+- WHEN `bondstone check --base=main` runs on each
+- THEN the first reports only `change-adr/decided` on `001-snooze-reminder`; the second reports no error and no warning, and the exit status is 0
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN the repository of *The decision accepted in the build*, where every document and the code of the build have CRLF line endings and a byte-order mark
+- WHEN `bondstone check --base=main` runs
+- THEN it reports no error and no warning, and the exit status is 0

@@ -167,11 +167,11 @@ A fixture SHALL pass when the diagnostics of its check, with or without a base, 
 - WHEN `bondstone pack test` runs
 - THEN the fixture passes
 
-### REQ-FXT-005: Skip fixtures with a base that need diff rules
+### REQ-FXT-005: Skip fixtures that need exemptions
 
 status: active
 
-`bondstone pack test` SHALL skip a fixture that has `base/` and whose head configuration has a diff rule at a severity other than `ignore`, list it as skipped, saying that it needs diff rules, which this engine does not run yet, and let it fail nothing; every other fixture with `base/` runs.
+`bondstone pack test` SHALL skip a fixture that has `base/` and whose `message` holds, in its last paragraph, a trailer whose key, compared without regard to case, is the `exempt` of a diff rule of its head configuration at a severity other than `ignore`, list it as skipped, saying that it needs exemptions, which this engine does not run yet, and let it fail nothing; every other fixture with `base/` runs, with its diff rules.
 
 A fixture without a base runs whatever rules it has, since diff rules run only against a base.
 
@@ -183,15 +183,15 @@ A fixture without a base runs whatever rules it has, since diff rules run only a
 
 #### Scenario: A preset with diff rules
 
-- GIVEN `library/presets/starter` of this repository, whose fixtures with a base extend `starter`, which has the diff rule `living-specs-updated`
+- GIVEN `library/presets/starter` of this repository, whose fixtures with a base extend `starter`, which has the diff rule `living-specs-updated` with `exempt: Spec-Impact`, and of which only `exempted` has a message with a trailer `Spec-Impact`
 - WHEN `bondstone pack test library/presets/starter` runs
-- THEN it lists `exempted`, `passes` and `spec-forgotten` as skipped, each saying that it needs diff rules, which this engine does not run yet, writes the summary `3 fixtures: 0 passed, 0 failed, 3 skipped`, and the exit status is 0
+- THEN it lists `passes` and `spec-forgotten` as passed and `exempted` as skipped, saying that it needs exemptions, which this engine does not run yet, writes the summary `3 fixtures: 2 passed, 0 failed, 1 skipped`, and the exit status is 0
 
-#### Scenario: A diff rule that is ignored
+#### Scenario: A trailer that no rule opts in to
 
-- GIVEN a pack `notes` with a fixture with a base whose head profile has a diff rule `specs-updated` and `severities: {profile/specs-updated: ignore}`
+- GIVEN a pack `notes` with two fixtures with a base whose head profile has a diff rule `specs-updated` with `exempt: Spec-Impact`: one whose message holds the trailer `Reviewed-By: kim`, and one whose message holds `spec-impact: none` and whose head profile has `severities: {profile/specs-updated: ignore}`
 - WHEN `bondstone pack test` runs
-- THEN the fixture runs against its base
+- THEN both fixtures run against their bases
 
 ### REQ-FXT-006: Run fixtures apart from the repository and the user's git settings
 
@@ -219,7 +219,7 @@ With `--format json`, `bondstone pack test` SHALL write the shape of REQ-OUT-002
 
 #### Scenario: Pass, fail and skip as data
 
-- GIVEN a pack with a fixture that passes, one that fails and one with a base whose head profile has a diff rule
+- GIVEN a pack with a fixture that passes, one that fails and one with a base whose message holds a trailer that a diff rule of its head profile names under `exempt`
 - WHEN `bondstone pack test --format json` runs
 - THEN `fixtures` holds three entries with the results `"pass"`, `"fail"` and `"skip"`, `tested` is `{"passed": 1, "failed": 1, "skipped": 1}`, `outcome` is `"violations"`, and the exit status is 1
 
@@ -233,4 +233,4 @@ Every fixture of each pack, bridge, adapter and preset in this repository's `lib
 
 - GIVEN this repository's `library/`
 - WHEN `bondstone pack test` runs on every folder of `library/packs/`, `library/bridges/`, `library/adapters/` and `library/presets/`
-- THEN no fixture fails, the only fixtures skipped are those with a base of the bridges `bug-capability` and `change-capability` and of the presets `starter` and `starter-cli`, whose configurations have diff rules, and the exit status is 0
+- THEN no fixture fails, the only fixtures skipped are the fixtures `exempted` of the bridge `bug-capability` and of the presets `starter` and `starter-cli`, whose messages hold the trailer `Spec-Impact`, and the exit status is 0

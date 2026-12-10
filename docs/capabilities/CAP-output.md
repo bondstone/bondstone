@@ -5,7 +5,7 @@ title: Output
 status: active
 owner: Adam Dworzyński
 code: OUT
-constrained-by: [ADR-024, ADR-025, ADR-036, ADR-037]
+constrained-by: [ADR-024, ADR-025, ADR-036, ADR-037, ADR-046]
 ---
 
 ## Purpose
@@ -18,9 +18,9 @@ What every command reports, and how it ends. People read one line per problem, w
 
 status: active
 
-A command SHALL write each diagnostic on one line of the form `<place>: <severity> <rule>: <message> Hint: <hint>`, followed by ` Fix: <command>` when it offers a fix, its arguments separated by spaces and each one that is empty or holds a space, a tab or a `"` written in double quotes, with `"` and `\` escaped by `\`, where the place is `<file>:<line>:<column>` when a line is known and `<file>` otherwise, and end its output with one summary line that counts errors and warnings; files are relative to the root of the repository with `/` between folders, lines and columns count from 1, a column counts characters, and every line of output ends in LF.
+A command SHALL write each diagnostic on one line of the form `<place>: <severity> <rule>: <message> Hint: <hint>`, followed by ` Fix: <command>` when it offers a fix, its arguments separated by spaces and each one that is empty or holds a space, a tab or a `"` written in double quotes, with `"` and `\` escaped by `\`, where the place is `<file>:<line>:<column>` when a line is known, `<file>` when only the file is, and the word `change` for a violation of a diff rule that lies on the change as a whole, whose message names the first three of the files that set the rule off, in the order of their paths, and how many others did; and end its output with one summary line that counts errors and warnings; files are relative to the root of the repository with `/` between folders, lines and columns count from 1, a column counts characters, and every line of output ends in LF.
 
-The same repository gives the same output, byte for byte, on every platform and in every run: diagnostics are sorted by file, line, column, rule and message, whatever order they were found in.
+The same repository gives the same output, byte for byte, on every platform and in every run: diagnostics are sorted by file, line, column, rule and message, whatever order they were found in, those on the change as a whole before every one that has a file.
 
 #### Scenario: One line per problem, then a summary
 
@@ -46,11 +46,17 @@ The same repository gives the same output, byte for byte, on every platform and 
 - WHEN `bondstone check` runs
 - THEN the line of the violation ends with `Hint: ` and the rule's hint, then ` Fix: bondstone explain "Machine output"`
 
+#### Scenario: A violation on the change as a whole
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]` and `code: {include: ["src/**"]}`, the library of this repository installed, pins that `bondstone update` wrote, a base commit on `main`, and a change that edits the five untagged files `src/a.py` to `src/e.py`, adds the proposed decision `ADR-001` in `docs/adr/ADR-001-x.md` without its section Consequences, and creates no change record
+- WHEN `bondstone check --base=main` runs
+- THEN its first line starts `change: warn starter-cli/change-recorded: `, names `src/a.py`, `src/b.py` and `src/c.py` and says that 2 more files set the rule off, and ends with the rule's hint; the line of `section.missing` follows it
+
 ### REQ-OUT-002: Give programs structured output
 
 status: active
 
-With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint`, `fix` (the bondstone command that resolves it, as a list of its arguments whose first is `"bondstone"`, or `null` when no single command of the running engine resolves it), `node` (the id of the node the problem lies on, or `null` when it lies on no node) and `detail` (what tells the problem apart from others of its rule on the same node, or `null`), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line.
+With `--format json`, a command SHALL write one JSON object to standard output, in UTF-8 and ending in LF, with `version` (the integer 1 for this shape), `command`, `outcome` (`ok`, `violations`, `configuration` or `environment`), `diagnostics`, a list in the order of the text output, each with `rule`, `severity`, `file`, `line`, `column`, `message`, `hint`, `fix` (the bondstone command that resolves it, as a list of its arguments whose first is `"bondstone"`, or `null` when no single command of the running engine resolves it), `node` (the id of the node the problem lies on, or `null` when it lies on no node), `detail` (what tells the problem apart from others of its rule on the same node, or `null`) and `files` (for a violation of a diff rule, the files that caused it, every one, in the order of their paths; `null` for every other diagnostic), and `summary` with the counts `errors`, `warnings` and `infos`; `line` and `column` are `null` when the place has no line, and `file`, `line`, `column`, `node` and `detail` are all `null` for a violation on the change as a whole.
 
 A field is only ever added to this shape while its `version` stays the same; a change that removes or changes a field raises `version`.
 
@@ -77,6 +83,12 @@ A field is only ever added to this shape while its `version` stays the same; a c
 - GIVEN the repository of *A fix after the hint* of REQ-OUT-001
 - WHEN `bondstone check --format json` runs
 - THEN the violation's `fix` is `["bondstone", "explain", "Machine output"]`
+
+#### Scenario: The files of a violation as data
+
+- GIVEN the repository of *A violation on the change as a whole* of REQ-OUT-001
+- WHEN `bondstone check --base=main --format json` runs
+- THEN the first diagnostic has `rule` `"starter-cli/change-recorded"`, `file`, `line`, `column`, `node` and `detail` `null`, and `files` `["src/a.py", "src/b.py", "src/c.py", "src/d.py", "src/e.py"]`; the diagnostic of `section.missing` has `files` `null`
 
 #### Scenario: Text and data agree
 

@@ -3,7 +3,7 @@ id: CMD-check
 type: command
 title: check
 status: experimental
-summary: Checks the repository's documents, code tags and rules against its configuration, after checking the configuration itself, and, given a base, how the documents changed since it.
+summary: Checks the repository's documents, code tags and rules against its configuration, after checking the configuration itself, and, given a base, how the documents changed since it and what the change asks of them.
 implements: [CAP-documents, CAP-adapters, CAP-code, CAP-rules, CAP-history, CAP-configuration, CAP-components, CAP-output]
 ---
 
@@ -13,9 +13,11 @@ implements: [CAP-documents, CAP-adapters, CAP-code, CAP-rules, CAP-history, CAP-
 bondstone check [--base[=<rev>]] [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, and the files of other tools in the places of its adapters' types, of which it reads only the id, title, status and links, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession, and waivers that are invalid, expired or unused. It then reads the code tags in the files that the profile names under `code.include` and not under `code.exclude`, and reports a tag that names no node, a node that code may not be tagged for or that is retired, a tag that covers no code, and a node whose status needs code that no tag names. Then it runs the node rules and existence rules of the packs, bridges and presets in use and of the profile: each node rule on the nodes that its selector matches, each existence rule on the files of the repository that its globs match, and reports each violation under the rule's full name, with the rule's hint filled in and, when the rule has a fix whose command this engine has, that fix. Diff rules do not run yet, with a base or without. Without `code.include` no file is code, and a code file that cannot be read is skipped without a word. Each problem is reported at the severity that the presets and the profile give its check, and nothing that a waiver drops is reported. Says how many documents and items it checked.
+First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise reads every document, the Markdown files in the profile's managed folders and in the places of its types, and the files of other tools in the places of its adapters' types, of which it reads only the id, title, status and links, into one graph of nodes and links, and reports every problem the built-in checks find in it: documents that cannot be read or have no valid type or place, ids, fields, sections, links and supersession, and waivers that are invalid, expired or unused. It then reads the code tags in the files that the profile names under `code.include` and not under `code.exclude`, and reports a tag that names no node, a node that code may not be tagged for or that is retired, a tag that covers no code, and a node whose status needs code that no tag names. Then it runs the node rules and existence rules of the packs, bridges and presets in use and of the profile: each node rule on the nodes that its selector matches, each existence rule on the files of the repository that its globs match, and reports each violation under the rule's full name, with the rule's hint filled in and, when the rule has a fix whose command this engine has, that fix. Diff rules run only with `--base`. Without `code.include` no file is code, and a code file that cannot be read is skipped without a word. Each problem is reported at the severity that the presets and the profile give its check, and nothing that a waiver drops is reported. Says how many documents and items it checked.
 
 With `--base`, it also compares the working tree, committed or not, with the base commit: the commit where the work left the profile's target branch, or the revision given. It reads that commit from git history alone, with the configuration of the working tree, never with the one the commit holds, and matches each node with its version there by its id, so a document can be moved and rewritten in one change. It reports a new node in a status its lifecycle does not allow for new ones, a status that moved other than along the steps of its lifecycle, a document that was immutable at the base and changed, was deleted or got another id, a node deleted before its lifecycle ended, as a warning, and, as an info, a node whose version at the base this configuration cannot read, which it then does not check. The files that a derived status reads count as part of their document. It names the base it compared with before the `Checked` line.
+
+With `--base`, it also runs the diff rules of the packs, bridges and presets in use and of the profile on the change. A rule is set off by files that the change added, modified or deleted, code or paths that its globs match, or by nodes that changed and match its selector; a file moved unchanged is no change, and a document that only moved did not change, while an item changes with its document. A set-off rule asks that nodes changed, that nodes exist, that every node a changed node names under a link changed too, or that every document traced from the changed code changed: a line that the change adds or removes inside the region of a tag traces the nodes the tag names, an added or deleted file traces all its tags, a tag added to code that stays traces nothing, a removed one traces what it named, a retired node is never traced, and an item stands for its document. Lines are compared by bondstone itself, never by git's diff. A violation lies on the node that should have changed, or on the change as a whole, which has the place `change` and is listed first, with the first files that set the rule off in its message. A violation of a diff rule on the change as a whole is dropped only by a waiver with `all: true`. Commit trailers do not exempt anything yet.
 
 It needs no network and changes no file. Only in a partial clone does git fetch the files of the base that the clone lacks from the clone's remote, and keep them, as it does for any command that reads them. Files with CRLF line endings or a byte-order mark give the same result as their copies without, documents, files of other tools, code and the structured files that rules read alike, at the base as in the working tree, and a document whose line endings or byte-order mark are all that changed since the base did not change; code may be in any encoding that writes ASCII as ASCII, such as UTF-8 or Latin-1.
 
@@ -30,7 +32,7 @@ It needs no network and changes no file. Only in a partial clone does git fetch 
 ## Exit codes
 
 - `0`: nothing fails. Warnings, such as a placeholder left in a document in its first status, do not change that without `--strict`, and infos never do.
-- `1`: at least one error in the documents, the code tags, the rules, the waivers or, with `--base`, the history of the documents, or, with `--strict`, a warning, such as a node that needs code and has no tag. An info, such as a node whose version at the base cannot be read, never fails.
+- `1`: at least one error in the documents, the code tags, the rules, the waivers or, with `--base`, the history of the documents or the diff rules, or, with `--strict`, a warning, such as a node that needs code and has no tag. An info, such as a node whose version at the base cannot be read, never fails.
 - `2`: the configuration is wrong: at least one `config.invalid` error, or a `config.unconnected` that the presets or the profile raise to `error`. No document is checked then.
 - `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned; or, with `--base`, the repository has no commit, the revision names no commit, the target branch has no copy to compare with, as on the target branch without a remote copy, or HEAD and the base have no commit in common, as in a shallow clone. No document is checked then.
 
@@ -107,6 +109,17 @@ Checked 12 documents and 31 items.
 1 error, 1 warning
 ```
 
+Compare a change of code with the target branch; a capability whose tagged code changed must change too, and code changed without a change record:
+
+```text
+$ bondstone check --base
+change: warn starter-cli/change-recorded: src/reminders/schedule.py, src/reminders/snooze.py, src/reminders/time.py and 1 more file set the rule off, and no node that matches {role: change} changed, where at least 1 must Hint: Code changed, and no change record did. Do the work in a change record of the tool that plans changes, or, when the change fixes a bug, record it with bondstone new bug. If the change does not change behaviour, as in a refactoring or a new version number, ask the user whether the commit may carry the trailer "Spec-Impact: <reason>".
+docs/capabilities/CAP-reminders.md: error starter/living-specs-updated: CAP-reminders is traced from code that changed in src/reminders/snooze.py, and did not change Hint: Code tagged for CAP-reminders changed. Update CAP-reminders in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer "Spec-Impact: <reason>".
+Compared with origin/main at 3f9c2d4e7a1b0c5d6e8f9a0b1c2d3e4f5a6b7c8d.
+Checked 12 documents and 31 items.
+1 error, 1 warning
+```
+
 Check only what is not committed yet, as a commit hook does; a new command that appears as stable is reported:
 
 ```text
@@ -142,7 +155,7 @@ $ bondstone check
 | `version` | The version of this shape, the integer `1`. A field may be added without changing it; removing or changing one raises it. |
 | `command` | `"check"`. |
 | `outcome` | `"ok"`, `"violations"`, `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
-| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message, without what a waiver drops. Each has `rule` (such as `"link.broken"`), `severity` (`"error"`, `"warn"` or `"info"`, the effective severity of the rule), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix` (the bondstone command that resolves the problem, as a list of its arguments whose first is `"bondstone"`, offered only when this engine has that command, or `null`), `node` (the id of the node the problem lies on, or `null`, as for a problem of a code tag or a violation of an existence rule, which lie on their file) and `detail` (what tells the problem apart from others of its rule on the same node or file, such as the missing section, the broken target, the id that a tag names, or the path an existence rule expected, or `null`). |
+| `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message, without what a waiver drops. Each has `rule` (such as `"link.broken"`), `severity` (`"error"`, `"warn"` or `"info"`, the effective severity of the rule), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix` (the bondstone command that resolves the problem, as a list of its arguments whose first is `"bondstone"`, offered only when this engine has that command, or `null`), `node` (the id of the node the problem lies on, or `null`, as for a problem of a code tag or a violation of an existence rule, which lie on their file), `detail` (what tells the problem apart from others of its rule on the same node or file, such as the missing section, the broken target, the id that a tag names, or the path an existence rule expected, or `null`) and `files` (for a violation of a diff rule, every file that caused it, in the order of their paths: the files that set the rule off, the code files that trace to the document, or the files of the changed nodes that name the node; `null` for every other diagnostic). A violation of a diff rule on the change as a whole has `file`, `line`, `column`, `node` and `detail` `null`, and comes before every diagnostic that has a file. |
 | `summary` | The counts `errors`, `warnings` and `infos`. |
 | `checked` | Only when the configuration has no error: the counts `documents` and `items` that were loaded. |
 | `base` | Only when the configuration has no error: with `--base`, the base compared with, `ref` (the branch taken, such as `"origin/main"`, or the revision as given) and `commit` (the full id of the base commit); without `--base`, `null`. |
@@ -164,7 +177,8 @@ $ bondstone check
       "hint": "Add a level-2 heading \"## Consequences\" to ADR-004, followed by its text.",
       "fix": null,
       "node": "ADR-004",
-      "detail": "Consequences"
+      "detail": "Consequences",
+      "files": null
     }
   ],
   "summary": {

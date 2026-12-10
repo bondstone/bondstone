@@ -1194,7 +1194,7 @@ A key that a waiver does not have, or a value of the wrong kind, such as an `unt
 
 status: active
 
-Each waiver that is valid and not expired SHALL drop every violation of its rule that lies on its node, that lies in its file, or, with `all: true`, every one, from what `bondstone check` and `bondstone profile check` report, up to and including the date of its `until`; the effective severity of the rule is applied first, and a dropped violation is neither listed nor counted.
+Each waiver that is valid and not expired SHALL drop every violation of its rule that lies on its node, that lies in its file, or, with `all: true`, every one, from what `bondstone check` and `bondstone profile check` report, up to and including the date of its `until`; the effective severity of the rule is applied first, and a dropped violation is neither listed nor counted. A violation of a diff rule on the change as a whole lies on no node and in no file, so only a waiver with `all: true` drops it; one on a node lies on that node and in the file of its document.
 
 #### Scenario: On a node
 
@@ -1306,7 +1306,7 @@ The date and the repository decide the result, so a test, or a run that repeats 
 
 status: active
 
-In a node rule or an existence rule, a placeholder in `hint` or `fix` SHALL be one that every requirement of the rule gives, else bondstone SHALL report a `config.invalid` error at the hint or the fix that names the placeholder and the requirement that does not give it, and says which placeholders the rule may use: every requirement of a node rule gives `{node}`, `{document}`, `{file}` and `{status}`; `link` gives `{link}`, and `{target}` too with `all`; `field`, and `file` with `field`, give `{field}`; `section`, and `text` with `section`, give `{section}`; `any` gives no more than every node rule does; and the `document` requirement of an existence rule gives `{file}` only. Placeholders of diff rules are checked once bondstone runs them.
+In every rule, a placeholder in `hint` or `fix` SHALL be one that every requirement of the rule gives, else bondstone SHALL report a `config.invalid` error at the hint or the fix that names the placeholder and the requirement that does not give it, and says which placeholders the rule may use: every requirement of a node rule gives `{node}`, `{document}`, `{file}` and `{status}`; `link` gives `{link}`, and `{target}` too with `all`; `field`, and `file` with `field`, give `{field}`; `section`, and `text` with `section`, give `{section}`; `any` gives no more than every node rule does; and the `document` requirement of an existence rule gives `{file}` only. In a diff rule, `traced` without `min` gives `{node}`, `{document}`, `{file}` and `{status}`, and `linked` gives those and `{link}`, since their violations lie on a node; `changed`, `exists`, `any` and `traced` with `min` give none, since a violation of theirs can lie on the change as a whole.
 
 A violation whose requirement does not give a value would show the placeholder itself, or run a fix with it, so the rule is wrong before any document is read.
 
@@ -1328,6 +1328,12 @@ A violation whose requirement does not give a value would show the placeholder i
 - WHEN `bondstone profile check` runs
 - THEN it reports at the fix that the requirement `section` does not give `{field}`
 
+#### Scenario: Diff rules
+
+- GIVEN diff rules with `require: {changed: {role: change}}` and `hint: Update {node}.`, with `require: {traced: {type: capability}, min: 1}` and `hint: Update {node}.`, with `require: {traced: {type: capability}}` and `fix: bondstone explain {link}`, and with `require: {linked: {select: {type: bug}, link: delivers}}` and `hint: {node} is named under {link}.`
+- WHEN `bondstone profile check` runs
+- THEN it reports three `config.invalid` errors: at the first hint and the second, each saying that a violation of that requirement can lie on the change as a whole and gives no placeholder, and at the fix, saying that `traced` gives no `{link}`; and nothing about the last rule
+
 #### Scenario: An existence rule
 
 - GIVEN an existence rule with `require: {document: '{dir}/README.md'}` and `hint: Add a README for {node}.`
@@ -1338,7 +1344,7 @@ A violation whose requirement does not give a value would show the placeholder i
 
 status: active
 
-Bondstone SHALL report as a `config.invalid` error at its place: a `link` or `items` requirement whose `min`, 1 unless given, is above its `max`; a `file` requirement without `key`, or with an empty `key`, or whose path does not end in `.json`, `.yaml`, `.yml` or `.toml`; a path of a `file` requirement or of an existence rule's `document` that holds a placeholder other than `{dir}` and `{stem}`, or a brace that opens or closes none; an existence rule's `document` with a `type` whose path does not end in `.md`; a `document` requirement in a rule whose `select` does not name under its own `type` only item types; and an `items` requirement whose item type is held by none of the types that the rule's `select` names under its own `type`, when it names any.
+Bondstone SHALL report as a `config.invalid` error at its place: a `link`, `items`, `changed` or `exists` requirement whose `min`, 1 unless given, is above its `max`; a `traced` requirement whose selector names under its own `type` only item types, since a traced item stands for its document; a `base` inside a `base`; a `file` requirement without `key`, or with an empty `key`, or whose path does not end in `.json`, `.yaml`, `.yml` or `.toml`; a path of a `file` requirement or of an existence rule's `document` that holds a placeholder other than `{dir}` and `{stem}`, or a brace that opens or closes none; an existence rule's `document` with a `type` whose path does not end in `.md`; a `document` requirement in a rule whose `select` does not name under its own `type` only item types; and an `items` requirement whose item type is held by none of the types that the rule's `select` names under its own `type`, when it names any.
 
 Each of these asks something that no node or file could satisfy, or that cannot be read, so it is reported where the rule is written instead of on every node.
 
@@ -1347,6 +1353,12 @@ Each of these asks something that no node or file could satisfy, or that cannot 
 - GIVEN rules with `require: {link: depends-on, max: 0}` and `require: {items: requirement, min: 3, max: 2}`
 - WHEN `bondstone profile check` runs
 - THEN it reports both, the first saying that `min` is 1 unless given and that `min: 0` allows none
+
+#### Scenario: Diff requirements that nothing satisfies
+
+- GIVEN the pack `capability`, and diff rules with `require: {changed: {type: capability}, max: 0}`, `require: {exists: {type: capability}, min: 2, max: 1}`, `require: {traced: {type: requirement}}`, `require: {traced: {type: [requirement, capability]}}` and `on: {nodes: {base: {base: {status: active}}}}`
+- WHEN `bondstone profile check` runs
+- THEN it reports the first, the second, the third, saying that a traced item stands for its document, and the `base` inside a `base`; and nothing about the fourth
 
 #### Scenario: Files that cannot be compared
 
