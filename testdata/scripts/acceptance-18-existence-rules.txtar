@@ -144,7 +144,9 @@ m
       "fix": null,
       "node": null,
       "detail": "lib/README.md",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/a-document-of-another-type",
@@ -161,7 +163,9 @@ m
       ],
       "node": null,
       "detail": "docs/memos/MEMO-1.md",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/a-document-of-a-type",
@@ -174,7 +178,9 @@ m
       "fix": null,
       "node": null,
       "detail": "docs/DOC-2.md",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

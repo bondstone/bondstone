@@ -226,7 +226,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-fields-boolean",
@@ -239,7 +241,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-fields-date",
@@ -252,7 +256,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-fields-list",
@@ -265,7 +271,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-fields-text",
@@ -278,7 +286,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-keys",
@@ -291,7 +301,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-status",
@@ -304,7 +316,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-tagged",
@@ -317,7 +331,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-trait",
@@ -330,7 +346,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type",
@@ -343,7 +361,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type-list",
@@ -356,7 +376,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-all",
@@ -369,7 +391,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-any",
@@ -382,7 +406,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-fields-builtin",
@@ -395,7 +421,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-fields-text",
@@ -408,7 +436,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-finished",
@@ -421,7 +451,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-not",
@@ -434,7 +466,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-status",
@@ -447,7 +481,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-trait",
@@ -460,7 +496,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type",
@@ -473,7 +511,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type-list",
@@ -486,7 +526,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-untagged",
@@ -499,7 +541,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-not-finished",
@@ -512,7 +556,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-role",
@@ -525,7 +571,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type-list",
@@ -538,7 +586,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type-qualified",
@@ -551,7 +601,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-fields-builtin",
@@ -564,7 +616,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-not-finished",
@@ -577,7 +631,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-role",
@@ -590,7 +646,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type-list",
@@ -603,7 +661,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/select-type-qualified",
@@ -616,7 +676,9 @@ func One() {}
       "fix": null,
       "node": "MEMO-2",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

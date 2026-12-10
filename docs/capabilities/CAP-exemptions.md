@@ -2,7 +2,7 @@
 id: CAP-exemptions
 type: capability
 title: Exemptions
-status: draft
+status: active
 owner: Adam Dworzyński
 code: EXM
 depends-on: [CAP-rules, CAP-history, CAP-configuration, CAP-output]
@@ -17,7 +17,7 @@ A diff rule that asks for a changed spec fires on every edit of tagged code, and
 
 ### REQ-EXM-001: Read the trailers of a change
 
-status: planned
+status: active
 
 In a check against a base, bondstone SHALL take as the commits of the change every commit that HEAD reaches and the base commit does not, read each one's message from the git objects of the repository, with no git setting or replace ref changing which commits or messages it reads, and take as its trailers the lines of the message's last paragraph, when that paragraph is not its first, that start with a key followed by `:` and a space or the end of the line, where the key, compared without regard to case, is one that a diff rule in use at a severity other than `ignore` names under `exempt`; a line of that paragraph that starts with a space or a tab SHALL continue the value of the trailer above it, joined to it by one space. A message SHALL be read with every line ending as LF and without a byte-order mark at its start.
 
@@ -69,9 +69,9 @@ The scenarios of this capability use the repository of *A spec forgotten* of REQ
 
 ### REQ-EXM-002: Report malformed trailers
 
-status: planned
+status: active
 
-For each trailer of the change (REQ-EXM-001) and each one given with `--trailer` (REQ-EXM-006) whose value is neither `<reason>` nor `[<ids>] <reason>`, bondstone SHALL report `exemption.malformed`, an error, on the change as a whole, with the trailer as written as its detail, whether or not a rule needs it, and the trailer SHALL exempt nothing: a value that starts with `[` and has no `]`, brackets that hold no id or an empty id between commas, an id that names no node of the working tree, no reason after the brackets or none at all, and a value that is not UTF-8. Its message SHALL name the commit by the first 12 digits of its id, or say that the trailer was given with `--trailer`, and what is wrong; its hint SHALL say how the trailer is written and that the message of a commit is corrected by rewording it, such as with `git commit --amend` for the last one.
+For each trailer of the change (REQ-EXM-001) and each one given with `--trailer` (REQ-EXM-006) whose value is neither `<reason>` nor `[<ids>] <reason>`, bondstone SHALL report `exemption.malformed`, an error, on the change as a whole, with the trailer as written as its detail, each byte of it that is not UTF-8 written as U+FFFD, whether or not a rule needs it, and the trailer SHALL exempt nothing: a value that starts with `[` and has no `]`, brackets that hold no id or an empty id between commas, an id that names no node of the working tree, no reason after the brackets or none at all, and a value that is not UTF-8. Its message SHALL name the commit by the first 12 digits of its id, or say that the trailer was given with `--trailer`, and what is wrong; its hint SHALL say how the trailer is written and that the message of a commit is corrected by rewording it, such as with `git commit --amend` for the last one.
 
 A typo must neither exempt a change silently nor fail to exempt it silently. No waiver covers `exemption.malformed` (REQ-CFG-035), and a run with `--no-exemptions` reads no trailer, so it reports none.
 
@@ -95,7 +95,7 @@ A typo must neither exempt a change silently nor fail to exempt it silently. No 
 
 #### Scenario: Not UTF-8
 
-- GIVEN a commit that edits `create_habit` and whose message's last paragraph is `Spec-Impact: none (caf` followed by the byte 0xE9 and `)`
+- GIVEN a commit that edits `create_habit` and whose message's last paragraph is `Spec-Impact: none (caf` followed by the byte 0xE9 and `)`, made with `git -c i18n.commitEncoding=ISO-8859-1 commit`, since git otherwise stores the byte as UTF-8
 - WHEN `bondstone check --base=main` runs
 - THEN it reports `exemption.malformed`, saying that the trailer is not UTF-8, and `starter/living-specs-updated` on `CAP-habits` as an error
 
@@ -107,7 +107,7 @@ A typo must neither exempt a change silently nor fail to exempt it silently. No 
 
 ### REQ-EXM-003: Exempt the nodes that a trailer names
 
-status: planned
+status: active
 
 A trailer of the change, or one given with `--trailer`, that is not malformed and names nodes SHALL exempt every violation of a diff rule that names its key under `exempt` that lies on one of those nodes, or on an item of a document it names, whichever commit changed what caused the violation; it SHALL exempt no violation on the change as a whole, none on a node it does not name, such as the document of an item it names, and none of a rule that names another key or none.
 
@@ -145,7 +145,7 @@ The scenarios use the preset `starter-cli` as in *A fix without its scenario* of
 
 ### REQ-EXM-004: Exempt what only commits with a trailer changed
 
-status: planned
+status: active
 
 A violation of a diff rule that names a key under `exempt` SHALL be exempted when every commit of the change that changed what caused it, and at least one, carries a trailer of that key that names no node and is not malformed: for a violation on a traced document, the commits whose own changes trace to that document; for one on a node named under a link, the commits that added, modified or deleted a node that the rule's `linked` requirement takes and that names it; and for one on the change as a whole, the commits that added, modified or deleted a file that set the rule off. Each commit SHALL be compared with its parent as REQ-RUL-025 compares the change, and traced as REQ-RUL-029 traces it, with the current configuration and the nodes of the working tree; a merge commit SHALL count only for what differs from each of its parents: a file whose content differs from that in every parent, a node whose text differs from that in every parent, and a line that it adds or removes compared with every parent, so that a clean merge changes nothing. What is not committed SHALL count as one more commit, the next one, compared with HEAD, which carries only the trailers given with `--trailer`.
 
@@ -207,7 +207,7 @@ So a trailer on one commit never exempts what another commit changed, and a comm
 
 ### REQ-EXM-005: List an exempted violation as info
 
-status: planned
+status: active
 
 Bondstone SHALL apply a violation's effective severity first, then waivers, then exemptions: a violation that a waiver drops is not listed, whatever trailer there is, and one that a trailer exempts SHALL be listed with the severity `info`, whatever its effective severity, with every trailer that exempts it, its commit, its key, the nodes it names and its reason, as REQ-OUT-001 and REQ-OUT-002 write them; an info fails nothing, also with `--strict`.
 
@@ -233,11 +233,11 @@ So an exemption hides nothing: whoever reads the output sees what was exempted, 
 
 ### REQ-EXM-006: Give the trailer of the next commit, or ignore exemptions
 
-status: planned
+status: active
 
-`bondstone check --base` SHALL take the option `--trailer <trailer>`, which may be given more than once, each a trailer `<key>: <value>` that the next commit will carry, and that the work not committed yet carries (REQ-EXM-004) and that exempts as a trailer of a commit does; and the option `--no-exemptions`, with which it SHALL read no trailer, exempt nothing and report no `exemption.malformed`. Each of the two without `--base`, the two together, and a `--trailer` whose value has no key followed by `:` SHALL be a command line that cannot be parsed, with exit status 3.
+`bondstone check --base` SHALL take the option `--trailer <trailer>`, which may be given more than once, each a trailer `<key>: <value>` that the next commit will carry, and that the work not committed yet carries (REQ-EXM-004) and that exempts, and is reported when malformed, as a trailer of a commit does; and the option `--no-exemptions`, with which it SHALL read no trailer, exempt nothing and report no `exemption.malformed`. Each of the two without `--base`, the two together, and a `--trailer` that does not start with a key of letters, digits and `-` that starts with a letter, followed by `:` and a space or nothing, SHALL be a command line that cannot be parsed, with exit status 3.
 
-A commit hook runs before the commit exists, so it gives the trailer of the message being written, and an audit can see what fails without any exemption.
+A commit hook runs before the commit exists, so it gives the trailer of the message being written, and an audit can see what fails without any exemption. As in a message (REQ-EXM-001), a trailer whose key no diff rule in use names is not read.
 
 #### Scenario: The trailer of the next commit
 
@@ -265,7 +265,7 @@ A commit hook runs before the commit exists, so it gives the trailer of the mess
 
 ### REQ-EXM-007: Pass a bug fix with the rules of starter-cli
 
-status: planned
+status: active
 
 With the library's preset `starter-cli`, its rules `change-recorded` and `references-updated` raised to errors, `bondstone check --base` SHALL report an error for a change that fixes code tagged for a requirement, unless the change records a fixed bug that states its cause and delivers that requirement, and changes the requirement's capability or carries a trailer `Spec-Impact` that exempts that; and SHALL report no error and no warning for a change that does all of this.
 

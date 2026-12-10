@@ -29,6 +29,7 @@ const (
 	DocumentUnknownType   = "document.unknown-type"
 	DocumentUnreadable    = "document.unreadable"
 	DocumentUntyped       = "document.untyped"
+	ExemptionMalformed    = "exemption.malformed"
 	FieldInvalid          = "field.invalid"
 	FieldMissing          = "field.missing"
 	FieldUnknown          = "field.unknown"
@@ -202,6 +203,21 @@ var Checks = []Check{
 		Why:     "Everything in a managed folder is checked, so that nothing there goes unnoticed.",
 		Fix: "Give the file a type and move it to that type's place, or list it under not-documents " +
 			"in the profile.",
+	},
+	{
+		ID:      ExemptionMalformed,
+		Default: Error,
+		Fires: "In a check against a base, a trailer of a commit of the change, or one given with " +
+			"--trailer, has a key that a diff rule names under exempt and a value that is neither " +
+			"<reason> nor [<ids>] <reason>: a [ without ], no id or an empty one in its brackets, an id " +
+			"that names no node, no reason, or bytes that are not UTF-8. It runs only in a check " +
+			"against a base, and not with --no-exemptions.",
+		Why: "A typo must neither exempt a change silently nor fail to exempt it silently, so a " +
+			"malformed trailer exempts nothing and is an error. No waiver covers it, since a waiver " +
+			"would let a typo exempt a change.",
+		Fix: "Write the trailer as <key>: <reason>, or as <key>: [<ids>] <reason> with the ids of " +
+			"existing nodes, and reword the commit's message, such as with git commit --amend for the " +
+			"last commit; a trailer given with --trailer is given again.",
 	},
 	{
 		ID:      FieldInvalid,

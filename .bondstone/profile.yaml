@@ -5,7 +5,9 @@
 # bondstone-v01, so that statuses move along their steps and accepted decisions stay as they
 # were, and runs the diff rules of the components on the change. The two it raises to errors
 # are among them: a change to the code is recorded in a change record, and the references of
-# commands whose tagged code changed change too. Trailers that exempt a change come later.
+# commands whose tagged code changed change too. It also reads the trailers of the commits of
+# the change: a trailer Spec-Impact that the user agreed to exempts the diff rules that name
+# it, which are then listed as info.
 #
 # starter-cli and speckit come from the library installed beside the engine, pinned in
 # .bondstone/pins.yaml by bondstone update: this repository holds no copy of its packs,

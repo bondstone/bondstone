@@ -15,7 +15,7 @@ cp $WORK/change/reminders.py src/reminders.py
 cp $WORK/change/cap-reminders.md docs/capabilities/CAP-reminders.md
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "starter/living-specs-updated",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-habits\.md",\s+"line": null,\s+"column": null,\s+"message": "CAP-habits is traced from code that changed in src/habits\.py, and did not change",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CAP-habits",\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "starter/living-specs-updated",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-habits\.md",\s+"line": null,\s+"column": null,\s+"message": "CAP-habits is traced from code that changed in src/habits\.py, and did not change",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CAP-habits",\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0

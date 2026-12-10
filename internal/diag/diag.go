@@ -30,6 +30,17 @@ type Diagnostic struct {
 	Node     *string  // the id of the node the problem lies on, or nil
 	Detail   *string  // what tells it apart from others of its rule on the same node, or nil
 	Files    []string // every file that caused a violation of a diff rule, sorted, or nil
+	// Suppressed says why a violation that is listed fails nothing: "exempted", or "".
+	Suppressed string
+	Exemptions []Exemption // every trailer that exempts it; nil unless it is exempted
+}
+
+// Exemption is one trailer that exempts a violation.
+type Exemption struct {
+	Commit  string   // the full id of its commit, or "" for a trailer given with --trailer
+	Trailer string   // as written
+	Nodes   []string // the ids it names in brackets; never nil
+	Reason  string
 }
 
 // Sink collects diagnostics. Readers report into it and carry on.

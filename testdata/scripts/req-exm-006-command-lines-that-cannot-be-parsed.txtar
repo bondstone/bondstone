@@ -1,0 +1,28 @@
+# bondstone: REQ-EXM-006
+# Scenario: Command lines that cannot be parsed
+
+exec git init -q
+! exec bondstone check --trailer 'Spec-Impact: none'
+status 3
+! stdout .
+stderr '^bondstone: the option --trailer of "check" needs --base$'
+stderr '^Hint: check takes --base\[=<rev>\], --trailer <key>: <value> and --no-exemptions with --base, --format text\|json, --strict, --date YYYY-MM-DD and -C <dir>\.$'
+! exec bondstone check --no-exemptions
+status 3
+! stdout .
+stderr '^bondstone: the option --no-exemptions of "check" needs --base$'
+stderr '^Hint: check takes --base\[=<rev>\], --trailer <key>: <value> and --no-exemptions with --base, --format text\|json, --strict, --date YYYY-MM-DD and -C <dir>\.$'
+! exec bondstone check --base --no-exemptions --trailer 'Spec-Impact: none'
+status 3
+! stdout .
+stderr '^bondstone: the options --trailer and --no-exemptions of "check" exclude each other$'
+stderr '^Hint: check takes --base\[=<rev>\], --trailer <key>: <value> and --no-exemptions with --base, --format text\|json, --strict, --date YYYY-MM-DD and -C <dir>\.$'
+! exec bondstone check --base --trailer none
+status 3
+! stdout .
+stderr '^bondstone: "none" is no trailer for --trailer; write it as <key>: <value>$'
+stderr '^Hint: check takes --base\[=<rev>\], --trailer <key>: <value> and --no-exemptions with --base, --format text\|json, --strict, --date YYYY-MM-DD and -C <dir>\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main

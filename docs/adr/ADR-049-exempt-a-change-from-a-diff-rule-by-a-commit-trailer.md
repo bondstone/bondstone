@@ -2,7 +2,7 @@
 id: ADR-049
 type: adr
 title: Exempt a change from a diff rule by a commit trailer
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

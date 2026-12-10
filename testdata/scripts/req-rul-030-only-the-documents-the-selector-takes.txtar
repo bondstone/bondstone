@@ -15,7 +15,7 @@ cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
 cp $WORK/change/bug.md docs/bugs/BUG-001-after-midnight.md
 exec bondstone check --base=main --format json
 status 0
-stdout '"diagnostics": \[\s+\{\s+"rule": "starter-cli/references-updated",\s+"severity": "warn",\s+"file": "docs/cli/CMD-add\.md",\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CMD-add",\s+"detail": null,\s+"files": \[\s+"src/cli\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "starter-cli/references-updated",\s+"severity": "warn",\s+"file": "docs/cli/CMD-add\.md",\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CMD-add",\s+"detail": null,\s+"files": \[\s+"src/cli\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 ! stdout 'living-specs-updated'
 
 -- repo/.bondstone/profile.yaml --

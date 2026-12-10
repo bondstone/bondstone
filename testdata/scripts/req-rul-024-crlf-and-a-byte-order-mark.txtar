@@ -416,7 +416,9 @@ def _normalise(name):
       "detail": null,
       "files": [
         "src/habits.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

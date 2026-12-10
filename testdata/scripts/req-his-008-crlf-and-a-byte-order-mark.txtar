@@ -134,7 +134,9 @@ Firebase: needs a network and an account.
       "fix": null,
       "node": "ADR-001",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "history.step",
@@ -147,7 +149,9 @@ Firebase: needs a network and an account.
       "fix": null,
       "node": "ADR-003",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {
@@ -261,7 +265,9 @@ Firebase: needs a network and an account.
       "fix": null,
       "node": "ADR-001",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "history.step",
@@ -274,7 +280,9 @@ Firebase: needs a network and an account.
       "fix": null,
       "node": "ADR-003",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

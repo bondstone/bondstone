@@ -26,7 +26,7 @@ It needs no network and changes no file. Only in a partial clone does git fetch 
 ## Options
 
 - `--base[=<rev>]`: also compare with a base. `--base` alone takes the profile's `target` branch: of its local copy and its remote copy, the branch it tracks or else `origin/<target>`, the one that the work left later, or the remote one when neither was; on the target branch itself, the remote copy. `--base=<rev>` names any revision that git reads, such as `origin/main`, a tag, a commit id or `HEAD`, which compares only what is not committed. Either way, the base commit is the commit where HEAD left that branch or revision, so what the branch got later does not count. The value goes after `=`: `--base main` is refused.
-- `--trailer <trailer>`: with `--base` only, a trailer `<key>: <value>` that the next commit will carry, as a commit hook knows it before the commit exists. It counts for the work that is not committed yet, and one that names nodes for the whole change, as a trailer of a commit does. Give it once per trailer. The same form as git's own `git commit --trailer`.
+- `--trailer <trailer>`: with `--base` only, a trailer `<key>: <value>` that the next commit will carry, as a commit hook knows it before the commit exists. It counts for the work that is not committed yet, and one that names nodes for the whole change, as a trailer of a commit does. Give it once per trailer. The same form as git's own `git commit --trailer`: a key of letters, digits and `-` that starts with a letter, `:`, and a space and a value. As in a commit message, a trailer whose key no diff rule in use names is not read, and a malformed one is reported.
 - `--no-exemptions`: with `--base` only, read no commit trailer: nothing is exempted and no malformed trailer is reported, so the run shows what fails without any exemption. Not together with `--trailer`.
 - `--format text|json`: how the result is written. `text`, the default, writes one line per diagnostic and a summary for people; `json` writes one JSON object for programs, as *Machine output* describes. The same option as for `profile check`.
 - `--strict`: a warning fails the run as an error does, and the exit status is 1. Without it, warnings fail nothing. An info never fails. The same option as for `profile check`.
@@ -155,6 +155,16 @@ Checked 12 documents and 31 items.
 0 errors, 0 warnings
 ```
 
+A command line that cannot be parsed writes why, and the options of `check`, to standard error, with exit status 3:
+
+```text
+$ bondstone check --trailer "Spec-Impact: none (reformat)"
+bondstone: the option --trailer of "check" needs --base
+Hint: check takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.
+```
+
+The others say `the option --no-exemptions of "check" needs --base`, `the options --trailer and --no-exemptions of "check" exclude each other`, and, as for `--trailer none`, `"none" is no trailer for --trailer; write it as <key>: <value>`.
+
 Check only what is not committed yet, as a commit hook does; a new command that appears as stable is reported:
 
 ```text
@@ -228,6 +238,43 @@ $ bondstone check
     "items": 31
   },
   "base": null
+}
+```
+
+An exempted violation, in the `diagnostics` of a run with `--base`, here by one commit and by a trailer given for the next:
+
+```json
+{
+  "rule": "starter/living-specs-updated",
+  "severity": "info",
+  "file": "docs/capabilities/CAP-reminders.md",
+  "line": null,
+  "column": null,
+  "message": "CAP-reminders is traced from code that changed in src/reminders/snooze.py, and did not change",
+  "hint": "Code tagged for CAP-reminders changed. Update CAP-reminders in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer \"Spec-Impact: <reason>\".",
+  "fix": null,
+  "node": "CAP-reminders",
+  "detail": null,
+  "files": [
+    "src/reminders/snooze.py"
+  ],
+  "suppressed": "exempted",
+  "exemptions": [
+    {
+      "commit": "5d41402abc4b2a76b9719d911017c592a1b2c3d4",
+      "trailer": "Spec-Impact: none (rename of a local variable)",
+      "nodes": [],
+      "reason": "none (rename of a local variable)"
+    },
+    {
+      "commit": null,
+      "trailer": "Spec-Impact: [CAP-reminders] reformat",
+      "nodes": [
+        "CAP-reminders"
+      ],
+      "reason": "reformat"
+    }
+  ]
 }
 ```
 

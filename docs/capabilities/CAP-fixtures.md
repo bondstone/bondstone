@@ -171,7 +171,7 @@ A fixture SHALL pass when the diagnostics of its check, with or without a base, 
 
 status: active
 
-`bondstone pack test` SHALL check a fixture that has `base/` with its `message` as the message of the one commit of its change, so that the trailers in the message's last paragraph exempt the violations of its diff rules, and are reported when malformed, as the trailers of a commit are (REQ-EXM-001 to REQ-EXM-004); an exempted violation pairs only with an entry of `expect` with `severity: info` and `suppressed: exempted`. It SHALL skip no fixture because of its trailers.
+`bondstone pack test` SHALL check a fixture that has `base/` with its `message` as the message of the one commit of its change, so that the trailers in the message's last paragraph exempt the violations of its diff rules, and are reported when malformed, as the trailers of a commit are (REQ-EXM-001 to REQ-EXM-004); an exempted violation pairs only with an entry of `expect` with `severity: info` and `suppressed: exempted`, and such an entry only with an exempted violation. It SHALL skip no fixture because of its trailers.
 
 A fixture holds one commit and no work that is not committed, so several commits, merges and the trailer given for the next commit are left to the engine's own tests.
 
@@ -233,7 +233,7 @@ status: active
 
 status: active
 
-With `--format json`, `bondstone pack test` SHALL write the shape of REQ-OUT-002, with `command` `"pack test"`, the problems of fixtures in `diagnostics`, and `fixtures`, a list in the order of the text output, each with `component` (`kind`, `name` and `folder`), `fixture`, `result` (`"pass"`, `"fail"` or `"skip"`), `reason` (for a skipped fixture, else `null`), `missing` (the entries of `expect` that no diagnostic paired with, as written) and `unexpected` (the diagnostics that no entry paired with, in the shape of `diagnostics`), and `tested`, the counts `passed`, `failed` and `skipped`.
+With `--format json`, `bondstone pack test` SHALL write the shape of REQ-OUT-002, with `command` `"pack test"`, the problems of fixtures in `diagnostics`, and `fixtures`, a list in the order of the text output, each with `component` (`kind`, `name` and `folder`), `fixture`, `result` (`"pass"` or `"fail"`), `reason` (always `null`, since no fixture is skipped), `missing` (the entries of `expect` that no diagnostic paired with, as written) and `unexpected` (the diagnostics that no entry paired with, in the shape of `diagnostics`), and `tested`, the counts `passed`, `failed` and `skipped`, the last of them 0.
 
 #### Scenario: Pass and fail as data
 

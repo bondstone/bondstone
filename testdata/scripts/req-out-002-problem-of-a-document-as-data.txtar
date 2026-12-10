@@ -70,7 +70,9 @@ Text.
       "fix": null,
       "node": "ADR-001",
       "detail": "Consequences",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

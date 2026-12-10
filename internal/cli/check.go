@@ -41,6 +41,9 @@ func loadRepo(r *repo.Repo, lib, source *library.Library) (*config.Model, []diag
 type baseArg struct {
 	rev    string // the revision of --base=<rev>
 	target bool   // --base alone: the target branch
+	// trailers are those that the next commit will carry; with noExemptions no trailer is read.
+	trailers     []string
+	noExemptions bool
 }
 
 func (b baseArg) given() bool { return b.rev != "" || b.target }
@@ -50,7 +53,6 @@ type checkResult struct {
 	diags   []diag.Diagnostic
 	checked *diag.Checked // nil when the documents were not read
 	base    *diag.Base    // nil without a base
-	model   *config.Model
 }
 
 // baseRead is the base commit as read.
@@ -98,14 +100,15 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 	}
 	// While the configuration has an error, no document is read.
 	if wrong {
-		return checkResult{diags: gated, model: m}, nil
+		return checkResult{diags: gated}, nil
 	}
 	found, checked, g := documents.Check(r, m)
 	run.Nodes = g.IDs()
 	coded, tagged := code.Check(r, m, g)
 	found = append(found, coded...)
 	found = append(found, rules.Check(r, m, g, tagged)...)
-	result := checkResult{checked: &checked, model: m}
+	result := checkResult{checked: &checked}
+	var exemptions *rules.Exemptions
 	if from != nil {
 		result.base = &diag.Base{Ref: from.Ref, Commit: from.Commit}
 		before, envErr := readBase(r.Root, from.Commit, m)
@@ -116,8 +119,21 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 		found = append(found, history.Check(m, g, before.graph, before.diags, r, before.repo)...)
 		change := history.Changes(m, r, before.repo, g, before.graph)
 		found = append(found, rules.Diff(r, m, g, tagged, change)...)
+		if !base.noExemptions {
+			read, malformed, envErr := rules.ReadExemptions(r, m, g, tagged, change, from.Commit, base.trailers)
+			if envErr != nil {
+				return checkResult{}, envErr
+			}
+			exemptions, found = read, append(found, malformed...)
+		}
 	}
 	result.diags = gate.Apply(m, append(diags, found...), run)
+	// Severities and waivers come first, so that a trailer exempts only what is left.
+	if exemptions != nil {
+		if result.diags, envErr = exemptions.Apply(result.diags); envErr != nil {
+			return checkResult{}, envErr
+		}
+	}
 	return result, nil
 }
 
@@ -126,7 +142,8 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 // bondstone: CMD-check
 func runCheck(e *env) *diag.Report {
 	// bondstone: REQ-DOC-001
-	result, envErr := checkRepo(e.repo, e.lib, nil, e.opts.date, baseArg{rev: e.opts.base, target: e.opts.baseTarget})
+	result, envErr := checkRepo(e.repo, e.lib, nil, e.opts.date, baseArg{rev: e.opts.base, target: e.opts.baseTarget,
+		trailers: e.opts.trailers, noExemptions: e.opts.noExemptions})
 	if envErr != nil {
 		return diag.NewEnvReport(checkName, envErr)
 	}

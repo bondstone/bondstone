@@ -14,7 +14,7 @@ cp $WORK/change/reminders.py src/reminders.py
 exec git commit -q -a -m change
 exec bondstone check --base=main --date 2027-01-01 --format json
 status 0
-stdout '"diagnostics": \[\s+\{\s+"rule": "profile/specs-updated",\s+"severity": "warn",\s+"file": "docs/capabilities/CAP-reminders\.md",\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "Code tagged for CAP-reminders changed\. Update CAP-reminders in this change so that it says what the code does now\. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer \\"Spec-Impact: <reason>\\"\.",\s+"fix": null,\s+"node": "CAP-reminders",\s+"detail": null,\s+"files": \[\s+"src/reminders\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "profile/specs-updated",\s+"severity": "warn",\s+"file": "docs/capabilities/CAP-reminders\.md",\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "Code tagged for CAP-reminders changed\. Update CAP-reminders in this change so that it says what the code does now\. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer \\"Spec-Impact: <reason>\\"\.",\s+"fix": null,\s+"node": "CAP-reminders",\s+"detail": null,\s+"files": \[\s+"src/reminders\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 cp $WORK/change/cap.md docs/capabilities/CAP-reminders.md
 exec bondstone check --base=main --date 2027-01-01 --format json

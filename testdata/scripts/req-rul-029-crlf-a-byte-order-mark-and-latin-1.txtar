@@ -19,7 +19,7 @@ stdout '"diagnostics": \[\],'
 cp $WORK/change/habits.py src/habits.py
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "starter/living-specs-updated",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-habits\.md",\s+"line": null,\s+"column": null,\s+"message": "CAP-habits is traced from code that changed in src/habits\.py, and did not change",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CAP-habits",\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "starter/living-specs-updated",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-habits\.md",\s+"line": null,\s+"column": null,\s+"message": "CAP-habits is traced from code that changed in src/habits\.py, and did not change",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CAP-habits",\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 cp stdout $WORK/lf.json
 crlf src/habits.py
 bom src/habits.py
@@ -39,7 +39,7 @@ cp $WORK/change/legacy.py src/legacy.py
 latin1 src/legacy.py
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "starter/living-specs-updated",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-habits\.md",\s+"line": null,\s+"column": null,\s+"message": "CAP-habits is traced from code that changed in src/legacy\.py, and did not change",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CAP-habits",\s+"detail": null,\s+"files": \[\s+"src/legacy\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "starter/living-specs-updated",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-habits\.md",\s+"line": null,\s+"column": null,\s+"message": "CAP-habits is traced from code that changed in src/legacy\.py, and did not change",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": "CAP-habits",\s+"detail": null,\s+"files": \[\s+"src/legacy\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0

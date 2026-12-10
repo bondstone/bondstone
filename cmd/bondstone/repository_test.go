@@ -214,9 +214,9 @@ func TestChangeOfThisRepository(t *testing.T) {
 	}
 }
 
-// The library: no fixture of library/ fails, and the only ones skipped are those whose commit
-// message holds a trailer that a diff rule opts in to: exempted of the bridge bug-capability and
-// of the presets starter and starter-cli.
+// The library: every fixture of library/ passes and none is skipped, among them those whose commit
+// message holds a trailer that exempts: exempted of the bridge bug-capability and of the presets
+// starter and starter-cli.
 // bondstone: REQ-FXT-008
 func TestFixturesOfTheLibrary(t *testing.T) {
 	root, err := filepath.Abs(filepath.Join("..", ".."))
@@ -260,31 +260,21 @@ func TestFixturesOfTheLibrary(t *testing.T) {
 	for _, d := range r.Diagnostics {
 		t.Errorf("%s: %s", d.File, d.Message)
 	}
-	passed := 0
-	var skipped []string
+	passed := map[string]bool{}
 	for _, f := range r.Fixtures {
-		switch f.Result {
-		case "fail":
-			t.Errorf("the fixture %s of the %s %s fails", f.Fixture, f.Component.Kind, f.Component.Name)
-		case "pass":
-			passed++
-		case "skip":
-			skipped = append(skipped, f.Component.Name+" "+f.Fixture)
-			if f.Reason == nil || *f.Reason != "it needs exemptions, which this engine does not run yet" {
-				t.Errorf("the fixture %s of %s is skipped for another reason", f.Fixture, f.Component.Name)
-			}
+		if f.Result != "pass" {
+			t.Errorf("the fixture %s of the %s %s does not pass: %s", f.Fixture, f.Component.Kind, f.Component.Name, f.Result)
+			continue
+		}
+		passed[f.Component.Name+" "+f.Fixture] = true
+	}
+	for _, name := range []string{"bug-capability exempted", "starter exempted", "starter-cli exempted"} {
+		if !passed[name] {
+			t.Errorf("the fixture %s did not pass", name)
 		}
 	}
-	want := []string{"bug-capability exempted", "starter exempted", "starter-cli exempted"}
-	slices.Sort(skipped)
-	if !slices.Equal(skipped, want) {
-		t.Errorf("skipped %q, want %q", skipped, want)
-	}
-	if passed == 0 {
-		t.Error("no fixture passed")
-	}
 	if status != 0 || r.Outcome != "ok" {
-		t.Errorf("outcome %s, exit status %d; want ok, 0", r.Outcome, status)
+		t.Errorf("exit status %d, outcome %q; want 0 and ok", status, r.Outcome)
 	}
 }
 
@@ -337,7 +327,7 @@ func TestCheckWithinSeconds(t *testing.T) {
 	must("git", "checkout", "-q", "-b", "work")
 	g.change()
 	must("git", "add", "-A")
-	must("git", "commit", "-q", "-m", "change")
+	must("git", "commit", "-q", "-m", "change", "-m", "Spec-Impact: none (a new function that does nothing)")
 	if out, _ := run("git", "diff", "--name-only", "main"); strings.Count(out, "\n") != 100 {
 		t.Fatalf("the branch changes %d files, want 100", strings.Count(out, "\n"))
 	}

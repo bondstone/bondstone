@@ -1,0 +1,291 @@
+# bondstone: REQ-EXM-004
+# Scenario: A resolved conflict
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/without
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+exec git checkout -q -b side main
+cp $WORK/change/theirs.py src/habits.py
+exec git commit -q -a -m 'Label' -m 'Spec-Impact: none (rename)'
+exec git checkout -q work
+cp $WORK/change/ours.py src/habits.py
+exec git commit -q -a -m 'Title' -m 'Spec-Impact: none (rename)'
+! exec git merge side
+cp $WORK/change/resolved.py src/habits.py
+exec git add src/habits.py
+exec git commit -q -F $WORK/plain-message
+! exec bondstone check --base=main
+status 1
+stdout '^docs/capabilities/CAP-habits\.md: error starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py, and did not change Hint: '
+! stdout 'Exempted'
+
+cd $WORK/with
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+exec git checkout -q -b side main
+cp $WORK/change/theirs.py src/habits.py
+exec git commit -q -a -m 'Label' -m 'Spec-Impact: none (rename)'
+exec git checkout -q work
+cp $WORK/change/ours.py src/habits.py
+exec git commit -q -a -m 'Title' -m 'Spec-Impact: none (rename)'
+! exec git merge side
+cp $WORK/change/resolved.py src/habits.py
+exec git add src/habits.py
+exec git commit -q -F $WORK/trailer-message
+exec bondstone check --base=main
+status 0
+stdout '^docs/capabilities/CAP-habits\.md: info starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py, and did not change Exempted: '
+stdout '^0 errors, 0 warnings$'
+
+-- without/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- without/docs/adr/ADR-001-store-habits-locally-with-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+Doing nothing: users asked for it.
+-- without/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-001]
+---
+
+## Purpose
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit with a name.
+
+#### Scenario: New habit
+- WHEN the user creates "Read"
+- THEN the habit list shows "Read"
+
+### REQ-HAB-002: Log a completion
+
+The app SHALL let the user log that a habit was done today.
+
+#### Scenario: Done today
+- WHEN the user marks "Read" as done
+- THEN "Read" shows as done for today
+-- without/src/habits.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    habit = {"name": name}
+    habits.append(habit)
+    return habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- with/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- with/docs/adr/ADR-001-store-habits-locally-with-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+Doing nothing: users asked for it.
+-- with/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-001]
+---
+
+## Purpose
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit with a name.
+
+#### Scenario: New habit
+- WHEN the user creates "Read"
+- THEN the habit list shows "Read"
+
+### REQ-HAB-002: Log a completion
+
+The app SHALL let the user log that a habit was done today.
+
+#### Scenario: Done today
+- WHEN the user marks "Read" as done
+- THEN "Read" shows as done for today
+-- with/src/habits.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    habit = {"name": name}
+    habits.append(habit)
+    return habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- change/ours.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    habit = {"title": name}
+    habits.append(habit)
+    return habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- change/theirs.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    habit = {"label": name}
+    habits.append(habit)
+    return habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- change/resolved.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    habit = {"heading": name}
+    habits.append(habit)
+    return habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- plain-message --
+Merge
+-- trailer-message --
+Merge
+
+Spec-Impact: none (rename)

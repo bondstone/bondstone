@@ -70,6 +70,10 @@ func (l *loader) rules(n *yamlx.Node, c *Component, owner string) map[string]*Ru
 	return out
 }
 
+// knownViolationsKey is the trailer key kept for resetting known violations, so that no
+// trailer that exempts a change ever resets them.
+const knownViolationsKey = "Known-Violations-Reset"
+
 // rule reads one rule: a description, and only the keys of its kind, each written as that
 // kind allows.
 // bondstone: REQ-CFG-022
@@ -168,9 +172,12 @@ func (l *loader) rule(owner, name string, at text.Place, n *yamlx.Node) *Rule {
 		}
 		if v := m.Get("exempt"); v != nil {
 			if s, ok := l.r.Text(v, yamlx.In("exempt", where)); ok {
-				if trailerRe.MatchString(s) {
+				switch {
+				case strings.EqualFold(s, knownViolationsKey):
+					l.sink.Invalid(v.Place, diag.ProblemWrongValue, "%s is kept for resetting known violations, so no diff rule may name it under exempt", s)
+				case trailerRe.MatchString(s):
 					r.Exempt = s
-				} else {
+				default:
 					l.r.Expected(v, yamlx.In("exempt", where), "a trailer key of letters, digits and -, starting with a letter", true)
 				}
 			}

@@ -272,7 +272,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "docs/package.json",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/link-max",
@@ -285,7 +287,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "refs",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/section",
@@ -298,7 +302,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/tagged-false",
@@ -311,7 +317,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/text",
@@ -324,7 +332,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/link-all",
@@ -337,7 +347,9 @@ func One() {}
       "fix": null,
       "node": "DOC-1",
       "detail": "DOC-2",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/document",
@@ -350,7 +362,9 @@ func One() {}
       "fix": null,
       "node": "I-1",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/document",
@@ -363,7 +377,9 @@ func One() {}
       "fix": null,
       "node": "I-2",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/field-of-an-item",
@@ -376,7 +392,9 @@ func One() {}
       "fix": null,
       "node": "I-2",
       "detail": "priority",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/file-json-derived-path",
@@ -389,7 +407,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "docs/package.json",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/file-toml-given-path",
@@ -402,7 +422,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "docs/versions.toml",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/file-yaml-fixed-value",
@@ -415,7 +437,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "docs/DOC-2.yaml",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/items",
@@ -428,7 +452,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "item",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/link-min",
@@ -441,7 +467,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": "refs",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/tagged-true",
@@ -454,7 +482,9 @@ func One() {}
       "fix": null,
       "node": "DOC-2",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/field",
@@ -467,7 +497,9 @@ func One() {}
       "fix": null,
       "node": "DOC-3",
       "detail": "area",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/link-all-inverse",
@@ -480,7 +512,9 @@ func One() {}
       "fix": null,
       "node": "DOC-3",
       "detail": "DOC-4",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/text-in-a-section",
@@ -493,7 +527,9 @@ func One() {}
       "fix": null,
       "node": "DOC-3",
       "detail": "Decision",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/a-list",
@@ -506,7 +542,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": "area",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/a-list",
@@ -519,7 +557,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": "Notes",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/any",
@@ -532,7 +572,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/field",
@@ -545,7 +587,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": "area",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/file-missing",
@@ -558,7 +602,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": "docs/nothing.json",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/hint-and-fix",
@@ -575,7 +621,9 @@ func One() {}
       ],
       "node": "DOC-4",
       "detail": "area",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/link-inverse-count",
@@ -588,7 +636,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": "referenced-by",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/link-where",
@@ -601,7 +651,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": "refs",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/text-in-a-section",
@@ -614,7 +666,9 @@ func One() {}
       "fix": null,
       "node": "DOC-4",
       "detail": "Decision",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

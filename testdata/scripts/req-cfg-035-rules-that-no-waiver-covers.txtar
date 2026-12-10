@@ -8,7 +8,8 @@ stdout 'error waiver\.invalid: the waiver is invalid: adr/colour is no rule in u
 stdout 'error waiver\.invalid: the waiver is invalid: alternatives needs its full name adr/alternatives '
 stdout 'error waiver\.invalid: the waiver is invalid: link\.broken is locked at error, which no waiver covers '
 stdout 'error waiver\.invalid: the waiver is invalid: waiver\.unused is a check that no waiver covers '
-stdout '^4 errors, 0 warnings$'
+stdout 'error waiver\.invalid: the waiver is invalid: exemption\.malformed is a check that no waiver covers, since a waiver would let a typo exempt a change '
+stdout '^5 errors, 0 warnings$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0
@@ -30,6 +31,10 @@ waivers:
     until: 2027-06-30
     reason: Known.
   - rule: waiver.unused
+    all: true
+    until: 2027-06-30
+    reason: Known.
+  - rule: exemption.malformed
     all: true
     until: 2027-06-30
     reason: Known.

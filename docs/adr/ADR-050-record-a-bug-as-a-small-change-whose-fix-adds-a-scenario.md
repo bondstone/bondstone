@@ -2,7 +2,7 @@
 id: ADR-050
 type: adr
 title: Record a bug as a small change whose fix adds a scenario
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

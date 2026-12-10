@@ -26,7 +26,7 @@ cp $WORK/build/tasks.md specs/001-snooze-reminder/tasks.md
 cp $WORK/build/release.md docs/releases/1.1.0.md
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "change-adr/decided",(\n      .*)+?\n      "node": "001-snooze-reminder",\n      "detail": "ADR-002",\n      "files": null\n    \}\n  \],'
+stdout '"diagnostics": \[\s+\{\s+"rule": "change-adr/decided",(\n      .*)+?\n      "node": "001-snooze-reminder",\n      "detail": "ADR-002",\n      "files": null,\s+"suppressed": null,\s+"exemptions": null\n    \}\n  \],'
 stdout '"hint": "[^\n]*accept it in this change with bondstone status ADR-002 accepted'
 
 -- repo/.bondstone/profile.yaml --

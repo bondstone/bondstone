@@ -1,0 +1,17 @@
+Two lines of a tag that names two ids, neither of them in a parent.
+-- parent-1 --
+# bondstone: Z, A
+def f():
+    pass
+-- parent-2 --
+# bondstone: Z, A
+def f():
+    return
+-- merge --
+# bondstone: Z, A
+def f():
+    one
+    two
+-- touched --
+A
+Z

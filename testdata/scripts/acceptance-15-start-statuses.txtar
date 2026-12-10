@@ -166,7 +166,9 @@ def f_1():
       "fix": null,
       "node": null,
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "history.new-status",
@@ -179,7 +181,9 @@ def f_1():
       "fix": null,
       "node": "ADR-001",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "supersession.dangling",
@@ -192,7 +196,9 @@ def f_1():
       "fix": null,
       "node": "ADR-001",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "history.new-status",
@@ -205,7 +211,9 @@ def f_1():
       "fix": null,
       "node": "CMD-export",
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

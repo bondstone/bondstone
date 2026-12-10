@@ -99,8 +99,8 @@ fail  pack notes  unsigned
 | `outcome` | `"ok"`, `"violations"` (a fixture failed), `"configuration"` (a fixture is wrong) or `"environment"`, matching the exit statuses 0 to 3. |
 | `diagnostics` | The problems of fixtures, as `config.invalid` errors at their places. |
 | `summary` | The counts `errors`, `warnings` and `infos` of `diagnostics`. |
-| `fixtures` | A list in the order of the text output. Each has `component` (`kind`, `name`, and `folder`, relative to the current folder with `/`), `fixture` (its folder's name), `result` (`"pass"`, `"fail"` or `"skip"`), `reason` (why it was skipped, or `null`; no fixture is skipped by this engine), `missing` (the entries of `expect` that no diagnostic paired with, as written) and `unexpected` (the diagnostics that no entry paired with, in the shape of `diagnostics` as `check` writes them, with the `files` of a violation of a diff rule and the `suppressed` and `exemptions` of an exempted one). A component without fixtures has no entry. |
-| `tested` | The counts `passed`, `failed` and `skipped`. |
+| `fixtures` | A list in the order of the text output. Each has `component` (`kind`, `name`, and `folder`, relative to the current folder with `/`), `fixture` (its folder's name), `result` (`"pass"` or `"fail"`), `reason` (always `null`, since no fixture is skipped), `missing` (the entries of `expect` that no diagnostic paired with, as written) and `unexpected` (the diagnostics that no entry paired with, in the shape of `diagnostics` as `check` writes them, with the `files` of a violation of a diff rule and the `suppressed` and `exemptions` of an exempted one). A component without fixtures has no entry. |
+| `tested` | The counts `passed`, `failed` and `skipped`, the last of them 0. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
 
 ```json

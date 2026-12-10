@@ -182,8 +182,8 @@ func readEntry(r *yamlx.Reader, sink *diag.Sink, n *yamlx.Node, where string) (E
 				good = false
 			}
 		case "suppressed":
-			if _, ok := oneOf(r, sink, v, yamlx.In(k, where), []string{"exempted", "known"}); ok {
-				e.Suppressed = true
+			if s, ok := oneOf(r, sink, v, yamlx.In(k, where), []string{"exempted", "known"}); ok {
+				e.Suppressed = s
 			} else {
 				good = false
 			}
