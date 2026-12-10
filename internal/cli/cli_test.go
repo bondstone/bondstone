@@ -13,7 +13,7 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		args       []string
 		says, hint string
 	}{
-		{[]string{"check", "--frmat", "json"}, `"--frmat"`, "check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>."},
+		{[]string{"check", "--frmat", "json"}, `"--frmat"`, "check takes --base[=<rev>], --format text|json, --strict, --date YYYY-MM-DD and -C <dir>."},
 		{[]string{"profile", "check", "--frmat", "json"}, `"--frmat"`, "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>."},
 		{[]string{"packs", "--frmat", "json"}, `"--frmat"`, "packs takes --format text|json and -C <dir>."},
 		{[]string{"update", "--frmat", "json"}, `"--frmat"`, "update takes <name>..., --restore, --format text|json and -C <dir>."},

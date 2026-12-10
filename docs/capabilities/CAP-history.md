@@ -2,7 +2,7 @@
 id: CAP-history
 type: capability
 title: Checks against a base
-status: draft
+status: active
 owner: Adam Dworzyński
 code: HIS
 depends-on: [CAP-configuration, CAP-documents, CAP-output]
@@ -17,7 +17,7 @@ A document is not only right or wrong as it stands: how it got there counts too.
 
 ### REQ-HIS-001: Compare with a base
 
-status: planned
+status: active
 
 `bondstone check --base[=<rev>]` SHALL, besides everything that `bondstone check` reports without a base, compare the repository with its base commit, the commit where the work left the profile's target branch (REQ-HIS-002) or the revision given (REQ-HIS-003): the files of the working tree as `bondstone check` reads them, committed or not, with the files of that commit, so that every addition, modification and deletion since that commit counts and nothing that the base branch got after it does; it SHALL report what the checks of history find (REQ-HIS-007 to REQ-HIS-012), and name the base: in text, the line `Compared with <ref> at <commit>.` before the `Checked` line, where `<ref>` is the branch it took, such as `main` or `origin/main`, or the revision as given, and `<commit>` the full id of the base commit; with `--format json`, `base`, an object with `ref` and `commit`, which is `null` in a run without a base.
 
@@ -61,7 +61,7 @@ status: planned
 
 ### REQ-HIS-002: Take the target branch as the base
 
-status: planned
+status: active
 
 With `--base` and no value, bondstone SHALL take the profile's `target` branch, of which the local copy `refs/heads/<target>` and the remote copy count: the branch that the local copy tracks, as `branch.<target>.remote` and `branch.<target>.merge` set it, or else `refs/remotes/origin/<target>`. Where both exist, the copy that the work left later SHALL count, the one whose commit where HEAD left it descends from that of the other, and the remote one when neither was left later; where only one exists, that one; and when HEAD is the branch `<target>` itself, the remote copy. The base commit is the commit where HEAD left the copy that counts. When HEAD is the target branch and it has no remote copy, or when the target branch has no copy at all, the run SHALL stop with an environment error that says so, and exit status 3.
 
@@ -123,7 +123,7 @@ A detached HEAD is on no branch, so the rule for other branches applies. The tex
 
 ### REQ-HIS-003: Name a base
 
-status: planned
+status: active
 
 With `--base=<rev>`, bondstone SHALL take as the base commit the commit where HEAD left the commit that `<rev>` names, for any revision that git 2.25 reads, such as a branch, a tag, a remote branch, a commit id or `HEAD~1`; it SHALL stop with an environment error and exit status 3 when `<rev>` names no commit, when HEAD has no commit, and when HEAD and `<rev>` have no commit in common, as for unrelated histories or a shallow clone that lacks it, each saying what is missing and what helps.
 
@@ -163,11 +163,11 @@ With `--base=<rev>`, bondstone SHALL take as the base commit the commit where HE
 
 - GIVEN a clone with `--depth 1` of a branch `work`, whose commit where it left `main` is not in the clone, and `origin/main` fetched with `--depth 1`
 - WHEN `bondstone check --base=origin/main` runs
-- THEN it says that HEAD and `origin/main` have no commit in common in this clone, the hint says to fetch the full history, such as with `git fetch --unshallow`, and the exit status is 3
+- THEN it says that `work`, the branch of HEAD, and `origin/main` have no commit in common in this clone, the hint says to fetch the full history, such as with `git fetch --unshallow`, and the exit status is 3
 
 ### REQ-HIS-004: Read the base with the current configuration
 
-status: planned
+status: active
 
 Bondstone SHALL read the base, which of its files are documents, their types, places, statuses and the traits of those types, with the configuration of the working tree: the profile, the presets, packs, bridges and adapters it names and the pins it holds; it SHALL NOT read the configuration that the base commit holds, so that a change to the configuration applies to the change that makes it.
 
@@ -199,7 +199,7 @@ A node whose base version this configuration cannot read is listed as REQ-HIS-01
 
 ### REQ-HIS-005: Read the base as git stores it, with any line ending
 
-status: planned
+status: active
 
 Bondstone SHALL take the files of the base from the base commit as git stores them, every file of that commit, and never through the working tree or the line-ending conversion of git's settings; it SHALL find the documents among them as REQ-DOC-002 finds those of the working tree, by managed folders, places and `not-documents`, without generated files and the files of another repository, a folder that holds a profile of its own at the base or a submodule, and without following a symbolic link; and it SHALL read them, and the files that a derived status names, as REQ-DOC-003 reads documents: as UTF-8, without a byte-order mark, with every line ending read as LF and a last line without LF read as if it had one. A base and a working tree that differ only in line endings, a byte-order mark or the LF at the end hold the same documents, statuses and text.
 
@@ -241,7 +241,7 @@ Bondstone SHALL take the files of the base from the base commit as git stores th
 
 ### REQ-HIS-006: Match each node with its base version
 
-status: planned
+status: active
 
 Bondstone SHALL take a node of the working tree and a node of the base as the same node when they have the same id, wherever their files lie; of the documents that this leaves without a match on both sides, because an id cannot be read or names no node on the other side, it SHALL take those at the same path as the same document; an item SHALL be matched by its id alone, in whichever document it is. A node of the working tree without a match is new, and a node of the base without a match is deleted. Git's rename detection SHALL NOT be used.
 
@@ -273,7 +273,7 @@ So a document can be moved and rewritten in one change and stay the same node, a
 
 ### REQ-HIS-007: Start a new node in a status allowed for new ones
 
-status: planned
+status: active
 
 For a new node of a pack's type with a lifecycle, bondstone SHALL report `history.new-status`, an error, when its status is not one of those that the lifecycle names under `new`, or, when the lifecycle names none, not its first status, at the value of the node's `status`, at the value in an item's status line, or at an item's heading when the item has its type's default status. It SHALL NOT check the status of a new file of another tool, since its adapter cannot say which statuses a new one may have. A node whose type at the base is not its type now counts as new for this check.
 
@@ -323,7 +323,7 @@ A new node may so take several steps in the change that creates it, as a decisio
 
 ### REQ-HIS-008: Move a status only along the steps of its lifecycle
 
-status: planned
+status: active
 
 For a node of a pack's type whose lifecycle has `steps`, which is matched with its base version, has the same type there and has another status now, bondstone SHALL report `history.step`, an error, at its status, unless a chain of one or more steps that the lifecycle allows leads from its status at the base to its status now; an item without a status line has its type's default status, at the base as now. A lifecycle without `steps` lets every status follow every other.
 
@@ -367,7 +367,7 @@ One change may so take several steps in a row, as running `status` twice does.
 
 ### REQ-HIS-009: Warn when a node is deleted before its lifecycle ends
 
-status: planned
+status: active
 
 For a node of the base that is deleted, whose type has a lifecycle with `steps` and whose status at the base has a next step, bondstone SHALL report the warning `history.deleted` on that node, at the file it had at the base, without a line, saying that deleting it skips the step that would retire it.
 
@@ -393,7 +393,7 @@ A node whose status at the base is final, without a next step, may be deleted wi
 
 ### REQ-HIS-010: Keep a document unchanged once it is immutable
 
-status: planned
+status: active
 
 For a document whose type, read with the current configuration, is immutable in the document's status at the base, bondstone SHALL report `history.immutable`, an error, once per document, when the document in the working tree differs from its base version in anything but the fields that the trait allows, by default `status`: each frontmatter key compared by its value as its field reads it, and the body by its text as REQ-HIS-005 reads it; when the document is deleted; and when it has another id. The diagnostic SHALL lie at the first frontmatter key whose value differs or that was added, else at the first line of the body that differs, else at the file, for a deletion at the file it had at the base, and its message SHALL name what differs and say to supersede the document instead.
 
@@ -449,7 +449,7 @@ The place of a document is no field, so an immutable document can be moved. A li
 
 ### REQ-HIS-011: Count the files of a derived status as part of their document
 
-status: planned
+status: active
 
 For a document whose type has a `derived-status`, bondstone SHALL derive its status at the base from the files that its entries name as they were in the base commit, and SHALL count those files, its companions, as part of the document: a companion that was added, deleted, or whose text changed as REQ-HIS-005 reads it, changes the document; when the document is immutable at the base, that is `history.immutable` on the document, at the first line of the companion that differs, or at the companion's file when it was added or deleted.
 
@@ -481,9 +481,9 @@ The scenarios use a type `memo` with the place `docs/memos/{id}/memo.md`, `deriv
 
 ### REQ-HIS-012: List the nodes whose base version cannot be read
 
-status: planned
+status: active
 
-For a node of the working tree whose base version the current configuration cannot read, because its file at the base is not UTF-8, is a symbolic link, has no frontmatter or frontmatter that cannot be read, states a type that is no document type in use, or because its status at the base is none of the statuses of its type, bondstone SHALL report `history.unreadable-base`, an info, on the node at its file in the working tree, saying why, when its type's lifecycle has `steps` or its type is immutable, and SHALL then check neither its status step nor its immutability, nor those of the items of its document; such a node is neither new nor deleted.
+For a node of the working tree whose base version the current configuration cannot read, because its file at the base cannot be loaded as a document, as when it is not UTF-8, is a symbolic link, has no frontmatter or frontmatter that cannot be read, or states a type that is no document type in use, or because its status at the base is missing or none of the statuses of its type, bondstone SHALL report `history.unreadable-base`, an info, on the node at its file in the working tree, saying why, when its type's lifecycle has `steps` or its type is immutable, and SHALL then check neither its status step nor its immutability, nor those of the items of its document; such a node is neither new nor deleted.
 
 An info fails nothing, also with `--strict`, so a change that renames a status in a pack and in its documents passes.
 
@@ -519,7 +519,7 @@ An info fails nothing, also with `--strict`, so a change that renames a status i
 
 ### REQ-HIS-013: Check within seconds
 
-status: planned
+status: active
 
 On a generated repository of 1,000 documents and 10,000 code files with the profile of the library's preset `starter-cli`, `bondstone check` SHALL take less than 2 seconds without a base, and `bondstone check --base=<rev>` less than 5 seconds when 100 files changed since the base, on the machine that runs the tests.
 

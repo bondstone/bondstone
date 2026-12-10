@@ -1,0 +1,13 @@
+# bondstone: REQ-HIS-001
+# Scenario: A value after a space
+
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+! exec bondstone check --base main
+status 3
+! stdout .
+stderr '^bondstone: check takes no argument "main"; write --base=main\nHint: Write the value of --base after =, as --base=main\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main

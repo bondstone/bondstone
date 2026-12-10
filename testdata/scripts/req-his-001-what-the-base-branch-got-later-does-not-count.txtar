@@ -1,0 +1,78 @@
+# bondstone: REQ-HIS-001
+# Scenario: What the base branch got later does not count
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+rev BASE main
+exec git checkout -q main
+cp ../change/adr-001.md docs/adr/ADR-001-x.md
+exec git commit -q -a -m later
+exec git checkout -q work
+exec bondstone check --base=main
+status 0
+stdout '^Compared with main at '$BASE'\.$'
+stdout '^0 errors, 0 warnings$'
+! stdout 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-001.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits, completions and settings in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

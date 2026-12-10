@@ -1,0 +1,27 @@
+# bondstone: REQ-HIS-002
+# Scenario: The branch that the target tracks
+
+cd origin
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+cd $WORK
+exec git clone -q origin clone
+exec git clone -q origin upstream
+cd upstream
+exec git commit -q --allow-empty -m ahead
+cd $WORK/clone
+exec git remote add upstream ../upstream
+exec git fetch -q upstream
+exec git branch -q -u upstream/main main
+rev LAST upstream/main
+exec git checkout -q --no-track -b work upstream/main
+exec bondstone check --base
+status 0
+stdout '^Compared with upstream/main at '$LAST'\.$'
+! stdout 'origin/main'
+
+-- origin/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

@@ -1,0 +1,364 @@
+# bondstone: REQ-HIS-008
+# Scenario: CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/lf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/adr-001.md docs/adr/ADR-001-x.md
+cp ../change/adr-002.md docs/adr/ADR-002-x.md
+cp ../change/adr-003.md docs/adr/ADR-003-x.md
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand ../want-lf.json
+cmp stdout ../want-lf.json
+
+cd $WORK/crlf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+crlf docs/adr/ADR-001-x.md docs/adr/ADR-002-x.md docs/adr/ADR-003-x.md
+bom docs/adr/ADR-001-x.md docs/adr/ADR-002-x.md docs/adr/ADR-003-x.md
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/adr-001.md docs/adr/ADR-001-x.md
+cp ../change/adr-002.md docs/adr/ADR-002-x.md
+cp ../change/adr-003.md docs/adr/ADR-003-x.md
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand ../want-crlf.json
+cmp stdout ../want-crlf.json
+
+-- lf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- lf/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: rejected
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- lf/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- lf/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- want-lf.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "history.step",
+      "severity": "error",
+      "file": "docs/adr/ADR-001-x.md",
+      "line": 5,
+      "column": 9,
+      "message": "ADR-001 was rejected at the base and is accepted now, which no steps of its lifecycle lead to; rejected is final",
+      "hint": "Restore the status rejected of ADR-001, or move it only along the steps of its lifecycle.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null
+    },
+    {
+      "rule": "history.step",
+      "severity": "error",
+      "file": "docs/adr/ADR-003-x.md",
+      "line": 5,
+      "column": 9,
+      "message": "ADR-003 was accepted at the base and is proposed now, which no steps of its lifecycle lead to; from accepted it may move to deprecated or superseded",
+      "hint": "Restore the status accepted of ADR-003, or move it only along the steps of its lifecycle.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 3,
+    "items": 0
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}
+-- crlf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- crlf/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: rejected
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- crlf/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- crlf/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- want-crlf.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "history.step",
+      "severity": "error",
+      "file": "docs/adr/ADR-001-x.md",
+      "line": 5,
+      "column": 9,
+      "message": "ADR-001 was rejected at the base and is accepted now, which no steps of its lifecycle lead to; rejected is final",
+      "hint": "Restore the status rejected of ADR-001, or move it only along the steps of its lifecycle.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null
+    },
+    {
+      "rule": "history.step",
+      "severity": "error",
+      "file": "docs/adr/ADR-003-x.md",
+      "line": 5,
+      "column": 9,
+      "message": "ADR-003 was accepted at the base and is proposed now, which no steps of its lifecycle lead to; from accepted it may move to deprecated or superseded",
+      "hint": "Restore the status accepted of ADR-003, or move it only along the steps of its lifecycle.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 3,
+    "items": 0
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}
+-- change/adr-001.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-002.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: deprecated
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-003.md --
+---
+id: ADR-003
+type: adr
+title: Store habits locally with SQLite
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

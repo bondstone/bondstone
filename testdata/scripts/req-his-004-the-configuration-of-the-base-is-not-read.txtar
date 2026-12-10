@@ -1,0 +1,62 @@
+# bondstone: REQ-HIS-004
+# Scenario: The configuration of the base is not read
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/profile.yaml .bondstone/profile.yaml
+exec git rm -q .bondstone/pins.yaml
+exec bondstone update
+exec bondstone check --base=main
+status 0
+stdout '^0 errors, 0 warnings$'
+! stdout 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [old@^1.0]
+managed: [docs]
+-- repo/.bondstone/pins.yaml --
+# Written by bondstone update. Do not edit: run bondstone update.
+pins:
+  - kind: pack
+    name: gone
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0000000000000000000000000000000000000000000000000000000000000000
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]

@@ -596,5 +596,6 @@ func One() {}
   "checked": {
     "documents": 5,
     "items": 0
-  }
+  },
+  "base": null
 }

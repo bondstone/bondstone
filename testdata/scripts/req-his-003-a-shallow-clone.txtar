@@ -1,0 +1,22 @@
+# bondstone: REQ-HIS-003
+# Scenario: A shallow clone
+
+cd origin
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+exec git commit -q --allow-empty -m one
+exec git commit -q --allow-empty -m two
+cd $WORK
+exec git clone -q --depth 1 --branch work file://$WORK/origin clone
+cd clone
+exec git fetch -q --depth 1 origin main:refs/remotes/origin/main
+! exec bondstone check --base=origin/main
+status 3
+stderr '^bondstone: work and origin/main have no commit in common in this clone\nHint: Fetch the full history, such as with git fetch --unshallow, and run again\.$'
+
+-- origin/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

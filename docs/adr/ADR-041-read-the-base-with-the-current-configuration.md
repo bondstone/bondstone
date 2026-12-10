@@ -2,7 +2,7 @@
 id: ADR-041
 type: adr
 title: Read the base with the current configuration
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

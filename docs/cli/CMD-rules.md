@@ -42,6 +42,9 @@ config.unconnected            built-in  warn    default
 document.placeholder          built-in  varies  default
 history.deleted               built-in  warn    default
 history.immutable             built-in  error   default
+history.new-status            built-in  error   default
+history.step                  built-in  error   default
+history.unreadable-base       built-in  info    default
 link.broken                   built-in  error   default      locked by team at error
 profile/dated                 node      warn    default
 section.missing               built-in  error   default

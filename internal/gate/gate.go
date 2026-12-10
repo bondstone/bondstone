@@ -112,7 +112,9 @@ func applyWaivers(m *config.Model, diags []diag.Diagnostic, run Run) []diag.Diag
 			out = report(m, out, diag.WaiverInvalid, j, "the waiver is invalid: "+strings.Join(j.reasons, "; "))
 		case j.state == expired:
 			out = report(m, out, diag.WaiverExpired, j, fmt.Sprintf("the waiver of %s %s expired on %s", j.w.Rule, targetWords(j.w), j.w.Until))
-		case j.dropped == 0 && !m.IsDiffRule(j.w.Rule):
+		// A diff rule is not set off by most changes, and a check of history runs only
+		// against a base, so a waiver of either may rightly drop nothing.
+		case j.dropped == 0 && !m.IsDiffRule(j.w.Rule) && !strings.HasPrefix(j.w.Rule, "history."):
 			out = report(m, out, diag.WaiverUnused, j, fmt.Sprintf("the waiver of %s %s drops no violation", j.w.Rule, targetWords(j.w)))
 		}
 	}

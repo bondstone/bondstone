@@ -100,8 +100,8 @@ Compare with the target branch before a pull request; an accepted decision that 
 
 ```text
 $ bondstone check --base
-docs/adr/ADR-003-schedule-reminders.md:16:1: error history.immutable: ADR-003 was accepted at the base and its body changed; only status and owner may change in that status Hint: Restore the text of ADR-003 as it was at the base, and record the new choice as a decision that supersedes it: bondstone supersede ADR-003.
-docs/adr/ADR-005-cache-reminders.md: warn history.deleted: ADR-005 was proposed at the base and is deleted, which skips the step that would retire it Hint: Restore ADR-005 and reject it instead of deleting it, or leave the warning if it should go without a trace.
+docs/adr/ADR-003-schedule-reminders.md:16:1: error history.immutable: ADR-003 was accepted at the base and its body changed; only status and owner may change in that status Hint: Restore ADR-003 as it was at the base, and record the new choice as a new adr that supersedes it.
+docs/adr/ADR-005-cache-reminders.md: warn history.deleted: ADR-005 was proposed at the base and is deleted, which skips the step that would retire it Hint: Restore ADR-005 and move it to accepted or rejected instead of deleting it, or leave the warning if it should go without a trace.
 Compared with origin/main at 3f9c2d4e7a1b0c5d6e8f9a0b1c2d3e4f5a6b7c8d.
 Checked 12 documents and 31 items.
 1 error, 1 warning

@@ -1,0 +1,74 @@
+# bondstone: REQ-HIS-006
+# Scenario: Moved and rewritten
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+rm docs/adr/ADR-001-use-sqlite.md
+cp ../change/adr-001.md docs/adr/ADR-001-store-habits-locally.md
+exec bondstone check --base=main
+status 0
+stdout '^0 errors, 0 warnings$'
+! stdout 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-001.md --
+---
+id: ADR-001
+type: adr
+title: Keep habits on the phone
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+A habit must be logged on a train without a network.
+
+## Decision
+
+Every habit stays on the phone that created it.
+
+## Consequences
+
+A lost phone loses its habits.
+
+## Alternatives
+
+A server of our own: costs money every month.

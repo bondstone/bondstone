@@ -8,6 +8,7 @@ import (
 	"github.com/bondstone/bondstone/internal/diag"
 	"github.com/bondstone/bondstone/internal/documents"
 	"github.com/bondstone/bondstone/internal/gate"
+	"github.com/bondstone/bondstone/internal/history"
 	"github.com/bondstone/bondstone/internal/library"
 	"github.com/bondstone/bondstone/internal/repo"
 	"github.com/bondstone/bondstone/internal/rules"
@@ -36,25 +37,80 @@ func loadRepo(r *repo.Repo, lib, source *library.Library) (*config.Model, []diag
 	return m, append(diags, pinDiags...), nil
 }
 
+// baseArg is the base that a check was asked to compare with.
+type baseArg struct {
+	rev    string // the revision of --base=<rev>
+	target bool   // --base alone: the target branch
+}
+
+func (b baseArg) given() bool { return b.rev != "" || b.target }
+
+// checkResult is what a check of a repository found.
+type checkResult struct {
+	diags   []diag.Diagnostic
+	checked *diag.Checked // nil when the documents were not read
+	base    *diag.Base    // nil without a base
+	model   *config.Model
+}
+
+// baseRead is the base commit as read.
+type baseRead struct {
+	repo  *repo.Repo
+	graph *documents.Graph
+	diags []diag.Diagnostic // why a file of it cannot be read; never reported themselves
+}
+
+// readBase reads the documents of the base commit as those of the working tree are read, with
+// the model of the working tree: nothing of the configuration that the commit holds is read, so
+// that a change to the configuration applies to the change that makes it.
+// bondstone: REQ-HIS-004
+func readBase(root, commit string, m *config.Model) (baseRead, *diag.EnvError) {
+	at, envErr := repo.AtCommit(root, commit)
+	if envErr != nil {
+		return baseRead{}, envErr
+	}
+	diags, _, graph := documents.Check(at, m)
+	return baseRead{repo: at, graph: graph, diags: diags}, nil
+}
+
 // checkRepo checks a repository as bondstone check does: the configuration, which stops the
-// run when it has an error, then the documents, the code and the rules, all their diagnostics
-// together through the gate. checked is nil when the documents were not read.
-func checkRepo(r *repo.Repo, lib, source *library.Library, date string) ([]diag.Diagnostic, *diag.Checked, *diag.EnvError) {
+// run when it has an error, then the documents, the code and the rules, and with a base what
+// the checks of history find, all their diagnostics together through the gate.
+func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base baseArg) (checkResult, *diag.EnvError) {
 	m, diags, envErr := loadRepo(r, lib, source)
 	if envErr != nil {
-		return nil, nil, envErr
+		return checkResult{}, envErr
 	}
 	run := gate.Run{Date: date, Files: r.Present}
 	// While the configuration has an error, no document is read.
 	if gated := gate.Apply(m, diags, run); slices.ContainsFunc(gated, func(d diag.Diagnostic) bool { return d.Severity == diag.Error }) {
-		return gated, nil, nil
+		return checkResult{diags: gated, model: m}, nil
+	}
+	var from *repo.Base
+	if base.given() {
+		found, envErr := repo.FindBase(r.Root, base.rev, m.Profile.Target, base.rev != "")
+		if envErr != nil {
+			return checkResult{}, envErr
+		}
+		from = &found
 	}
 	found, checked, g := documents.Check(r, m)
 	run.Nodes = g.IDs()
 	coded, tagged := code.Check(r, m, g)
 	found = append(found, coded...)
 	found = append(found, rules.Check(r, m, g, tagged)...)
-	return gate.Apply(m, append(diags, found...), run), &checked, nil
+	result := checkResult{checked: &checked, model: m}
+	if from != nil {
+		result.base = &diag.Base{Ref: from.Ref, Commit: from.Commit}
+		before, envErr := readBase(r.Root, from.Commit, m)
+		if envErr != nil {
+			return checkResult{}, envErr
+		}
+		defer before.repo.Close()
+		found = append(found, history.Check(m, g, before.graph, before.diags, r, before.repo)...)
+	}
+	result.diags = gate.Apply(m, append(diags, found...), run)
+	return result, nil
 }
 
 // runCheck runs bondstone check: it checks the configuration, then reads the documents and
@@ -62,11 +118,12 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string) ([]diag.
 // bondstone: CMD-check
 func runCheck(e *env) *diag.Report {
 	// bondstone: REQ-DOC-001
-	diags, checked, envErr := checkRepo(e.repo, e.lib, nil, e.opts.date)
+	result, envErr := checkRepo(e.repo, e.lib, nil, e.opts.date, baseArg{rev: e.opts.base, target: e.opts.baseTarget})
 	if envErr != nil {
 		return diag.NewEnvReport(checkName, envErr)
 	}
-	report := diag.NewReport(checkName, diags, nil, e.opts.strict)
-	report.Checked = checked
+	report := diag.NewReport(checkName, result.diags, nil, e.opts.strict)
+	report.Checked = result.checked
+	report.Base = result.base
 	return report
 }

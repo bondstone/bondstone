@@ -2,7 +2,7 @@
 id: ADR-009
 type: adr
 title: Let a new document start in any status allowed for new ones
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

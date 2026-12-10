@@ -9,7 +9,7 @@ stdout '"rule": "section\.missing",$'
 stdout '"severity": "error",$'
 stdout '"errors": 1,$'
 stdout '"warnings": 0,$'
-stdout '"checked": \{\n    "documents": 2,\n    "items": 0\n  \}'
+stdout '"checked": \{\n    "documents": 2,\n    "items": 0\n  \},\n  "base": null'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

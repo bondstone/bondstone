@@ -2,7 +2,7 @@
 id: ADR-042
 type: adr
 title: Match a node with its base version by its id
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

@@ -2,7 +2,7 @@
 id: ADR-043
 type: adr
 title: Check the start status of a new node only where its type can say it
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

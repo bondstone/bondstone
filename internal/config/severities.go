@@ -203,6 +203,21 @@ func (m *Model) IsDiffRule(name string) bool {
 	return r != nil && r.Kind == "diff"
 }
 
+// HasActiveDiffRule tells whether a diff rule in use, of a preset, a pack, a bridge or the
+// profile, has a severity other than ignore.
+// bondstone: REQ-FXT-005
+func (m *Model) HasActiveDiffRule() bool {
+	if m == nil || m.sev == nil {
+		return false
+	}
+	for name, r := range m.sev.rules {
+		if r.Kind == "diff" && m.sev.byName[name].sev != diag.Ignore {
+			return true
+		}
+	}
+	return false
+}
+
 // RuleNamed gives the rule with a full name, or nil.
 func (m *Model) RuleNamed(name string) *Rule {
 	if m.sev == nil {

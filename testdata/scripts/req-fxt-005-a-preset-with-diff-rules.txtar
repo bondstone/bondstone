@@ -1,0 +1,13 @@
+# bondstone: REQ-FXT-005
+# Scenario: A preset with diff rules
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source library/presets/starter src/presets/starter
+exec bondstone pack test src/presets/starter
+status 0
+stdout '^skip  preset starter  exempted: it needs diff rules, which this engine does not run yet$'
+stdout '^skip  preset starter  passes: it needs diff rules, which this engine does not run yet$'
+stdout '^skip  preset starter  spec-forgotten: it needs diff rules, which this engine does not run yet$'
+stdout '^3 fixtures: 0 passed, 0 failed, 3 skipped$'
+

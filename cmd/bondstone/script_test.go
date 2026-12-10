@@ -137,6 +137,7 @@ func scriptParams(dir string) testscript.Params {
 			"expand":   cmdExpand,
 			"settime":  cmdSetTime,
 			"sametime": cmdSameTime,
+			"rev":      cmdRev,
 		},
 	}
 }
@@ -257,6 +258,21 @@ func cmdGitlink(ts *testscript.TestScript, neg bool, args []string) {
 		return
 	}
 	ts.Check(os.Symlink(target, ts.MkAbs(link)))
+}
+
+// cmdRev sets the script variable NAME to the full id of the commit that REVISION names in
+// the script's current folder: rev NAME REVISION.
+func cmdRev(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 2 {
+		ts.Fatalf("usage: rev NAME REVISION")
+	}
+	cmd := exec.Command("git", "rev-parse", "--verify", "-q", args[1]+"^{commit}")
+	cmd.Dir = ts.MkAbs(".")
+	out, err := cmd.Output()
+	if err != nil {
+		ts.Fatalf("%s names no commit: %v", args[1], err)
+	}
+	ts.Setenv(args[0], strings.TrimSpace(string(out)))
 }
 
 // cmdEngine installs the engine as users do: engine PREFIX places a copy of the test binary

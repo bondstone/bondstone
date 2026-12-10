@@ -2,7 +2,7 @@
 id: ADR-044
 type: adr
 title: Read the base from git objects with the reader of the working tree
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

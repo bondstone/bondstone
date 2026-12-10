@@ -1,0 +1,220 @@
+# Acceptance: 15. Start statuses
+# Against its base: a new command and a new decision
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+mkdir docs/adr
+cp ../change/CMD-export.md docs/cli/CMD-export.md
+cp ../change/ADR-001.md docs/adr/ADR-001-sync.md
+cp ../change/cli.py src/cli.py
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand ../want.json
+cmp stdout ../want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: experimental
+summary: Does add
+---
+
+## Synopsis
+
+```text
+habits add
+```
+
+## Options
+
+None.
+
+## Exit codes
+
+0: done.
+
+## Examples
+
+```text
+habits add
+```
+-- repo/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- repo/src/cli.py --
+# bondstone: CMD-add
+def f_0():
+    pass
+-- change/CMD-export.md --
+---
+id: CMD-export
+type: command
+title: export
+status: stable
+summary: Does export
+---
+
+## Synopsis
+
+```text
+habits export
+```
+
+## Options
+
+None.
+
+## Exit codes
+
+0: done.
+
+## Examples
+
+```text
+habits export
+```
+
+## Machine output
+
+One JSON object.
+-- change/ADR-001.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: superseded
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/cli.py --
+# bondstone: CMD-add
+def f_0():
+    pass
+
+# bondstone: CMD-export
+def f_1():
+    pass
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "config.unconnected",
+      "severity": "warn",
+      "file": ".bondstone/profile.yaml",
+      "line": 3,
+      "column": 1,
+      "message": "the packs form groups that no bridge connects: [adr], [cli]",
+      "hint": "Add a bridge that connects these packs, or remove the packs that this repository does not need.",
+      "fix": null,
+      "node": null,
+      "detail": null
+    },
+    {
+      "rule": "history.new-status",
+      "severity": "error",
+      "file": "docs/adr/ADR-001-sync.md",
+      "line": 5,
+      "column": 9,
+      "message": "ADR-001 is new and superseded, and a new adr may only be proposed or accepted",
+      "hint": "Give ADR-001 one of the statuses proposed or accepted; it reaches superseded through the steps of its lifecycle in a later change.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null
+    },
+    {
+      "rule": "supersession.dangling",
+      "severity": "warn",
+      "file": "docs/adr/ADR-001-sync.md",
+      "line": 5,
+      "column": 9,
+      "message": "ADR-001 is superseded, but no document names it under supersedes",
+      "hint": "Name ADR-001 under supersedes in the document that replaces it.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null
+    },
+    {
+      "rule": "history.new-status",
+      "severity": "error",
+      "file": "docs/cli/CMD-export.md",
+      "line": 5,
+      "column": 9,
+      "message": "CMD-export is new and stable, and a new command may only be planned or experimental",
+      "hint": "Give CMD-export one of the statuses planned or experimental; it reaches stable through the steps of its lifecycle in a later change.",
+      "fix": null,
+      "node": "CMD-export",
+      "detail": null
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 2,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 4,
+    "items": 0
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

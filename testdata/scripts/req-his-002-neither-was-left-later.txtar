@@ -1,0 +1,24 @@
+# bondstone: REQ-HIS-002
+# Scenario: Neither was left later
+
+cd origin
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+cd $WORK
+exec git clone -q origin clone
+cd origin
+exec git commit -q --allow-empty -m theirs
+cd $WORK/clone
+exec git fetch -q origin
+rev SHARED HEAD
+exec git commit -q --allow-empty -m ours
+exec git checkout -q -b work $SHARED
+exec bondstone check --base
+status 0
+stdout '^Compared with origin/main at '$SHARED'\.$'
+
+-- origin/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

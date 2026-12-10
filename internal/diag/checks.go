@@ -32,6 +32,11 @@ const (
 	FieldInvalid          = "field.invalid"
 	FieldMissing          = "field.missing"
 	FieldUnknown          = "field.unknown"
+	HistoryDeleted        = "history.deleted"
+	HistoryImmutable      = "history.immutable"
+	HistoryNewStatus      = "history.new-status"
+	HistoryStep           = "history.step"
+	HistoryUnreadableBase = "history.unreadable-base"
 	IDDuplicate           = "id.duplicate"
 	IDFormat              = "id.format"
 	IDMissing             = "id.missing"
@@ -227,6 +232,43 @@ var Checks = []Check{
 		Fix: "Correct the key to a field or link of the type, or remove it.",
 	},
 	{
+		ID:      HistoryDeleted,
+		Default: Warn,
+		Fires:   "In a check against a base, when a node whose status at the base was not final is deleted.",
+		Why:     "A node that disappears before its lifecycle ends leaves no trace of what became of it.",
+		Fix:     "Restore the node and move it to a final status instead, or leave the warning when it should go without a trace.",
+	},
+	{
+		ID:      HistoryImmutable,
+		Default: Error,
+		Fires: "In a check against a base, when a document that was immutable in its status at the base " +
+			"changed, beyond the fields its type allows, was deleted, or got another id.",
+		Why: "Others rest on what such a document said, so it is replaced rather than rewritten.",
+		Fix: "Restore the document as it was at the base, and replace it with a new one that supersedes it where its type allows that.",
+	},
+	{
+		ID:      HistoryNewStatus,
+		Default: Error,
+		Fires:   "In a check against a base, when a node that the base does not have is in a status that its lifecycle does not allow for new ones.",
+		Why:     "A node that starts late in its lifecycle skips what its earlier statuses ask for, such as a review.",
+		Fix:     "Give the node one of the statuses allowed for new ones, and let it reach its status through the steps of its lifecycle.",
+	},
+	{
+		ID:      HistoryStep,
+		Default: Error,
+		Fires:   "In a check against a base, when a node's status moved in a way that no chain of steps of its lifecycle allows.",
+		Why:     "A status is trusted only if a node can reach it in the ways its lifecycle names and no others.",
+		Fix:     "Restore the status it had at the base, or move it only along the steps of its lifecycle.",
+	},
+	{
+		ID:      HistoryUnreadableBase,
+		Default: Info,
+		Fires: "In a check against a base, when the current configuration cannot read a node's version " +
+			"at the base, so its status steps and immutability are not checked.",
+		Why: "A change that renames a status or a type must be able to pass, and a reviewer must still see what was not compared.",
+		Fix: "Nothing, when the change renamed a status or a type on purpose; otherwise, correct the change.",
+	},
+	{
 		ID:      IDDuplicate,
 		Default: Error,
 		Fires:   "Two or more nodes, documents or items, have the same id.",
@@ -369,7 +411,8 @@ var Checks = []Check{
 		ID:      WaiverUnused,
 		Default: Warn,
 		Fires: "A valid waiver that has not expired drops no violation. A waiver of a diff rule " +
-			"is not reported for dropping nothing, since most changes do not set such a rule off.",
+			"is not reported for dropping nothing, since most changes do not set such a rule off, " +
+			"and neither is a waiver of a check of history, which only a check against a base runs.",
 		Why: "A waiver that hides nothing still hides the next problem of its rule.",
 		Fix: "Remove the waiver.",
 	},

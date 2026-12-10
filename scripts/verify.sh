@@ -1,41 +1,68 @@
 #!/usr/bin/env bash
-# Verify a build before it is merged: the tests, then bondstone's check of this repository.
+# Verify a build before it is merged: the tests, then bondstone's check of this repository and
+# of its example.
 #
-#   scripts/verify.sh <base branch>
+#   scripts/verify.sh [<base branch>]
 #
 # Runs every step even when one fails, says which failed, and exits non-zero when any did.
 # The binary is built into a temporary folder, never into the working tree, and the library
 # of this repository is installed beside it as users have it: the engine finds the library
 # at <prefix>/share/bondstone/library for the binary at <prefix>/bin/bondstone. The steps are
-# the tests, `bondstone update --restore`, which verifies that the library installed from
-# library/ is the one that this repository and its example are pinned to, `bondstone check`,
-# which checks the configuration, the documents, the code tags and the rules too, and
-# `bondstone pack test` on every pack, bridge, adapter and preset of library/, which runs every
-# fixture without a base. The base is not passed to it until build history, so `pack test`
-# skips the fixtures with a base, which are, by component: adr accepted-edited, decided-deleted,
-# start-status, status-step and supersede-passes; bug start-status and status-step;
-# bug-capability exempted, passes and scenario-missing; capability start-status and
-# status-step; change-adr decided-in-change and superseded-later; change-capability
-# capability-forgotten; cli start-status and status-step; release released-edited and
-# start-status; starter exempted, passes and spec-forgotten; starter-cli exempted, passes and
-# unrecorded. The adapter speckit has none.
+# the tests; `bondstone update --restore`, which verifies that the library installed from
+# library/ is the one that this repository is pinned to; `bondstone check`, which checks the
+# configuration, the documents, the code tags and the rules too; the same two steps for
+# example/; and `bondstone pack test` on every pack, bridge, adapter and preset of library/.
+#
+# With a base branch, the check is `bondstone check --base=<base branch>`, or
+# `--base=origin/<base branch>` when only that exists, so that it also compares this repository
+# with the commit where the work left that branch. The example is no repository of its own, so
+# it is copied into one that holds the example as it was at that commit, then as it is now, and
+# checked against the former. Without a base branch, both are checked without a base.
+#
+# `pack test` runs every fixture of every pack, bridge, adapter and preset of library/, with a
+# base or without, but those with a base whose configuration has diff rules, which it skips
+# until diff rules run. They are, by component: bug-capability exempted, passes and
+# scenario-missing; change-capability capability-forgotten; starter exempted, passes and
+# spec-forgotten; starter-cli exempted, passes and unrecorded.
 set -uo pipefail
 
-if [ $# -ne 1 ] || [ -z "$1" ]; then
-  echo "usage: scripts/verify.sh <base branch>" >&2
+if [ $# -gt 1 ] || { [ $# -eq 1 ] && [ -z "$1" ]; }; then
+  echo "usage: scripts/verify.sh [<base branch>]" >&2
   exit 2
 fi
-base=$1
+base=${1:-}
 cd "$(git rev-parse --show-toplevel)" || exit 2
-if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null &&
-  ! git rev-parse --verify --quiet "origin/$base^{commit}" >/dev/null; then
-  echo "verify: neither $base nor origin/$base is a commit" >&2
-  exit 2
+if [ -n "$base" ] && ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
+  if ! git rev-parse --verify --quiet "origin/$base^{commit}" >/dev/null; then
+    echo "verify: neither $base nor origin/$base is a commit" >&2
+    exit 2
+  fi
+  base=origin/$base
 fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=()
+
+# scratch_git runs git in the copy of the example, with settings of its own.
+scratch_git() {
+  git -C "$tmp/example" -c user.name=verify -c user.email=verify@example.invalid \
+    -c commit.gpgsign=false -c core.hooksPath="$tmp/no-hooks" -c core.autocrlf=false "$@"
+}
+
+# copy_example makes a repository of the example: with a base, one commit that holds it as it
+# was where the work left the base, then one that holds it as it is now.
+copy_example() {
+  mkdir -p "$tmp/example" && scratch_git init -q || return 1
+  if [ -n "$base" ]; then
+    local left
+    left=$(git merge-base HEAD "$base") || return 1
+    git archive "$left:example" | tar -x -C "$tmp/example" || return 1
+    scratch_git add -A && scratch_git commit -q --allow-empty -m base || return 1
+    find "$tmp/example" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + || return 1
+  fi
+  cp -R example/. "$tmp/example" && scratch_git add -A && scratch_git commit -q --allow-empty -m change
+}
 
 echo "== go test ./..."
 if ! go test ./...; then
@@ -50,9 +77,29 @@ if go build -o "$exe" ./cmd/bondstone; then
   if ! "$exe" update --restore; then
     failed+=("bondstone update --restore")
   fi
-  echo "== bondstone check"
-  if ! "$exe" check; then
-    failed+=("bondstone check")
+  check=(check)
+  if [ -n "$base" ]; then
+    check+=("--base=$base")
+  fi
+  echo "== bondstone ${check[*]}"
+  if ! "$exe" "${check[@]}"; then
+    failed+=("bondstone ${check[*]}")
+  fi
+  if copy_example; then
+    check=(check)
+    if [ -n "$base" ]; then
+      check+=("--base=HEAD~1")
+    fi
+    echo "== example: bondstone update --restore"
+    if ! "$exe" update --restore -C "$tmp/example"; then
+      failed+=("bondstone update --restore in the example")
+    fi
+    echo "== example: bondstone ${check[*]}"
+    if ! "$exe" "${check[@]}" -C "$tmp/example"; then
+      failed+=("bondstone ${check[*]} in the example")
+    fi
+  else
+    failed+=("copying the example")
   fi
   echo "== bondstone pack test"
   if ! "$exe" pack test library/packs/* library/bridges/* library/adapters/* library/presets/*; then

@@ -42,10 +42,14 @@ func read(base string, c Component) ([]Fixture, []diag.Diagnostic) {
 	}
 	diags := sink.Diagnostics()
 	for i := range diags {
-		diags[i].Hint = "Correct the fixture as the message says; none of the component's fixtures runs until then."
+		if diags[i].Hint != baseProfileHint {
+			diags[i].Hint = "Correct the fixture as the message says; none of the component's fixtures runs until then."
+		}
 	}
 	return out, diags
 }
+
+const baseProfileHint = "Add .bondstone/profile.yaml to base/, as the profile of the repository before the change."
 
 func isDir(path string) bool {
 	fi, err := os.Stat(path)
@@ -76,6 +80,11 @@ func readFixture(base string, f *Fixture, sink *diag.Sink) bool {
 		problem(at, "the fixture %s has no head/", f.Name)
 	case !isFile(filepath.Join(f.Dir, "head", ".bondstone", "profile.yaml")):
 		problem(at, "the fixture %s has no .bondstone/profile.yaml in head/", f.Name)
+	}
+	if f.HasBase && !isFile(filepath.Join(f.Dir, "base", ".bondstone", "profile.yaml")) {
+		sink.Add(diag.Diagnostic{Rule: diag.ConfigInvalid, Severity: diag.Error, Place: text.FileOnly(f.Rel + "/base"),
+			Message: fmt.Sprintf("the base of the fixture %s holds no .bondstone/profile.yaml", f.Name), Hint: baseProfileHint})
+		ok = false
 	}
 	if !hasYAML {
 		return false
@@ -113,7 +122,7 @@ func readFixture(base string, f *Fixture, sink *diag.Sink) bool {
 		f.Gen, _ = r.Bool(v, yamlx.In("gen", where))
 	}
 	if v := m.Get("message"); v != nil {
-		r.Text(v, yamlx.In("message", where))
+		f.Message, _ = r.Text(v, yamlx.In("message", where))
 		if !f.HasBase {
 			problem(m.Key("message").Place, "the fixture %s has message without base/", f.Name)
 		}
