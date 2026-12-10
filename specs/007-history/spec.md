@@ -2,7 +2,7 @@
 modifies: [CAP-history, CAP-configuration, CAP-documents, CAP-fixtures, CAP-output]
 delivers: [REQ-HIS-001, REQ-HIS-002, REQ-HIS-003, REQ-HIS-004, REQ-HIS-005, REQ-HIS-006, REQ-HIS-007, REQ-HIS-008, REQ-HIS-009, REQ-HIS-010, REQ-HIS-011, REQ-HIS-012, REQ-HIS-013, REQ-CFG-037, REQ-DOC-001, REQ-FXT-001, REQ-FXT-002, REQ-FXT-003, REQ-FXT-004, REQ-FXT-005, REQ-FXT-007, REQ-FXT-008, REQ-OUT-004, REQ-OUT-005]
 delivers-commands: [CMD-check, CMD-pack-test, CMD-rules]
-decided-by: [ADR-009, ADR-018, ADR-025, ADR-030, ADR-041, ADR-042, ADR-043]
+decided-by: [ADR-009, ADR-018, ADR-025, ADR-030, ADR-041, ADR-042, ADR-043, ADR-044]
 ---
 
 # Feature Specification: History

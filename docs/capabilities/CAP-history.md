@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: HIS
 depends-on: [CAP-configuration, CAP-documents, CAP-output]
-constrained-by: [ADR-009, ADR-025, ADR-030, ADR-041, ADR-042, ADR-043]
+constrained-by: [ADR-009, ADR-025, ADR-030, ADR-041, ADR-042, ADR-043, ADR-044]
 ---
 
 ## Purpose
