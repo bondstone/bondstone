@@ -2,7 +2,7 @@
 modifies: [CAP-exemptions, CAP-configuration, CAP-output, CAP-fixtures]
 delivers: [REQ-EXM-001, REQ-EXM-002, REQ-EXM-003, REQ-EXM-004, REQ-EXM-005, REQ-EXM-006, REQ-EXM-007, REQ-CFG-022, REQ-CFG-035, REQ-OUT-001, REQ-OUT-002, REQ-OUT-005, REQ-FXT-005, REQ-FXT-007, REQ-FXT-008]
 delivers-commands: [CMD-check, CMD-pack-test, CMD-rules]
-decided-by: [ADR-017, ADR-049, ADR-050]
+decided-by: [ADR-017, ADR-049, ADR-050, ADR-051, ADR-052, ADR-053]
 ---
 
 # Feature Specification: Exemptions

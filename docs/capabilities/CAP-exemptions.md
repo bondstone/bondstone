@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: EXM
 depends-on: [CAP-rules, CAP-history, CAP-configuration, CAP-output]
-constrained-by: [ADR-017, ADR-049, ADR-050]
+constrained-by: [ADR-017, ADR-049, ADR-050, ADR-051, ADR-052, ADR-053]
 ---
 
 ## Purpose
