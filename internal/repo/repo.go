@@ -1,4 +1,4 @@
-// Package repo sees the files of a git working tree as git does.
+// Package repo sees the files of a git working tree, or of one of its commits, as git does.
 package repo
 
 import (
@@ -23,13 +23,16 @@ type Entry struct {
 	Symlink bool
 	Gitlink bool // a submodule; nothing below it is listed
 	Tracked bool
+	Object  string // the id of its blob, only at a commit
 }
 
-// Repo is a git working tree and the files of it that bondstone may read.
+// Repo is a git working tree, or a commit of it, and the files that bondstone may read there.
 type Repo struct {
 	Root   string // absolute
 	Files  map[string]Entry
 	Others []string // folders that are another repository, sorted
+
+	objects *catFile // reads the files of a commit; nil for the working tree
 }
 
 // Open finds the git working tree that holds dir and lists its files.
@@ -142,11 +145,14 @@ func (r *Repo) InOther(path string) bool {
 	return false
 }
 
-// Present tells whether a path is in the file set and still in the working tree: git lists a
-// tracked file that was deleted there until the deletion is staged.
+// Present tells whether a path is in the file set and, in the working tree, still there: git
+// lists a tracked file that was deleted there until the deletion is staged.
 func (r *Repo) Present(path string) bool {
 	if _, ok := r.Files[path]; !ok {
 		return false
+	}
+	if r.objects != nil {
+		return true
 	}
 	_, err := os.Lstat(r.abs(path))
 	return !errors.Is(err, fs.ErrNotExist)
@@ -198,13 +204,26 @@ func (r *Repo) Read(path string) ([]byte, error) {
 	if e.Symlink {
 		return nil, ErrSymlink
 	}
+	if r.objects != nil {
+		return r.objects.read(e.Object)
+	}
 	return os.ReadFile(r.abs(path))
+}
+
+// Close ends what reading a commit started; for the working tree it does nothing.
+func (r *Repo) Close() error {
+	if r.objects == nil {
+		return nil
+	}
+	return r.objects.close()
 }
 
 func (r *Repo) abs(path string) string { return filepath.Join(r.Root, filepath.FromSlash(path)) }
 
+// git runs a git command in dir. A replace ref of the clone never changes what it reads, so that
+// the same commit gives the same result on every machine.
 func git(dir string, args ...string) ([]byte, error) {
-	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd := exec.Command("git", append([]string{"--no-replace-objects", "-C", dir}, args...)...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()

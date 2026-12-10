@@ -1236,7 +1236,7 @@ Each waiver that is valid and not expired SHALL drop every violation of its rule
 
 status: active
 
-`bondstone check` SHALL report a `waiver.expired` error at each valid waiver whose `until` is before the date of the run, which then drops nothing, and a `waiver.unused` warning at each valid waiver that is not expired and drops no violation, unless its rule is a diff rule, which most changes do not set off; no waiver covers these checks.
+`bondstone check` SHALL report a `waiver.expired` error at each valid waiver whose `until` is before the date of the run, which then drops nothing, and a `waiver.unused` warning at each valid waiver that is not expired and drops no violation, unless its rule is a diff rule or a check of history, `history.*`, which only a check against a base runs and which most changes do not set off; no waiver covers these checks.
 
 A waiver that hides nothing still hides the next problem of its rule, so it is reported to be removed. Node and existence rules run in `bondstone check`, so a waiver of one is used when it drops a violation of that rule, as a waiver of a built-in check is.
 
@@ -1263,6 +1263,12 @@ A waiver that hides nothing still hides the next problem of its rule, so it is r
 - GIVEN a profile with a diff rule `specs-updated` and a waiver of `profile/specs-updated` with `all: true` until 2027-06-30
 - WHEN `bondstone check --date 2027-01-01` runs
 - THEN it reports nothing about the waiver
+
+#### Scenario: A check of history
+
+- GIVEN the pack `adr`, a complete accepted decision `ADR-001` that no change touches, and a waiver of `history.immutable` on `ADR-001` until 2027-06-30
+- WHEN `bondstone check --date 2027-01-01` runs, and again with `--base=main`
+- THEN neither reports anything about the waiver
 
 ### REQ-CFG-038: Take the date of a run
 

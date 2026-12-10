@@ -1,0 +1,17 @@
+# bondstone: REQ-HIS-003
+# Scenario: A revision that names no commit
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+! exec bondstone check --base=nosuch --format json
+status 3
+stdout '"outcome": "environment"'
+stdout '"message": "nosuch names no commit of this repository"'
+stdout '"hint": "Name a branch, a tag or a commit that this repository has, such as --base=HEAD\."'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

@@ -6,13 +6,16 @@ import (
 	"testing"
 )
 
-// Every built-in check is explained, and the default severity of the two that depend on the node is marked as varying.
+// Every built-in check is explained, the default severity of the two that depend on the node is
+// marked as varying, and each check of history says that only a check against a base runs it.
 func TestEveryCheckIsExplained(t *testing.T) {
 	want := map[string]Severity{
 		ConfigInvalid: Error, ConfigUnconnected: Warn, "supersession.dangling": Warn,
 		WaiverInvalid: Error, WaiverExpired: Error, WaiverUnused: Warn,
 		"code.unknown-node": Error, "code.not-traceable": Error,
 		"code.retired": Warn, "code.empty-region": Warn, "code.uncovered": Warn,
+		"history.new-status": Error, "history.step": Error, "history.immutable": Error,
+		"history.deleted": Warn, "history.unreadable-base": Info,
 	}
 	for _, id := range []string{
 		"document.unreadable", "document.no-frontmatter", "document.no-type", "document.unknown-type",
@@ -39,6 +42,22 @@ func TestEveryCheckIsExplained(t *testing.T) {
 	}
 	if c, _ := LookupCheck(WaiverUnused); !strings.Contains(c.Fires, "waiver of a diff rule is not reported for dropping nothing") {
 		t.Errorf("waiver.unused does not say that a diff rule is not reported: %q", c.Fires)
+	}
+	if c, _ := LookupCheck(WaiverUnused); !strings.Contains(c.Fires, "waiver of a check of history") {
+		t.Errorf("waiver.unused does not say that a check of history is not reported: %q", c.Fires)
+	}
+	history := 0
+	for _, c := range Checks {
+		if !strings.HasPrefix(c.ID, "history.") {
+			continue
+		}
+		history++
+		if !strings.HasPrefix(c.Fires, "In a check against a base, ") {
+			t.Errorf("%s does not say that it runs only in a check against a base: %q", c.ID, c.Fires)
+		}
+	}
+	if history != 5 {
+		t.Errorf("%d checks of history, want 5", history)
 	}
 	if c, _ := LookupCheck(CodeUncovered); !strings.Contains(c.Fires, "default severity is the one that the node's type gives under code-traceable, and warn when the type gives none") {
 		t.Errorf("code.uncovered does not say where its default severity comes from: %q", c.Fires)

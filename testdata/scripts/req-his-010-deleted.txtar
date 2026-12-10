@@ -1,0 +1,48 @@
+# bondstone: REQ-HIS-010
+# Scenario: Deleted
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+rm docs/adr/ADR-003-sync.md
+! exec bondstone check --base=main --format json
+status 1
+stdout '"rule": "history\.immutable",\n      "severity": "error",\n      "file": "docs/adr/ADR-003-sync\.md",\n      "line": null,\n      "column": null,\n      "message": "ADR-003 was rejected at the base and it is deleted",\n      "hint": "[^"]+",\n      "fix": null,\n      "node": "ADR-003",'
+! stdout 'history\.deleted'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-003-sync.md --
+---
+id: ADR-003
+type: adr
+title: Store habits locally with SQLite
+status: rejected
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

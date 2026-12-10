@@ -106,7 +106,7 @@ A command that cannot run SHALL say what is wrong and what helps: in text on sta
 
 status: active
 
-Every command SHALL end with exit status 0 when nothing fails, warnings included; 1 when violations fail the run or the command refuses what it was asked; 2 when the configuration is wrong; and 3 when the environment is, which includes a command line that cannot be parsed, a folder outside a git working tree, a missing profile, an engine version that the profile does not accept, and a pinned component that is not installed as it is pinned. When several hold, the highest number wins.
+Every command SHALL end with exit status 0 when nothing fails, warnings included; 1 when violations fail the run or the command refuses what it was asked; 2 when the configuration is wrong; and 3 when the environment is, which includes a command line that cannot be parsed, a folder outside a git working tree, a missing profile, an engine version that the profile does not accept, a pinned component that is not installed as it is pinned, and, for a run against a base, a repository without a commit, a revision that names no commit, a target branch without a copy to compare with, and no commit in common with the base. When several hold, the highest number wins.
 
 #### Scenario: Warnings do not fail
 
@@ -132,6 +132,12 @@ Every command SHALL end with exit status 0 when nothing fails, warnings included
 - WHEN `bondstone profile check` runs
 - THEN it says that the engine version is not accepted, reports nothing about the pack, and the exit status is 3
 
+#### Scenario: No base and a wrong configuration
+
+- GIVEN a profile that names a pack that does not exist, in a repository without a remote, on its target branch `main`
+- WHEN `bondstone check --base` runs, and again with `--base=nosuch`
+- THEN each says why there is no base, reports nothing about the pack, and the exit status is 3
+
 ### REQ-OUT-005: Explain every built-in check from the tool
 
 status: active
@@ -142,13 +148,13 @@ The built-in checks are not documents: a repository reads their explanations thr
 
 #### Scenario: Every built-in check is explained
 
-- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error), `config.unconnected` (warn), `document.unreadable`, `document.no-frontmatter`, `document.no-type`, `document.unknown-type`, `document.misplaced`, `document.ambiguous-type`, `document.untyped`, `document.item-heading`, `document.placeholder`, `id.missing`, `id.format`, `id.place`, `id.duplicate`, `field.missing`, `field.unknown`, `field.invalid`, `section.missing`, `link.broken`, `link.target-type`, `link.self`, `link.count`, `link.ambiguous`, `supersession.status`, `supersession.multiple`, `supersession.final`, `supersession.cycle`, `waiver.invalid`, `waiver.expired`, `code.unknown-node`, `code.not-traceable` (all error), `supersession.dangling`, `waiver.unused`, `code.retired`, `code.empty-region` and `code.uncovered` (warn)
+- GIVEN the engine's list of built-in checks, which holds at least `config.invalid` (error), `config.unconnected` (warn), `document.unreadable`, `document.no-frontmatter`, `document.no-type`, `document.unknown-type`, `document.misplaced`, `document.ambiguous-type`, `document.untyped`, `document.item-heading`, `document.placeholder`, `id.missing`, `id.format`, `id.place`, `id.duplicate`, `field.missing`, `field.unknown`, `field.invalid`, `section.missing`, `link.broken`, `link.target-type`, `link.self`, `link.count`, `link.ambiguous`, `supersession.status`, `supersession.multiple`, `supersession.final`, `supersession.cycle`, `waiver.invalid`, `waiver.expired`, `code.unknown-node`, `code.not-traceable`, `history.new-status`, `history.step`, `history.immutable` (all error), `supersession.dangling`, `waiver.unused`, `code.retired`, `code.empty-region`, `code.uncovered` and `history.deleted` (warn), and `history.unreadable-base` (info)
 - WHEN a test reads each check's id, default severity and explanation
-- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty; the explanation of `document.placeholder` says that it is a warning while the document is in the first status of its lifecycle, that of `waiver.unused` says that a waiver of a diff rule is not reported for dropping nothing, and that of `code.uncovered` says that its default severity is the one that the node's type gives under `code-traceable`; the default of `document.placeholder` and `code.uncovered`, which depends on the node, is marked as varying, so that `bondstone rules` shows `varies` for them while no layer sets them, and no other check is marked
+- THEN every id matches `^[a-z]+\.[a-z]+(-[a-z]+)*$`, every severity is `error`, `warn`, `info` or `ignore`, and when it fires, why it exists and how to fix it are each not empty; the explanation of `document.placeholder` says that it is a warning while the document is in the first status of its lifecycle, that of `waiver.unused` says that a waiver of a diff rule or of a check of history is not reported for dropping nothing, that of `code.uncovered` says that its default severity is the one that the node's type gives under `code-traceable`, and those of the checks `history.*` say that they run only in a check against a base; the default of `document.placeholder` and `code.uncovered`, which depends on the node, is marked as varying, so that `bondstone rules` shows `varies` for them while no layer sets them, and no other check is marked
 
 #### Scenario: Every diagnostic has a hint
 
-- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components, CAP-documents, CAP-code, CAP-rules and CAP-fixtures that reports a problem
+- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components, CAP-documents, CAP-code, CAP-rules, CAP-fixtures and CAP-history that reports a problem
 - WHEN the command of the scenario runs in each, with `--format json`
 - THEN every diagnostic has a `hint` that is not empty
 

@@ -16,6 +16,7 @@ type jsonReport struct {
 	Summary     Summary          `json:"summary"`
 	Loaded      *Counts          `json:"loaded,omitempty"`
 	Checked     *Checked         `json:"checked,omitempty"`
+	*jsonBase
 	*jsonPacks
 	*jsonUpdate
 	*jsonRules
@@ -23,6 +24,10 @@ type jsonReport struct {
 	*jsonFixtures
 	Refusal *jsonRefused `json:"refused,omitempty"` // of explain; update has its own, one level down
 	Error   *jsonError   `json:"error,omitempty"`
+}
+
+type jsonBase struct {
+	Base *Base `json:"base"`
 }
 
 type jsonRules struct {
@@ -121,6 +126,16 @@ func toJSON(d Diagnostic) jsonDiagnostic {
 	return jd
 }
 
+// baseJSON gives the base of a run of check as the machine output writes it: base, null in a
+// run without one, whenever the documents were checked, and no key for another command.
+// bondstone: REQ-HIS-001
+func baseJSON(r *Report) *jsonBase {
+	if r.Command != "check" || r.Checked == nil {
+		return nil
+	}
+	return &jsonBase{Base: r.Base}
+}
+
 // WriteJSON writes a report for programs: one JSON object with its keys in a fixed order,
 // indented by two spaces, without HTML escaping, ending in LF.
 // bondstone: REQ-OUT-002
@@ -136,6 +151,7 @@ func WriteJSON(w io.Writer, r *Report) error {
 	out.Loaded = r.Loaded
 	// bondstone: REQ-DOC-001
 	out.Checked = r.Checked
+	out.jsonBase = baseJSON(r)
 	for _, d := range r.Diagnostics {
 		out.Diagnostics = append(out.Diagnostics, toJSON(d))
 	}

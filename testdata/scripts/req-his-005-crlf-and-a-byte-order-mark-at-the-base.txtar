@@ -1,0 +1,125 @@
+# bondstone: REQ-HIS-005
+# Scenario: CRLF and a byte-order mark at the base
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+crlf docs/adr/ADR-001-x.md docs/adr/ADR-002-y.md
+bom docs/adr/ADR-001-x.md docs/adr/ADR-002-y.md
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/adr-001.md docs/adr/ADR-001-x.md
+cp ../change/adr-002.md docs/adr/ADR-002-y.md
+exec bondstone check --base=main --format json
+status 0
+stdout '"diagnostics": \[\],'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- repo/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We do not sync.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-001.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-002.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We do not sync.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

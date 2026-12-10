@@ -16,7 +16,7 @@ import (
 
 // hints gives the hint of a command line that cannot be parsed, for each command.
 var hints = map[string]string{
-	checkName:        "check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
+	checkName:        "check takes --base[=<rev>], --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	profileCheckName: "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
 	explainName:      "explain takes one name, --format text|json and -C <dir>.",
@@ -33,7 +33,11 @@ type options struct {
 	date    string // YYYY-MM-DD: the date of the run
 	restore bool
 	names   []string
-	started string // the path the engine was started as
+	// base is the revision of --base=<rev>; baseTarget says that --base came alone, which
+	// means the target branch.
+	base       string
+	baseTarget bool
+	started    string // the path the engine was started as
 }
 
 // env is what a command runs on: the repository, the installed library and the options.
@@ -63,12 +67,23 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		fs.BoolVar(&o.restore, "restore", false, "")
 	}
 	rest := args
+	// spaced holds the places in rest of the arguments that directly follow --base alone.
+	var spaced map[int]bool
+	if name == checkName {
+		var empty string
+		if rest, spaced, empty = takeBase(args, &o); empty != "" {
+			return commandLineError(stderr, name, fmt.Sprintf("the option %q of %q needs a value", empty, name))
+		}
+	}
 	for {
 		if err := fs.Parse(rest); err != nil {
 			return badCommandLine(stderr, name, args, err)
 		}
 		if fs.NArg() == 0 {
 			break
+		}
+		if at := len(rest) - fs.NArg(); spaced[at] {
+			return valueAfterSpace(stderr, name, fs.Arg(0))
 		}
 		if name != updateName && name != explainName && name != packTestName {
 			return commandLineError(stderr, name, fmt.Sprintf("unexpected argument %q for %q", fs.Arg(0), name))
@@ -107,6 +122,43 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		diag.WriteText(stdout, report)
 	}
 	return report.Outcome.ExitStatus()
+}
+
+// takeBase takes --base out of the arguments of check before the flag parser reads them, since
+// that cannot tell --base alone, which means the target branch, from --base=<rev>. It gives the
+// other arguments, the places among them of those that directly follow --base alone, and the
+// option as typed when it is written with = and no value.
+// bondstone: REQ-HIS-001
+func takeBase(args []string, o *options) (rest []string, spaced map[int]bool, empty string) {
+	spaced = map[int]bool{}
+	for i, a := range args {
+		if a == "--" {
+			return append(rest, args[i:]...), spaced, ""
+		}
+		option, value, hasValue := strings.Cut(a, "=")
+		if option != "--base" && option != "-base" {
+			rest = append(rest, a)
+			continue
+		}
+		if hasValue && value == "" {
+			return nil, nil, option
+		}
+		o.base, o.baseTarget = value, !hasValue
+		if !hasValue {
+			spaced[len(rest)] = true
+		}
+	}
+	return rest, spaced, ""
+}
+
+// valueAfterSpace refuses a revision written after --base with a space, saying how to write it.
+// bondstone: REQ-HIS-001
+func valueAfterSpace(stderr io.Writer, name, value string) int {
+	diag.WriteEnvText(stderr, &diag.EnvError{
+		Message: fmt.Sprintf("%s takes no argument %q; write --base=%s", name, value, value),
+		Hint:    fmt.Sprintf("Write the value of --base after =, as --base=%s.", value),
+	})
+	return diag.Environment.ExitStatus()
 }
 
 // open runs a command on the repository that holds dir, or the current folder.

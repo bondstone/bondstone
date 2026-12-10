@@ -4,7 +4,7 @@ type: command
 title: pack test
 status: experimental
 summary: Runs the fixtures of packs, bridges, adapters and presets and says which produce exactly the violations they expect.
-implements: [CAP-fixtures, CAP-rules, CAP-output]
+implements: [CAP-fixtures, CAP-rules, CAP-history, CAP-output]
 ---
 
 ## Synopsis
@@ -13,9 +13,9 @@ implements: [CAP-fixtures, CAP-rules, CAP-output]
 bondstone pack test [<folder>...] [--format text|json] [-C <dir>]
 ```
 
-Runs the fixtures of each component folder given, or, without one, of every pack, bridge, adapter and preset in the repository's own `.bondstone/`. A component folder holds `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml` and lies in a folder `packs`, `bridges`, `adapters` or `presets` to match; the folder above that is the component's source, such as `library/` or `.bondstone/`. Each fixture in the component's `fixtures/` is copied into a new git repository outside the working tree, committed, and checked as `bondstone check` does without a base, with the fixture's `date`; components of the source under test need no pin there. A fixture passes when its diagnostics, every one that is listed whatever its severity, and the entries of its `expect` pair up one to one. A fixture with `base/` is skipped until bondstone checks against a base.
+Runs the fixtures of each component folder given, or, without one, of every pack, bridge, adapter and preset in the repository's own `.bondstone/`. A component folder holds `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml` and lies in a folder `packs`, `bridges`, `adapters` or `presets` to match; the folder above that is the component's source, such as `library/` or `.bondstone/`. Each fixture in the component's `fixtures/` is copied into a new git repository outside the working tree, committed, and checked as `bondstone check` does without a base, with the fixture's `date`; components of the source under test need no pin there. A fixture with `base/` commits `base/` first, then `head/` with the fixture's `message`, and is checked as `bondstone check --base=<the first commit>` does, with the configuration of `head/`. A fixture passes when its diagnostics, every one that is listed whatever its severity, and the entries of its `expect` pair up one to one. A fixture with `base/` whose head configuration has a diff rule that is not ignored is skipped until bondstone runs diff rules.
 
-It writes nothing in the repository and leaves no folder behind, needs no network, and gives the same result whatever the line endings of the fixture's files and whatever the user's git configuration, such as a missing identity, signing, hooks or line-ending conversion.
+It writes nothing in the repository and leaves no folder behind, needs no network, and gives the same result whatever the line endings and byte-order marks of the fixture's files, in `base/` as in `head/`, and whatever the user's git configuration, such as a missing identity, signing, hooks or line-ending conversion.
 
 ## Options
 
@@ -25,9 +25,9 @@ It writes nothing in the repository and leaves no folder behind, needs no networ
 
 ## Exit codes
 
-- `0`: every fixture that ran passed. Skipped fixtures and components without fixtures fail nothing.
+- `0`: every fixture that ran passed. Skipped fixtures, those with a base that need diff rules, and components without fixtures fail nothing.
 - `1`: at least one fixture failed.
-- `2`: a fixture is wrong: a `fixture.yaml` that is missing or invalid, a fixture without `head/` or without a profile in it, `message` without `base/`, or waivers without `date`. None of that component's fixtures runs then. A fixture whose check cannot run, such as a head profile whose `engine` range does not accept this engine or a pin of a component that the installed library does not hold, is reported as a `config.invalid` error at its `head/.bondstone/profile.yaml`, and listed as neither passed nor failed.
+- `2`: a fixture is wrong: a `fixture.yaml` that is missing or invalid, a fixture without `head/`, a `head/` or `base/` without a profile in it, `message` without `base/`, or waivers without `date`. None of that component's fixtures runs then. A fixture whose check cannot run, such as a head profile whose `engine` range does not accept this engine or a pin of a component that the installed library does not hold, is reported as a `config.invalid` error at its `head/.bondstone/profile.yaml`, and listed as neither passed nor failed.
 - `3`: the command could not run: the command line cannot be parsed, a folder given is no component folder, or no folder is given and the current folder is in no git working tree.
 
 When several hold, the highest number wins.
@@ -38,17 +38,27 @@ Test a pack of the library while changing it:
 
 ```text
 $ bondstone pack test library/packs/adr
-skip  pack adr  accepted-edited: it has a base, and this engine does not check against a base yet
+pass  pack adr  accepted-edited
 pass  pack adr  alternatives-missing
-skip  pack adr  decided-deleted: it has a base, and this engine does not check against a base yet
+pass  pack adr  decided-deleted
 pass  pack adr  fields-broken
 pass  pack adr  passes
 pass  pack adr  placeholder-left
-skip  pack adr  start-status: it has a base, and this engine does not check against a base yet
-skip  pack adr  status-step: it has a base, and this engine does not check against a base yet
-skip  pack adr  supersede-passes: it has a base, and this engine does not check against a base yet
+pass  pack adr  start-status
+pass  pack adr  status-step
+pass  pack adr  supersede-passes
 pass  pack adr  supersession-broken
-10 fixtures: 5 passed, 0 failed, 5 skipped
+10 fixtures: 10 passed, 0 failed, 0 skipped
+```
+
+A fixture with a base whose configuration has a diff rule is skipped, since this engine does not run diff rules yet:
+
+```text
+$ bondstone pack test library/presets/starter
+skip  preset starter  exempted: it needs diff rules, which this engine does not run yet
+skip  preset starter  passes: it needs diff rules, which this engine does not run yet
+skip  preset starter  spec-forgotten: it needs diff rules, which this engine does not run yet
+3 fixtures: 0 passed, 0 failed, 3 skipped
 ```
 
 Test the adapter of the library; a fixture's line names the kind of its component:

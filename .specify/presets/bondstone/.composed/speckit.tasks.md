@@ -230,7 +230,7 @@ Every task MUST strictly follow this format:
 
 When `.bondstone/profile.yaml` exists, tasks.md ends with the Documents phase of the template, after the Polish phase, also when the other sample phases are replaced. Its tasks come from the frontmatter of spec.md, one for each node:
 
-- each requirement under `delivers`: tag the code that implements it, unless an earlier task does; then activate it once its code is tagged, so that `bondstone check` reports no `code.uncovered` for it, or mark it removed when its code goes, together with its capability if that is still a draft;
+- each requirement under `delivers`: tag the code that implements it, unless an earlier task does; then activate it once its code is tagged, so that `bondstone check --base` reports no `code.uncovered` for it, or mark it removed when its code goes, together with its capability if that is still a draft; `bondstone check --base` also reports a status that does not move along the steps of its lifecycle;
 - each capability under `modifies`: update its text so that it says what was built;
 - each command under `delivers-commands`: update its reference to match the code, and move it from planned to experimental.
 

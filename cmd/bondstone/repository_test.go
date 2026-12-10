@@ -3,11 +3,15 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/bondstone/bondstone/internal/cli"
 )
@@ -144,7 +148,8 @@ func TestPinsOfThisRepository(t *testing.T) {
 	wantNothing(t, r, status)
 }
 
-// The library: no fixture of library/ fails.
+// The library: no fixture of library/ fails, and the only ones skipped are those with a base of
+// the components whose configuration has diff rules.
 // bondstone: REQ-FXT-008
 func TestFixturesOfTheLibrary(t *testing.T) {
 	root, err := filepath.Abs(filepath.Join("..", ".."))
@@ -179,6 +184,7 @@ func TestFixturesOfTheLibrary(t *testing.T) {
 			Component struct{ Kind, Name string }
 			Fixture   string
 			Result    string
+			Reason    *string
 		} `json:"fixtures"`
 	}
 	if err := json.Unmarshal(out.Bytes(), &r); err != nil {
@@ -188,19 +194,124 @@ func TestFixturesOfTheLibrary(t *testing.T) {
 		t.Errorf("%s: %s", d.File, d.Message)
 	}
 	passed := 0
+	var skipped []string
 	for _, f := range r.Fixtures {
 		switch f.Result {
 		case "fail":
 			t.Errorf("the fixture %s of the %s %s fails", f.Fixture, f.Component.Kind, f.Component.Name)
 		case "pass":
 			passed++
+		case "skip":
+			skipped = append(skipped, f.Component.Name+" "+f.Fixture)
+			if f.Reason == nil || *f.Reason != "it needs diff rules, which this engine does not run yet" {
+				t.Errorf("the fixture %s of %s is skipped for another reason", f.Fixture, f.Component.Name)
+			}
 		}
+	}
+	var want []string
+	for _, dir := range []string{"bridges/bug-capability", "bridges/change-capability", "presets/starter", "presets/starter-cli"} {
+		bases, err := filepath.Glob(filepath.Join(root, "library", filepath.FromSlash(dir), "fixtures", "*", "base"))
+		if err != nil || len(bases) == 0 {
+			t.Fatalf("%s has no fixture with a base: %v", dir, err)
+		}
+		for _, b := range bases {
+			want = append(want, filepath.Base(dir)+" "+filepath.Base(filepath.Dir(b)))
+		}
+	}
+	slices.Sort(skipped)
+	slices.Sort(want)
+	if !slices.Equal(skipped, want) {
+		t.Errorf("skipped %q, want %q", skipped, want)
 	}
 	if passed == 0 {
 		t.Error("no fixture passed")
 	}
 	if status != 0 || r.Outcome != "ok" {
 		t.Errorf("outcome %s, exit status %d; want ok, 0", r.Outcome, status)
+	}
+}
+
+// Fast, and acceptance 20: on a generated repository of 1,000 documents and 10,000 code files
+// with the full profile of starter-cli, a check takes less than 2 seconds, and a check against
+// a base with 100 files changed less than 5, measured over the whole run of the command, the
+// fastest of three runs of each.
+// bondstone: REQ-HIS-013
+func TestCheckWithinSeconds(t *testing.T) {
+	tmp := t.TempDir()
+	prefix := filepath.Join(tmp, "prefix")
+	if err := installEngine(prefix); err != nil {
+		t.Fatal(err)
+	}
+	if err := installLibrary(prefix); err != nil {
+		t.Fatal(err)
+	}
+	g := generated{t: t, dir: filepath.Join(tmp, "repo")}
+	g.base()
+	run := func(name string, args ...string) (string, int) {
+		t.Helper()
+		cmd := exec.Command(name, args...)
+		cmd.Dir = g.dir
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_NOSYSTEM=1", "HOME="+tmp,
+			"GIT_AUTHOR_NAME=Test", "GIT_AUTHOR_EMAIL=test@example.com",
+			"GIT_COMMITTER_NAME=Test", "GIT_COMMITTER_EMAIL=test@example.com")
+		var out bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &out, &out
+		err := cmd.Run()
+		var exit *exec.ExitError
+		if err != nil && !errors.As(err, &exit) {
+			t.Fatalf("%s %v: %v", name, args, err)
+		}
+		return out.String(), cmd.ProcessState.ExitCode()
+	}
+	must := func(name string, args ...string) {
+		t.Helper()
+		if out, status := run(name, args...); status != 0 {
+			t.Fatalf("%s %v: status %d\n%s", name, args, status, out)
+		}
+	}
+	engine := filepath.Join(prefix, "bin", "bondstone"+exeSuffix())
+	must("git", "init", "-q")
+	must("git", "symbolic-ref", "HEAD", "refs/heads/main")
+	must(engine, "update")
+	// No automatic repacking, which would run on while the checks are timed.
+	must("git", "config", "gc.auto", "0")
+	must("git", "add", "-A")
+	must("git", "commit", "-q", "-m", "base")
+	must("git", "checkout", "-q", "-b", "work")
+	g.change()
+	must("git", "add", "-A")
+	must("git", "commit", "-q", "-m", "change")
+	if out, _ := run("git", "diff", "--name-only", "main"); strings.Count(out, "\n") != 100 {
+		t.Fatalf("the branch changes %d files, want 100", strings.Count(out, "\n"))
+	}
+
+	// Each command runs three times and its fastest run counts, so that a run that the machine
+	// itself slows down, such as the first read of the files just written, does not.
+	for _, c := range []struct {
+		args  []string
+		limit time.Duration
+	}{
+		{[]string{"check"}, 2 * time.Second},
+		{[]string{"check", "--base=main"}, 5 * time.Second},
+	} {
+		command := strings.Join(c.args, " ")
+		var took []time.Duration
+		for range 3 {
+			start := time.Now()
+			out, status := run(engine, c.args...)
+			took = append(took, time.Since(start).Round(time.Millisecond))
+			// The repository is valid, so that the time is that of a check that runs to its
+			// end: the 1,000 documents of main, and the change record that the branch adds.
+			if status != 0 || !strings.Contains(out, "Checked 1001 documents and 500 items.") {
+				lines := strings.SplitAfterN(out, "\n", 21)
+				t.Fatalf("bondstone %s: exit status %d\n%s", command, status, strings.Join(lines[:min(len(lines), 20)], ""))
+			}
+		}
+		fastest := slices.Min(took)
+		t.Logf("bondstone %s: %s, the fastest of %v", command, fastest, took)
+		if fastest >= c.limit {
+			t.Errorf("bondstone %s took at least %s in three runs, %v, want less than %s", command, fastest, took, c.limit)
+		}
 	}
 }
 

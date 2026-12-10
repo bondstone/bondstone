@@ -80,5 +80,6 @@ Text.
   "checked": {
     "documents": 1,
     "items": 0
-  }
+  },
+  "base": null
 }

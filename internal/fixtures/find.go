@@ -32,6 +32,7 @@ type Fixture struct {
 	Expect      []Entry
 	Date        string
 	HasBase     bool
+	Message     string // of the commit of the head, for a fixture with a base
 	Gen         bool
 }
 
@@ -58,7 +59,7 @@ const (
 )
 
 // SkipReason says why a fixture with a base is skipped.
-const SkipReason = "it has a base, and this engine does not check against a base yet"
+const SkipReason = "it needs diff rules, which this engine does not run yet"
 
 // Result is what became of one fixture.
 type Result struct {
@@ -71,8 +72,9 @@ type Result struct {
 }
 
 // CheckFunc checks a repository as bondstone check does, with the installed library and the
-// source of the component under test, on a date.
-type CheckFunc func(r *repo.Repo, lib, source *library.Library, date string) ([]diag.Diagnostic, *diag.EnvError)
+// source of the component under test, on a date, and against the commit base unless that is
+// empty. It also tells whether the configuration has a diff rule that is not ignored.
+type CheckFunc func(r *repo.Repo, lib, source *library.Library, date, base string) (diags []diag.Diagnostic, diffRules bool, env *diag.EnvError)
 
 // Find gives the components to test: each folder given, relative to base, which holds
 // <kind>.yaml and lies in a folder <kind>s, where a kind is pack, bridge, adapter or preset; or,
@@ -167,10 +169,9 @@ func rel(base, abs string) string {
 }
 
 // Run runs the fixtures of each component: it reads them, and when none of the component's is
-// wrong runs each without a base in a repository of its own and compares what it expects with
-// what is reported; a fixture with a base is skipped. It gives the results, the problems of
-// fixtures as config.invalid errors, and an environment error when a fixture cannot be run at
-// all.
+// wrong runs each in a repository of its own and compares what it expects with what is
+// reported. It gives the results, the problems of fixtures as config.invalid errors, and an
+// environment error when a fixture cannot be run at all.
 func Run(base string, components []Component, lib *library.Library, check CheckFunc, today string) ([]Result, []diag.Diagnostic, *diag.EnvError) {
 	var results []Result
 	var problems []diag.Diagnostic
@@ -201,18 +202,20 @@ func Run(base string, components []Component, lib *library.Library, check CheckF
 
 // runOne runs a fixture, or skips it.
 func runOne(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, today string) (*Result, []diag.Diagnostic, *diag.EnvError) {
-	// bondstone: REQ-FXT-005
-	if f.HasBase {
-		reason := SkipReason
-		return &Result{Component: c, Fixture: f.Name, Outcome: Skip, Reason: &reason}, nil, nil
-	}
 	date := f.Date
 	if date == "" {
 		date = today
 	}
-	diags, bad, env := runFixture(base, c, f, lib, source, check, date)
+	diags, diffRules, bad, env := runFixture(base, c, f, lib, source, check, date)
 	if env != nil || bad != nil {
 		return nil, bad, env
+	}
+	// A fixture with a base whose configuration has diff rules expects what they report, which
+	// no run says yet, so what the check found counts for nothing. One without a base always runs.
+	// bondstone: REQ-FXT-005
+	if f.HasBase && diffRules {
+		reason := SkipReason
+		return &Result{Component: c, Fixture: f.Name, Outcome: Skip, Reason: &reason}, nil, nil
 	}
 	missing, unexpected := Compare(f.Expect, diags)
 	res := &Result{Component: c, Fixture: f.Name, Outcome: Pass, Missing: missing, Unexpected: unexpected}

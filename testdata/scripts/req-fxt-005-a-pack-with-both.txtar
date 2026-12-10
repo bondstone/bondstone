@@ -4,9 +4,10 @@
 source library/packs/adr library/packs/adr
 exec bondstone pack test library/packs/adr
 status 0
-stdout '^skip  pack adr  accepted-edited: it has a base, and this engine does not check against a base yet$'
-stdout '^skip  pack adr  decided-deleted: it has a base, and this engine does not check against a base yet$'
-stdout '^skip  pack adr  start-status: it has a base, and this engine does not check against a base yet$'
-stdout '^skip  pack adr  status-step: it has a base, and this engine does not check against a base yet$'
-stdout '^skip  pack adr  supersede-passes: it has a base, and this engine does not check against a base yet$'
-stdout '^10 fixtures: 5 passed, 0 failed, 5 skipped$'
+stdout '^pass  pack adr  accepted-edited$'
+stdout '^pass  pack adr  decided-deleted$'
+stdout '^pass  pack adr  start-status$'
+stdout '^pass  pack adr  status-step$'
+stdout '^pass  pack adr  supersede-passes$'
+stdout '^10 fixtures: 10 passed, 0 failed, 0 skipped$'
+

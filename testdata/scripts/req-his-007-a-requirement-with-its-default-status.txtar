@@ -1,0 +1,99 @@
+# bondstone: REQ-HIS-007
+# Scenario: A requirement with its default status
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/cap.md docs/capabilities/CAP-habits.md
+cp ../change/habits.py src/habits.py
+exec bondstone check --base=main
+status 0
+stdout '^0 errors, 0 warnings$'
+! stdout 'history\.'
+! stdout 'REQ-HAB-002'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Behaviour 1
+
+The app SHALL do behaviour 1.
+
+#### Scenario: Behaviour 1
+
+- GIVEN a habit
+- WHEN the user does it
+- THEN behaviour 1 happens
+-- repo/src/habits.py --
+# bondstone: REQ-HAB-001
+def f_0():
+    pass
+-- change/cap.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Behaviour 1
+
+The app SHALL do behaviour 1.
+
+#### Scenario: Behaviour 1
+
+- GIVEN a habit
+- WHEN the user does it
+- THEN behaviour 1 happens
+
+### REQ-HAB-002: Behaviour 2
+
+The app SHALL do behaviour 2.
+
+#### Scenario: Behaviour 2
+
+- GIVEN a habit
+- WHEN the user does it
+- THEN behaviour 2 happens
+-- change/habits.py --
+# bondstone: REQ-HAB-001
+def f_0():
+    pass
+
+# bondstone: REQ-HAB-002
+def f_1():
+    pass

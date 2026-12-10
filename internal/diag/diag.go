@@ -123,6 +123,12 @@ type Checked struct {
 	Items     int `json:"items"`
 }
 
+// Base is the commit that a check compared the repository with.
+type Base struct {
+	Ref    string `json:"ref"`
+	Commit string `json:"commit"`
+}
+
 // Summary counts the diagnostics of a report by severity.
 type Summary struct {
 	Errors   int `json:"errors"`
@@ -138,6 +144,7 @@ type Report struct {
 	Summary     Summary
 	Loaded      *Counts     // only when there is no error
 	Checked     *Checked    // only when the documents were checked
+	Base        *Base       // only for check with a base
 	Packs       *PacksPart  // only for packs
 	Update      *UpdatePart // only for update
 	Rules       *RulesPart  // only for rules, and only when the configuration is valid

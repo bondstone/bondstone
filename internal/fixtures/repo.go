@@ -14,20 +14,21 @@ import (
 	"github.com/bondstone/bondstone/internal/text"
 )
 
-// runFixture builds the repository of a fixture, checks it, and removes it. A check that cannot
-// run is a problem of the fixture, reported at its head profile.
+// runFixture builds the repository of a fixture, checks it, against its base when it has one,
+// and removes it. A check that cannot run is a problem of the fixture, reported at its head
+// profile.
 // bondstone: REQ-FXT-003
-func runFixture(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, date string) ([]diag.Diagnostic, []diag.Diagnostic, *diag.EnvError) {
-	dir, cleanup, env := build(f)
+func runFixture(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, date string) (diags []diag.Diagnostic, diffRules bool, problems []diag.Diagnostic, env *diag.EnvError) {
+	dir, from, cleanup, env := build(f)
 	if env != nil {
-		return nil, nil, env
+		return nil, false, nil, env
 	}
 	defer cleanup()
 	r, env := repo.Open(dir)
 	if env != nil {
-		return nil, nil, env
+		return nil, false, nil, env
 	}
-	diags, env := check(r, lib, source, date)
+	diags, diffRules, env = check(r, lib, source, date, from)
 	if env != nil {
 		bad := diag.Diagnostic{
 			Rule: diag.ConfigInvalid, Severity: diag.Error,
@@ -35,18 +36,19 @@ func runFixture(base string, c Component, f Fixture, lib, source *library.Librar
 			Message: fmt.Sprintf("the check of the fixture %s cannot run: %s", f.Name, env.Message),
 			Hint:    env.Hint,
 		}
-		return nil, []diag.Diagnostic{bad}, nil
+		return nil, false, []diag.Diagnostic{bad}, nil
 	}
-	return diags, nil, nil
+	return diags, diffRules, nil, nil
 }
 
-// build copies the head of a fixture byte for byte into a new git repository outside the
-// working tree, with settings of its own, and commits it. The folders are made writable and
-// removed by cleanup, since git writes its objects read-only and Windows refuses to delete them.
+// build makes the repository of a fixture, a new git repository outside the working tree, with
+// settings of its own: its head, copied byte for byte and committed, after its base when it has
+// one, whose commit it then gives. The folders are made writable and removed by cleanup, since
+// git writes its objects read-only and Windows refuses to delete them.
 // bondstone: REQ-FXT-006
-func build(f Fixture) (dir string, cleanup func(), env *diag.EnvError) {
-	fail := func(format string, args ...any) (string, func(), *diag.EnvError) {
-		return "", func() {}, &diag.EnvError{
+func build(f Fixture) (dir, base string, cleanup func(), env *diag.EnvError) {
+	fail := func(format string, args ...any) (string, string, func(), *diag.EnvError) {
+		return "", "", func() {}, &diag.EnvError{
 			Message: fmt.Sprintf("the repository of the fixture %s cannot be made: %s", f.Name, fmt.Sprintf(format, args...)),
 			Hint:    "Make sure that git is installed and that the temporary folder can be written.",
 		}
@@ -64,15 +66,7 @@ func build(f Fixture) (dir string, cleanup func(), env *diag.EnvError) {
 			return fail("%v", err)
 		}
 	}
-	if err := copyTree(filepath.Join(f.Dir, "head"), dir); err != nil {
-		cleanup()
-		return fail("%v", err)
-	}
-	for _, args := range [][]string{
-		{"init", "--template=" + empty, "-q"},
-		{"add", "-A"},
-		{"commit", "--no-verify", "-q", "-m", "fixture"},
-	} {
+	git := func(args ...string) (string, error) {
 		full := append([]string{
 			"-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.autocrlf=false",
 			"-c", "core.hooksPath=" + empty,
@@ -80,12 +74,75 @@ func build(f Fixture) (dir string, cleanup func(), env *diag.EnvError) {
 		cmd := exec.Command("git", full...)
 		cmd.Dir = dir
 		cmd.Env = gitEnv(home)
-		if out, err := cmd.CombinedOutput(); err != nil {
-			cleanup()
-			return fail("git %s: %v: %s", args[0], err, strings.TrimSpace(string(out)))
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			return "", fmt.Errorf("git %s: %v: %s", args[0], err, strings.TrimSpace(string(out)))
+		}
+		return strings.TrimSpace(string(out)), nil
+	}
+	start := func() error {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+		_, err := git("init", "--template="+empty, "-q")
+		return err
+	}
+	if err := start(); err != nil {
+		cleanup()
+		return fail("%v", err)
+	}
+	if f.HasBase {
+		base, err = commitBaseAndHead(f, dir, git)
+	} else {
+		err = commitTree(filepath.Join(f.Dir, "head"), dir, git, "-m", "fixture")
+	}
+	if err != nil {
+		cleanup()
+		return fail("%v", err)
+	}
+	return dir, base, cleanup, nil
+}
+
+// commitBaseAndHead commits the base of a fixture and then its head, so that the second commit
+// holds exactly the files of the head, with the fixture's message or Change. It gives the id of
+// the commit of the base, which the check compares with.
+// bondstone: REQ-FXT-003
+func commitBaseAndHead(f Fixture, dir string, git func(args ...string) (string, error)) (string, error) {
+	if err := commitTree(filepath.Join(f.Dir, "base"), dir, git, "--allow-empty", "-m", "Base"); err != nil {
+		return "", err
+	}
+	base, err := git("rev-parse", "HEAD")
+	if err != nil {
+		return "", err
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return "", err
+	}
+	for _, e := range entries {
+		if e.Name() != ".git" {
+			if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {
+				return "", err
+			}
 		}
 	}
-	return dir, cleanup, nil
+	message := f.Message
+	if strings.TrimSpace(message) == "" {
+		message = "Change"
+	}
+	return base, commitTree(filepath.Join(f.Dir, "head"), dir, git, "--allow-empty", "-m", message)
+}
+
+// commitTree copies a folder byte for byte into a repository and commits what it holds then.
+func commitTree(from, dir string, git func(args ...string) (string, error), commit ...string) error {
+	if err := copyTree(from, dir); err != nil {
+		return err
+	}
+	if _, err := git("add", "-A"); err != nil {
+		return err
+	}
+	_, err := git(append([]string{"commit", "--no-verify", "-q"}, commit...)...)
+	return err
 }
 
 // gitEnv gives the environment of the git that makes a fixture's repository: none of the

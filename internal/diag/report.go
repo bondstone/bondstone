@@ -120,6 +120,9 @@ func WriteText(w io.Writer, r *Report) error {
 		writeLoaded(&b, r.Loaded)
 	}
 	if r.Checked != nil {
+		if r.Base != nil {
+			writeBase(&b, r.Base)
+		}
 		writeChecked(&b, r.Checked)
 	}
 	fmt.Fprintf(&b, "%s, %s\n", count(r.Summary.Errors, "error"), count(r.Summary.Warnings, "warning"))
@@ -164,6 +167,12 @@ func writeLoaded(b *strings.Builder, c *Counts) {
 	fmt.Fprintf(b, "Configuration is valid: %s, %s, %s, %s, %s, %s, %s, %s.\n",
 		count(c.Presets, "preset"), count(c.Packs, "pack"), count(c.Bridges, "bridge"), count(c.Adapters, "adapter"),
 		count(c.Types, "type"), count(c.Links, "link"), count(c.Rules, "rule"), count(c.Views, "view"))
+}
+
+// writeBase names the base that the repository was compared with.
+// bondstone: REQ-HIS-001
+func writeBase(b *strings.Builder, base *Base) {
+	fmt.Fprintf(b, "Compared with %s at %s.\n", base.Ref, base.Commit)
 }
 
 // writeChecked says how many documents and items were checked.

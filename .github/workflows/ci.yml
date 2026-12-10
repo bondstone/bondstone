@@ -22,7 +22,11 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Verify
-        run: bash scripts/verify.sh "${{ github.base_ref || 'bondstone-v01' }}"
+        env:
+          # The branch a pull request goes to, and the target branch on a push. A pull request
+          # from the target branch into another one is checked without a base.
+          BASE: ${{ github.head_ref != 'bondstone-v01' && (github.base_ref || 'bondstone-v01') || '' }}
+        run: bash scripts/verify.sh ${BASE:+"$BASE"}
 
   git-2-25:
     runs-on: ubuntu-latest
@@ -45,7 +49,11 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Verify
+        env:
+          # The branch a pull request goes to, and the target branch on a push. A pull request
+          # from the target branch into another one is checked without a base.
+          BASE: ${{ github.head_ref != 'bondstone-v01' && (github.base_ref || 'bondstone-v01') || '' }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git --version
-          bash scripts/verify.sh "${{ github.base_ref || 'bondstone-v01' }}"
+          bash scripts/verify.sh ${BASE:+"$BASE"}

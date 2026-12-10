@@ -1,0 +1,15 @@
+# bondstone: REQ-HIS-002
+# Scenario: No copy of the target branch
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+! exec bondstone check --base
+status 3
+stderr '^bondstone: the target branch trunk has neither a local nor a remote copy\nHint: Fetch or create trunk, name a base with --base=<rev>, or correct target in \.bondstone/profile\.yaml\.$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: trunk
