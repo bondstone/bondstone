@@ -19,7 +19,7 @@ A diff rule that asks for a changed spec fires on every edit of tagged code, and
 
 status: active
 
-In a check against a base, bondstone SHALL take as the commits of the change every commit that HEAD reaches and the base commit does not, read each one's message from the git objects of the repository, with no git setting or replace ref changing which commits or messages it reads, and take as its trailers the lines of the message's last paragraph, when that paragraph is not its first, that start with a key followed by `:` and a space or the end of the line, where the key, compared without regard to case, is one that a diff rule in use at a severity other than `ignore` names under `exempt`; a line of that paragraph that starts with a space or a tab SHALL continue the value of the trailer above it, joined to it by one space. A message SHALL be read with every line ending as LF and without a byte-order mark at its start.
+In a check against a base, bondstone SHALL take as the commits of the change every commit that HEAD reaches and the base commit does not, read each one's message from the git objects of the repository, with no git setting or replace ref changing which commits or messages it reads, and take as its trailers the lines of the message's last paragraph, when that paragraph is not its first, that start with a key followed by `:` and a space or the end of the line, where the key, compared without regard to case, is one that a diff rule in use at a severity other than `ignore` names under `exempt`; a line of that paragraph that starts with a space or a tab SHALL continue the value of the trailer above it, joined to it by one space. A message SHALL be read with every CRLF as LF and without a byte-order mark at its start.
 
 Other lines of the last paragraph, such as `Signed-off-by: kim`, are no trailers of bondstone and change nothing; a key that only rules at `ignore` name is not read at all. What is not committed yet has no trailer, unless the run is given one (REQ-EXM-006).
 
@@ -168,6 +168,12 @@ So a trailer on one commit never exempts what another commit changed, and a comm
 - GIVEN two commits on `work`: the first edits only `_normalise`, which no tag covers, and has no trailer; the second edits `create_habit` with the trailer `Spec-Impact: none (rename)`
 - WHEN `bondstone check --base=main` runs
 - THEN it lists `starter/living-specs-updated` on `CAP-habits` as info, exempted by the trailer of the second commit only, and the exit status is 0
+
+#### Scenario: Only what sets the rule off
+
+- GIVEN the repository of REQ-EXM-001, where `src/views.py` also holds `show_habit`, tagged for `REQ-HAB-002`, and the profile has a rule `habits-updated` with `kind: diff`, `on: {paths: [src/habits.py]}`, `require: {traced: {type: capability}}` and `exempt: Spec-Impact`; and two commits on `work`: the first edits `create_habit` with the trailer `Spec-Impact: none (rename)`, the second edits `show_habit` and has no trailer
+- WHEN `bondstone check --base=main` runs
+- THEN it lists `profile/habits-updated` on `CAP-habits` as info, exempted by the trailer of the first commit, since the second changed no file that sets that rule off; and reports `starter/living-specs-updated` on `CAP-habits` as an error, since any code sets it off; and the exit status is 1
 
 #### Scenario: Line endings only
 

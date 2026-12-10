@@ -233,7 +233,7 @@ func (x *Exemptions) causes(rule *config.Rule, d diag.Diagnostic) ([]*step, *dia
 		switch {
 		case d.Node == nil:
 			caused = slices.ContainsFunc(s.files(), func(f history.FileChange) bool { return slices.Contains(d.Files, f.Path) })
-		case asks("traced") && x.tracesTo(s, *d.Node):
+		case asks("traced") && x.tracesTo(rule, s, *d.Node):
 			caused = true
 		case len(namers) > 0:
 			changed, env := x.changedNodes(s)
@@ -284,14 +284,16 @@ func (s *step) files() []history.FileChange {
 }
 
 // tracesTo tells whether the code that a step changed traces to a document, with the current
-// configuration and the nodes of the working tree: for a merge, only through the lines that
-// differ from every parent.
+// configuration and the nodes of the working tree, as the diff rules trace a change: only
+// through the code files of the step that set the rule off, and for a merge only through the
+// lines that differ from every parent.
 // bondstone: REQ-EXM-004
-func (x *Exemptions) tracesTo(s *step, document string) bool {
+func (x *Exemptions) tracesTo(rule *config.Rule, s *step, document string) bool {
 	first := s.changes[0]
 	e := &evaluator{r: first.HeadRepo, m: x.m, g: x.g, change: first}
+	setOff := x.setOff(rule, e)
 	for _, f := range s.files() {
-		if !e.isCode(f) {
+		if !setOff[f.Path] || !e.isCode(f) {
 			continue
 		}
 		var ids []string
@@ -315,6 +317,29 @@ func (x *Exemptions) tracesTo(s *step, document string) bool {
 	return false
 }
 
+// setOff gives the files that set a rule off in a compared step, as the diff rules find them:
+// those that its code and path triggers take among the files that the step changed, and the
+// documents of the changed nodes that its node triggers take, which are those of the whole
+// change.
+// bondstone: REQ-EXM-004
+func (x *Exemptions) setOff(rule *config.Rule, step *evaluator) map[string]bool {
+	var byFiles, byNodes config.Rule
+	for _, tr := range rule.On {
+		if tr.Nodes != nil {
+			byNodes.On = append(byNodes.On, tr)
+		} else {
+			byFiles.On = append(byFiles.On, tr)
+		}
+	}
+	out := setOf(step.setOff(&byFiles))
+	if len(byNodes.On) > 0 {
+		for _, f := range x.wholeChange().setOff(&byNodes) {
+			out[f] = true
+		}
+	}
+	return out
+}
+
 // parse reads a code file of a repository as a change compares it, and gives an empty one where
 // the repository lacks it.
 // bondstone: REQ-EXM-004
@@ -333,11 +358,7 @@ func (x *Exemptions) parse(r *repo.Repo, path string) *code.File {
 // name a node under its link.
 // bondstone: REQ-EXM-004
 func (x *Exemptions) namers(rule *config.Rule, node string) map[string]bool {
-	if x.whole == nil {
-		x.whole = &evaluator{r: x.r, m: x.m, g: x.g, tagged: x.tagged, inv: buildInverse(x.g), change: x.change}
-		x.whole.baseTagged = sync.OnceValue(func() map[string]bool { return taggedIn(x.change.BaseRepo, x.m) })
-	}
-	e := x.whole
+	e := x.wholeChange()
 	out := map[string]bool{}
 	for i := range rule.Require {
 		req := &rule.Require[i]
@@ -354,6 +375,15 @@ func (x *Exemptions) namers(rule *config.Rule, node string) map[string]bool {
 		}
 	}
 	return out
+}
+
+// wholeChange gives the evaluator of the whole change, as the diff rules judge it, made once.
+func (x *Exemptions) wholeChange() *evaluator {
+	if x.whole == nil {
+		x.whole = &evaluator{r: x.r, m: x.m, g: x.g, tagged: x.tagged, inv: buildInverse(x.g), change: x.change}
+		x.whole.baseTagged = sync.OnceValue(func() map[string]bool { return taggedIn(x.change.BaseRepo, x.m) })
+	}
+	return x.whole
 }
 
 // changedNodes gives the ids of the nodes that a step added, modified or deleted: for a merge,
