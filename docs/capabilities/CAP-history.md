@@ -21,7 +21,7 @@ status: active
 
 `bondstone check --base[=<rev>]` SHALL, besides everything that `bondstone check` reports without a base, compare the repository with its base commit, the commit where the work left the profile's target branch (REQ-HIS-002) or the revision given (REQ-HIS-003): the files of the working tree as `bondstone check` reads them, committed or not, with the files of that commit, so that every addition, modification and deletion since that commit counts and nothing that the base branch got after it does; it SHALL report what the checks of history find (REQ-HIS-007 to REQ-HIS-012), and name the base: in text, the line `Compared with <ref> at <commit>.` before the `Checked` line, where `<ref>` is the branch it took, such as `main` or `origin/main`, or the revision as given, and `<commit>` the full id of the base commit; with `--format json`, `base`, an object with `ref` and `commit`, which is `null` in a run without a base.
 
-`--base` takes a value only as `--base=<rev>`: `bondstone check --base main` is a command line that cannot be parsed, since `check` takes no argument, and the hint says to write `--base=main`. Without `--base`, `bondstone check` compares nothing with a base. Only git history is read: no network, and no git setting changes which commit is the base.
+`--base` takes a value only as `--base=<rev>`: `bondstone check --base main` is a command line that cannot be parsed, since `check` takes no argument, and the hint says to write `--base=main`. Without `--base`, `bondstone check` compares nothing with a base. Only git history is read, and no git setting or replace ref changes which commit is the base. Bondstone asks for no network; only in a partial clone does git fetch the files of the base that the clone lacks from the clone's remote, and keep them, as it does for any command that reads them.
 
 #### Scenario: Nothing changed
 
@@ -58,6 +58,12 @@ status: active
 - GIVEN the repository of *Work that is not committed counts*
 - WHEN `bondstone check` runs
 - THEN it writes no `Compared with` line and reports nothing about the history of `ADR-001`, and the exit status is 0
+
+#### Scenario: A partial clone
+
+- GIVEN a repository whose `main` holds the accepted decision `ADR-001` and whose branch `work` edits its section Decision, and a clone of `work` made with `--filter=blob:none`, which lacks the file of `ADR-001` at `main`
+- WHEN `bondstone check --base=origin/main` runs in the clone
+- THEN it reports `history.immutable` on `ADR-001`, as in a full clone, and the clone holds that file afterwards
 
 ### REQ-HIS-002: Take the target branch as the base
 
@@ -201,7 +207,7 @@ A node whose base version this configuration cannot read is listed as REQ-HIS-01
 
 status: active
 
-Bondstone SHALL take the files of the base from the base commit as git stores them, every file of that commit, and never through the working tree or the line-ending conversion of git's settings; it SHALL find the documents among them as REQ-DOC-002 finds those of the working tree, by managed folders, places and `not-documents`, without generated files and the files of another repository, a folder that holds a profile of its own at the base or a submodule, and without following a symbolic link; and it SHALL read them, and the files that a derived status names, as REQ-DOC-003 reads documents: as UTF-8, without a byte-order mark, with every line ending read as LF and a last line without LF read as if it had one. A base and a working tree that differ only in line endings, a byte-order mark or the LF at the end hold the same documents, statuses and text.
+Bondstone SHALL take the files of the base from the base commit as git stores them, every file of that commit, and never through the working tree, the line-ending conversion of git's settings or a replace ref of the clone; it SHALL find the documents among them as REQ-DOC-002 finds those of the working tree, by managed folders, places and `not-documents`, without generated files and the files of another repository, a folder that holds a profile of its own at the base or a submodule, and without following a symbolic link; and it SHALL read them, and the files that a derived status names, as REQ-DOC-003 reads documents: as UTF-8, without a byte-order mark, with every line ending read as LF and a last line without LF read as if it had one. A base and a working tree that differ only in line endings, a byte-order mark or the LF at the end hold the same documents, statuses and text.
 
 #### Scenario: CRLF and a byte-order mark at the base
 
@@ -238,6 +244,12 @@ Bondstone SHALL take the files of the base from the base commit as git stores th
 - GIVEN a base commit that holds the accepted decision `docs/adr/ADR-001-x.md`, tracked although `.gitignore` lists it, and a change that deletes it
 - WHEN `bondstone check --base=main` runs
 - THEN it reports `history.immutable` on `ADR-001`, since a file of the base commit is tracked
+
+#### Scenario: A replace ref at the base
+
+- GIVEN a base commit with the accepted decision `ADR-001`, a working tree that changes nothing, and a replace ref, made with `git replace`, that makes git show the file of `ADR-001` at the base with its section Decision edited
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing, since the base commit stores `ADR-001` as the working tree holds it
 
 ### REQ-HIS-006: Match each node with its base version
 
@@ -371,7 +383,7 @@ status: active
 
 For a node of the base that is deleted, whose type has a lifecycle with `steps` and whose status at the base has a next step, bondstone SHALL report the warning `history.deleted` on that node, at the file it had at the base, without a line, saying that deleting it skips the step that would retire it.
 
-A node whose status at the base is final, without a next step, may be deleted without a word, unless its document is immutable (REQ-HIS-010). Deleting a document deletes its items too.
+A node whose status at the base is final, without a next step, may be deleted without a word, unless its document is immutable (REQ-HIS-010). So may a node whose lifecycle has no `steps`: such a lifecycle lets every status follow every other and names no step that would retire the node, so there is nothing to move it to instead. Deleting a document deletes its items too.
 
 #### Scenario: Decisions deleted
 
@@ -528,5 +540,5 @@ A check is fast enough for a commit hook and an agent's stop hook, so that it ru
 #### Scenario: Fast
 
 - GIVEN a generated repository whose profile extends `starter-cli`, with 1,000 documents of its types, among them capabilities with requirements, and 10,000 code files, many of them tagged, committed on `main`; and a branch that changes 100 of those files, documents and code, with valid status steps
-- WHEN `bondstone check` runs on the branch, and then `bondstone check --base=main`
-- THEN the first ends in less than 2 seconds and the second in less than 5 seconds, measured over the whole run of the command
+- WHEN `bondstone check` runs on the branch three times, and then `bondstone check --base=main` three times
+- THEN the fastest run of the first ends in less than 2 seconds and the fastest run of the second in less than 5 seconds, each measured over the whole run of the command

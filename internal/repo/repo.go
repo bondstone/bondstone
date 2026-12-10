@@ -220,8 +220,10 @@ func (r *Repo) Close() error {
 
 func (r *Repo) abs(path string) string { return filepath.Join(r.Root, filepath.FromSlash(path)) }
 
+// git runs a git command in dir. A replace ref of the clone never changes what it reads, so that
+// the same commit gives the same result on every machine.
 func git(dir string, args ...string) ([]byte, error) {
-	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd := exec.Command("git", append([]string{"--no-replace-objects", "-C", dir}, args...)...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()

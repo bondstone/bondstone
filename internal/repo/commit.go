@@ -54,7 +54,7 @@ func (c *catFile) start() error {
 	if c.cmd != nil {
 		return nil
 	}
-	cmd := exec.Command("git", "-C", c.root, "cat-file", "--batch")
+	cmd := exec.Command("git", "--no-replace-objects", "-C", c.root, "cat-file", "--batch")
 	in, err := cmd.StdinPipe()
 	if err != nil {
 		return err
@@ -70,7 +70,8 @@ func (c *catFile) start() error {
 	return nil
 }
 
-// read gives the bytes of a blob as git stores them: no filter, no line-ending conversion.
+// read gives the bytes of a blob as git stores them: no filter, no line-ending conversion, no
+// replace ref.
 // bondstone: REQ-HIS-005
 func (c *catFile) read(object string) ([]byte, error) {
 	if err := c.start(); err != nil {

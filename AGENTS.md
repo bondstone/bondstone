@@ -41,5 +41,5 @@ Code is tagged for the requirement it implements with a comment `// bondstone: <
 
 ## git
 
-- bondstone runs only git commands and options that git 2.25 has. A check against a base uses `ls-tree -r -z --full-tree`, `cat-file --batch`, `merge-base [--is-ancestor]`, `for-each-ref --format=%(upstream)`, `symbolic-ref -q` and `rev-parse --is-shallow-repository`. Not: `--path-format`, `ls-files --deduplicate`, `ls-files --format`, `log --diff-merges`, `GIT_CONFIG_COUNT`. CI runs git 2.25.1.
+- bondstone runs only git commands and options that git 2.25 has. A check against a base uses `ls-tree -r -z --full-tree`, `cat-file --batch`, `merge-base [--is-ancestor]`, `for-each-ref --format=%(upstream)`, `symbolic-ref -q` and `rev-parse --is-shallow-repository`. Every git command of `internal/repo` runs with `--no-replace-objects`, so that a replace ref of a clone changes nothing. Not: `--path-format`, `ls-files --deduplicate`, `ls-files --format`, `log --diff-merges`, `GIT_CONFIG_COUNT`. CI runs git 2.25.1.
 - bondstone counts as ignored only what the repository's own `.gitignore` files ignore, never `.git/info/exclude` or `core.excludesFile`. So no `--exclude-standard` and no `check-ignore`.

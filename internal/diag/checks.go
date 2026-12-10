@@ -234,9 +234,12 @@ var Checks = []Check{
 	{
 		ID:      HistoryDeleted,
 		Default: Warn,
-		Fires:   "In a check against a base, when a node whose status at the base was not final is deleted.",
-		Why:     "A node that disappears before its lifecycle ends leaves no trace of what became of it.",
-		Fix:     "Restore the node and move it to a final status instead, or leave the warning when it should go without a trace.",
+		Fires: "In a check against a base, when a node is deleted whose lifecycle has steps and whose status at the base " +
+			"still has a next step. A lifecycle without steps names no step that retires a node, so deleting one of its " +
+			"nodes is not reported.",
+		Why: "A node that disappears before its lifecycle ends leaves no trace of what became of it.",
+		Fix: "Restore the node and move it along a step of its lifecycle instead, or leave the warning when it should go " +
+			"without a trace.",
 	},
 	{
 		ID:      HistoryImmutable,

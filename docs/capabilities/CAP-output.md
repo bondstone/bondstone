@@ -132,6 +132,12 @@ Every command SHALL end with exit status 0 when nothing fails, warnings included
 - WHEN `bondstone profile check` runs
 - THEN it says that the engine version is not accepted, reports nothing about the pack, and the exit status is 3
 
+#### Scenario: No base and a wrong configuration
+
+- GIVEN a profile that names a pack that does not exist, in a repository without a remote, on its target branch `main`
+- WHEN `bondstone check --base` runs, and again with `--base=nosuch`
+- THEN each says why there is no base, reports nothing about the pack, and the exit status is 3
+
 ### REQ-OUT-005: Explain every built-in check from the tool
 
 status: active

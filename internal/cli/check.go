@@ -82,17 +82,23 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 		return checkResult{}, envErr
 	}
 	run := gate.Run{Date: date, Files: r.Present}
-	// While the configuration has an error, no document is read.
-	if gated := gate.Apply(m, diags, run); slices.ContainsFunc(gated, func(d diag.Diagnostic) bool { return d.Severity == diag.Error }) {
-		return checkResult{diags: gated, model: m}, nil
-	}
+	gated := gate.Apply(m, diags, run)
+	wrong := slices.ContainsFunc(gated, func(d diag.Diagnostic) bool { return d.Severity == diag.Error })
+	// A base that cannot be found is an environment error, which wins over a wrong
+	// configuration, so the base is found first; that reads refs only, and no document. Only a
+	// wrong profile lacks a target, and then its errors say so.
+	// bondstone: REQ-OUT-004
 	var from *repo.Base
-	if base.given() {
+	if base.given() && (base.rev != "" || m.Profile.Target != "" || !wrong) {
 		found, envErr := repo.FindBase(r.Root, base.rev, m.Profile.Target, base.rev != "")
 		if envErr != nil {
 			return checkResult{}, envErr
 		}
 		from = &found
+	}
+	// While the configuration has an error, no document is read.
+	if wrong {
+		return checkResult{diags: gated, model: m}, nil
 	}
 	found, checked, g := documents.Check(r, m)
 	run.Nodes = g.IDs()
