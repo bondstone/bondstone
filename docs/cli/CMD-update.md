@@ -14,7 +14,7 @@ bondstone update [<name>...] [--format text|json] [-C <dir>]
 bondstone update --restore [--format text|json] [-C <dir>]
 ```
 
-Pins every pack, bridge and preset that the configuration takes from the library installed beside the engine: writes its kind, name, version and fingerprint to `.bondstone/pins.yaml`, moves a pin whose component is now installed at another version or with other content, and removes the pin of a component that is no longer taken from the library. With names, changes only the pins of the components with those names. Writes one line per pin it changes, and the file only when a pin changed.
+Pins every pack, bridge, adapter and preset that the configuration takes from the library installed beside the engine: writes its kind, name, version and fingerprint to `.bondstone/pins.yaml`, moves a pin whose component is now installed at another version or with other content, and removes the pin of a component that is no longer taken from the library. With names, changes only the pins of the components with those names. Writes one line per pin it changes, and the file only when a pin changed.
 
 With `--restore`, moves nothing and writes nothing: verifies that every pinned component is installed as it is pinned, for CI before `check`. An installed library is installed by its own package manager; bondstone only verifies it.
 
@@ -47,6 +47,18 @@ pinned pack capability 1.0.0
 pinned bridge adr-capability 1.0.0
 pinned preset starter 1.0.0
 Pins: 4 pinned, 0 moved, 0 unpinned, 0 unchanged.
+```
+
+Pin a repository that also takes an adapter from the library; the lines, and the entries of `.bondstone/pins.yaml`, stand by kind, packs, then bridges, then adapters, then presets, and by name within a kind:
+
+```text
+$ bondstone update
+pinned pack adr 1.0.0
+pinned pack capability 1.0.0
+pinned bridge adr-capability 1.0.0
+pinned adapter speckit 1.0.0
+pinned preset starter 1.0.0
+Pins: 5 pinned, 0 moved, 0 unpinned, 0 unchanged.
 ```
 
 Move the pins after a newer library was installed, once the user agreed to take it:

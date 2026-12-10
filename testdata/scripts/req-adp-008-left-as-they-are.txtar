@@ -1,0 +1,27 @@
+# bondstone: REQ-ADP-008
+# Scenario: Left as they are
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+crlf specs/001-a/spec.md
+bom specs/001-a/spec.md
+cp specs/001-a/spec.md before.md
+settime specs/001-a/spec.md
+exec bondstone check
+exec bondstone profile check
+exec bondstone packs
+exec bondstone explain feature
+exec bondstone update
+sametime specs/001-a/spec.md
+cmp specs/001-a/spec.md before.md
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+-- specs/001-a/spec.md --
+# Feature Specification: Snooze a reminder
+
+Text.

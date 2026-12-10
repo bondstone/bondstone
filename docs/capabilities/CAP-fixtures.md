@@ -11,7 +11,7 @@ constrained-by: [ADR-018, ADR-030, ADR-033]
 
 ## Purpose
 
-Whoever writes a pack, a bridge or a preset shows what it does with fixtures: small repositories, each with the violations a check of it must produce. `bondstone pack test` runs a component's fixtures and says which pass, so that a component can be changed without breaking what it promised, in its own repository or in the library. A fixture gives the same result on every machine, whatever its line endings and whatever the user's git settings.
+Whoever writes a pack, a bridge, an adapter or a preset shows what it does with fixtures: small repositories, each with the violations a check of it must produce. `bondstone pack test` runs a component's fixtures and says which pass, so that a component can be changed without breaking what it promised, in its own repository or in the library. A fixture gives the same result on every machine, whatever its line endings and whatever the user's git settings.
 
 ## Requirements
 
@@ -19,7 +19,7 @@ Whoever writes a pack, a bridge or a preset shows what it does with fixtures: sm
 
 status: active
 
-`bondstone pack test [<folder>...]` SHALL run the fixtures of each component folder given, a folder that holds `pack.yaml`, `bridge.yaml` or `preset.yaml` and lies in a folder named `packs`, `bridges` or `presets` to match, or, without a folder, of every component in the repository's own `.bondstone/packs/`, `.bondstone/bridges/` and `.bondstone/presets/`; each fixture is a folder in the component's `fixtures/`. It SHALL write one line per fixture, sorted by component and fixture, that says whether it passed, failed or was skipped, under a failed one what differed, and a summary that counts the fixtures that passed, failed and were skipped, and SHALL end with exit status 1 when a fixture failed.
+`bondstone pack test [<folder>...]` SHALL run the fixtures of each component folder given, a folder that holds `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml` and lies in a folder named `packs`, `bridges`, `adapters` or `presets` to match, or, without a folder, of every component in the repository's own `.bondstone/packs/`, `.bondstone/bridges/`, `.bondstone/adapters/` and `.bondstone/presets/`; each fixture is a folder in the component's `fixtures/`. It SHALL write one line per fixture, sorted by component and fixture, that says whether it passed, failed or was skipped, under a failed one what differed, and a summary that counts the fixtures that passed, failed and were skipped, and SHALL end with exit status 1 when a fixture failed.
 
 A folder that holds none of those manifests, or lies in no such folder, is refused: the command cannot run. A component without fixtures is listed as having none, which fails nothing. The command reads no profile of the repository around the folder.
 
@@ -28,6 +28,12 @@ A folder that holds none of those manifests, or lies in no such folder, is refus
 - GIVEN `library/packs/adr` of this repository, copied into a folder `src/packs/adr` of a new repository, with only its fixtures without a base
 - WHEN `bondstone pack test src/packs/adr` runs
 - THEN it writes one line `pass` per fixture and a summary that counts them all as passed and none as failed or skipped, and the exit status is 0
+
+#### Scenario: An adapter whose fixtures pass
+
+- GIVEN `library/adapters/speckit` of this repository, copied into a folder `src/adapters/speckit` of a new repository
+- WHEN `bondstone pack test src/adapters/speckit` runs
+- THEN it writes `pass  adapter speckit  passes` and the summary `1 fixture: 1 passed, 0 failed, 0 skipped`, and the exit status is 0
 
 #### Scenario: A fixture that fails
 
@@ -87,13 +93,19 @@ A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/
 
 status: active
 
-`bondstone pack test` SHALL copy the fixture's `head/` byte for byte into a new git repository outside the repository it runs in, commit it, and check it as `bondstone check` does without a base, with the fixture's `date` as the date of the run, taking components from that repository's own `.bondstone/` first, then from the source of the component under test, the folder that holds its `packs/`, `bridges/` and `presets/`, and then from the installed library; components of the source under test need no pin, every other one from outside the fixture does. Until bondstone writes views, `gen` changes nothing.
+`bondstone pack test` SHALL copy the fixture's `head/` byte for byte into a new git repository outside the repository it runs in, commit it, and check it as `bondstone check` does without a base, with the fixture's `date` as the date of the run, taking components from that repository's own `.bondstone/` first, then from the source of the component under test, the folder that holds its `packs/`, `bridges/`, `adapters/` and `presets/`, and then from the installed library; components of the source under test need no pin, every other one from outside the fixture does. Until bondstone writes views, `gen` changes nothing.
 
 #### Scenario: A bridge and the packs beside it
 
 - GIVEN a source `src/` with the packs `adr` and `capability` and the bridge `adr-capability` of this repository's library, no library installed, and a fixture of the bridge whose head profile names all three and has no pins
 - WHEN `bondstone pack test src/bridges/adr-capability` runs
 - THEN the fixture is checked with the three components of `src/`, and nothing is reported about pins
+
+#### Scenario: An adapter beside the bridge under test
+
+- GIVEN a source `src/` with the pack `capability`, the bridge `change-capability` and the adapter `speckit` of this repository's library, no library installed, and a fixture of the bridge whose head profile names all three, has no pins, and holds a finished feature that delivers a planned requirement
+- WHEN `bondstone pack test src/bridges/change-capability` runs
+- THEN the fixture is checked with the three components of `src/`, and passes when its `expect` holds `change-capability/delivered-built` on the feature and nothing about pins
 
 #### Scenario: A component of the library that is not pinned
 
@@ -189,10 +201,10 @@ With `--format json`, `bondstone pack test` SHALL write the shape of REQ-OUT-002
 
 status: active
 
-Every fixture without a base of each pack, bridge and preset in this repository's `library/` SHALL pass `bondstone pack test`.
+Every fixture without a base of each pack, bridge, adapter and preset in this repository's `library/` SHALL pass `bondstone pack test`.
 
 #### Scenario: The library
 
 - GIVEN this repository's `library/`
-- WHEN `bondstone pack test` runs on every folder of `library/packs/`, `library/bridges/` and `library/presets/`
+- WHEN `bondstone pack test` runs on every folder of `library/packs/`, `library/bridges/`, `library/adapters/` and `library/presets/`
 - THEN no fixture fails, and the exit status is 0

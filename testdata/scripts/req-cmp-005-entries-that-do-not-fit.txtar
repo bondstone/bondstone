@@ -4,7 +4,7 @@
 exec git init -q
 ! exec bondstone profile check
 status 2
-stdout '^\.bondstone/pins\.yaml:2:11: error config\.invalid: "kind" in entry 1 of pins is "plugin"; expected one of pack, bridge, preset Hint: '
+stdout '^\.bondstone/pins\.yaml:2:11: error config\.invalid: "kind" in entry 1 of pins is "plugin"; expected one of pack, bridge, adapter, preset Hint: '
 stdout '^\.bondstone/pins\.yaml:11:18: error config\.invalid: "fingerprint" in entry 2 of pins is "md5:0cc175b9"; expected sha256: and 64 lowercase hexadecimal digits Hint: '
 stdout '^\.bondstone/pins\.yaml:17:3: error config\.invalid: the file of pins holds the pack adr twice; expected each pin once Hint: '
 stdout '^3 errors, 0 warnings$'

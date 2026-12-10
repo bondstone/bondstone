@@ -45,5 +45,5 @@ rules:
 -- .bondstone/packs/adr/templates/adr.md --
 The body of a new adr.
 -- want.txt --
-Configuration is valid: 1 preset, 1 pack, 0 bridges, 1 type, 1 link, 2 rules, 0 views.
+Configuration is valid: 1 preset, 1 pack, 0 bridges, 0 adapters, 1 type, 1 link, 2 rules, 0 views.
 0 errors, 0 warnings

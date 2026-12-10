@@ -55,7 +55,8 @@ func (n *Node) Section(name string) (string, bool) {
 		min, exact = n.Type.Heading.Level+1, 0
 	}
 	found, first := false, ""
-	for i, b := range d.body.Blocks {
+	blocks := d.blocks().Blocks
+	for i, b := range blocks {
 		if b.Start < from || b.Start >= to || b.Kind != markdown.Heading || b.Text != name {
 			continue
 		}
@@ -63,7 +64,7 @@ func (n *Node) Section(name string) (string, bool) {
 			continue
 		}
 		end := to
-		for _, next := range d.body.Blocks[i+1:] {
+		for _, next := range blocks[i+1:] {
 			if next.Start >= to {
 				break
 			}

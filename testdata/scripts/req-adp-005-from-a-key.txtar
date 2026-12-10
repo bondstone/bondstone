@@ -1,0 +1,47 @@
+# bondstone: REQ-ADP-005
+# Scenario: From a key
+
+exec git init -q
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/export",'
+stdout '"node": "ST-1",'
+! stdout 'ST-2'
+stdout '"errors": 1,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+rules:
+  export:
+    description: The story Export stories has a section Never.
+    select: {fields: {title: Export stories}}
+    require: {section: Never}
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+roles: {change: [story]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    id: "ST-{n}"
+    title: {key: name}
+    status: {key: state}
+    links: {key: refs}
+    traits:
+      lifecycle: {statuses: [open, done]}
+      finished: [done]
+-- stories/ST-1.md --
+---
+name: Export stories
+---
+Text of the story.
+-- stories/ST-2.md --
+---
+name: Import stories
+---
+Text of the story.

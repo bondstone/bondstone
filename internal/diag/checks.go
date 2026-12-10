@@ -125,9 +125,11 @@ var Checks = []Check{
 	{
 		ID:      DocumentAmbiguousType,
 		Default: Error,
-		Fires:   "A document states a short type name that more than one component in use declares.",
-		Why:     "The type says what is asked of a document; without it nothing can be checked.",
-		Fix:     "Write the type with its component, as <component>/<type>.",
+		Fires: "A document states a short type name that more than one component in use declares, " +
+			"or a file lies in the places of types of more than one adapter.",
+		Why: "The type says what is asked of a document; without it nothing can be checked.",
+		Fix: "Write the type with its component, as <component>/<type>; for a file of another " +
+			"tool, change the path of one of the adapters' types, or use only one of the adapters.",
 	},
 	{
 		ID:      DocumentItemHeading,
@@ -449,6 +451,22 @@ const (
 	ProblemLockValue
 	ProblemLockLowered
 	ProblemWaiverValue
+	ProblemAdapterKey
+	ProblemAdapterTested
+	ProblemAdapterTypes
+	ProblemAdapterRole
+	ProblemAdapterPath
+	ProblemAdapterID
+	ProblemAdapterTitle
+	ProblemAdapterLevel
+	ProblemAdapterGroup
+	ProblemAdapterStatus
+	ProblemAdapterLifecycle
+	ProblemAdapterLifecycleKey
+	ProblemAdapterLinks
+	ProblemAdapterTypeKey
+	ProblemAdapterTrait
+	ProblemAdapterLink
 )
 
 // hints gives the hint for each kind of problem.
@@ -517,8 +535,8 @@ var hints = map[Problem]string{
 	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case.",
 	ProblemUnconnected: "Add a bridge that connects these packs, or remove the packs that this " +
 		"repository does not need.",
-	ProblemPresetKey: "Remove the key: a preset only combines packs and bridges, and has rules, " +
-		"severities and locks of its own.",
+	ProblemPresetKey: "Remove the key: a preset only combines packs, bridges and adapters, and has " +
+		"rules, severities and locks of its own.",
 	ProblemPresetCircle: "Remove the entry that closes the circle, so that no preset extends " +
 		"itself, directly or through others.",
 	ProblemNoCopyFits: "Change the range so that it accepts one of the copies listed, or add or " +
@@ -529,7 +547,7 @@ var hints = map[Problem]string{
 		"user agrees to move the pin, run bondstone update.",
 	ProblemPinsUnreadable: "Delete .bondstone/pins.yaml and run bondstone update, as after a " +
 		"merge conflict in it.",
-	ProblemPinEntry: "Write each pin with exactly kind (pack, bridge or preset), name, version, " +
+	ProblemPinEntry: "Write each pin with exactly kind (pack, bridge, adapter or preset), name, version, " +
 		"source (library) and fingerprint (sha256: and 64 lowercase hexadecimal digits), or " +
 		"delete .bondstone/pins.yaml and run bondstone update.",
 	ProblemSeverityName: "Name a built-in check other than config.invalid, or a rule in use by " +
@@ -540,6 +558,31 @@ var hints = map[Problem]string{
 		"at; a locked rule may be raised and never lowered.",
 	ProblemWaiverValue: "Write the waiver with only the keys rule, node, file, all, until and reason, " +
 		"and until as a date YYYY-MM-DD.",
+	ProblemAdapterKey: "Remove the key, and declare the links and rules in a bridge, on the role that " +
+		"the adapter gives its type.",
+	ProblemAdapterTested: "List the tool's versions that the adapter was tried with, as ranges such as " +
+		"=1.4.5 or ^1.4.",
+	ProblemAdapterTypes: "Declare the type of the tool's files that the adapter reads.",
+	ProblemAdapterRole: "Give the role only to a type of this adapter; a bridge or the profile gives " +
+		"roles to other types.",
+	ProblemAdapterPath: "Write {id} exactly once in the path, where the tool puts the part of the path " +
+		"that names the file.",
+	ProblemAdapterID: "Use only {n}, {n:K} and {slug} in the id of an adapter's type.",
+	ProblemAdapterTitle: "Write title as {key: <key>}, the frontmatter key that holds it, or " +
+		"{heading: <level>, pattern: <pattern>}.",
+	ProblemAdapterLevel: "Give the level of the heading that holds the title, from 1 to 6.",
+	ProblemAdapterGroup: "Put parentheses around the part of the heading that is the title.",
+	ProblemAdapterStatus: "Add a lifecycle trait with the statuses that the tool writes, or remove " +
+		"status.",
+	ProblemAdapterLifecycle: "Add status with the frontmatter key that holds the status, or remove the " +
+		"lifecycle.",
+	ProblemAdapterLifecycleKey: "Remove the key; list only the statuses that the tool writes.",
+	ProblemAdapterLinks: "Write links: frontmatter when the links are top-level keys, or links: " +
+		"{key: <key>} when they are under one key.",
+	ProblemAdapterTypeKey: "Remove the key: bondstone reads only the id, title, status and links of a " +
+		"tool's file.",
+	ProblemAdapterTrait: "Remove the trait.",
+	ProblemAdapterLink:  "Remove the column or the name; show links in a view of the profile or a bridge.",
 }
 
 // HintFor gives the hint for a kind of problem. It is never empty.

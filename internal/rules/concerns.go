@@ -64,8 +64,8 @@ func judge(m *config.Model, sel *config.Selector, t *config.Type) tri {
 	if len(sel.Status) > 0 {
 		v = and(v, possibleIf(slices.ContainsFunc(sel.Status, func(s string) bool { return slices.Contains(t.Statuses, s) })))
 	}
-	if sel.Finished != nil || sel.Tagged != nil || len(sel.Fields) > 0 {
-		v = and(v, possible) // only a node can say
+	if sel.Finished != nil || sel.Tagged != nil || len(sel.Fields) > 0 || sel.Base != nil {
+		v = and(v, possible) // only a node, or its base, can say
 	}
 	for _, s := range sel.All {
 		v = and(v, judge(m, s, t))

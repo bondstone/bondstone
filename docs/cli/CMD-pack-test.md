@@ -3,7 +3,7 @@ id: CMD-pack-test
 type: command
 title: pack test
 status: experimental
-summary: Runs the fixtures of packs, bridges and presets and says which produce exactly the violations they expect.
+summary: Runs the fixtures of packs, bridges, adapters and presets and says which produce exactly the violations they expect.
 implements: [CAP-fixtures, CAP-rules, CAP-output]
 ---
 
@@ -13,7 +13,7 @@ implements: [CAP-fixtures, CAP-rules, CAP-output]
 bondstone pack test [<folder>...] [--format text|json] [-C <dir>]
 ```
 
-Runs the fixtures of each component folder given, or, without one, of every pack, bridge and preset in the repository's own `.bondstone/`. A component folder holds `pack.yaml`, `bridge.yaml` or `preset.yaml` and lies in a folder `packs`, `bridges` or `presets` to match; the folder above that is the component's source, such as `library/` or `.bondstone/`. Each fixture in the component's `fixtures/` is copied into a new git repository outside the working tree, committed, and checked as `bondstone check` does without a base, with the fixture's `date`; components of the source under test need no pin there. A fixture passes when its diagnostics, every one that is listed whatever its severity, and the entries of its `expect` pair up one to one. A fixture with `base/` is skipped until bondstone checks against a base.
+Runs the fixtures of each component folder given, or, without one, of every pack, bridge, adapter and preset in the repository's own `.bondstone/`. A component folder holds `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml` and lies in a folder `packs`, `bridges`, `adapters` or `presets` to match; the folder above that is the component's source, such as `library/` or `.bondstone/`. Each fixture in the component's `fixtures/` is copied into a new git repository outside the working tree, committed, and checked as `bondstone check` does without a base, with the fixture's `date`; components of the source under test need no pin there. A fixture passes when its diagnostics, every one that is listed whatever its severity, and the entries of its `expect` pair up one to one. A fixture with `base/` is skipped until bondstone checks against a base.
 
 It writes nothing in the repository and leaves no folder behind, needs no network, and gives the same result whatever the line endings of the fixture's files and whatever the user's git configuration, such as a missing identity, signing, hooks or line-ending conversion.
 
@@ -49,6 +49,22 @@ skip  pack adr  status-step: it has a base, and this engine does not check again
 skip  pack adr  supersede-passes: it has a base, and this engine does not check against a base yet
 pass  pack adr  supersession-broken
 10 fixtures: 5 passed, 0 failed, 5 skipped
+```
+
+Test the adapter of the library; a fixture's line names the kind of its component:
+
+```text
+$ bondstone pack test library/adapters/speckit
+pass  adapter speckit  passes
+1 fixture: 1 passed, 0 failed, 0 skipped
+```
+
+A folder that is no component folder is refused, and says what a component folder holds, with exit status 3:
+
+```text
+$ bondstone pack test docs
+bondstone: docs is no component folder: it holds none of pack.yaml, bridge.yaml, adapter.yaml and preset.yaml
+Hint: Name a folder that holds pack.yaml, bridge.yaml, adapter.yaml or preset.yaml and lies in a folder packs, bridges, adapters or presets to match.
 ```
 
 A fixture that fails lists what differed:

@@ -1,0 +1,42 @@
+# bondstone: REQ-RUL-021
+# Scenario: A type of an adapter
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain feature
+status 0
+stdout '^feature: a document type of the adapter speckit, for the tool spec-kit, tested with =1\.4\.5$'
+stdout '^One Spec Kit feature: a folder under specs/ with its spec, plan and task list, '
+stdout '^Id: \{n:3\}-\{slug\}$'
+stdout '^Place: specs/\{id\}/spec\.md, recognised by its place alone$'
+stdout '^Title: the first group of \^Feature Specification: \(\.\+\)\$ in the first level-1 heading it matches$'
+stdout '^Status: derived: implemented when every task of tasks\.md is ticked; planned when plan\.md exists; specified when spec\.md exists$'
+stdout '^Finished when implemented\.$'
+stdout '^Links: top-level keys of the frontmatter$'
+stdout '^Roles: change$'
+stdout '(?s)\nLinks from it:\n  decided-by, to adr \(inverse decides\): .*\n  modifies, to capability \(inverse modified-by\): .*\n  delivers, to requirement \(inverse delivered-by\): .*\n  delivers-commands, to command \(inverse delivered-by\): '
+stdout '(?s)\nLinks to it:\n  includes, from release \(inverse included-in\): '
+stdout '^Rules: .*change-capability/delivered-built \(error\).*release-change/change-released \(warn\)$'
+! stdout '^Fields:'
+! stdout '^Sections:'
+! stdout '^Statuses:'
+stdout '(?s)^feature:.*\nId:.*\nPlace:.*\nTitle:.*\nStatus:.*\nFinished.*\nLinks:.*\nRoles:.*\nLinks from it:.*\nLinks to it:.*\nRules:'
+
+exec bondstone explain feature --format json
+status 0
+stdout '"what": "type",'
+stdout '"component": "speckit",'
+stdout '"fields": \[\],'
+stdout '"sections": \[\],'
+stdout '(?s)"tool": \{\s+"name": "spec-kit",\s+"tested": \[\s+"=1\.4\.5"\s+\]\s+\},'
+stdout '(?s)"title": \{\s+"heading": 1,\s+"pattern": "\^Feature Specification: \(\.\+\)\$"\s+\},'
+stdout '"status": null,'
+stdout '"links": "frontmatter"'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]

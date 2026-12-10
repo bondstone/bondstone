@@ -17,7 +17,7 @@ import (
 const Prefix = "<library>/"
 
 // The kinds of components that a library holds.
-var Kinds = []string{"pack", "bridge", "preset"}
+var Kinds = []string{"pack", "bridge", "adapter", "preset"}
 
 // ErrSymlink is returned by Read for a file that is a symbolic link.
 var ErrSymlink = errors.New("a symbolic link")
@@ -44,8 +44,9 @@ func Open(dir string, lookedIn []string) *Library {
 	return OpenAs(dir, lookedIn, Prefix)
 }
 
-// OpenAs lists a folder that holds packs, bridges and presets, as Open does, naming its files
-// with a prefix of its own: the source of a component under test is no installed library.
+// OpenAs lists a folder that holds packs, bridges, adapters and presets, as Open does, naming
+// its files with a prefix of its own: the source of a component under test is no installed
+// library.
 func OpenAs(dir string, lookedIn []string, prefix string) *Library {
 	l := &Library{
 		Dir: filepath.ToSlash(dir), Prefix: prefix, LookedIn: lookedIn,

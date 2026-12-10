@@ -3,8 +3,8 @@ id: CMD-profile-check
 type: command
 title: profile check
 status: experimental
-summary: Checks the configuration alone, the profile and the presets, packs and bridges it takes, without reading documents or code.
-implements: [CAP-configuration, CAP-components, CAP-output]
+summary: Checks the configuration alone, the profile and the presets, packs, bridges and adapters it takes, without reading documents or code.
+implements: [CAP-configuration, CAP-adapters, CAP-components, CAP-output]
 ---
 
 ## Synopsis
@@ -13,7 +13,7 @@ implements: [CAP-configuration, CAP-components, CAP-output]
 bondstone profile check [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-Reads `.bondstone/profile.yaml` at the root of the git working tree, the presets it extends, and the packs and bridges they name, with their types, links, rules, views and templates, into one model, with the severities, locks and waivers of the presets and the profile. Takes each component from `.bondstone/<kind>s/<name>/` or, when the repository has no copy that fits, from the library installed beside the engine, and first verifies each one from the library against its pin in `.bondstone/pins.yaml`. Reports every problem it finds in the configuration, each with its place, what was found and what was expected, among them a rule whose parts do not fit together, such as a hint or a fix with a placeholder that one of its requirements does not give, or a fix that names no command of bondstone; a fix may name a command that this engine does not have yet, and warns when packs form groups that no bridge connects, at the severity the presets and the profile give that warning, and without what a waiver drops. When nothing is wrong, says what it loaded.
+Reads `.bondstone/profile.yaml` at the root of the git working tree, the presets it extends, and the packs, bridges and adapters they name, with their types, links, rules, views and templates, into one model, with the severities, locks and waivers of the presets and the profile. Takes each component from `.bondstone/<kind>s/<name>/` or, when the repository has no copy that fits, from the library installed beside the engine, and first verifies each one from the library against its pin in `.bondstone/pins.yaml`. Reports every problem it finds in the configuration, each with its place, what was found and what was expected, among them a rule whose parts do not fit together, such as a hint or a fix with a placeholder that one of its requirements does not give, or a fix that names no command of bondstone; a fix may name a command that this engine does not have yet, and warns when packs form groups that no bridge connects, at the severity the presets and the profile give that warning, and without what a waiver drops. When nothing is wrong, says what it loaded.
 
 It reads no documents and no code, so it reports no check on waivers: `check` does. It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, in the repository and in the installed library.
 
@@ -56,7 +56,7 @@ A valid configuration says what it loaded:
 
 ```text
 $ bondstone profile check
-Configuration is valid: 2 presets, 5 packs, 7 bridges, 6 types, 9 links, 27 rules, 11 views.
+Configuration is valid: 2 presets, 5 packs, 7 bridges, 1 adapter, 7 types, 9 links, 27 rules, 12 views.
 0 errors, 0 warnings
 ```
 
@@ -73,7 +73,7 @@ Packs that no bridge connects are a warning, and the exit status stays 0:
 ```text
 $ bondstone profile check
 .bondstone/profile.yaml:3:1: warn config.unconnected: the packs form groups that no bridge connects: [adr], [cli] Hint: Add a bridge that connects these packs, or remove the packs that this repository does not need.
-Configuration is valid: 0 presets, 2 packs, 0 bridges, 2 types, 1 link, 3 rules, 2 views.
+Configuration is valid: 0 presets, 2 packs, 0 bridges, 0 adapters, 2 types, 1 link, 3 rules, 2 views.
 0 errors, 1 warning
 ```
 
@@ -88,7 +88,7 @@ Configuration is valid: 0 presets, 2 packs, 0 bridges, 2 types, 1 link, 3 rules,
 | `outcome` | `"ok"`, `"violations"` (with `--strict` only), `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
 | `diagnostics` | A list, in the order of the text output, sorted by file, line, column, rule and message. Each has `rule` (such as `"config.invalid"`), `severity` (`"error"`, `"warn"` or `"info"`), `file` (relative to the root of the repository, with `/`), `line` and `column` (from 1, or `null` when the place has no line), `message`, `hint` (never empty), `fix`, `node` and `detail` (always `null` for this command, whose problems lie on no node). |
 | `summary` | The counts `errors`, `warnings` and `infos`. |
-| `loaded` | Only when there is no error: the counts `presets`, `packs`, `bridges`, `types`, `links`, `rules` and `views`, the rules of presets and the profile's own rules and views included. |
+| `loaded` | Only when there is no error: the counts `presets`, `packs`, `bridges`, `adapters`, `types`, `links`, `rules` and `views`, the types and views of adapters, the rules of presets and the profile's own rules and views included. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. `diagnostics` is then empty. |
 
 ```json

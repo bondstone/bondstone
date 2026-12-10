@@ -1,0 +1,36 @@
+# bondstone: REQ-ADP-002
+# Scenario: Status and lifecycle
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:9:5: error config\.invalid: the type one has status and no lifecycle; expected traits\.lifecycle with the statuses the tool writes Hint: Add a lifecycle trait with the statuses that the tool writes, or remove status\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:15:43: error config\.invalid: "steps" in the lifecycle of the type two is not allowed; expected statuses only, since the tool, not bondstone, moves a status Hint: Remove the key; list only the statuses that the tool writes\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:20:7: error config\.invalid: the type three has a lifecycle and no status; expected status: \{key: <key>\}, where the tool writes the status Hint: Add status with the frontmatter key that holds the status, or remove the lifecycle\.$'
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  one:
+    description: One.
+    path: "one/{id}.md"
+    status: {key: state}
+  two:
+    description: Two.
+    path: "two/{id}.md"
+    status: {key: state}
+    traits:
+      lifecycle: {statuses: [open, done], steps: {open: [done]}}
+  three:
+    description: Three.
+    path: "three/{id}.md"
+    traits:
+      lifecycle: {statuses: [open, done]}

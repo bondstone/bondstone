@@ -1,0 +1,24 @@
+# bondstone: REQ-RUL-002
+# Scenario: By a role that an adapter gives
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/needs-never",'
+stdout '"node": "001-a",'
+stdout '"errors": 1,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  needs-never:
+    description: A change has a section Never.
+    select: {role: change}
+    require: {section: Never}
+-- specs/001-a/spec.md --
+# Feature Specification: Habits

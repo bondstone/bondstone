@@ -1,5 +1,5 @@
-// Package fixtures runs the fixtures of packs, bridges and presets: each as a repository of
-// its own, compared with what it expects.
+// Package fixtures runs the fixtures of packs, bridges, adapters and presets: each as a
+// repository of its own, compared with what it expects.
 package fixtures
 
 import (
@@ -14,9 +14,9 @@ import (
 	"github.com/bondstone/bondstone/internal/repo"
 )
 
-// Component is a pack, a bridge or a preset whose fixtures are run.
+// Component is a pack, a bridge, an adapter or a preset whose fixtures are run.
 type Component struct {
-	Kind   string // pack, bridge or preset
+	Kind   string // pack, bridge, adapter or preset
 	Name   string
 	Folder string // relative to the current folder, with /
 	Source string // the folder above <kind>s/, absolute
@@ -75,9 +75,9 @@ type Result struct {
 type CheckFunc func(r *repo.Repo, lib, source *library.Library, date string) ([]diag.Diagnostic, *diag.EnvError)
 
 // Find gives the components to test: each folder given, relative to base, which holds
-// <kind>.yaml and lies in a folder <kind>s; or, with none, those of .bondstone/packs, bridges
-// and presets at the root of the git working tree, sorted by kind and name. A folder that is no
-// component folder cannot be run.
+// <kind>.yaml and lies in a folder <kind>s, where a kind is pack, bridge, adapter or preset; or,
+// with none, those of .bondstone/packs, bridges, adapters and presets at the root of the git
+// working tree, sorted by kind and name. A folder that is no component folder cannot be run.
 // bondstone: REQ-FXT-001
 func Find(base string, folders []string, root string) ([]Component, *diag.EnvError) {
 	if len(folders) == 0 {
@@ -99,13 +99,15 @@ func Find(base string, folders []string, root string) ([]Component, *diag.EnvErr
 	return out, nil
 }
 
+const componentFolderHint = "Name a folder that holds pack.yaml, bridge.yaml, adapter.yaml or preset.yaml and lies in a folder packs, bridges, adapters or presets to match."
+
 // componentAt checks that a folder is a component folder, and describes it.
 func componentAt(base, given, abs string) (Component, *diag.EnvError) {
 	shown := rel(base, abs)
 	if fi, err := os.Stat(abs); err != nil || !fi.IsDir() {
 		return Component{}, &diag.EnvError{
 			Message: fmt.Sprintf("%s is no component folder: it is not a folder", shown),
-			Hint:    "Name a folder that holds pack.yaml, bridge.yaml or preset.yaml and lies in a folder packs, bridges or presets.",
+			Hint:    componentFolderHint,
 		}
 	}
 	parent := filepath.Base(filepath.Dir(abs))
@@ -115,10 +117,10 @@ func componentAt(base, given, abs string) (Component, *diag.EnvError) {
 			kinds = append(kinds, k)
 		}
 	}
-	hint := "Name a folder that holds pack.yaml, bridge.yaml or preset.yaml and lies in a folder packs, bridges or presets to match."
+	hint := componentFolderHint
 	switch {
 	case len(kinds) == 0:
-		return Component{}, &diag.EnvError{Message: fmt.Sprintf("%s is no component folder: it holds none of pack.yaml, bridge.yaml and preset.yaml", shown), Hint: hint}
+		return Component{}, &diag.EnvError{Message: fmt.Sprintf("%s is no component folder: it holds none of pack.yaml, bridge.yaml, adapter.yaml and preset.yaml", shown), Hint: hint}
 	case len(kinds) > 1 || parent != kinds[0]+"s":
 		return Component{}, &diag.EnvError{
 			Message: fmt.Sprintf("%s is no component folder: it holds %s.yaml and lies in a folder named %s, not %ss", shown, kinds[0], parent, kinds[0]),

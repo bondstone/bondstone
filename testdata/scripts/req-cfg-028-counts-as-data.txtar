@@ -55,6 +55,7 @@ The body of a new adr.
     "presets": 0,
     "packs": 1,
     "bridges": 0,
+    "adapters": 0,
     "types": 1,
     "links": 1,
     "rules": 1,

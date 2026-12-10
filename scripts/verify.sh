@@ -10,15 +10,15 @@
 # the tests, `bondstone update --restore`, which verifies that the library installed from
 # library/ is the one that this repository and its example are pinned to, `bondstone check`,
 # which checks the configuration, the documents, the code tags and the rules too, and
-# `bondstone pack test` on every pack, bridge and preset of library/, which runs every fixture
-# without a base. The base is not passed to it until build history, so `pack test` skips the
-# fixtures with a base, which are, by component: adr accepted-edited, decided-deleted,
+# `bondstone pack test` on every pack, bridge, adapter and preset of library/, which runs every
+# fixture without a base. The base is not passed to it until build history, so `pack test`
+# skips the fixtures with a base, which are, by component: adr accepted-edited, decided-deleted,
 # start-status, status-step and supersede-passes; bug start-status and status-step;
 # bug-capability exempted, passes and scenario-missing; capability start-status and
 # status-step; change-adr decided-in-change and superseded-later; change-capability
 # capability-forgotten; cli start-status and status-step; release released-edited and
 # start-status; starter exempted, passes and spec-forgotten; starter-cli exempted, passes and
-# unrecorded.
+# unrecorded. The adapter speckit has none.
 set -uo pipefail
 
 if [ $# -ne 1 ] || [ -z "$1" ]; then
@@ -55,7 +55,7 @@ if go build -o "$exe" ./cmd/bondstone; then
     failed+=("bondstone check")
   fi
   echo "== bondstone pack test"
-  if ! "$exe" pack test library/packs/* library/bridges/* library/presets/*; then
+  if ! "$exe" pack test library/packs/* library/bridges/* library/adapters/* library/presets/*; then
     failed+=("bondstone pack test")
   fi
 else

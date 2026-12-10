@@ -45,7 +45,9 @@ func (c *checker) ids() {
 			continue
 		}
 		c.graph.ByID[n.ID] = append(c.graph.ByID[n.ID], n)
-		c.idFormat(n)
+		if !n.Type.Adapted() {
+			c.idFormat(n)
+		}
 		if p := n.Type.Path; !n.Item && slices.Contains(p.Parts, "{id}") && !p.Fits(n.Document.Path, n.ID) {
 			want := strings.ReplaceAll(p.Glob.Text, "{id}", n.ID)
 			c.report(finding{rule: diag.IDPlace, at: n.IDPlace, node: n,

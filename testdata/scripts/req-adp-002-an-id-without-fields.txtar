@@ -1,0 +1,23 @@
+# bondstone: REQ-ADP-002
+# Scenario: An id without fields
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:9:9: error config\.invalid: "id" of the type story holds \{number\}, which names no required field of the type, and a type of an adapter has no fields; expected \{n\}, \{n:K\} or \{slug\} Hint: Use only \{n\}, \{n:K\} and \{slug\} in the id of an adapter.s type\.$'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  story:
+    description: A story.
+    path: "stories/{id}.md"
+    id: "ST-{number}"

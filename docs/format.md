@@ -163,14 +163,14 @@ An adapter type has these keys:
 | Key | Value |
 | --- | --- |
 | `description` | Required. |
-| `path` | Required. Recognises the tool's files by their place alone, for example `specs/{id}/spec.md`. |
-| `id` | The id pattern that `{id}` must match, for example `"{n:3}-{slug}"`. |
-| `title` | `{key: <frontmatter key>}`, or `{heading: <level>, pattern: <pattern>}`, whose first group is the title. |
+| `path` | Required. Holds `{id}` exactly once, and recognises the tool's files by their whole path alone, whether or not they have frontmatter and whatever type they state, for example `specs/{id}/spec.md`. |
+| `id` | The id pattern that the text of `{id}` must fit, for example `"{n:3}-{slug}"`, with no placeholder but `{n}`, `{n:K}` and `{slug}`, since the type has no fields. The id of a tool's file is always the text of `{id}`. |
+| `title` | `{key: <frontmatter key>}`, or `{heading: <level from 1 to 6>, pattern: <pattern>}`, whose first group is the title in the first heading of that level that the pattern matches. |
 | `status` | `{key: <frontmatter key>}`, used together with a `lifecycle` that lists the statuses. A `derived-status` trait can be used instead. |
 | `links` | `{key: <frontmatter key>}`, under which the links are written, or `frontmatter` when they are top-level keys. |
 | `traits` | Only `lifecycle` (with `statuses` only), `derived-status`, `finished` and `indexed`. |
 
-Adapters have no fields, links or rules. Of a tool's file, bondstone reads only the id, the title, the status and the links.
+Adapters have no fields, sections, links or rules; the links and rules on a tool's files are those that bridges declare on the role the adapter gives. Of a tool's file, bondstone reads only the id, the title, the status and the links, reports only what is wrong with them or that the file cannot be read, and never changes it.
 
 ## 6. Presets
 

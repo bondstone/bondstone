@@ -86,8 +86,8 @@ func (l *loader) readPin(it *yamlx.Node, doc *yamlx.Doc, i int) (pins.Pin, bool)
 		return s, n, ok
 	}
 	if s, n, ok := value("kind"); ok {
-		if s != "pack" && s != "bridge" && s != "preset" {
-			l.sink.Invalid(n.Place, diag.ProblemPinEntry, "%s is %q; expected one of pack, bridge, preset", yamlx.In("kind", where), s)
+		if s != "pack" && s != "bridge" && s != "adapter" && s != "preset" {
+			l.sink.Invalid(n.Place, diag.ProblemPinEntry, "%s is %q; expected one of pack, bridge, adapter, preset", yamlx.In("kind", where), s)
 			good = false
 		}
 		p.Kind = s
@@ -138,7 +138,7 @@ func (m *Model) PinOf(kind Kind, name string) *pins.Pin {
 }
 
 // FromLibrary lists the components taken from the installed library: packs, then bridges,
-// then presets, each by name.
+// then adapters, then presets, each by name.
 func (m *Model) FromLibrary() []*Component {
 	var out []*Component
 	pick := func(list []*Component) {
@@ -149,15 +149,19 @@ func (m *Model) FromLibrary() []*Component {
 			}
 		}
 	}
-	var packs, bridges []*Component
+	var packs, bridges, adapters []*Component
 	for _, c := range m.Packs {
 		packs = append(packs, c)
 	}
 	for _, c := range m.Bridges {
 		bridges = append(bridges, c)
 	}
+	for _, c := range m.Adapters {
+		adapters = append(adapters, c)
+	}
 	pick(packs)
 	pick(bridges)
+	pick(adapters)
 	pick(append([]*Component(nil), m.Presets...))
 	return out
 }
@@ -191,7 +195,8 @@ func (m *Model) VerifyPins() ([]diag.Diagnostic, *diag.EnvError) {
 			Message: fmt.Sprintf(format, args...), Hint: diag.HintFor(diag.ProblemNotPinned),
 		})
 	}
-	all := append(append(append([]*Component(nil), sortedComps(m.Packs)...), sortedComps(m.Bridges)...), m.Presets...)
+	all := append(append(append([]*Component(nil), sortedComps(m.Packs)...), sortedComps(m.Bridges)...), sortedComps(m.Adapters)...)
+	all = append(all, m.Presets...)
 	sort.SliceStable(all, func(i, j int) bool {
 		return pins.Less(string(all[i].Kind), all[i].Name, string(all[j].Kind), all[j].Name)
 	})

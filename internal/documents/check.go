@@ -30,7 +30,17 @@ type Document struct {
 	Node      *Node
 	Items     []*Node
 
-	body markdown.Doc // offsets into the body
+	body   markdown.Doc // offsets into the body
+	parsed bool         // body is read
+}
+
+// blocks gives the body of a document, read once and only when it is asked for: a tool's
+// file has its body read only for its title from a heading, or by a rule that reads a section.
+func (d *Document) blocks() markdown.Doc {
+	if !d.parsed {
+		d.body, d.parsed = markdown.Parse(d.Source.Text[d.BodyStart:]), true
+	}
+	return d.body
 }
 
 // Node is a document or an item.
@@ -85,7 +95,12 @@ func Check(r *repo.Repo, m *config.Model) ([]diag.Diagnostic, diag.Checked, *Gra
 		c.read(path)
 	}
 	for _, d := range c.graph.Documents {
-		c.fill(d)
+		// A tool's file is read as a whole by its own reader: nothing of it is checked against
+		// fields, sections, placeholders or items.
+		// bondstone: REQ-ADP-008, REQ-DOC-007, REQ-DOC-010
+		if !d.Type.Adapted() {
+			c.fill(d)
+		}
 	}
 	for _, d := range c.graph.Documents {
 		c.graph.Path[d.Path] = d
@@ -113,7 +128,7 @@ func (g *Graph) IDs() map[string]bool {
 func (c *checker) fill(d *Document) {
 	c.identify(d)
 	c.fields(d)
-	d.body = markdown.Parse(d.Source.Text[d.BodyStart:])
+	d.body, d.parsed = markdown.Parse(d.Source.Text[d.BodyStart:]), true
 	c.sections(d)
 	c.placeholders(d)
 	c.items(d)

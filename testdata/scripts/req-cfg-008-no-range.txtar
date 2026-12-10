@@ -5,12 +5,14 @@ exec git init -q
 ! exec bondstone profile check
 status 2
 stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: "packs" in the profile holds "adr", which has no range; expected adr@<range> '
-stdout '^1 error, 0 warnings$'
+stdout '^\.bondstone/profile\.yaml:4:12: error config\.invalid: "adapters" in the profile holds "speckit", which has no range; expected speckit@<range> '
+stdout '^2 errors, 0 warnings$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0
 target: main
 packs: [adr]
+adapters: [speckit]
 -- .bondstone/packs/adr/pack.yaml --
 version: 1.0.0
 engine: ^1.0

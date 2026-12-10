@@ -1,0 +1,99 @@
+# bondstone: REQ-ADP-009
+# Scenario: CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q a
+exec git init -q b
+cd a
+exec bondstone update
+cd ../b
+exec bondstone update
+crlf specs/001-a/spec.md specs/001-a/plan.md specs/001-a/tasks.md specs/002-b/spec.md specs/002-b/plan.md specs/002-b/tasks.md specs/003-c/spec.md specs/004-d/spec.md specs/004-d/tasks.md
+bom specs/001-a/spec.md specs/001-a/plan.md specs/001-a/tasks.md specs/002-b/spec.md specs/002-b/plan.md specs/002-b/tasks.md specs/003-c/spec.md specs/004-d/spec.md specs/004-d/tasks.md
+cd ../a
+! exec bondstone check --format json
+status 1
+cp stdout ../a.json
+cd ../b
+! exec bondstone check --format json
+status 1
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+grep '"errors": 4,' a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  is-implemented:
+    description: A feature is implemented.
+    select: {type: feature, status: implemented}
+    require: {section: Never}
+  is-planned:
+    description: A feature is planned.
+    select: {type: feature, status: planned}
+    require: {section: Never}
+  is-specified:
+    description: A feature is specified.
+    select: {type: feature, status: specified}
+    require: {section: Never}
+-- a/specs/001-a/spec.md --
+# Feature Specification: A
+-- a/specs/001-a/plan.md --
+A plan.
+-- a/specs/001-a/tasks.md --
+- [x] One.
+- [X] Two.
+-- a/specs/002-b/spec.md --
+# Feature Specification: B
+-- a/specs/002-b/plan.md --
+A plan.
+-- a/specs/002-b/tasks.md --
+- [x] One.
+- [ ] Two.
+-- a/specs/003-c/spec.md --
+# Feature Specification: C
+-- a/specs/004-d/spec.md --
+# Feature Specification: D
+-- a/specs/004-d/tasks.md --
+- [x] One.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  is-implemented:
+    description: A feature is implemented.
+    select: {type: feature, status: implemented}
+    require: {section: Never}
+  is-planned:
+    description: A feature is planned.
+    select: {type: feature, status: planned}
+    require: {section: Never}
+  is-specified:
+    description: A feature is specified.
+    select: {type: feature, status: specified}
+    require: {section: Never}
+-- b/specs/001-a/spec.md --
+# Feature Specification: A
+-- b/specs/001-a/plan.md --
+A plan.
+-- b/specs/001-a/tasks.md --
+- [x] One.
+- [X] Two.
+-- b/specs/002-b/spec.md --
+# Feature Specification: B
+-- b/specs/002-b/plan.md --
+A plan.
+-- b/specs/002-b/tasks.md --
+- [x] One.
+- [ ] Two.
+-- b/specs/003-c/spec.md --
+# Feature Specification: C
+-- b/specs/004-d/spec.md --
+# Feature Specification: D
+-- b/specs/004-d/tasks.md --
+- [x] One.

@@ -67,7 +67,7 @@ func (l *loader) buildIndex() {
 	l.m.Index = idx
 }
 
-// components lists the components in use: packs, then bridges, each by name.
+// components lists the components in use: packs, then bridges, then adapters, each by name.
 func (l *loader) components() []*Component {
 	var out []*Component
 	for _, name := range sortedKeys(l.m.Packs) {
@@ -75,6 +75,9 @@ func (l *loader) components() []*Component {
 	}
 	for _, name := range sortedKeys(l.m.Bridges) {
 		out = append(out, l.m.Bridges[name])
+	}
+	for _, name := range sortedKeys(l.m.Adapters) {
+		out = append(out, l.m.Adapters[name])
 	}
 	return out
 }
@@ -96,7 +99,7 @@ func (l *loader) resolveType(ref *NameRef, owner *Component) {
 	var found []*Type
 	doubt := false
 	for _, name := range scope {
-		c := l.m.Packs[name]
+		c := l.m.declarer(name)
 		if uncertain(c) {
 			// bondstone: REQ-CFG-004
 			doubt = true
@@ -114,8 +117,14 @@ func (l *loader) resolveType(ref *NameRef, owner *Component) {
 		for _, t := range found {
 			names = append(names, t.QualifiedName())
 		}
-		l.sink.Invalid(ref.Place, diag.ProblemAmbiguous, "the type name %q is ambiguous, since more than one pack in use declares it; expected one of %s",
-			ref.Text, strings.Join(names, ", "))
+		who := "pack"
+		for _, t := range found {
+			if t.Pack.Kind == AdapterKind {
+				who = "pack or adapter"
+			}
+		}
+		l.sink.Invalid(ref.Place, diag.ProblemAmbiguous, "the type name %q is ambiguous, since more than one %s in use declares it; expected one of %s",
+			ref.Text, who, strings.Join(names, ", "))
 	case doubt:
 	default:
 		l.notInScope(ref, ref.Text, owner, scope)
@@ -125,7 +134,8 @@ func (l *loader) resolveType(ref *NameRef, owner *Component) {
 // resolveQualified resolves component/name.
 // bondstone: REQ-CFG-021
 func (l *loader) resolveQualified(ref *NameRef, comp, short string, owner *Component, scope []string) {
-	c, inUse := l.m.Packs[comp]
+	c := l.m.declarer(comp)
+	inUse := c != nil
 	switch {
 	case !inUse && owner != nil && owner.Kind == BridgeKind && contains(scope, comp):
 		// The bridge requires a pack that is not in use: reported at its requires.
@@ -148,16 +158,20 @@ func (l *loader) resolveQualified(ref *NameRef, comp, short string, owner *Compo
 // owner may not name, or as no type at all.
 // bondstone: REQ-CFG-019
 func (l *loader) notInScope(ref *NameRef, short string, owner *Component, scope []string) {
+	if owner != nil && owner.Kind == AdapterKind {
+		l.adapterNamesOwnTypes(ref, ref.Text, owner)
+		return
+	}
 	if owner != nil {
-		for _, name := range sortedKeys(l.m.Packs) {
-			if c := l.m.Packs[name]; !uncertain(c) && !contains(scope, name) && c.Types[short] != nil {
+		for _, name := range l.m.declarerNames() {
+			if c := l.m.declarer(name); !uncertain(c) && !contains(scope, name) && c.Types[short] != nil {
 				l.outOfScope(ref, c, owner, scope)
 				return
 			}
 		}
 	}
-	for _, name := range sortedKeys(l.m.Packs) {
-		if uncertain(l.m.Packs[name]) {
+	for _, name := range l.m.declarerNames() {
+		if uncertain(l.m.declarer(name)) {
 			// bondstone: REQ-CFG-004
 			return
 		}
@@ -169,6 +183,10 @@ func (l *loader) notInScope(ref *NameRef, short string, owner *Component, scope 
 // outOfScope reports a type of a pack that the owner may not name.
 // bondstone: REQ-CFG-019
 func (l *loader) outOfScope(ref *NameRef, c *Component, owner *Component, scope []string) {
+	if owner.Kind == AdapterKind {
+		l.adapterNamesOwnTypes(ref, ref.Text, owner)
+		return
+	}
 	why := "which " + owner.describe() + " may not name"
 	if owner.Kind == BridgeKind {
 		why = "which " + owner.describe() + " does not require"
@@ -177,12 +195,14 @@ func (l *loader) outOfScope(ref *NameRef, c *Component, owner *Component, scope 
 		ref.Text, c.Name, why, scopeWords(owner), listOr(l.typesIn(scope)))
 }
 
-// scopeOf gives the packs whose types an owner may name.
+// scopeOf gives the components, packs and adapters, whose types an owner may name: a pack or
+// an adapter its own, a bridge those of the packs it requires, and a preset and the profile
+// those of every pack and adapter in use.
 func (l *loader) scopeOf(owner *Component) []string {
 	switch {
-	case owner == nil:
-		return sortedKeys(l.m.Packs)
-	case owner.Kind == PackKind:
+	case owner == nil || owner.Kind == PresetKind:
+		return l.m.declarerNames()
+	case owner.Kind == PackKind || owner.Kind == AdapterKind:
 		return []string{owner.Name}
 	}
 	var out []string
@@ -193,11 +213,22 @@ func (l *loader) scopeOf(owner *Component) []string {
 	return out
 }
 
+// adapterNamesOwnTypes reports a type name in an adapter, such as one of its views, that names
+// no type of the adapter: an adapter names only its own types.
+// bondstone: REQ-CFG-021, REQ-CFG-029
+func (l *loader) adapterNamesOwnTypes(ref *NameRef, name string, owner *Component) {
+	if uncertain(owner) {
+		return
+	}
+	l.sink.Invalid(ref.Place, diag.ProblemScope,
+		"%q names no type of %s; an adapter names only its own types, which are %s", name, owner.describe(), listOr(owner.TypeOrder))
+}
+
 func scopeWords(owner *Component) string {
 	switch {
 	case owner == nil:
 		return "the packs in use"
-	case owner.Kind == PackKind:
+	case owner.Kind == PackKind || owner.Kind == AdapterKind:
 		return owner.describe() + " itself"
 	}
 	return "the packs that " + owner.describe() + " requires"
@@ -207,7 +238,7 @@ func scopeWords(owner *Component) string {
 func (l *loader) typesIn(packs []string) []string {
 	var out []string
 	for _, name := range packs {
-		c := l.m.Packs[name]
+		c := l.m.declarer(name)
 		if uncertain(c) {
 			continue
 		}
@@ -234,8 +265,9 @@ func (l *loader) rolesUncertain() bool {
 	return false
 }
 
-// resolveRoles adds up the role assignments of every bridge and of the profile. A bridge
-// gives roles only to types of the packs it requires.
+// resolveRoles adds up the role assignments of every bridge, of every adapter and of the
+// profile. A bridge gives roles only to types of the packs it requires, and an adapter only to
+// its own.
 // bondstone: REQ-CFG-020
 func (l *loader) resolveRoles() {
 	l.m.RoleHolders = map[string][]*Type{}
@@ -254,7 +286,18 @@ func (l *loader) resolveRoles() {
 	for _, name := range sortedKeys(l.m.Bridges) {
 		assign(l.m.Bridges[name], l.m.Bridges[name].Roles)
 	}
+	l.adapterRoles(assign)
 	assign(nil, l.m.Profile.Roles)
+}
+
+// adapterRoles adds the role assignments of every adapter in use to those of bridges and the
+// profile, so that a bridge's required role is satisfied by an adapter's type and a rule that
+// selects by the role selects a tool's files.
+// bondstone: REQ-CFG-020, REQ-RUL-002
+func (l *loader) adapterRoles(assign func(*Component, []RoleAssignment)) {
+	for _, name := range sortedKeys(l.m.Adapters) {
+		assign(l.m.Adapters[name], l.m.Adapters[name].Roles)
+	}
 }
 
 // resolveLinks resolves the ends of every link: a type that the link's component may name,

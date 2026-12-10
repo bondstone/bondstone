@@ -1,0 +1,21 @@
+# bondstone: REQ-CFG-030
+# Scenario: A view of an adapter
+
+source library/adapters/speckit .bondstone/adapters/speckit
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/speckit/adapter\.yaml:36:11: error config\.invalid: "file" in the view speckit/features is specs/README\.md, which the view profile/list writes too; expected a file that no other view writes '
+stdout '^\.bondstone/profile\.yaml:6:11: error config\.invalid: "file" in the view profile/list is specs/README\.md, which the view speckit/features writes too; expected a file that no other view writes '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+views:
+  list:
+    file: specs/README.md
+    layout: table
+    select: {type: feature}
+    columns: [id, title]

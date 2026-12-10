@@ -1,6 +1,7 @@
 package config
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
@@ -34,6 +35,9 @@ type Type struct {
 	FieldOrder  []string
 	Sections    []string
 	Traits      Traits
+	// Reading says where the title, status and links of a tool's file are, for a type of an
+	// adapter; it is nil for a type of a pack.
+	Reading *Reading
 
 	// Statuses are the statuses the type has, from its lifecycle or derived status.
 	Statuses []string
@@ -42,6 +46,21 @@ type Type struct {
 	statusesKnown bool
 	hasStatuses   bool
 }
+
+// Reading says where the files of a tool hold what bondstone reads of them. All empty means
+// the type reads no title, status or links.
+type Reading struct {
+	TitleKey     string         // the top-level key of the frontmatter that holds the title
+	TitleLevel   int            // the level of the heading that holds the title
+	TitlePattern *regexp.Regexp // whose first group is the title
+	TitleText    string         // the pattern as written
+	StatusKey    string         // the top-level key that holds the status
+	LinksInFront bool           // links are top-level keys of the frontmatter
+	LinksKey     string         // links are the keys of the map under this key
+}
+
+// Adapted tells whether a type is a type of an adapter: it reads the files of another tool.
+func (t *Type) Adapted() bool { return t.Reading != nil }
 
 // describe names a type for messages.
 func (t *Type) describe() string { return "the type " + t.Name }

@@ -1,0 +1,13 @@
+# bondstone: REQ-CFG-009
+# Scenario: A missing adapter
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:3:12: error config\.invalid: the adapter jira has no manifest: \.bondstone/adapters/jira/adapter\.yaml is missing, and no library is installed '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [jira@^1.0]

@@ -21,6 +21,9 @@ type jsonReport struct {
 		Line     *int   `json:"line"`
 		Message  string `json:"message"`
 	} `json:"diagnostics"`
+	Checked struct {
+		Documents int `json:"documents"`
+	} `json:"checked"`
 }
 
 // checkThisRepository runs a command as JSON at the root of this repository.
@@ -68,10 +71,46 @@ func TestThisRepository(t *testing.T) {
 	wantNothing(t, r, status)
 }
 
-// This repository: its documents and its code tags have no error and no warning.
+// This repository: its documents and its code tags have no error and no warning, and each
+// folder of specs/ that holds a spec.md is read as a feature, a document of its own, on top of
+// the documents of docs/ that the profile does not list under not-documents.
+// bondstone: REQ-ADP-009
 func TestDocumentsOfThisRepository(t *testing.T) {
 	r, status := checkThisRepository(t, "check")
 	wantNothing(t, r, status)
+
+	root := filepath.Join("..", "..")
+	features := 0
+	entries, err := os.ReadDir(filepath.Join(root, "specs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if _, err := os.Stat(filepath.Join(root, "specs", e.Name(), "spec.md")); err == nil {
+			features++
+		}
+	}
+	documents := 0
+	err = filepath.WalkDir(filepath.Join(root, "docs"), func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(root, p)
+		rel = filepath.ToSlash(rel)
+		if !d.IsDir() && filepath.Ext(rel) == ".md" && rel != "docs/design.md" && rel != "docs/format.md" {
+			documents++
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if features == 0 {
+		t.Fatal("specs/ holds no feature")
+	}
+	if r.Checked.Documents != documents+features {
+		t.Errorf("checked %d documents; want %d of docs/ and %d features of specs/", r.Checked.Documents, documents, features)
+	}
 }
 
 // This repository and its example: the pins of each hold for the library installed from the
@@ -113,7 +152,7 @@ func TestFixturesOfTheLibrary(t *testing.T) {
 		t.Fatal(err)
 	}
 	command := []string{"pack", "test"}
-	for _, kind := range []string{"packs", "bridges", "presets"} {
+	for _, kind := range []string{"packs", "bridges", "adapters", "presets"} {
 		entries, err := os.ReadDir(filepath.Join(root, "library", kind))
 		if err != nil {
 			t.Fatal(err)

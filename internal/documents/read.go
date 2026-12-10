@@ -37,6 +37,9 @@ func (c *checker) read(path string) {
 		c.notLoaded(path, nil, nil, -1)
 		return
 	}
+	if c.readToolFile(path, src) {
+		return
+	}
 	front, body, ok := c.frontmatter(src)
 	if !ok {
 		c.notLoaded(path, front, src, body)
@@ -174,7 +177,8 @@ func (c *checker) statedType(d *Document, v *yamlx.Node) *config.Type {
 	case t == nil:
 		unknown.hint = "Set type to the type of the document itself; items are headings in a section of their document."
 		c.report(unknown, "%s is an item type, not a document type", v.Text)
-	case !t.Path.InPlace(d.Path):
+	case t.Adapted() || !t.Path.InPlace(d.Path):
+		// A tool's file is found by its place alone, so no file states its way into an adapter's type.
 		c.report(finding{rule: diag.DocumentMisplaced, at: text.FileOnly(d.Path),
 			hint: fmt.Sprintf("Move the file to %s, or correct its type.", t.Path.Glob.Text)},
 			"the document states the type %s, whose documents live at %s", v.Text, t.Path.Glob.Text)
@@ -216,6 +220,10 @@ func (c *checker) notLoaded(path string, front *yamlx.Node, src *text.Source, bo
 		if id, ok := t.Path.IDFrom(path, t); ok {
 			c.graph.Known[id] = true
 		}
+	}
+	for _, t := range c.toolTypesAt(path) {
+		id, _ := t.Path.Match(path)
+		c.graph.Known[id] = true
 	}
 	t := c.typeOf(path, front)
 	if src == nil || body < 0 || t == nil {

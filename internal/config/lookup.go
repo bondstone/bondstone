@@ -8,16 +8,36 @@ import "strings"
 // QualifiedName gives component/link.
 func (lk *Link) QualifiedName() string { return lk.Owner.Name + "/" + lk.Name }
 
+// declarer finds the component in use that declares types under a name: a pack, or else an
+// adapter. It gives nil when none is in use.
+func (m *Model) declarer(name string) *Component {
+	if c := m.Packs[name]; c != nil {
+		return c
+	}
+	return m.Adapters[name]
+}
+
+// declarerNames lists the names of the packs in use, then of the adapters in use, each by name.
+func (m *Model) declarerNames() []string {
+	out := sortedKeys(m.Packs)
+	for _, name := range sortedKeys(m.Adapters) {
+		if m.Packs[name] == nil {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
 // DocumentType finds a type by short or qualified name. t is set when the name names exactly
 // one type and that is a document type; all lists every type the name names.
 func (m *Model) DocumentType(name string) (t *Type, all []*Type) {
 	if comp, short, ok := strings.Cut(name, "/"); ok {
-		if c := m.Packs[comp]; c != nil && c.Types[short] != nil {
+		if c := m.declarer(comp); c != nil && c.Types[short] != nil {
 			all = []*Type{c.Types[short]}
 		}
 	} else {
 		for _, comp := range m.Index["type"][name] {
-			all = append(all, m.Packs[comp].Types[name])
+			all = append(all, m.declarer(comp).Types[name])
 		}
 	}
 	if len(all) == 1 && all[0].Kind == DocumentType {
@@ -26,11 +46,18 @@ func (m *Model) DocumentType(name string) (t *Type, all []*Type) {
 	return t, all
 }
 
-// Types lists the types of the packs in use, by pack and then as declared.
+// Types lists the types of the packs in use, then of the adapters in use, each by component
+// and then as declared.
 func (m *Model) Types() []*Type {
 	var out []*Type
 	for _, name := range sortedKeys(m.Packs) {
 		c := m.Packs[name]
+		for _, tn := range c.TypeOrder {
+			out = append(out, c.Types[tn])
+		}
+	}
+	for _, name := range sortedKeys(m.Adapters) {
+		c := m.Adapters[name]
 		for _, tn := range c.TypeOrder {
 			out = append(out, c.Types[tn])
 		}
