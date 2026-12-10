@@ -143,7 +143,8 @@ m
       "hint": "Make lib/go.mod satisfy profile/any-file-beside: Rule any-file-beside. Run bondstone explain profile/any-file-beside to see what it asks.",
       "fix": null,
       "node": null,
-      "detail": "lib/README.md"
+      "detail": "lib/README.md",
+      "files": null
     },
     {
       "rule": "profile/a-document-of-another-type",
@@ -159,7 +160,8 @@ m
         "memos/MEMO-1.txt"
       ],
       "node": null,
-      "detail": "docs/memos/MEMO-1.md"
+      "detail": "docs/memos/MEMO-1.md",
+      "files": null
     },
     {
       "rule": "profile/a-document-of-a-type",
@@ -171,7 +173,8 @@ m
       "hint": "Make src/DOC-2.go satisfy profile/a-document-of-a-type: Rule a-document-of-a-type. Run bondstone explain profile/a-document-of-a-type to see what it asks.",
       "fix": null,
       "node": null,
-      "detail": "docs/DOC-2.md"
+      "detail": "docs/DOC-2.md",
+      "files": null
     }
   ],
   "summary": {

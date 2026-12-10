@@ -9,7 +9,7 @@ exec bondstone update
 status 1
 stdout '"errors": 1,'
 stdout '"warnings": 0,'
-stdout '^\s+"detail": "REQ-HAB-001\*/"$'
+stdout '^\s+"detail": "REQ-HAB-001\*/",$'
 ! stdout 'code\.uncovered'
 
 -- .bondstone/profile.yaml --

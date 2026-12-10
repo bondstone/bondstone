@@ -1,0 +1,26 @@
+A line outside every region touches nothing, at the top and at the bottom alike.
+-- before --
+import os
+
+
+# bondstone: B-2, A-1
+def first():
+    a = 1
+    return a
+
+
+def untagged():
+    return 0
+-- after --
+import sys
+
+
+# bondstone: B-2, A-1
+def first():
+    a = 1
+    return a
+
+
+def untagged():
+    return 1
+-- touched --

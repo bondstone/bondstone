@@ -2,7 +2,7 @@
 id: ADR-047
 type: adr
 title: Trace only the code files that set a rule off, with a diff of our own
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

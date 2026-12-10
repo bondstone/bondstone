@@ -323,7 +323,12 @@ func cmdLibrary(ts *testscript.TestScript, neg bool, args []string) {
 // installLibrary copies the manifests and templates of library/ to
 // prefix/share/bondstone/library/.
 func installLibrary(prefix string) error {
-	src := filepath.Join("..", "..", "library")
+	return installLibraryFrom(filepath.Join("..", "..", "library"), prefix)
+}
+
+// installLibraryFrom copies the manifests and templates of a library's sources to
+// prefix/share/bondstone/library/.
+func installLibraryFrom(src, prefix string) error {
 	dst := filepath.Join(prefix, "share", "bondstone", "library")
 	for _, kind := range []string{"packs", "bridges", "adapters", "presets"} {
 		comps, err := os.ReadDir(filepath.Join(src, kind))

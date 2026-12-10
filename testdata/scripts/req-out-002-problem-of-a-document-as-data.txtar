@@ -69,7 +69,8 @@ Text.
       "hint": "Add a level-2 heading \"## Consequences\" to ADR-001, followed by its text.",
       "fix": null,
       "node": "ADR-001",
-      "detail": "Consequences"
+      "detail": "Consequences",
+      "files": null
     }
   ],
   "summary": {

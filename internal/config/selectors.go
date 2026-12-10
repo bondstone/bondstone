@@ -117,13 +117,30 @@ func (l *loader) selector(n *yamlx.Node, subject string, diff bool) *Selector {
 					"%s is a key of selectors in diff rules only; expected no base in a node rule or a view", yamlx.In("base", subject))
 				continue
 			}
+			if l.baseInBase(m.Key("base"), subject) {
+				continue
+			}
+			l.underBase++
 			s.Base = l.selector(v, yamlx.In("base", subject), diff)
+			l.underBase--
 		}
 	}
 	for _, f := range later {
 		f()
 	}
 	return s
+}
+
+// baseInBase reports a base that stands inside a base, which would ask about a version that no
+// check reads, and tells whether it did.
+// bondstone: REQ-CFG-040
+func (l *loader) baseInBase(key *yamlx.Node, subject string) bool {
+	if l.underBase == 0 {
+		return false
+	}
+	l.sink.Invalid(key.Place, diag.ProblemFit, "%s is inside a base; expected base only in a selector that is not itself under base",
+		yamlx.In("base", subject))
+	return true
 }
 
 // triggers reads the on of a diff rule: one trigger or a list, each {code: true},

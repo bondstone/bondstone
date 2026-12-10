@@ -1,0 +1,55 @@
+# bondstone: REQ-CFG-039
+# Scenario: Diff rules
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp rules.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: the hint of profile/first uses \{node\}, and a violation of changed can lie on the change as a whole, which gives no placeholder; expected no placeholders Hint: '
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: the hint of profile/second uses \{node\}, and a violation of traced with min can lie on the change as a whole, which gives no placeholder; expected no placeholders Hint: '
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: the fix of profile/third uses \{link\}, which traced does not give; expected no placeholders but \{node\}, \{document\}, \{file\} and \{status\} Hint: '
+! stdout 'profile/fourth'
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- rules.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  first:
+    kind: diff
+    description: Rule first.
+    on: {code: true}
+    require: {changed: {role: change}}
+    hint: Update {node}.
+  second:
+    kind: diff
+    description: Rule second.
+    on: {code: true}
+    require: {traced: {type: capability}, min: 1}
+    hint: Update {node}.
+  third:
+    kind: diff
+    description: Rule third.
+    on: {code: true}
+    require: {traced: {type: capability}}
+    fix: bondstone explain {link}
+  fourth:
+    kind: diff
+    description: Rule fourth.
+    on: {code: true}
+    require: {linked: {select: {type: bug}, link: delivers}}
+    hint: '{node} is named under {link}.'

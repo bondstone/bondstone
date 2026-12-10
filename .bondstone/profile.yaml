@@ -3,8 +3,9 @@
 # its code tags, and the node and existence rules of the components it takes and of the
 # profile. bondstone check --base also compares this repository with its target branch
 # bondstone-v01, so that statuses move along their steps and accepted decisions stay as they
-# were. The two rules it raises to errors are diff rules, which a later build runs against that
-# base.
+# were, and runs the diff rules of the components on the change. The two it raises to errors
+# are among them: a change to the code is recorded in a change record, and the references of
+# commands whose tagged code changed change too. Trailers that exempt a change come later.
 #
 # starter-cli and speckit come from the library installed beside the engine, pinned in
 # .bondstone/pins.yaml by bondstone update: this repository holds no copy of its packs,

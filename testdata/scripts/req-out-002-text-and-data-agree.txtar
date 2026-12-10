@@ -77,7 +77,8 @@ links:
       "hint": "Add the key with a value.",
       "fix": null,
       "node": null,
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "config.invalid",
@@ -89,7 +90,8 @@ links:
       "hint": "Correct the key to one of those expected, or remove it.",
       "fix": null,
       "node": null,
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "config.invalid",
@@ -101,7 +103,8 @@ links:
       "hint": "Write the value as expected.",
       "fix": null,
       "node": null,
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "config.invalid",
@@ -113,7 +116,8 @@ links:
       "hint": "Write the path relative to the root of the repository, with / between folders, and without .., a backslash or a drive letter.",
       "fix": null,
       "node": null,
-      "detail": null
+      "detail": null,
+      "files": null
     }
   ],
   "summary": {

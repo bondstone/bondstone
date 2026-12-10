@@ -1,0 +1,340 @@
+# Acceptance: 18. Every kind of rule
+# Diff rules: triggers
+
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/a.py src/a.py
+cp $WORK/change/b.py src/b.py
+cp $WORK/change/new.csv data/new.csv
+rm data/old.csv
+cp $WORK/change/note-1.md docs/notes/NOTE-1.md
+cp $WORK/change/note-3.md docs/notes/NOTE-3.md
+rm docs/tasks/TASK-1.md
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/packs/kinds/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack kinds.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      topic: {type: text, description: What it is about.}
+    sections: [Points]
+    traits:
+      lifecycle:
+        statuses: [draft, filed]
+        new: [draft, filed]
+        steps: {draft: [filed]}
+      finished: [filed]
+  point:
+    description: A point of a note.
+    item-of: note
+    section: Points
+    heading: "### {id}: {title}"
+    id: PT-{n}
+    traits:
+      code-traceable: {}
+  task:
+    description: A task.
+    id: TASK-{n}
+    path: docs/tasks/{id}.md
+links:
+  about:
+    description: The notes a task is about.
+    from: task
+    to: note
+    inverse: tasks
+-- repo/.bondstone/packs/kinds/templates/note.md --
+A note.
+-- repo/.bondstone/packs/kinds/templates/task.md --
+A task.
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [kinds@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  code-any:
+    kind: diff
+    description: Rule code-any.
+    on: {code: true}
+    require: {changed: {type: note}, min: 9}
+  code-added:
+    kind: diff
+    description: Rule code-added.
+    on: {code: true, changes: [added]}
+    require: {changed: {type: note}, min: 9}
+  code-deleted:
+    kind: diff
+    description: Rule code-deleted.
+    on: {code: true, changes: [deleted]}
+    require: {changed: {type: note}, min: 9}
+  paths-any:
+    kind: diff
+    description: Rule paths-any.
+    on: {paths: ["data/**"]}
+    require: {changed: {type: note}, min: 9}
+  paths-deleted:
+    kind: diff
+    description: Rule paths-deleted.
+    on: {paths: ["data/**"], changes: [deleted]}
+    require: {changed: {type: note}, min: 9}
+  paths-none:
+    kind: diff
+    description: Rule paths-none.
+    on: {paths: ["nothing/**"]}
+    require: {changed: {type: note}, min: 9}
+  nodes-any:
+    kind: diff
+    description: Rule nodes-any.
+    on: {nodes: {type: note}}
+    require: {changed: {type: note}, min: 9}
+  nodes-modified:
+    kind: diff
+    description: Rule nodes-modified.
+    on: {nodes: {type: note}, changes: [modified]}
+    require: {changed: {type: note}, min: 9}
+  node-deleted:
+    kind: diff
+    description: Rule node-deleted.
+    on: {nodes: {type: task}, changes: [deleted]}
+    require: {changed: {type: note}, min: 9}
+  list:
+    kind: diff
+    description: Rule list.
+    on: [{paths: ["data/**"], changes: [added]}, {nodes: {type: note}, changes: [added]}]
+    require: {changed: {type: note}, min: 9}
+-- repo/src/a.py --
+a = 1
+-- repo/data/old.csv --
+old
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+None yet.
+-- repo/docs/notes/NOTE-2.md --
+---
+id: NOTE-2
+type: note
+title: Note 2
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+None yet.
+-- repo/docs/tasks/TASK-1.md --
+---
+id: TASK-1
+type: task
+title: Task 1
+about: [NOTE-1]
+---
+
+Do it.
+-- change/a.py --
+a = 2
+-- change/b.py --
+b = 1
+-- change/new.csv --
+new
+-- change/note-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: draft
+topic: a
+---
+
+More text.
+
+## Points
+
+None yet.
+-- change/note-3.md --
+---
+id: NOTE-3
+type: note
+title: Note 3
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+None yet.
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "profile/code-added",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/b.py set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/code-added: Rule code-added. Run bondstone explain profile/code-added to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/b.py"
+      ]
+    },
+    {
+      "rule": "profile/code-any",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py and src/b.py set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/code-any: Rule code-any. Run bondstone explain profile/code-any to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py",
+        "src/b.py"
+      ]
+    },
+    {
+      "rule": "profile/list",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "data/new.csv and docs/notes/NOTE-3.md set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/list: Rule list. Run bondstone explain profile/list to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "data/new.csv",
+        "docs/notes/NOTE-3.md"
+      ]
+    },
+    {
+      "rule": "profile/node-deleted",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/tasks/TASK-1.md set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/node-deleted: Rule node-deleted. Run bondstone explain profile/node-deleted to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/tasks/TASK-1.md"
+      ]
+    },
+    {
+      "rule": "profile/nodes-any",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-1.md and docs/notes/NOTE-3.md set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/nodes-any: Rule nodes-any. Run bondstone explain profile/nodes-any to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-1.md",
+        "docs/notes/NOTE-3.md"
+      ]
+    },
+    {
+      "rule": "profile/nodes-modified",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-1.md set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/nodes-modified: Rule nodes-modified. Run bondstone explain profile/nodes-modified to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-1.md"
+      ]
+    },
+    {
+      "rule": "profile/paths-any",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "data/new.csv and data/old.csv set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/paths-any: Rule paths-any. Run bondstone explain profile/paths-any to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "data/new.csv",
+        "data/old.csv"
+      ]
+    },
+    {
+      "rule": "profile/paths-deleted",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "data/old.csv set the rule off, and 2 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/paths-deleted: Rule paths-deleted. Run bondstone explain profile/paths-deleted to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "data/old.csv"
+      ]
+    }
+  ],
+  "summary": {
+    "errors": 8,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 3,
+    "items": 0
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

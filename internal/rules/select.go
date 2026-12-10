@@ -7,18 +7,26 @@ import (
 
 	"github.com/bondstone/bondstone/internal/config"
 	"github.com/bondstone/bondstone/internal/documents"
+	"github.com/bondstone/bondstone/internal/history"
 	"github.com/bondstone/bondstone/internal/repo"
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
 // evaluator holds what a rule reads besides the node: the model, the ids that code is tagged
-// for, and the inverse of every link.
+// for, and the inverse of every link. A diff rule reads the change too, and, through a second
+// evaluator, the base commit.
 type evaluator struct {
 	r      *repo.Repo
 	m      *config.Model
 	g      *documents.Graph
-	tagged map[string]bool
+	tagged map[string]bool // of the working tree
 	inv    inverse
+
+	change            *history.Change        // nil but for diff rules
+	baseTagged        func() map[string]bool // the ids tagged at the base, read when first asked
+	ofBase            bool                   // this evaluator reads the base commit
+	before            *evaluator             // the evaluator of the base, made when first needed
+	codeNow, codeThen map[string]bool        // the code files of the working tree and of the base
 }
 
 // Match tells whether a selector holds for a node: every key of it, and an empty selector for
@@ -41,12 +49,28 @@ func (e *evaluator) match(sel *config.Selector, n *documents.Node) bool {
 		matchFinished(sel, n),
 		e.matchTagged(sel, n),
 		matchFields(sel, n),
+		e.matchBase(sel, n),
 	} {
 		if !ok {
 			return false
 		}
 	}
 	return e.matchCombined(sel, n)
+}
+
+// matchBase holds when the node has a version at the base that can be read, and that version
+// matches the selector under base: by what it was there, tagged by the code of the base. Only a
+// selector of a diff rule has base.
+// bondstone: REQ-RUL-027
+func (e *evaluator) matchBase(sel *config.Selector, n *documents.Node) bool {
+	if sel.Base == nil {
+		return true
+	}
+	if e.change == nil {
+		return false
+	}
+	was := e.change.Base(n)
+	return was != nil && e.atBase().match(sel.Base, was)
 }
 
 // matchCombined holds when all, any and not of a selector do, nested to any depth: all holds
@@ -121,7 +145,11 @@ func (e *evaluator) matchTagged(sel *config.Selector, n *documents.Node) bool {
 	if sel.Tagged == nil {
 		return true
 	}
-	return (n.ID != "" && e.tagged[n.ID]) == *sel.Tagged
+	tagged := e.tagged
+	if e.ofBase {
+		tagged = e.baseTagged()
+	}
+	return (n.ID != "" && tagged[n.ID]) == *sel.Tagged
 }
 
 // matchFields holds when, for each field the selector names, the node sets it and one of its

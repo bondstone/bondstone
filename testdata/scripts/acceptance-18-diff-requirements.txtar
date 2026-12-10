@@ -1,0 +1,422 @@
+# Acceptance: 18. Every kind of rule
+# Diff rules: requirements
+
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/a.py src/a.py
+cp $WORK/change/note-1.md docs/notes/NOTE-1.md
+cp $WORK/change/note-3.md docs/notes/NOTE-3.md
+cp $WORK/change/task-1.md docs/tasks/TASK-1.md
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/packs/kinds/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack kinds.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      topic: {type: text, description: What it is about.}
+    sections: [Points]
+    traits:
+      lifecycle:
+        statuses: [draft, filed]
+        new: [draft, filed]
+        steps: {draft: [filed]}
+      finished: [filed]
+  point:
+    description: A point of a note.
+    item-of: note
+    section: Points
+    heading: "### {id}: {title}"
+    id: PT-{n}
+    traits:
+      code-traceable: {}
+  task:
+    description: A task.
+    id: TASK-{n}
+    path: docs/tasks/{id}.md
+links:
+  about:
+    description: The notes a task is about.
+    from: task
+    to: note
+    inverse: tasks
+-- repo/.bondstone/packs/kinds/templates/note.md --
+A note.
+-- repo/.bondstone/packs/kinds/templates/task.md --
+A task.
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [kinds@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  changed-min:
+    kind: diff
+    description: Rule changed-min.
+    on: {code: true}
+    require: {changed: {type: note}, min: 3}
+  changed-max:
+    kind: diff
+    description: Rule changed-max.
+    on: {code: true}
+    require: {changed: {type: note}, min: 0, max: 1}
+  exists-min:
+    kind: diff
+    description: Rule exists-min.
+    on: {code: true}
+    require: {exists: {type: task}, min: 3}
+  exists-max:
+    kind: diff
+    description: Rule exists-max.
+    on: {code: true}
+    require: {exists: {type: note}, min: 0, max: 2}
+  traced:
+    kind: diff
+    description: Rule traced.
+    on: {code: true}
+    require: {traced: {type: note}}
+  traced-min:
+    kind: diff
+    description: Rule traced-min.
+    on: {code: true}
+    require: {traced: {type: note}, min: 1}
+  linked:
+    kind: diff
+    description: Rule linked.
+    on: {code: true}
+    require: {linked: {select: {type: task}, link: about}}
+  inverse:
+    kind: diff
+    description: Rule inverse.
+    on: {code: true}
+    require: {linked: {select: {type: note}, link: tasks}}
+  any:
+    kind: diff
+    description: Rule any.
+    on: {code: true}
+    require: {any: [{changed: {type: note}, min: 5}, {exists: {type: task}, min: 5}]}
+  list:
+    kind: diff
+    description: Rule list.
+    on: {code: true}
+    require: [{changed: {type: note}, min: 4}, {exists: {type: task}, min: 4}]
+-- repo/src/a.py --
+# bondstone: PT-2
+def f():
+    return 1
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+### PT-1: Point 1
+
+A point.
+
+-- repo/docs/notes/NOTE-2.md --
+---
+id: NOTE-2
+type: note
+title: Note 2
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+### PT-2: Point 2
+
+A point.
+
+-- repo/docs/tasks/TASK-1.md --
+---
+id: TASK-1
+type: task
+title: Task 1
+about: [NOTE-1, NOTE-2]
+---
+
+Do it.
+-- repo/docs/tasks/TASK-2.md --
+---
+id: TASK-2
+type: task
+title: Task 2
+about: [NOTE-3]
+---
+
+Do it.
+-- repo/src/one.py --
+# bondstone: PT-1
+def one():
+    return 1
+-- change/a.py --
+# bondstone: PT-2
+def f():
+    return 2
+-- change/note-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: draft
+topic: a
+---
+
+More text.
+
+## Points
+
+### PT-1: Point 1
+
+A point.
+
+-- change/note-3.md --
+---
+id: NOTE-3
+type: note
+title: Note 3
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+None yet.
+-- change/task-1.md --
+---
+id: TASK-1
+type: task
+title: Task 1
+about: [NOTE-1, NOTE-2]
+---
+
+Do it well.
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "profile/any",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and none of the 2 requirements under any holds",
+      "hint": "Make the change satisfy profile/any: Rule any. Run bondstone explain profile/any to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/changed-max",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and 2 nodes that match {type: note} changed, where at most 1 may",
+      "hint": "Make the change satisfy profile/changed-max: Rule changed-max. Run bondstone explain profile/changed-max to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/changed-min",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and 2 nodes that match {type: note} changed, where at least 3 must",
+      "hint": "Make the change satisfy profile/changed-min: Rule changed-min. Run bondstone explain profile/changed-min to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/exists-max",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and 3 nodes that match {type: note} exist, where at most 2 may",
+      "hint": "Make the change satisfy profile/exists-max: Rule exists-max. Run bondstone explain profile/exists-max to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/exists-min",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and 2 nodes that match {type: task} exist, where at least 3 must",
+      "hint": "Make the change satisfy profile/exists-min: Rule exists-min. Run bondstone explain profile/exists-min to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/list",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and 2 nodes that match {type: note} changed, where at least 4 must",
+      "hint": "Make the change satisfy profile/list: Rule list. Run bondstone explain profile/list to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/list",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and 2 nodes that match {type: task} exist, where at least 4 must",
+      "hint": "Make the change satisfy profile/list: Rule list. Run bondstone explain profile/list to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/traced-min",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "src/a.py set the rule off, and no document that is traced from the changed code and matches {type: note} changed, where at least 1 must",
+      "hint": "Make the change satisfy profile/traced-min: Rule traced-min. Run bondstone explain profile/traced-min to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/linked",
+      "severity": "error",
+      "file": "docs/notes/NOTE-2.md",
+      "line": null,
+      "column": null,
+      "message": "NOTE-2 is named under about by TASK-1, which changed, and did not change",
+      "hint": "Make NOTE-2 satisfy profile/linked: Rule linked. Run bondstone explain profile/linked to see what it asks.",
+      "fix": null,
+      "node": "NOTE-2",
+      "detail": null,
+      "files": [
+        "docs/tasks/TASK-1.md"
+      ]
+    },
+    {
+      "rule": "profile/traced",
+      "severity": "error",
+      "file": "docs/notes/NOTE-2.md",
+      "line": null,
+      "column": null,
+      "message": "NOTE-2 is traced from code that changed in src/a.py, and did not change",
+      "hint": "Make NOTE-2 satisfy profile/traced: Rule traced. Run bondstone explain profile/traced to see what it asks.",
+      "fix": null,
+      "node": "NOTE-2",
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/traced-min",
+      "severity": "error",
+      "file": "docs/notes/NOTE-2.md",
+      "line": null,
+      "column": null,
+      "message": "NOTE-2 is traced from code that changed in src/a.py, and did not change",
+      "hint": "Make NOTE-2 satisfy profile/traced-min: Rule traced-min. Run bondstone explain profile/traced-min to see what it asks.",
+      "fix": null,
+      "node": "NOTE-2",
+      "detail": null,
+      "files": [
+        "src/a.py"
+      ]
+    },
+    {
+      "rule": "profile/inverse",
+      "severity": "error",
+      "file": "docs/tasks/TASK-2.md",
+      "line": null,
+      "column": null,
+      "message": "TASK-2 is named under tasks by NOTE-3, which changed, and did not change",
+      "hint": "Make TASK-2 satisfy profile/inverse: Rule inverse. Run bondstone explain profile/inverse to see what it asks.",
+      "fix": null,
+      "node": "TASK-2",
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-3.md"
+      ]
+    }
+  ],
+  "summary": {
+    "errors": 12,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 5,
+    "items": 2
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

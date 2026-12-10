@@ -477,7 +477,7 @@ An existence rule SHALL take every file of the repository, as git sees it, that 
 
 status: active
 
-The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; for a violation of a diff rule on a node, `{node}`, `{document}`, `{file}` and `{status}` as for a node rule, and `{link}` with the link of its `linked` requirement; without a `hint`, it SHALL say to make the node or the file satisfy the rule, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered only when the running engine has its command; otherwise `fix` is `null`, and the hint stays.
+The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; for a violation of a diff rule on a node, `{node}`, `{document}`, `{file}` and `{status}` as for a node rule, and `{link}` with the link of its `linked` requirement; without a `hint`, it SHALL say to make the node or the file satisfy the rule, or, for a violation on the change as a whole, the change, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered only when the running engine has its command, and never for a violation on the change as a whole, which has no node to fill it in with; otherwise `fix` is `null`, and the hint stays.
 
 #### Scenario: Placeholders filled in
 
@@ -655,7 +655,7 @@ status: active
 
 ### REQ-RUL-024: Run diff rules in a check against a base
 
-status: planned
+status: active
 
 `bondstone check --base[=<rev>]` SHALL run every diff rule of the packs, bridges and presets in use and of the profile, after the node and existence rules, on the change from the base commit to the working tree, committed or not: a rule that something of the change sets off (REQ-RUL-026) SHALL report each violation of its requirements under the rule's full name, at the rule's effective severity, without the violations that a waiver drops; a rule that nothing sets off, or whose effective severity is `ignore`, reports nothing. A violation SHALL lie on the node that should have changed and did not, a traced document (REQ-RUL-030) or a node named under a link (REQ-RUL-032), at that node's document without a line, or at its heading when it is an item; every other violation SHALL lie on the change as a whole, on no node and in no file, as REQ-OUT-001 shows it. Each violation of a diff rule SHALL carry the files that caused it: for one on the change as a whole, the files that set the rule off; for one on a traced document, the code files whose changes trace to it; for one on a named node, the files of the changed nodes that name it.
 
@@ -705,9 +705,9 @@ A waiver of a diff rule drops a violation that lies on its node or in its file, 
 
 ### REQ-RUL-025: Tell what a change added, modified and deleted
 
-status: planned
+status: active
 
-For diff rules, bondstone SHALL compare the files of the base commit, as REQ-HIS-005 takes them, with the files of the working tree, as `bondstone check` reads them, without the files of another repository, a folder that holds a profile of its own or a submodule: a file SHALL be added when only the working tree has its path, deleted when only the base has it, and modified when both have it and its content differs, where content is compared as bytes after a UTF-8 byte-order mark at the start is dropped, a CR directly before an LF is read as part of the line ending, and a last line without LF is read as if it had one, so that line endings, a byte-order mark and the LF at the end never make a change; a deleted file and an added file with the same content SHALL be the same file moved, which adds, deletes and modifies nothing, paired in the order of their paths when more than one could pair; a file that moves and changes is deleted and added. A symbolic link is the file that git records for it.
+For diff rules, bondstone SHALL compare the files of the base commit, as REQ-HIS-005 takes them, with the files of the working tree, as `bondstone check` reads them, without the files of another repository, a folder that holds a profile of its own or a submodule: a file SHALL be added when only the working tree has its path, deleted when only the base has it, and modified when both have it and its content differs, where content is compared as bytes after a UTF-8 byte-order mark at the start is dropped, a CR directly before an LF is read as part of the line ending, and a last line without LF is read as if it had one, a CR at its very end as part of that line ending, so that line endings, a byte-order mark and the LF at the end never make a change; a deleted file and an added file with the same content SHALL be the same file moved, which adds, deletes and modifies nothing, paired in the order of their paths when more than one could pair; a file that moves and changes is deleted and added. A symbolic link is the file that git records for it.
 
 Nodes SHALL be matched with their base versions as REQ-HIS-006 says: a node is added when the base has no match, deleted when the working tree has none, and modified when the text of its document, read as REQ-HIS-005 reads it, differs from that of its base version, or a file that its derived status reads was added, deleted or changed; a document that only moved is not modified, and an item SHALL be modified whenever its document is. A node whose base version cannot be read (REQ-HIS-012) is modified when the text of its file differs.
 
@@ -751,7 +751,7 @@ The scenarios use the repository of *A spec forgotten* of REQ-RUL-024 with three
 
 ### REQ-RUL-026: Set a diff rule off
 
-status: planned
+status: active
 
 A diff rule's `on` SHALL set the rule off when at least one of its triggers matches at least one change of the kinds that its `changes` names, `added`, `modified` and `deleted` when it names none: `{code: true}` a file that the profile reads as code (REQ-TAG-001), judged by its path in the working tree, or at the base when it was deleted; `{paths: [<glob>, …]}` a file whose path, in the working tree or for a deleted file at the base, one of the globs matches, as REQ-RUL-017 matches them; and `{nodes: <selector>}` a node that matches the selector, seen as the change leaves it, or a deleted node as the base has it. The files that set the rule off SHALL be those files and the files of those nodes, for a deleted node the file it had at the base.
 
@@ -787,7 +787,7 @@ A diff rule's `on` SHALL set the rule off when at least one of its triggers matc
 
 ### REQ-RUL-027: Select nodes by their version at the base
 
-status: planned
+status: active
 
 A selector's `base` SHALL hold for a node whose version at the base, read with the current configuration as REQ-HIS-004 says, matches the selector inside it: by its type, role and traits, the status and fields it had at the base, whether it was finished there, and whether code of the base commit tagged it, its tags read from the base's files with the current profile; it SHALL never hold for a node that the base does not have or whose base version cannot be read (REQ-HIS-012), so that `not: {base: …}` holds for a new node.
 
@@ -811,7 +811,7 @@ A selector's `base` SHALL hold for a node whose version at the base, read with t
 
 ### REQ-RUL-028: Require that nodes changed
 
-status: planned
+status: active
 
 A `changed` requirement SHALL count the distinct nodes that the change added or modified and that match its selector, seen as the change leaves them, and break once, on the change as a whole, with no detail, when the count is below `min`, 1 unless given, or above `max`, unbounded unless given; a deleted node does not count.
 
@@ -841,7 +841,7 @@ A `changed` requirement SHALL count the distinct nodes that the change added or 
 
 ### REQ-RUL-029: Trace a change to the documents its code implements
 
-status: planned
+status: active
 
 For a diff rule, bondstone SHALL find the documents traced from the code files that set the rule off: in a modified file, each line that bondstone's own line-by-line diff of its base version and its working-tree version, both read as REQ-RUL-025 compares them, removes from the base touches the tags whose region at the base contains it, and each line it adds touches the tags whose region in the working tree contains it; an added or a deleted file touches every tag in it whose region covers code; a line that is a tag touches nothing when it is added and, when it is removed, only the nodes that it names. A touched tag SHALL trace the nodes that it names, except an id that names no node and a node whose status in the working tree its type lists as retired; a traced item SHALL stand for its document. Regions SHALL be found as REQ-TAG-004 finds them, in each version, with the current profile; git's diff SHALL NOT be used, and a file moved unchanged traces nothing.
 
@@ -905,7 +905,7 @@ The scenarios use the repository of *A spec forgotten* of REQ-RUL-024, where the
 
 ### REQ-RUL-030: Require that every traced document changed
 
-status: planned
+status: active
 
 A `traced` requirement SHALL break once for each document traced from the code files that set its rule off (REQ-RUL-029) that matches its selector, seen as the change leaves it, and that the change neither added, modified nor deleted; the violation lies on that document, with no detail. With `min`, it SHALL also break once, on the change as a whole, when fewer than `min` documents that are traced and match its selector changed. A rule that no code file sets off traces nothing, so its `traced` holds unless its `min` is above 0.
 
@@ -941,7 +941,7 @@ A `traced` requirement SHALL break once for each document traced from the code f
 
 ### REQ-RUL-031: Require that nodes exist
 
-status: planned
+status: active
 
 An `exists` requirement SHALL count the nodes of the working tree that match its selector, changed or not, and break once, on the change as a whole, with no detail, when the count is below `min`, 1 unless given, or above `max`, unbounded unless given.
 
@@ -959,7 +959,7 @@ An `exists` requirement SHALL count the nodes of the working tree that match its
 
 ### REQ-RUL-032: Require that the nodes a changed node names changed too
 
-status: planned
+status: active
 
 A `linked` requirement SHALL take every node that the change added, modified or deleted and that matches its `select`, seen as the change leaves it or a deleted one as the base has it, and the nodes that it names under `link`, with its links in the working tree or, when it was deleted, at the base, or, when `link` names an inverse, the nodes that name it under that link; it SHALL break once for each such named node that the working tree has and that the change neither added nor modified, on that node, with no detail. A named node that the change deleted counts as changed, an id that names no node names nothing, and a node that several changed nodes name breaks it once.
 
@@ -1001,7 +1001,7 @@ A `linked` requirement SHALL take every node that the change added, modified or 
 
 ### REQ-RUL-033: Require one of several conditions of a change
 
-status: planned
+status: active
 
 In a diff rule, an `any` requirement SHALL hold when at least one of its requirements holds, and otherwise break once, on the change as a whole, with no detail, without reporting the violations of its requirements on their own; a `require` that is a list SHALL check each requirement on its own and report the violations of each.
 
@@ -1019,7 +1019,7 @@ In a diff rule, an `any` requirement SHALL hold when at least one of its require
 
 ### REQ-RUL-034: Pass a design and its build with the rules of starter-cli
 
-status: planned
+status: active
 
 With the library's preset `starter-cli` and its adapter `speckit`, `bondstone check --base` SHALL report a finished change that rests on a decision that is still proposed, and SHALL report no error and no warning for a change that designs behaviour, nor for one that builds it once every decision it rests on is accepted, whether design and build are one change or two, also when the decision is proposed and accepted in the change that builds it.
 

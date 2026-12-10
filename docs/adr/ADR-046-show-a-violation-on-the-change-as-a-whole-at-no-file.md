@@ -2,7 +2,7 @@
 id: ADR-046
 type: adr
 title: Show a violation on the change as a whole at no file
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

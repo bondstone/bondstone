@@ -20,10 +20,11 @@ type Requirement struct {
 	// Places of the keys, for messages about parts that do not fit.
 	Places map[string]text.Place
 
-	Link     *LinkRef  // link
+	Link     *LinkRef  // link and linked
 	All      *Selector // link: every target must match
 	Where    *Selector // link and items: only those that match count
-	Min, Max int       // link and items: 1 unless given, and -1 unless given
+	Select   *Selector // changed, traced and exists: what they count; linked: which changed nodes
+	Min, Max int       // link, items, changed, traced and exists: 1 unless given, and -1 unless given
 	HasMin   bool
 	HasMax   bool
 
@@ -314,17 +315,16 @@ func (l *loader) requirementValues(m *yamlx.Map, r *Requirement, subject, kind s
 	case kind == "diff" && r.Asks == "linked":
 		lm, _ := l.r.Map(v, in("linked"), []string{"select", "link"}, []string{"select", "link"})
 		if n := lm.Get("select"); n != nil {
-			l.selector(n, yamlx.In("select", in("linked")), true)
+			r.Select = l.selector(n, yamlx.In("select", in("linked")), true)
 		}
 		if n := lm.Get("link"); n != nil {
 			if s, ok := l.r.NonEmptyText(n, yamlx.In("link", in("linked"))); ok {
-				l.use(useLink, n, s, yamlx.In("link", in("linked")), nil)
+				r.Link = l.useLink(n, s, yamlx.In("link", in("linked")))
 			}
 		}
 	case kind == "diff":
-		l.selector(v, in(r.Asks), true)
-		count("min")
-		count("max")
+		r.Select = l.selector(v, in(r.Asks), true)
+		r.minMax(count)
 	}
 }
 
@@ -356,7 +356,7 @@ func (l *loader) useLink(n *yamlx.Node, name, subject string) *LinkRef {
 // bondstone: REQ-CFG-040
 func (l *loader) fits(r *Requirement, kind string) {
 	switch {
-	case r.Asks == "link" && r.All == nil, r.Asks == "items":
+	case r.Asks == "link" && r.All == nil, r.Asks == "items", kind == "diff" && (r.Asks == "changed" || r.Asks == "exists"):
 		switch {
 		case r.HasMax && !r.HasMin && r.Max < r.Min:
 			l.sink.Invalid(r.Places["max"], diag.ProblemFit,
@@ -425,6 +425,12 @@ func (l *loader) fitsPath(r *Requirement, what, p string) {
 // A requirement in an any is judged against the same select.
 // bondstone: REQ-CFG-040
 func (l *loader) fitsNames(r *Rule) {
+	if r.Kind == "diff" {
+		for i := range r.Require {
+			l.fitsTraced(&r.Require[i])
+		}
+		return
+	}
 	if r.Kind != "node" || r.Select == nil {
 		return
 	}
@@ -476,6 +482,29 @@ func (l *loader) fitsNames(r *Rule) {
 	for i := range r.Require {
 		judge(&r.Require[i])
 	}
+}
+
+// fitsTraced reports a traced requirement whose selector names only item types, in an any too:
+// a traced item stands for its document, so no item is ever traced.
+// bondstone: REQ-CFG-040
+func (l *loader) fitsTraced(req *Requirement) {
+	for i := range req.Any {
+		l.fitsTraced(&req.Any[i])
+	}
+	if req.Asks != "traced" || req.Select == nil || len(req.Select.TypeRefs) == 0 {
+		return
+	}
+	var types []*Type
+	for _, ref := range req.Select.TypeRefs {
+		t := ref.target()
+		if t == nil || t.Kind != ItemType {
+			return
+		}
+		types = append(types, t)
+	}
+	l.sink.Invalid(req.Places["traced"], diag.ProblemFit,
+		"%s traces %s, which are item types; expected a document type, since a traced item stands for its document",
+		req.Subject, typeNames(types))
 }
 
 func typeNames(types []*Type) string {

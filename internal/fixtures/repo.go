@@ -18,17 +18,17 @@ import (
 // and removes it. A check that cannot run is a problem of the fixture, reported at its head
 // profile.
 // bondstone: REQ-FXT-003
-func runFixture(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, date string) (diags []diag.Diagnostic, diffRules bool, problems []diag.Diagnostic, env *diag.EnvError) {
+func runFixture(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, date string) (diags []diag.Diagnostic, exempt []string, problems []diag.Diagnostic, env *diag.EnvError) {
 	dir, from, cleanup, env := build(f)
 	if env != nil {
-		return nil, false, nil, env
+		return nil, nil, nil, env
 	}
 	defer cleanup()
 	r, env := repo.Open(dir)
 	if env != nil {
-		return nil, false, nil, env
+		return nil, nil, nil, env
 	}
-	diags, diffRules, env = check(r, lib, source, date, from)
+	diags, exempt, env = check(r, lib, source, date, from)
 	if env != nil {
 		bad := diag.Diagnostic{
 			Rule: diag.ConfigInvalid, Severity: diag.Error,
@@ -36,9 +36,9 @@ func runFixture(base string, c Component, f Fixture, lib, source *library.Librar
 			Message: fmt.Sprintf("the check of the fixture %s cannot run: %s", f.Name, env.Message),
 			Hint:    env.Hint,
 		}
-		return nil, false, []diag.Diagnostic{bad}, nil
+		return nil, nil, []diag.Diagnostic{bad}, nil
 	}
-	return diags, diffRules, nil, nil
+	return diags, exempt, nil, nil
 }
 
 // build makes the repository of a fixture, a new git repository outside the working tree, with

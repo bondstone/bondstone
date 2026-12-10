@@ -32,8 +32,9 @@ func not(a tri) tri {
 
 // Concerns tells whether a rule can apply to the nodes of a type, judged by the keys that a type
 // settles, type, role, trait and status, every other key counting as possibly true, through
-// all, any and not. A diff rule concerns a type when the selector of a nodes trigger does, and
-// an existence rule when its requirement names the type.
+// all, any and not. A diff rule concerns a type when the selector of a nodes trigger or of one
+// of its requirements does, or the link of a linked requirement leads to the type, and an
+// existence rule when its requirement names the type.
 // bondstone: REQ-RUL-021
 func Concerns(m *config.Model, rule *config.Rule, t *config.Type) bool {
 	switch rule.Kind {
@@ -42,11 +43,30 @@ func Concerns(m *config.Model, rule *config.Rule, t *config.Type) bool {
 	case "diff":
 		return slices.ContainsFunc(rule.On, func(tr config.Trigger) bool {
 			return tr.Nodes != nil && judge(m, tr.Nodes, t) != no
+		}) || slices.ContainsFunc(rule.Require, func(r config.Requirement) bool {
+			return asksAbout(m, &r, t)
 		})
 	}
 	return slices.ContainsFunc(rule.Require, func(r config.Requirement) bool {
 		return r.Type != nil && slices.Contains(r.Type.Resolved, t)
 	})
+}
+
+// asksAbout tells whether a requirement of a diff rule asks about nodes of a type: through its
+// selector, through those of an any, or, of a linked requirement, because its link leads to the
+// type, an inverse back to where its link comes from.
+// bondstone: REQ-RUL-021
+func asksAbout(m *config.Model, r *config.Requirement, t *config.Type) bool {
+	if r.Select != nil && judge(m, r.Select, t) != no {
+		return true
+	}
+	if r.Asks == "linked" && r.Link != nil {
+		if slices.ContainsFunc(r.Link.Links, func(l *config.Link) bool { return m.Allows(l.To, t) }) ||
+			slices.ContainsFunc(r.Link.Inverses, func(l *config.Link) bool { return m.Allows(l.From, t) }) {
+			return true
+		}
+	}
+	return slices.ContainsFunc(r.Any, func(sub config.Requirement) bool { return asksAbout(m, &sub, t) })
 }
 
 // judge gives the value of a selector for a type: every key of it has to hold.

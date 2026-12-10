@@ -2,7 +2,7 @@
 id: ADR-048
 type: adr
 title: Compare lines with Myers' diff, taking a deletion first
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---
@@ -17,7 +17,7 @@ We compare the lines of two versions with Myers' diff: after the lines that both
 
 ## Consequences
 
-The same two versions give the same changed lines in every run, on every machine and in every implementation that follows this decision, which therefore fixes the algorithm and its tie-break, not only the length of the result. Myers' diff is what git shows by default in nearly every case, so what a reviewer sees in a diff and what bondstone traces rarely differ; where they do, it is at the edge of a region, between equally short scripts. Time and memory grow with the size of the files and the number of lines changed, not with their product, so a large file with a small change costs little. A moved block of code counts as removed and added, so both its old and its new place are traced.
+The same two versions give the same changed lines in every run, on every machine and in every implementation that follows this decision, which therefore fixes the algorithm and its tie-break, not only the length of the result. Myers' diff is what git shows by default in nearly every case, so what a reviewer sees in a diff and what bondstone traces rarely differ; where they do, it is at the edge of a region, between equally short scripts. A large file with a small change costs little, but the cost grows with the square of the number of lines changed, so a file rewritten throughout costs far more: one of twenty thousand lines takes a few seconds and about a hundred megabytes of memory. A moved block of code counts as removed and added, so both its old and its new place are traced.
 
 ## Alternatives
 

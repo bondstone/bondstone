@@ -204,12 +204,24 @@ func (l *loader) placeholders(n *yamlx.Node, s, subject string) {
 	}
 }
 
-// gives lists the placeholders that a requirement gives to the hint and the fix of its rule.
-func (r *Requirement) gives(exists bool) []string {
-	if exists {
+// gives lists the placeholders that a requirement gives to the hint and the fix of its rule,
+// which is of a kind. Of a diff rule, only the requirements whose violations always lie on a
+// node give any: traced without min, and linked.
+// bondstone: REQ-CFG-039
+func (r *Requirement) gives(kind string) []string {
+	if kind == "exists" {
 		return []string{"file"}
 	}
 	out := []string{"node", "document", "file", "status"}
+	if kind == "diff" {
+		switch {
+		case r.Asks == "traced" && !r.HasMin:
+			return out
+		case r.Asks == "linked":
+			return append(out, "link")
+		}
+		return nil
+	}
 	switch r.Asks {
 	case "link":
 		out = append(out, "link")
@@ -240,17 +252,17 @@ var whoGives = map[string]string{
 	"section": "a section requirement, or a text requirement with section,",
 }
 
-// givenPlaceholders checks that the hint and the fix of a node or existence rule use only the
-// placeholders that every one of its requirements gives, once for each that is not.
+// givenPlaceholders checks that the hint and the fix of a rule use only the placeholders that
+// every one of its requirements gives, once for each that is not.
 // bondstone: REQ-CFG-039
 func (l *loader) givenPlaceholders(r *Rule, hint, fix *yamlx.Node) {
-	if r.Kind == "diff" || len(r.Require) == 0 {
+	if len(r.Require) == 0 {
 		return
 	}
 	exists := r.Kind == "exists"
 	var common []string
 	for i, req := range r.Require {
-		g := req.gives(exists)
+		g := req.gives(r.Kind)
 		if i == 0 {
 			common = g
 			continue
@@ -284,13 +296,17 @@ func (l *loader) givenPlaceholders(r *Rule, hint, fix *yamlx.Node) {
 				continue
 			}
 			reported = append(reported, p)
+			if r.Kind == "diff" {
+				l.diffPlaceholder(r, t.n, t.word, p, allowed)
+				continue
+			}
 			why := "only " + whoGives[p] + " gives"
 			switch {
 			case exists:
 				why = "an existence rule does not give"
 			case len(r.Require) > 1:
 				for _, req := range r.Require {
-					if !contains(req.gives(false), p) {
+					if !contains(req.gives(r.Kind), p) {
 						why = "the requirement " + req.Asks + " does not give"
 						break
 					}
@@ -299,6 +315,39 @@ func (l *loader) givenPlaceholders(r *Rule, hint, fix *yamlx.Node) {
 			l.sink.Invalid(t.n.Place, diag.ProblemPlaceholderGiven, "the %s of %s uses {%s}, which %s; expected no placeholders but %s",
 				t.word, r.FullName(), p, why, andList(allowed))
 		}
+	}
+}
+
+// diffPlaceholder reports a placeholder that the hint or the fix of a diff rule uses and that
+// not every requirement gives: one whose violation can lie on the change as a whole gives none.
+// bondstone: REQ-CFG-039
+func (l *loader) diffPlaceholder(r *Rule, n *yamlx.Node, word, p string, allowed []string) {
+	var req *Requirement
+	for i := range r.Require {
+		if !contains(r.Require[i].gives(r.Kind), p) {
+			req = &r.Require[i]
+			break
+		}
+	}
+	asks := req.Asks
+	if asks == "traced" && req.HasMin {
+		asks = "traced with min"
+	}
+	expected := "no placeholders"
+	if len(allowed) > 0 {
+		expected += " but " + andList(allowed)
+	}
+	switch {
+	case len(r.Require) > 1:
+		l.sink.Invalid(n.Place, diag.ProblemPlaceholderGiven, "the %s of %s uses {%s}, which the requirement %s does not give; expected %s",
+			word, r.FullName(), p, asks, expected)
+	case len(req.gives(r.Kind)) == 0:
+		l.sink.Invalid(n.Place, diag.ProblemPlaceholderGiven,
+			"the %s of %s uses {%s}, and a violation of %s can lie on the change as a whole, which gives no placeholder; expected %s",
+			word, r.FullName(), p, asks, expected)
+	default:
+		l.sink.Invalid(n.Place, diag.ProblemPlaceholderGiven, "the %s of %s uses {%s}, which %s does not give; expected %s",
+			word, r.FullName(), p, asks, expected)
 	}
 }
 

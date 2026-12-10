@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -58,8 +59,8 @@ const (
 	None = "none" // a component without fixtures
 )
 
-// SkipReason says why a fixture with a base is skipped.
-const SkipReason = "it needs diff rules, which this engine does not run yet"
+// SkipReason says why a fixture whose commit message holds a trailer that exempts is skipped.
+const SkipReason = "it needs exemptions, which this engine does not run yet"
 
 // Result is what became of one fixture.
 type Result struct {
@@ -73,8 +74,9 @@ type Result struct {
 
 // CheckFunc checks a repository as bondstone check does, with the installed library and the
 // source of the component under test, on a date, and against the commit base unless that is
-// empty. It also tells whether the configuration has a diff rule that is not ignored.
-type CheckFunc func(r *repo.Repo, lib, source *library.Library, date, base string) (diags []diag.Diagnostic, diffRules bool, env *diag.EnvError)
+// empty. It also gives the trailer keys that the diff rules of the configuration, those that are
+// not ignored, name under exempt.
+type CheckFunc func(r *repo.Repo, lib, source *library.Library, date, base string) (diags []diag.Diagnostic, exempt []string, env *diag.EnvError)
 
 // Find gives the components to test: each folder given, relative to base, which holds
 // <kind>.yaml and lies in a folder <kind>s, where a kind is pack, bridge, adapter or preset; or,
@@ -206,14 +208,14 @@ func runOne(base string, c Component, f Fixture, lib, source *library.Library, c
 	if date == "" {
 		date = today
 	}
-	diags, diffRules, bad, env := runFixture(base, c, f, lib, source, check, date)
+	diags, exempt, bad, env := runFixture(base, c, f, lib, source, check, date)
 	if env != nil || bad != nil {
 		return nil, bad, env
 	}
-	// A fixture with a base whose configuration has diff rules expects what they report, which
-	// no run says yet, so what the check found counts for nothing. One without a base always runs.
+	// A fixture with a base whose message exempts a change from a diff rule expects an exemption,
+	// which no run makes yet, so what the check found counts for nothing. Every other one runs.
 	// bondstone: REQ-FXT-005
-	if f.HasBase && diffRules {
+	if f.HasBase && hasTrailer(f.Message, exempt) {
 		reason := SkipReason
 		return &Result{Component: c, Fixture: f.Name, Outcome: Skip, Reason: &reason}, nil, nil
 	}
@@ -223,4 +225,23 @@ func runOne(base string, c Component, f Fixture, lib, source *library.Library, c
 		res.Outcome = Fail
 	}
 	return res, nil, nil
+}
+
+// hasTrailer tells whether a line of the last paragraph of a commit message is a trailer with
+// one of the keys, compared without regard to case: the key, a colon, and a space or nothing.
+// bondstone: REQ-FXT-005
+func hasTrailer(message string, keys []string) bool {
+	lines := strings.Split(strings.ReplaceAll(message, "\r\n", "\n"), "\n")
+	end := len(lines)
+	for end > 0 && strings.TrimSpace(lines[end-1]) == "" {
+		end--
+	}
+	for i := end - 1; i >= 0 && strings.TrimSpace(lines[i]) != ""; i-- {
+		key, rest, found := strings.Cut(lines[i], ":")
+		if found && (rest == "" || rest[0] == ' ') &&
+			slices.ContainsFunc(keys, func(k string) bool { return strings.EqualFold(k, key) }) {
+			return true
+		}
+	}
+	return false
 }

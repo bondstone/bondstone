@@ -3,11 +3,11 @@
 
 engine $WORK/.home/p
 library $WORK/.home/p
-source library/presets/starter src/presets/starter
+source library src
 exec bondstone pack test src/presets/starter
 status 0
-stdout '^skip  preset starter  exempted: it needs diff rules, which this engine does not run yet$'
-stdout '^skip  preset starter  passes: it needs diff rules, which this engine does not run yet$'
-stdout '^skip  preset starter  spec-forgotten: it needs diff rules, which this engine does not run yet$'
-stdout '^3 fixtures: 0 passed, 0 failed, 3 skipped$'
+stdout '^pass  preset starter  passes$'
+stdout '^pass  preset starter  spec-forgotten$'
+stdout '^skip  preset starter  exempted: it needs exemptions, which this engine does not run yet$'
+stdout '^3 fixtures: 2 passed, 0 failed, 1 skipped$'
 

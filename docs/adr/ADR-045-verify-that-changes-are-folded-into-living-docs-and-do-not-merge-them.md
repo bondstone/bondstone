@@ -2,7 +2,7 @@
 id: ADR-045
 type: adr
 title: Verify that changes are folded into living docs, and do not merge them
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-10
 ---

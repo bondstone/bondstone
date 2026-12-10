@@ -1,0 +1,329 @@
+# Acceptance: 18. Every kind of rule
+# Diff rules: selectors
+
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/note-1.md docs/notes/NOTE-1.md
+cp $WORK/change/note-2.md docs/notes/NOTE-2.md
+cp $WORK/change/note-3.md docs/notes/NOTE-3.md
+cp $WORK/change/note-4.md docs/notes/NOTE-4.md
+cp $WORK/change/a.py src/a.py
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/packs/kinds/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack kinds.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      topic: {type: text, description: What it is about.}
+    sections: [Points]
+    traits:
+      lifecycle:
+        statuses: [draft, filed]
+        new: [draft, filed]
+        steps: {draft: [filed]}
+      finished: [filed]
+  point:
+    description: A point of a note.
+    item-of: note
+    section: Points
+    heading: "### {id}: {title}"
+    id: PT-{n}
+    traits:
+      code-traceable: {}
+  task:
+    description: A task.
+    id: TASK-{n}
+    path: docs/tasks/{id}.md
+links:
+  about:
+    description: The notes a task is about.
+    from: task
+    to: note
+    inverse: tasks
+-- repo/.bondstone/packs/kinds/templates/note.md --
+A note.
+-- repo/.bondstone/packs/kinds/templates/task.md --
+A task.
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [kinds@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+severities: {code.uncovered: ignore, history.unreadable-base: ignore}
+rules:
+  base-status:
+    kind: diff
+    description: Rule base-status.
+    on: {nodes: {type: note, base: {status: draft}}}
+    require: {changed: {type: note}, min: 9}
+  base-field:
+    kind: diff
+    description: Rule base-field.
+    on: {nodes: {type: note, base: {fields: {topic: b}}}}
+    require: {changed: {type: note}, min: 9}
+  base-finished:
+    kind: diff
+    description: Rule base-finished.
+    on: {nodes: {type: note, base: {finished: true}}}
+    require: {changed: {type: note}, min: 9}
+  base-tagged:
+    kind: diff
+    description: Rule base-tagged.
+    on: {nodes: {type: point, base: {tagged: true}}}
+    require: {changed: {type: note}, min: 9}
+  base-any:
+    kind: diff
+    description: Rule base-any.
+    on: {nodes: {type: note, base: {type: note}}}
+    require: {changed: {type: note}, min: 9}
+  base-not:
+    kind: diff
+    description: Rule base-not.
+    on: {nodes: {type: note, not: {base: {type: note}}}}
+    require: {changed: {type: note}, min: 9}
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+### PT-1: Point 1
+
+A point.
+
+-- repo/docs/notes/NOTE-2.md --
+---
+id: NOTE-2
+type: note
+title: Note 2
+status: filed
+topic: b
+---
+
+Text.
+
+## Points
+
+### PT-2: Point 2
+
+A point.
+
+-- repo/docs/notes/NOTE-3.md --
+---
+id: NOTE-3
+type: note
+title: Note 3
+status: lost
+topic: a
+---
+
+Text.
+
+## Points
+
+None yet.
+-- repo/src/a.py --
+# bondstone: PT-1
+def f():
+    return 1
+-- change/note-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: filed
+topic: b
+---
+
+More text.
+
+## Points
+
+### PT-1: Point 1
+
+A point.
+
+-- change/note-2.md --
+---
+id: NOTE-2
+type: note
+title: Note 2
+status: filed
+topic: c
+---
+
+More text.
+
+## Points
+
+### PT-2: Point 2
+
+A point.
+
+-- change/note-3.md --
+---
+id: NOTE-3
+type: note
+title: Note 3
+status: draft
+topic: a
+---
+
+More text.
+
+## Points
+
+None yet.
+-- change/note-4.md --
+---
+id: NOTE-4
+type: note
+title: Note 4
+status: draft
+topic: a
+---
+
+Text.
+
+## Points
+
+None yet.
+-- change/a.py --
+def f():
+    return 1
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "profile/base-any",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-1.md and docs/notes/NOTE-2.md set the rule off, and 4 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/base-any: Rule base-any. Run bondstone explain profile/base-any to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-1.md",
+        "docs/notes/NOTE-2.md"
+      ]
+    },
+    {
+      "rule": "profile/base-field",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-2.md set the rule off, and 4 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/base-field: Rule base-field. Run bondstone explain profile/base-field to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-2.md"
+      ]
+    },
+    {
+      "rule": "profile/base-finished",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-2.md set the rule off, and 4 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/base-finished: Rule base-finished. Run bondstone explain profile/base-finished to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-2.md"
+      ]
+    },
+    {
+      "rule": "profile/base-not",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-3.md and docs/notes/NOTE-4.md set the rule off, and 4 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/base-not: Rule base-not. Run bondstone explain profile/base-not to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-3.md",
+        "docs/notes/NOTE-4.md"
+      ]
+    },
+    {
+      "rule": "profile/base-status",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-1.md set the rule off, and 4 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/base-status: Rule base-status. Run bondstone explain profile/base-status to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-1.md"
+      ]
+    },
+    {
+      "rule": "profile/base-tagged",
+      "severity": "error",
+      "file": null,
+      "line": null,
+      "column": null,
+      "message": "docs/notes/NOTE-1.md set the rule off, and 4 nodes that match {type: note} changed, where at least 9 must",
+      "hint": "Make the change satisfy profile/base-tagged: Rule base-tagged. Run bondstone explain profile/base-tagged to see what it asks.",
+      "fix": null,
+      "node": null,
+      "detail": null,
+      "files": [
+        "docs/notes/NOTE-1.md"
+      ]
+    }
+  ],
+  "summary": {
+    "errors": 6,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 4,
+    "items": 2
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

@@ -1,0 +1,54 @@
+# bondstone: REQ-RUL-020
+# Scenario: A diff rule
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain starter/living-specs-updated
+status 0
+cmp stdout want.txt
+
+exec bondstone explain starter/living-specs-updated --format json
+status 0
+stdout '"name": "starter/living-specs-updated",\s+"kind": "diff",\s+"component": "starter",'
+stdout '"on": \{\s+"code": "true"\s+\},\s+"require": \{\s+"traced": \{\s+"role": "living-spec"\s+\}\s+\},'
+stdout '"severity": "error",\s+"default": "error",'
+stdout '"exempt": "Spec-Impact"'
+
+exec bondstone explain adr/alternatives --format json
+status 0
+stdout '"exempt": null'
+
+# A diff rule that names no trailer says so.
+cp rules.yaml .bondstone/profile.yaml
+exec bondstone explain profile/recorded
+status 0
+stdout '^Set off by: \{code: true\}$'
+stdout '^Requires: \{changed: \{role: change\}\}$'
+stdout '^Exempted by no trailer$'
+exec bondstone explain profile/recorded --format json
+stdout '"exempt": null'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+-- rules.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+rules:
+  recorded:
+    kind: diff
+    description: Rule recorded.
+    on: {code: true}
+    require: {changed: {role: change}}
+-- want.txt --
+starter/living-specs-updated: a diff rule of the preset starter
+A change to code updates the living specs whose items are tagged in that code, so that they still say what the code does.
+Set off by: {code: true}
+Requires: {traced: {role: living-spec}}
+Exempted by the trailer: Spec-Impact
+Severity: error, by default
+Hint: Code tagged for {node} changed. Update {node} in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer "Spec-Impact: <reason>".

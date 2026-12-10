@@ -1,0 +1,201 @@
+# bondstone: REQ-RUL-027
+# Scenario: The change that fixes a bug
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/bug-001.md docs/bugs/BUG-001-after-midnight.md
+cp $WORK/change/bug-002.md docs/bugs/BUG-002-twice.md
+cp $WORK/change/release.md docs/releases/1.0.0.md
+! exec bondstone check --base=main --format json
+status 1
+stdout '"diagnostics": \[\s+\{\s+"rule": "bug-capability/scenario-added",\s+"severity": "error",\s+"file": "docs/capabilities/CAP-habits\.md",\s+"line": 24,\s+"column": 1,\s+"message": "REQ-HAB-002 is named under delivers by BUG-001, which changed, and did not change",\s+"hint": "A bug fixed in this change delivers REQ-HAB-002, but REQ-HAB-002 did not change\. Add to REQ-HAB-002 the scenario that would have caught the bug\. If the spec was right and a scenario already covers the bug, ask the user whether the commit may carry the trailer \\"Spec-Impact: \[REQ-HAB-002\] <reason>\\"\.",\s+"fix": null,\s+"node": "REQ-HAB-002",\s+"detail": null,\s+"files": \[\s+"docs/bugs/BUG-001-after-midnight\.md"\s+\]\s+\}\s+\],\s+"summary"'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/adr/ADR-001-store-habits-locally-with-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+Doing nothing: users asked for it.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-001]
+---
+
+## Purpose
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit with a name.
+
+#### Scenario: New habit
+- WHEN the user creates "Read"
+- THEN the habit list shows "Read"
+
+### REQ-HAB-002: Log a completion
+
+The app SHALL let the user log that a habit was done today.
+
+#### Scenario: Done today
+- WHEN the user marks "Read" as done
+- THEN "Read" shows as done for today
+-- repo/src/habits.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    habit = {"name": name}
+    habits.append(habit)
+    return habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- repo/docs/bugs/BUG-001-after-midnight.md --
+---
+id: BUG-001
+type: bug
+title: Logging after midnight counts for the day before
+status: open
+date: 2026-11-25
+delivers: REQ-HAB-002
+---
+
+## Symptom
+
+A completion logged after midnight counts for the day before.
+
+## Reproduction
+
+Log a habit at 00:30.
+-- repo/docs/bugs/BUG-002-twice.md --
+---
+id: BUG-002
+type: bug
+title: A habit is logged twice
+status: fixed
+date: 2026-11-25
+cause: right
+delivers: REQ-HAB-002
+---
+
+## Symptom
+
+A completion logged twice counts twice in the streke.
+
+## Reproduction
+
+Log a habit at 00:30.
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: Version 1.0.0
+status: planned
+version: 1.0.0
+includes: [BUG-002]
+---
+
+## Highlights
+
+- Habits.
+-- change/bug-001.md --
+---
+id: BUG-001
+type: bug
+title: Logging after midnight counts for the day before
+status: fixed
+date: 2026-11-25
+cause: right
+delivers: REQ-HAB-002
+---
+
+## Symptom
+
+A completion logged after midnight counts for the day before.
+
+## Reproduction
+
+Log a habit at 00:30.
+-- change/bug-002.md --
+---
+id: BUG-002
+type: bug
+title: A habit is logged twice
+status: fixed
+date: 2026-11-25
+cause: right
+delivers: REQ-HAB-002
+---
+
+## Symptom
+
+A completion logged twice counts twice in the streak.
+
+## Reproduction
+
+Log a habit at 00:30.
+-- change/release.md --
+---
+id: 1.0.0
+type: release
+title: Version 1.0.0
+status: planned
+version: 1.0.0
+includes: [BUG-002, BUG-001]
+---
+
+## Highlights
+
+- Habits.

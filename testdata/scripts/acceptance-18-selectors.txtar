@@ -225,7 +225,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-any: Rule select-any. Run bondstone explain profile/select-any to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-fields-boolean",
@@ -237,7 +238,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-fields-boolean: Rule select-fields-boolean. Run bondstone explain profile/select-fields-boolean to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-fields-date",
@@ -249,7 +251,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-fields-date: Rule select-fields-date. Run bondstone explain profile/select-fields-date to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-fields-list",
@@ -261,7 +264,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-fields-list: Rule select-fields-list. Run bondstone explain profile/select-fields-list to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-fields-text",
@@ -273,7 +277,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-fields-text: Rule select-fields-text. Run bondstone explain profile/select-fields-text to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-keys",
@@ -285,7 +290,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-keys: Rule select-keys. Run bondstone explain profile/select-keys to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-status",
@@ -297,7 +303,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-status: Rule select-status. Run bondstone explain profile/select-status to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-tagged",
@@ -309,7 +316,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-tagged: Rule select-tagged. Run bondstone explain profile/select-tagged to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-trait",
@@ -321,7 +329,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-trait: Rule select-trait. Run bondstone explain profile/select-trait to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type",
@@ -333,7 +342,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-type: Rule select-type. Run bondstone explain profile/select-type to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type-list",
@@ -345,7 +355,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-all",
@@ -357,7 +368,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-all: Rule select-all. Run bondstone explain profile/select-all to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-any",
@@ -369,7 +381,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-any: Rule select-any. Run bondstone explain profile/select-any to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-fields-builtin",
@@ -381,7 +394,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-fields-builtin: Rule select-fields-builtin. Run bondstone explain profile/select-fields-builtin to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-fields-text",
@@ -393,7 +407,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-fields-text: Rule select-fields-text. Run bondstone explain profile/select-fields-text to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-finished",
@@ -405,7 +420,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-finished: Rule select-finished. Run bondstone explain profile/select-finished to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-not",
@@ -417,7 +433,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-not: Rule select-not. Run bondstone explain profile/select-not to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-status",
@@ -429,7 +446,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-status: Rule select-status. Run bondstone explain profile/select-status to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-trait",
@@ -441,7 +459,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-trait: Rule select-trait. Run bondstone explain profile/select-trait to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type",
@@ -453,7 +472,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-type: Rule select-type. Run bondstone explain profile/select-type to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type-list",
@@ -465,7 +485,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-untagged",
@@ -477,7 +498,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/select-untagged: Rule select-untagged. Run bondstone explain profile/select-untagged to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-not-finished",
@@ -489,7 +511,8 @@ func One() {}
       "hint": "Make MEMO-1 satisfy profile/select-not-finished: Rule select-not-finished. Run bondstone explain profile/select-not-finished to see what it asks.",
       "fix": null,
       "node": "MEMO-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-role",
@@ -501,7 +524,8 @@ func One() {}
       "hint": "Make MEMO-1 satisfy profile/select-role: Rule select-role. Run bondstone explain profile/select-role to see what it asks.",
       "fix": null,
       "node": "MEMO-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type-list",
@@ -513,7 +537,8 @@ func One() {}
       "hint": "Make MEMO-1 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
       "fix": null,
       "node": "MEMO-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type-qualified",
@@ -525,7 +550,8 @@ func One() {}
       "hint": "Make MEMO-1 satisfy profile/select-type-qualified: Rule select-type-qualified. Run bondstone explain profile/select-type-qualified to see what it asks.",
       "fix": null,
       "node": "MEMO-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-fields-builtin",
@@ -537,7 +563,8 @@ func One() {}
       "hint": "Make MEMO-2 satisfy profile/select-fields-builtin: Rule select-fields-builtin. Run bondstone explain profile/select-fields-builtin to see what it asks.",
       "fix": null,
       "node": "MEMO-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-not-finished",
@@ -549,7 +576,8 @@ func One() {}
       "hint": "Make MEMO-2 satisfy profile/select-not-finished: Rule select-not-finished. Run bondstone explain profile/select-not-finished to see what it asks.",
       "fix": null,
       "node": "MEMO-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-role",
@@ -561,7 +589,8 @@ func One() {}
       "hint": "Make MEMO-2 satisfy profile/select-role: Rule select-role. Run bondstone explain profile/select-role to see what it asks.",
       "fix": null,
       "node": "MEMO-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type-list",
@@ -573,7 +602,8 @@ func One() {}
       "hint": "Make MEMO-2 satisfy profile/select-type-list: Rule select-type-list. Run bondstone explain profile/select-type-list to see what it asks.",
       "fix": null,
       "node": "MEMO-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/select-type-qualified",
@@ -585,7 +615,8 @@ func One() {}
       "hint": "Make MEMO-2 satisfy profile/select-type-qualified: Rule select-type-qualified. Run bondstone explain profile/select-type-qualified to see what it asks.",
       "fix": null,
       "node": "MEMO-2",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     }
   ],
   "summary": {

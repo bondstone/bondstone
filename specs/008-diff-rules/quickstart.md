@@ -18,7 +18,8 @@ mkdir -p "$p/share/bondstone" && cp -R library "$p/share/bondstone/library"
 ```sh
 go test ./...                                                     # everything
 go test ./cmd/bondstone -run 'TestScripts/req-rul-0(2[4-9]|3[0-4])'  # the diff rules
-go test ./cmd/bondstone -run 'TestScripts/acceptance-(3|12|13|18)-'  # the acceptance scenarios
+go test ./cmd/bondstone -run 'TestScripts/acceptance-(5|12|18)-'  # the acceptance scenarios
+go test ./cmd/bondstone -run 'TestChangeOfThisRepository'         # acceptance 7, on this repository
 go test ./cmd/bondstone -run 'TestCheckWithinSeconds'             # under 5 s against a base with 100 changed files
 go test ./cmd/bondstone -run 'TestFixturesOfTheLibrary'           # only the three exempted fixtures skipped
 go test ./internal/code ./internal/history ./internal/rules       # the line diff, tracing, file changes

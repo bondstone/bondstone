@@ -23,12 +23,12 @@ func runPackTest(e *env) *diag.Report {
 		return diag.NewEnvReport(packTestName, envErr)
 	}
 	// The base of a fixture is checked against as --base=<id> does.
-	check := func(r *repo.Repo, lib, source *library.Library, date, base string) ([]diag.Diagnostic, bool, *diag.EnvError) {
+	check := func(r *repo.Repo, lib, source *library.Library, date, base string) ([]diag.Diagnostic, []string, *diag.EnvError) {
 		result, env := checkRepo(r, lib, source, date, baseArg{rev: base})
 		if env != nil {
-			return nil, false, env
+			return nil, nil, env
 		}
-		return result.diags, result.model.HasActiveDiffRule(), nil
+		return result.diags, result.model.ExemptKeys(), nil
 	}
 	results, problems, envErr := fixtures.Run(e.start, components, e.lib, check, e.opts.date)
 	if envErr != nil {
