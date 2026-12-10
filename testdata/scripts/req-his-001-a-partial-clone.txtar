@@ -7,6 +7,9 @@ cd origin
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec git config uploadpack.allowFilter true
+# git 2.25 fetches with protocol v0, where a server sends an object asked for by its id only
+# when it allows that, as a code host does.
+exec git config uploadpack.allowAnySHA1InWant true
 exec bondstone update
 exec git add -A
 exec git commit -q -m base
