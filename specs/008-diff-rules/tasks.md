@@ -20,7 +20,7 @@ Most scenarios of CAP-rules name a repository of an earlier scenario. Each scrip
 
 Each document holds only what its scenario needs and satisfies every rule of the components in use that the scenario does not name, so that the output is exactly what the scenario says. Where a scenario says what is reported *about a rule*, the script matches that rule's lines and asserts that no other line of the rule is written; where it says *it reports nothing*, `stdout` is the summary alone.
 
-**Acceptance**: The scenarios 5, 7, 12 and 18 of section 17 of `docs/design.md`, each on the repository that section 17 gives it (note: the *Done When* of spec.md names 3, 7, 12, 13 and 18 instead; the build's scope in `scripts/build-v1.sh` and this task list name 5, 7, 12 and 18):
+**Acceptance**: The scenarios 5, 7, 12 and 18 of section 17 of `docs/design.md`, each on the repository that section 17 gives it, as the build's scope in `scripts/build-v1.sh` names them:
 
 - **5** runs on the example, as section 17 says of scenarios 1 to 6: `testdata/scripts/acceptance-5-spec-forgotten.txtar` and `acceptance-5-spec-updated.txtar` copy `example/` with `source example repo`, commit it on `main`, and compare `check --base=main --date 2027-01-01 --format json` with a `want.json`. Every test on the example gives `--date`, as scenario 1 does, so that none fails once the waiver of `CAP-habits` (until 2027-12-31) expires: a date before that, `2027-01-01`. Where a scenario needs more than the example has, the example in `example/` is completed, never the copy in the script, and it stays as section 17 describes it.
 - **7** is a Go test, `TestChangeOfThisRepository` in `cmd/bondstone/repository_test.go`, which also holds *This repository* of REQ-RUL-028: it checks a copy of this repository at HEAD, a git worktree, and makes its change there without a change record, so that work in progress of the working tree cannot fail it.
@@ -367,6 +367,12 @@ The implementing tasks above tagged the code of every requirement, and T114 tagg
 - [X] T153 REQ-FXT-008 in `docs/capabilities/CAP-fixtures.md` is active already. Check that `TestFixturesOfTheLibrary` carries `bondstone: REQ-FXT-008`, and leave its status
 - [X] T154 REQ-OUT-001 in `docs/capabilities/CAP-output.md` is active already. Check that the function of `internal/diag/report.go` that T039 changed and the text of the set-off files of T038 carry `bondstone: REQ-OUT-001`, and leave its status
 - [X] T155 REQ-OUT-002 in `docs/capabilities/CAP-output.md` is active already. Check that the function of `internal/diag/json.go` that T003 changed carries `bondstone: REQ-OUT-002`, and leave its status
+
+### Added by the audit before verification
+
+- [X] T156 [US2] Trace a deleted node, as section 9 of `docs/design.md` asks (a traced document that the change deletes counts as changed): in REQ-RUL-029, an id that names no node in the working tree traces the nodes with that id that the change deleted, as the base has them, retired ones aside, and a deleted item stands for its document as the change leaves it, or the deleted one; in REQ-RUL-030, a deleted document is seen as the base has it and counts as changed towards `min`. Give *A deleted document counts as changed* the rule `traced-somewhere` with `min: 1` and a second change that deletes `src/habits.py` with `CAP-habits`, and add the scenario *A requirement deleted with its code*, with `testdata/scripts/req-rul-030-a-requirement-deleted-with-its-code.txtar`. Without this, both changes broke `traced` with `min`
+- [X] T157 [US2] In `internal/rules/diff.go`, `tracedNodes` and `tracedDocument`, tagged `// bondstone: REQ-RUL-029`, called from `traced`, and `tracedReq` judging a deleted document as the base has it; `history.Change.Head`, the node of the working tree that a node of the base is
+- [X] T158 Name in the *Done When* of spec.md and in plan.md the acceptance scenarios of this build, 5, 7, 12 and 18, and the scripts that hold them; 3 and 13 belong to the builds `views` and `editing`
 
 ---
 

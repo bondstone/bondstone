@@ -150,9 +150,7 @@ func (e *evaluator) changedReq(rule *config.Rule, req *config.Requirement, files
 }
 
 // traced gives the documents traced from the code files among those that set a rule off, each
-// with the code files that trace to it, sorted. A tag that a change touches traces the nodes it
-// names, but an id that names no node and a node that is retired; an item stands for its
-// document.
+// with the code files that trace to it, sorted.
 // bondstone: REQ-RUL-029
 func (e *evaluator) traced(files []string) map[*documents.Document][]string {
 	setOff := setOf(files)
@@ -162,17 +160,50 @@ func (e *evaluator) traced(files []string) map[*documents.Document][]string {
 			continue
 		}
 		for _, id := range e.touched(f) {
-			for _, n := range e.g.ByID[id] {
-				if ct := n.Type.Traits.CodeTraceable; ct != nil && slices.Contains(ct.Retired, n.Status) {
-					continue
-				}
-				if from := out[n.Document]; len(from) == 0 || from[len(from)-1] != f.Path {
-					out[n.Document] = append(from, f.Path)
+			for _, n := range e.tracedNodes(id) {
+				d := e.tracedDocument(n)
+				if from := out[d]; len(from) == 0 || from[len(from)-1] != f.Path {
+					out[d] = append(from, f.Path)
 				}
 			}
 		}
 	}
 	return out
+}
+
+// tracedNodes gives the nodes that a touched tag traces through one of its ids: those of the
+// working tree with the id, or, when it names none there, those with the id that the change
+// deleted, as the base has them; but a node whose type lists its status as retired.
+// bondstone: REQ-RUL-029
+func (e *evaluator) tracedNodes(id string) []*documents.Node {
+	nodes := e.g.ByID[id]
+	if len(nodes) == 0 {
+		for _, n := range e.change.BaseGraph.ByID[id] {
+			if e.change.KindOf(n) == history.Deleted {
+				nodes = append(nodes, n)
+			}
+		}
+	}
+	var out []*documents.Node
+	for _, n := range nodes {
+		if ct := n.Type.Traits.CodeTraceable; ct == nil || !slices.Contains(ct.Retired, n.Status) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// tracedDocument gives the document that a traced node stands for: its own, and for an item that
+// the change deleted, its document as the change leaves it, or the deleted one when the change
+// deleted that too.
+// bondstone: REQ-RUL-029
+func (e *evaluator) tracedDocument(n *documents.Node) *documents.Document {
+	if n.Item && e.change.KindOf(n) == history.Deleted {
+		if now := e.change.Head(n.Document.Node); now != nil {
+			return now.Document
+		}
+	}
+	return n.Document
 }
 
 // touched gives the ids that the change of one code file touches: the lines that differ of a
@@ -201,7 +232,7 @@ func (e *evaluator) touched(f history.FileChange) []string {
 
 // tracedReq breaks on each traced document that matches and that the change did not touch, and,
 // with min, once on the change as a whole when fewer than that many traced documents that match
-// changed.
+// changed. A deleted document is seen as the base has it, and counts as changed.
 // bondstone: REQ-RUL-030
 func (e *evaluator) tracedReq(rule *config.Rule, req *config.Requirement, files []string) []violation {
 	traced := e.traced(files)
@@ -213,9 +244,10 @@ func (e *evaluator) tracedReq(rule *config.Rule, req *config.Requirement, files 
 	var out []violation
 	changed := 0
 	for _, d := range docs {
+		kind := e.change.KindOf(d.Node)
 		switch {
-		case !e.match(req.Select, d.Node):
-		case e.change.KindOf(d.Node) != "":
+		case !e.seen(history.NodeChange{Node: d.Node, Kind: kind}).match(req.Select, d.Node):
+		case kind != "":
 			changed++
 		default:
 			v := ofNode(rule, d.Node, fmt.Sprintf("%s is traced from code that changed in %s, and did not change",

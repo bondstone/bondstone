@@ -42,13 +42,15 @@ type Change struct {
 	Nodes                []NodeChange // in the order of the graphs' nodes, head first
 
 	base map[*documents.Node]*documents.Node // the readable base version of a node
+	head map[*documents.Node]*documents.Node // the node of the working tree that a base node is
 	kind map[*documents.Node]string          // how a node changed
 }
 
 // Changes gives what the change from the base to the working tree did.
 func Changes(m *config.Model, head, base *repo.Repo, headGraph, baseGraph *documents.Graph) *Change {
 	c := &Change{HeadRepo: head, BaseRepo: base, HeadGraph: headGraph, BaseGraph: baseGraph,
-		base: map[*documents.Node]*documents.Node{}, kind: map[*documents.Node]string{}}
+		base: map[*documents.Node]*documents.Node{}, head: map[*documents.Node]*documents.Node{},
+		kind: map[*documents.Node]string{}}
 	c.Files = changedFiles(head, base)
 	c.matchNodes()
 	return c
@@ -57,6 +59,10 @@ func Changes(m *config.Model, head, base *repo.Repo, headGraph, baseGraph *docum
 // Base gives the version of a node at the base when it can be read, a deleted node itself, and
 // nil otherwise.
 func (c *Change) Base(n *documents.Node) *documents.Node { return c.base[n] }
+
+// Head gives the node of the working tree that a node of the base is, or nil when the change
+// deleted it.
+func (c *Change) Head(n *documents.Node) *documents.Node { return c.head[n] }
 
 // KindOf tells how a node changed: Added, Modified, Deleted, or "" when it did not.
 func (c *Change) KindOf(n *documents.Node) string { return c.kind[n] }
@@ -188,7 +194,7 @@ func (c *Change) matchNodes() {
 	matched := match(c.HeadGraph, c.BaseGraph)
 	was := map[*documents.Node]*documents.Node{}
 	for _, p := range matched.pairs {
-		was[p.head] = p.base
+		was[p.head], c.head[p.base] = p.base, p.head
 	}
 	differs := map[string]bool{} // the paths of the files that changed
 	for _, f := range c.Files {

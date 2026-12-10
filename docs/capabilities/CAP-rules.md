@@ -843,7 +843,7 @@ A `changed` requirement SHALL count the distinct nodes that the change added or 
 
 status: active
 
-For a diff rule, bondstone SHALL find the documents traced from the code files that set the rule off: in a modified file, each line that bondstone's own line-by-line diff of its base version and its working-tree version, both read as REQ-RUL-025 compares them, removes from the base touches the tags whose region at the base contains it, and each line it adds touches the tags whose region in the working tree contains it; an added or a deleted file touches every tag in it whose region covers code; a line that is a tag touches nothing when it is added and, when it is removed, only the nodes that it names. A touched tag SHALL trace the nodes that it names, except an id that names no node and a node whose status in the working tree its type lists as retired; a traced item SHALL stand for its document. Regions SHALL be found as REQ-TAG-004 finds them, in each version, with the current profile; git's diff SHALL NOT be used, and a file moved unchanged traces nothing.
+For a diff rule, bondstone SHALL find the documents traced from the code files that set the rule off: in a modified file, each line that bondstone's own line-by-line diff of its base version and its working-tree version, both read as REQ-RUL-025 compares them, removes from the base touches the tags whose region at the base contains it, and each line it adds touches the tags whose region in the working tree contains it; an added or a deleted file touches every tag in it whose region covers code; a line that is a tag touches nothing when it is added and, when it is removed, only the nodes that it names. A touched tag SHALL trace the nodes that it names in the working tree, and, for an id that names none there, the nodes with that id that the change deleted, as the base has them; it SHALL trace nothing for an id that names neither, and no node whose status, as the change leaves it or, for a deleted node, as the base has it, its type lists as retired. A traced item SHALL stand for its document: the one the change leaves, or, when the change deleted that document too, the deleted one. Regions SHALL be found as REQ-TAG-004 finds them, in each version, with the current profile; git's diff SHALL NOT be used, and a file moved unchanged traces nothing.
 
 So the tag and the code of a removed requirement can go without another edit of its capability, and tagging code that does not change asks for no edit of a spec.
 
@@ -907,7 +907,7 @@ The scenarios use the repository of *A spec forgotten* of REQ-RUL-024, where the
 
 status: active
 
-A `traced` requirement SHALL break once for each document traced from the code files that set its rule off (REQ-RUL-029) that matches its selector, seen as the change leaves it, and that the change neither added, modified nor deleted; the violation lies on that document, with no detail. With `min`, it SHALL also break once, on the change as a whole, when fewer than `min` documents that are traced and match its selector changed. A rule that no code file sets off traces nothing, so its `traced` holds unless its `min` is above 0.
+A `traced` requirement SHALL break once for each document traced from the code files that set its rule off (REQ-RUL-029) that matches its selector, seen as the change leaves it, or as the base has it when the change deleted it, and that the change neither added, modified nor deleted; the violation lies on that document, with no detail. With `min`, it SHALL also break once, on the change as a whole, when fewer than `min` documents that are traced and match its selector changed, a deleted one counting as changed. A rule that no code file sets off traces nothing, so its `traced` holds unless its `min` is above 0.
 
 #### Scenario: The example
 
@@ -923,9 +923,15 @@ A `traced` requirement SHALL break once for each document traced from the code f
 
 #### Scenario: A deleted document counts as changed
 
-- GIVEN the repository of *A spec forgotten* of REQ-RUL-024, and a change that edits `create_habit` and deletes the document of `CAP-habits`
+- GIVEN the repository of *A spec forgotten* of REQ-RUL-024 with the profile rule `traced-somewhere` of *At least one traced document*; a change that edits `create_habit` and deletes the document of `CAP-habits`; and a change that deletes `src/habits.py` and the document of `CAP-habits`
+- WHEN `bondstone check --base=main` runs on each
+- THEN neither reports `starter/living-specs-updated` or `profile/traced-somewhere`, besides what the built-in checks say about the tags and the deletion
+
+#### Scenario: A requirement deleted with its code
+
+- GIVEN the repository of *A spec forgotten* of REQ-RUL-024 with the profile rule `traced-somewhere` of *At least one traced document*, and a change that deletes `log_completion` with its tag, and `REQ-HAB-002` from `CAP-habits`
 - WHEN `bondstone check --base=main` runs
-- THEN it reports no `starter/living-specs-updated`, besides what the built-in checks say about the tags and the deletion
+- THEN it reports nothing about `starter/living-specs-updated` or `profile/traced-somewhere`, but `history.deleted` on `REQ-HAB-002`, and the exit status is 0
 
 #### Scenario: At least one traced document
 

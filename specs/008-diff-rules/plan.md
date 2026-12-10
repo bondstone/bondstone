@@ -27,7 +27,7 @@ The approach, as simple as the requirements allow (see [research.md](research.md
 
 **Testing**:
 
-- `go test ./...`: one script per new scenario, about 59: `req-rul-024` to `034`, the new scenarios of REQ-RUL-018, 020, 021, REQ-CFG-039, 040, REQ-OUT-001, 002, and the changed ones of REQ-FXT-005 and 007; acceptance scripts `acceptance-3-changed`, `acceptance-12-no-dead-end`, `acceptance-13-nothing-forgotten` and `acceptance-18-diff-rules`, each with `want.json`; the 29 scripts that compare JSON diagnostics take in `"files": null`.
+- `go test ./...`: one script per new scenario, about 59: `req-rul-024` to `034`, the new scenarios of REQ-RUL-018, 020, 021, REQ-CFG-039, 040, REQ-OUT-001, 002, and the changed ones of REQ-FXT-005 and 007; acceptance scripts `acceptance-5-spec-forgotten` and `acceptance-5-spec-updated` on the example, `acceptance-12-two-changes`, `acceptance-12-one-change`, and `acceptance-18-diff-triggers`, `acceptance-18-diff-requirements` and `acceptance-18-diff-selectors`, each with `want.json`; the 29 scripts that compare JSON diagnostics take in `"files": null`.
 - Go tests: *This repository* of REQ-RUL-028, which is also acceptance 7, in `cmd/bondstone/repository_test.go`; `TestFixturesOfTheLibrary` with the new skip list (REQ-FXT-008); `TestCheckWithinSeconds` unchanged, since its generated repository already extends `starter-cli`, so the diff rules now run in it (REQ-HIS-013).
 - Unit tests: the line diff (a minimal script, ties broken the same way every time), tracing over regions, file changes and moves, trailers of a message.
 - `scripts/verify.sh bondstone-v01`: this repository with both diff rules of its profile raised to errors, and its example.
@@ -48,7 +48,7 @@ The approach, as simple as the requirements allow (see [research.md](research.md
 - **Pins move only by the user's decision.** A library fixture that fails because a component is wrong is brought to the user before the component changes and is pinned again.
 - **Tag text in tests** only under `testdata/` or `fixtures/` (AGENTS.md).
 
-**Scale/Scope**: 23 requirements (11 planned in CAP-rules, 12 active ones changed), 3 command references, about 59 new scenario scripts, 4 acceptance scripts and 1 Go test. 10 library fixtures with a base that were skipped: 7 now run and must pass, and the 3 `exempted` stay skipped.
+**Scale/Scope**: 23 requirements (11 planned in CAP-rules, 12 active ones changed), 3 command references, about 59 new scenario scripts, 7 acceptance scripts and 1 Go test. 10 library fixtures with a base that were skipped: 7 now run and must pass, and the 3 `exempted` stay skipped.
 
 ## Constitution Check
 
@@ -120,7 +120,7 @@ internal/
     └── packtest.go        # pass the exempt keys
 cmd/bondstone/
 └── repository_test.go     # This repository of REQ-RUL-028; TestFixturesOfTheLibrary's skip list
-testdata/scripts/          # + req-rul-024…034, new scenarios of RUL-018/020/021, CFG-039/040, OUT-001/002, FXT-005/007; acceptance-3, 12, 13, 18-diff-rules
+testdata/scripts/          # + req-rul-024…034, new scenarios of RUL-018/020/021, CFG-039/040, OUT-001/002, FXT-005/007; acceptance-5, 12, 18-diff-*
 docs/cli/                  # examples of CMD-check, CMD-explain, CMD-pack-test match the code
 AGENTS.md                  # the Go test of this repository's change; where REQ-RUL-034 is tagged
 ```
