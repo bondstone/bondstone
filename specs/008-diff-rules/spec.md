@@ -2,7 +2,7 @@
 modifies: [CAP-rules, CAP-configuration, CAP-documents, CAP-fixtures, CAP-output]
 delivers: [REQ-RUL-024, REQ-RUL-025, REQ-RUL-026, REQ-RUL-027, REQ-RUL-028, REQ-RUL-029, REQ-RUL-030, REQ-RUL-031, REQ-RUL-032, REQ-RUL-033, REQ-RUL-034, REQ-RUL-018, REQ-RUL-020, REQ-RUL-021, REQ-CFG-036, REQ-CFG-039, REQ-CFG-040, REQ-DOC-001, REQ-FXT-005, REQ-FXT-007, REQ-FXT-008, REQ-OUT-001, REQ-OUT-002]
 delivers-commands: [CMD-check, CMD-explain, CMD-pack-test]
-decided-by: [ADR-035, ADR-041, ADR-042, ADR-045, ADR-046, ADR-047]
+decided-by: [ADR-035, ADR-041, ADR-042, ADR-045, ADR-046, ADR-047, ADR-048]
 ---
 
 # Feature Specification: Diff rules
