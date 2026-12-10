@@ -1,6 +1,7 @@
 package config
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -203,19 +204,21 @@ func (m *Model) IsDiffRule(name string) bool {
 	return r != nil && r.Kind == "diff"
 }
 
-// HasActiveDiffRule tells whether a diff rule in use, of a preset, a pack, a bridge or the
-// profile, has a severity other than ignore.
+// ExemptKeys gives the trailer keys that the diff rules in use at a severity other than ignore
+// name under exempt, sorted, each once.
 // bondstone: REQ-FXT-005
-func (m *Model) HasActiveDiffRule() bool {
+func (m *Model) ExemptKeys() []string {
 	if m == nil || m.sev == nil {
-		return false
+		return nil
 	}
+	var keys []string
 	for name, r := range m.sev.rules {
-		if r.Kind == "diff" && m.sev.byName[name].sev != diag.Ignore {
-			return true
+		if r.Kind == "diff" && r.Exempt != "" && m.sev.byName[name].sev != diag.Ignore {
+			keys = append(keys, r.Exempt)
 		}
 	}
-	return false
+	slices.Sort(keys)
+	return slices.Compact(keys)
 }
 
 // RuleNamed gives the rule with a full name, or nil.

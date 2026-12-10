@@ -1,0 +1,253 @@
+# bondstone: REQ-RUL-034
+# Scenario: The design alone
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b design
+cp $WORK/design/adr-002.md docs/adr/ADR-002-snooze.md
+cp $WORK/design/cap.md docs/capabilities/CAP-reminders.md
+mkdir specs/001-snooze-reminder
+cp $WORK/design/spec.md specs/001-snooze-reminder/spec.md
+exec bondstone check --base=main
+status 0
+! stdout ': error '
+! stdout ': warn '
+stdout '^0 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/adr/ADR-001-store-habits-locally-with-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+Doing nothing: users asked for it.
+-- repo/docs/capabilities/CAP-reminders.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: active
+owner: sam
+code: REM
+constrained-by: [ADR-001]
+---
+
+## Purpose
+Users are reminded of their habits.
+
+## Requirements
+
+### REQ-REM-001: Remind on time
+
+The app SHALL remind the user of a habit at its usual time.
+
+#### Scenario: A due reminder
+- WHEN the time of "Read" comes
+- THEN the user is reminded of "Read"
+-- repo/docs/releases/1.1.0.md --
+---
+id: 1.1.0
+type: release
+title: Version 1.1.0
+status: planned
+version: 1.1.0
+---
+
+## Highlights
+
+- Habits.
+-- repo/src/reminders.py --
+"""Reminders."""
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(now):
+    for habit in due(now):
+        notify(habit)
+-- design/adr-002.md --
+---
+id: ADR-002
+type: adr
+title: Snooze reminders
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+-- design/cap.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: active
+owner: sam
+code: REM
+constrained-by: [ADR-001, ADR-002]
+---
+
+## Purpose
+Users are reminded of their habits.
+
+## Requirements
+
+### REQ-REM-001: Remind on time
+
+The app SHALL remind the user of a habit at its usual time.
+
+#### Scenario: A due reminder
+- WHEN the time of "Read" comes
+- THEN the user is reminded of "Read"
+
+### REQ-REM-002: Snooze a reminder
+
+status: planned
+
+The app SHALL let the user snooze a reminder for ten minutes.
+
+#### Scenario: Snoozed
+- WHEN the user snoozes the reminder of "Read"
+- THEN it comes again after ten minutes
+-- design/spec.md --
+---
+decided-by: [ADR-002]
+modifies: [CAP-reminders]
+delivers: [REQ-REM-002]
+---
+
+# Feature Specification: Snooze a reminder
+
+Users can snooze a reminder.
+-- build/reminders.py --
+"""Reminders."""
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(now):
+    for habit in due(now):
+        notify(habit)
+
+
+# bondstone: REQ-REM-002
+def snooze(habit, now):
+    schedule(habit, now + 600)
+-- build/cap.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: active
+owner: sam
+code: REM
+constrained-by: [ADR-001, ADR-002]
+---
+
+## Purpose
+Users are reminded of their habits.
+
+## Requirements
+
+### REQ-REM-001: Remind on time
+
+The app SHALL remind the user of a habit at its usual time.
+
+#### Scenario: A due reminder
+- WHEN the time of "Read" comes
+- THEN the user is reminded of "Read"
+
+### REQ-REM-002: Snooze a reminder
+
+The app SHALL let the user snooze a reminder for ten minutes.
+
+#### Scenario: Snoozed
+- WHEN the user snoozes the reminder of "Read"
+- THEN it comes again after ten minutes
+-- build/plan.md --
+# Plan
+
+Schedule it again.
+-- build/tasks.md --
+# Tasks
+
+- [x] T001 Snooze a reminder
+- [x] T002 Test it
+-- build/release.md --
+---
+id: 1.1.0
+type: release
+title: Version 1.1.0
+status: planned
+version: 1.1.0
+includes: [001-snooze-reminder]
+---
+
+## Highlights
+
+- Habits.
+-- accept/adr-002.md --
+---
+id: ADR-002
+type: adr
+title: Snooze reminders
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+Doing nothing: users asked for it.

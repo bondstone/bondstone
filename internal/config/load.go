@@ -42,6 +42,7 @@ type loader struct {
 
 	cur       *Component // the component whose rules and views are being read; nil for the profile
 	ruleTypes []*NameRef // the types that the select of the rule being read names
+	underBase int        // how many base selectors hold the selector being read
 	uses      []nameUse  // the names that rules and views refer to, resolved once all is loaded
 }
 

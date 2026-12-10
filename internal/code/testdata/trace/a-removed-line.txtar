@@ -1,0 +1,27 @@
+A removed line touches the tags whose region at the base holds it.
+-- before --
+import os
+
+
+# bondstone: B-2, A-1
+def first():
+    a = 1
+    return a
+
+
+def untagged():
+    return 0
+-- after --
+import os
+
+
+# bondstone: B-2, A-1
+def first():
+    return a
+
+
+def untagged():
+    return 0
+-- touched --
+A-1
+B-2

@@ -238,7 +238,12 @@ func (g generated) change() {
 	for n := 1; n <= 10; n++ {                // 10 capabilities, each with a requirement activated
 		g.capability(n, 5, "Users keep track of their habits, and see them.")
 	}
-	for k := range 68 { // 68 code files, 10 of them with the tags of the activated requirements
+	// The capabilities of the requirements that the 11 fixed bugs deliver, which a rule of
+	// starter-cli asks to change with them.
+	for n := 36; n <= 38; n++ {
+		g.capability(n, 4, "Users keep track of their habits without faults.")
+	}
+	for k := range 65 { // 65 code files, 10 of them with the tags of the activated requirements
 		n := 2000 + k
 		var ids []string
 		if k < 10 {

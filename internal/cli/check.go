@@ -114,6 +114,8 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 		}
 		defer before.repo.Close()
 		found = append(found, history.Check(m, g, before.graph, before.diags, r, before.repo)...)
+		change := history.Changes(m, r, before.repo, g, before.graph)
+		found = append(found, rules.Diff(r, m, g, tagged, change)...)
 	}
 	result.diags = gate.Apply(m, append(diags, found...), run)
 	return result, nil

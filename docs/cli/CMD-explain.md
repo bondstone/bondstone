@@ -15,9 +15,9 @@ bondstone explain <name> [--format text|json] [-C <dir>]
 
 First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise explains what `<name>` names:
 
-- **A rule** of a component in use or of the profile: its full name, kind and component, its description, what it selects or which files it takes, what it requires, its effective severity and the layer that set it, its lock, its hint as written, and its fix, saying when this engine does not offer it yet because it has no such command.
+- **A rule** of a component in use or of the profile: its full name, kind and component, its description, what it selects, which files it takes, or, for a diff rule, what sets it off, what it requires, for a diff rule the trailer key it names under `exempt`, or that it names none, its effective severity and the layer that set it, its lock, its hint as written, and its fix, saying when this engine does not offer it yet because it has no such command.
 - **A built-in check**, by its id such as `link.broken`: when it fires, why it exists and how to fix it, its default and effective severity, the layer that set it, and its lock.
-- **A type** of a pack or an adapter in use: its description and component, its id and place, or for an item type the type, section and heading that hold it; for the type of an adapter, the tool and the versions it was tested with, and where the title, the status and the links of the tool's files are read; its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it. In text, each field and each link is on a line of its own, indented by two spaces below its heading.
+- **A type** of a pack or an adapter in use: its description and component, its id and place, or for an item type the type, section and heading that hold it; for the type of an adapter, the tool and the versions it was tested with, and where the title, the status and the links of the tool's files are read; its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it, diff rules included, through what sets them off, their requirements and the links of their `linked` requirements. In text, each field and each link is on a line of its own, indented by two spaces below its heading.
 
 A rule is named by its full name, or by its short name when no other rule and no type has it; a type as the documents of the repository name it, with its pack where the short name is ambiguous. Only reads: it needs no network, changes no file and reads no document.
 
@@ -47,6 +47,19 @@ Requires: {link: delivers, all: {not: {status: planned, tagged: true}}}
 Severity: warn, by default
 Hint: Code is tagged for {target}, which {node} delivers. Once that code does what {target} says, activate it with bondstone status {target} active, together with its capability if that is still a draft.
 Fix: bondstone status {target} active (not offered: this engine has no command status)
+```
+
+What a diff rule asks, and what sets it off:
+
+```text
+$ bondstone explain starter/living-specs-updated
+starter/living-specs-updated: a diff rule of the preset starter
+A change to code updates the living specs whose items are tagged in that code, so that they still say what the code does.
+Set off by: {code: true}
+Requires: {traced: {role: living-spec}}
+Exempted by the trailer: Spec-Impact
+Severity: error, by default
+Hint: Code tagged for {node} changed. Update {node} in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer "Spec-Impact: <reason>".
 ```
 
 What a type asks:
@@ -92,7 +105,7 @@ Links from it:
   delivers-commands, to command (inverse delivered-by): ...
 Links to it:
   includes, from release (inverse included-in): ...
-Rules: change-adr/decided (error), change-capability/built-activated (warn), change-capability/capabilities-updated (warn), change-capability/delivered-built (error), change-capability/names-something (warn), change-cli/built-moved-on (warn), change-cli/commands-built (error), release-change/change-released (warn)
+Rules: change-adr/decided (error), change-capability/built-activated (warn), change-capability/capabilities-updated (warn), change-capability/delivered-built (error), change-capability/names-something (warn), change-cli/built-moved-on (warn), change-cli/commands-built (error), release-change/change-released (warn), starter-cli/change-recorded (warn)
 ```
 
 A name that names nothing:
@@ -113,7 +126,7 @@ bondstone explain: no rule, built-in check or type is named "alternative"; the c
 | `outcome` | `"ok"`, `"violations"` (the command refused), `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
 | `diagnostics` | The problems of the configuration, as `profile check` gives them; an empty list when it is valid. |
 | `summary` | The counts `errors`, `warnings` and `infos` of `diagnostics`. |
-| `explained` | Only with exit status 0. `what` is `"rule"`, `"check"` or `"type"`, and `name` its full name. A rule adds `kind`, `component`, `description`, `select` (or `files` or `on`, as written), `require` (as written), `severity`, `default`, `set-by` and `locked` as `rules` gives them, `hint` (or `null`), `fix` (as written, or `null`) and `fix-offered` (a boolean). A check adds `fires`, `why`, `how`, `severity`, `default`, `set-by` and `locked`. A type adds `component`, `description`, `id`, `path` or `item-of`, `section` and `heading`, `fields`, `sections`, `traits`, `roles`, `links-from`, `links-to` and `rules` (full names); the type of an adapter also adds `tool`, with `name` and `tested`, and `title`, `status` and `links` as the adapter writes them, or `null`. |
+| `explained` | Only with exit status 0. `what` is `"rule"`, `"check"` or `"type"`, and `name` its full name. A rule adds `kind`, `component`, `description`, `select` (or `files` or `on`, as written), `require` (as written), `severity`, `default`, `set-by` and `locked` as `rules` gives them, `hint` (or `null`), `fix` (as written, or `null`), `fix-offered` (a boolean) and `exempt` (the trailer key of a diff rule, or `null`). A check adds `fires`, `why`, `how`, `severity`, `default`, `set-by` and `locked`. A type adds `component`, `description`, `id`, `path` or `item-of`, `section` and `heading`, `fields`, `sections`, `traits`, `roles`, `links-from`, `links-to` and `rules` (full names); the type of an adapter also adds `tool`, with `name` and `tested`, and `title`, `status` and `links` as the adapter writes them, or `null`. |
 | `refused` | Only when the command refused: `message`, and `names`, the full names that are closest or that `<name>` could mean. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
 

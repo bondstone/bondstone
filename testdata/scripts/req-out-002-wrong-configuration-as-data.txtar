@@ -44,7 +44,8 @@ The body of a new adr.
       "hint": "Correct the key to one of those expected, or remove it.",
       "fix": null,
       "node": null,
-      "detail": null
+      "detail": null,
+      "files": null
     }
   ],
   "summary": {

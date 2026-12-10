@@ -165,7 +165,8 @@ def f_1():
       "hint": "Add a bridge that connects these packs, or remove the packs that this repository does not need.",
       "fix": null,
       "node": null,
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "history.new-status",
@@ -177,7 +178,8 @@ def f_1():
       "hint": "Give ADR-001 one of the statuses proposed or accepted; it reaches superseded through the steps of its lifecycle in a later change.",
       "fix": null,
       "node": "ADR-001",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "supersession.dangling",
@@ -189,7 +191,8 @@ def f_1():
       "hint": "Name ADR-001 under supersedes in the document that replaces it.",
       "fix": null,
       "node": "ADR-001",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "history.new-status",
@@ -201,7 +204,8 @@ def f_1():
       "hint": "Give CMD-export one of the statuses planned or experimental; it reaches stable through the steps of its lifecycle in a later change.",
       "fix": null,
       "node": "CMD-export",
-      "detail": null
+      "detail": null,
+      "files": null
     }
   ],
   "summary": {

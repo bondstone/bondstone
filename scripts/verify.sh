@@ -20,10 +20,9 @@
 # checked against the former. Without a base branch, both are checked without a base.
 #
 # `pack test` runs every fixture of every pack, bridge, adapter and preset of library/, with a
-# base or without, but those with a base whose configuration has diff rules, which it skips
-# until diff rules run. They are, by component: bug-capability exempted, passes and
-# scenario-missing; change-capability capability-forgotten; starter exempted, passes and
-# spec-forgotten; starter-cli exempted, passes and unrecorded.
+# base or without, with their diff rules. It skips only those whose commit message carries a
+# trailer that only exemptions honour, which do not run yet. They are, by component:
+# bug-capability exempted; starter exempted; starter-cli exempted.
 set -uo pipefail
 
 if [ $# -gt 1 ] || { [ $# -eq 1 ] && [ -z "$1" ]; }; then

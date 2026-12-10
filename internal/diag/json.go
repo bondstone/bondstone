@@ -92,7 +92,7 @@ type jsonChange struct {
 type jsonDiagnostic struct {
 	Rule     string   `json:"rule"`
 	Severity string   `json:"severity"`
-	File     string   `json:"file"`
+	File     *string  `json:"file"`
 	Line     *int     `json:"line"`
 	Column   *int     `json:"column"`
 	Message  string   `json:"message"`
@@ -100,6 +100,7 @@ type jsonDiagnostic struct {
 	Fix      []string `json:"fix"`
 	Node     *string  `json:"node"`
 	Detail   *string  `json:"detail"`
+	Files    []string `json:"files"`
 }
 
 type jsonError struct {
@@ -107,17 +108,22 @@ type jsonError struct {
 	Hint    string `json:"hint"`
 }
 
-// toJSON gives a diagnostic as the machine output writes it.
+// toJSON gives a diagnostic as the machine output writes it: one on the change as a whole has
+// no file, and only a violation of a diff rule has files.
+// bondstone: REQ-OUT-002
 func toJSON(d Diagnostic) jsonDiagnostic {
 	jd := jsonDiagnostic{
 		Rule:     d.Rule,
 		Severity: string(d.Severity),
-		File:     d.Place.File,
 		Message:  d.Message,
 		Hint:     d.Hint,
 		Fix:      d.Fix,
 		Node:     d.Node,
 		Detail:   d.Detail,
+		Files:    d.Files,
+	}
+	if d.Place.File != "" {
+		jd.File = &d.Place.File
 	}
 	if d.Place.HasLine() {
 		line, column := d.Place.Line, d.Place.Column

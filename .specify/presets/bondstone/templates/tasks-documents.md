@@ -16,8 +16,8 @@
 
 - [ ] TXXX Tag the code that implements REQ-XXX-001 with a comment `bondstone: REQ-XXX-001` above it, in src/[file]
 - [ ] TXXX Activate REQ-XXX-001 in docs/capabilities/CAP-xxx.md, and CAP-xxx if it is a draft; once its code is tagged, `bondstone check --base` reports no `code.uncovered` for it, and no `history.step`, which it reports for a status that does not move along the steps of its lifecycle
-- [ ] TXXX Update CAP-xxx so that it says what was built: requirements and scenarios changed in this feature
-- [ ] TXXX Update the reference docs/cli/CMD-xxx.md to match the code, and move CMD-xxx to experimental
+- [ ] TXXX Update CAP-xxx so that it says what was built: requirements and scenarios changed in this feature; `bondstone check --base` reports a living spec whose tagged code changed and that this change did not update, and a capability that a finished change names under `modifies` and that did not change
+- [ ] TXXX Update the reference docs/cli/CMD-xxx.md to match the code, and move CMD-xxx to experimental; `bondstone check --base` reports a reference whose tagged code changed and that this change did not update
 
 ---
 

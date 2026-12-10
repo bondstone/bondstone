@@ -1,0 +1,28 @@
+A tag that is removed touches only the nodes that it names.
+-- before --
+import os
+
+
+# bondstone: B-2, A-1
+def first():
+    a = 1
+    return a
+
+
+# bondstone: C-3
+def untagged():
+    return 0
+-- after --
+import os
+
+
+# bondstone: B-2, A-1
+def first():
+    a = 1
+    return a
+
+
+def untagged():
+    return 0
+-- touched --
+C-3

@@ -19,11 +19,12 @@ import (
 type jsonReport struct {
 	Outcome     string `json:"outcome"`
 	Diagnostics []struct {
-		Rule     string `json:"rule"`
-		Severity string `json:"severity"`
-		File     string `json:"file"`
-		Line     *int   `json:"line"`
-		Message  string `json:"message"`
+		Rule     string   `json:"rule"`
+		Severity string   `json:"severity"`
+		File     string   `json:"file"` // empty when it is null: on the change as a whole
+		Line     *int     `json:"line"`
+		Message  string   `json:"message"`
+		Files    []string `json:"files"`
 	} `json:"diagnostics"`
 	Checked struct {
 		Documents int `json:"documents"`
@@ -49,6 +50,12 @@ func runInstalled(t *testing.T, dir string, command ...string) (jsonReport, int)
 	if err := installLibrary(prefix); err != nil {
 		t.Fatal(err)
 	}
+	return runAt(t, prefix, dir, command...)
+}
+
+// runAt runs a command as JSON in a folder with the engine of a prefix.
+func runAt(t *testing.T, prefix, dir string, command ...string) (jsonReport, int) {
+	t.Helper()
 	var out bytes.Buffer
 	args := append([]string{filepath.Join(prefix, "bin", "bondstone")}, command...)
 	status := cli.Main(append(args, "--format", "json", "-C", dir), &out, io.Discard)
@@ -144,12 +151,72 @@ func TestPinsOfThisRepository(t *testing.T) {
 	wantNothing(t, r, status)
 	// Its documents and code tags are checked as well, with the rules: no error and no warning,
 	// so that its waiver of a rule of a bridge drops a violation and is not reported as unused.
-	r, status = runInstalled(t, scratch, "check")
+	// The date is given, before that waiver expires, so that the test does not fail once it has.
+	r, status = runInstalled(t, scratch, "check", "--date", "2027-01-01")
 	wantNothing(t, r, status)
 }
 
-// The library: no fixture of library/ fails, and the only ones skipped are those with a base of
-// the components whose configuration has diff rules.
+// The scenario This repository of REQ-RUL-028, and acceptance 7 of section 17 of
+// docs/design.md: a copy of this repository at HEAD, a git worktree, so that work in progress of
+// the working tree cannot fail it, passes a check against HEAD; with a line of its Go source
+// edited and no change record created or edited, starter-cli/change-recorded fails it.
+func TestChangeOfThisRepository(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wt := filepath.Join(t.TempDir(), "wt")
+	git := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", root}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	git("worktree", "add", "--detach", wt, "HEAD")
+	t.Cleanup(func() { git("worktree", "remove", "--force", wt) })
+	// The library of the copy itself, so that its pins hold whatever the working tree holds.
+	prefix := t.TempDir()
+	if err := installLibraryFrom(filepath.Join(wt, "library"), prefix); err != nil {
+		t.Fatal(err)
+	}
+
+	r, status := runAt(t, prefix, wt, "check", "--base=HEAD")
+	wantNothing(t, r, status)
+
+	const edited = "internal/cli/check.go"
+	file := filepath.Join(wt, filepath.FromSlash(edited))
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A line outside every tagged region, so that no spec and no reference is asked to change.
+	changed := bytes.Replace(b, []byte(`const checkName = "check"`), []byte(`const checkName = "check" // edited`), 1)
+	if bytes.Equal(changed, b) {
+		t.Fatalf("%s no longer holds the line that this test edits", edited)
+	}
+	if err := os.WriteFile(file, changed, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	r, status = runAt(t, prefix, wt, "check", "--base=HEAD")
+	if len(r.Diagnostics) != 1 {
+		t.Fatalf("diagnostics: %+v; want one", r.Diagnostics)
+	}
+	d := r.Diagnostics[0]
+	if d.Rule != "starter-cli/change-recorded" || d.Severity != "error" || d.File != "" || !slices.Equal(d.Files, []string{edited}) {
+		t.Errorf("got %s %s in %q with the files %q; want the error starter-cli/change-recorded on the change, with %s",
+			d.Severity, d.Rule, d.File, d.Files, edited)
+	}
+	if status != 1 {
+		t.Errorf("exit status %d, want 1", status)
+	}
+}
+
+// The library: no fixture of library/ fails, and the only ones skipped are those whose commit
+// message holds a trailer that a diff rule opts in to: exempted of the bridge bug-capability and
+// of the presets starter and starter-cli.
 // bondstone: REQ-FXT-008
 func TestFixturesOfTheLibrary(t *testing.T) {
 	root, err := filepath.Abs(filepath.Join("..", ".."))
@@ -203,23 +270,13 @@ func TestFixturesOfTheLibrary(t *testing.T) {
 			passed++
 		case "skip":
 			skipped = append(skipped, f.Component.Name+" "+f.Fixture)
-			if f.Reason == nil || *f.Reason != "it needs diff rules, which this engine does not run yet" {
+			if f.Reason == nil || *f.Reason != "it needs exemptions, which this engine does not run yet" {
 				t.Errorf("the fixture %s of %s is skipped for another reason", f.Fixture, f.Component.Name)
 			}
 		}
 	}
-	var want []string
-	for _, dir := range []string{"bridges/bug-capability", "bridges/change-capability", "presets/starter", "presets/starter-cli"} {
-		bases, err := filepath.Glob(filepath.Join(root, "library", filepath.FromSlash(dir), "fixtures", "*", "base"))
-		if err != nil || len(bases) == 0 {
-			t.Fatalf("%s has no fixture with a base: %v", dir, err)
-		}
-		for _, b := range bases {
-			want = append(want, filepath.Base(dir)+" "+filepath.Base(filepath.Dir(b)))
-		}
-	}
+	want := []string{"bug-capability exempted", "starter exempted", "starter-cli exempted"}
 	slices.Sort(skipped)
-	slices.Sort(want)
 	if !slices.Equal(skipped, want) {
 		t.Errorf("skipped %q, want %q", skipped, want)
 	}

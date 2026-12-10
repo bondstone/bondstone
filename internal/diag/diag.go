@@ -29,6 +29,7 @@ type Diagnostic struct {
 	Fix      []string // one bondstone command that resolves it, as its arguments, or nil
 	Node     *string  // the id of the node the problem lies on, or nil
 	Detail   *string  // what tells it apart from others of its rule on the same node, or nil
+	Files    []string // every file that caused a violation of a diff rule, sorted, or nil
 }
 
 // Sink collects diagnostics. Readers report into it and carry on.

@@ -1,0 +1,60 @@
+# bondstone: REQ-OUT-002
+# Scenario: The files of a violation as data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/value.py src/a.py
+cp $WORK/change/value.py src/b.py
+cp $WORK/change/value.py src/c.py
+cp $WORK/change/value.py src/d.py
+cp $WORK/change/value.py src/e.py
+mkdir docs docs/adr
+cp $WORK/change/adr.md docs/adr/ADR-001-x.md
+! exec bondstone check --base=main --format json
+status 1
+stdout '"diagnostics": \[\s+\{\s+"rule": "starter-cli/change-recorded",\s+"severity": "warn",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/a\.py",\s+"src/b\.py",\s+"src/c\.py",\s+"src/d\.py",\s+"src/e\.py"\s+\]\s+\}'
+stdout '"rule": "section\.missing",(\n      .*)+?\n      "detail": "Consequences",\n      "files": null'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/src/a.py --
+value = 1
+-- repo/src/b.py --
+value = 1
+-- repo/src/c.py --
+value = 1
+-- repo/src/d.py --
+value = 1
+-- repo/src/e.py --
+value = 1
+-- change/value.py --
+value = 2
+-- change/adr.md --
+---
+id: ADR-001
+type: adr
+title: X
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Why.
+
+## Decision
+
+What.

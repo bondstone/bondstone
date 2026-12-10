@@ -271,10 +271,20 @@ func explainRule(m *config.Model, t thing) *diag.ExplainPart {
 		lines = append(lines, "Files: "+r.FilesWritten)
 		fields = append(fields, diag.JSONField{Key: "files", Value: flowJSON(r.FilesWritten)})
 	case "diff":
-		lines = append(lines, "On: "+r.OnWritten)
+		lines = append(lines, "Set off by: "+r.OnWritten)
 		fields = append(fields, diag.JSONField{Key: "on", Value: flowJSON(r.OnWritten)})
 	}
-	lines = append(lines, "Requires: "+r.RequireWritten, severityWords(line))
+	lines = append(lines, "Requires: "+r.RequireWritten)
+	// The trailer that exempts a change from a diff rule; no other rule has one.
+	var exempt any
+	switch {
+	case r.Exempt != "":
+		lines = append(lines, "Exempted by the trailer: "+r.Exempt)
+		exempt = r.Exempt
+	case r.Kind == "diff":
+		lines = append(lines, "Exempted by no trailer")
+	}
+	lines = append(lines, severityWords(line))
 	fields = append(fields, diag.JSONField{Key: "require", Value: flowJSON(r.RequireWritten)},
 		diag.JSONField{Key: "severity", Value: line.Severity}, diag.JSONField{Key: "default", Value: line.Default},
 		diag.JSONField{Key: "set-by", Value: diag.SetByJSON(line.SetBy)}, diag.JSONField{Key: "locked", Value: diag.LockJSON(line.Locked)})
@@ -294,7 +304,7 @@ func explainRule(m *config.Model, t thing) *diag.ExplainPart {
 		fix = r.Fix
 	}
 	fields = append(fields, diag.JSONField{Key: "hint", Value: hint}, diag.JSONField{Key: "fix", Value: fix},
-		diag.JSONField{Key: "fix-offered", Value: offered})
+		diag.JSONField{Key: "fix-offered", Value: offered}, diag.JSONField{Key: "exempt", Value: exempt})
 	return &diag.ExplainPart{Lines: lines, Fields: fields}
 }
 

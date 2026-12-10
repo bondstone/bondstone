@@ -133,7 +133,8 @@ Firebase: needs a network and an account.
       "hint": "Restore the status rejected of ADR-001, or move it only along the steps of its lifecycle.",
       "fix": null,
       "node": "ADR-001",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "history.step",
@@ -145,7 +146,8 @@ Firebase: needs a network and an account.
       "hint": "Restore the status accepted of ADR-003, or move it only along the steps of its lifecycle.",
       "fix": null,
       "node": "ADR-003",
-      "detail": null
+      "detail": null,
+      "files": null
     }
   ],
   "summary": {
@@ -258,7 +260,8 @@ Firebase: needs a network and an account.
       "hint": "Restore the status rejected of ADR-001, or move it only along the steps of its lifecycle.",
       "fix": null,
       "node": "ADR-001",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "history.step",
@@ -270,7 +273,8 @@ Firebase: needs a network and an account.
       "hint": "Restore the status accepted of ADR-003, or move it only along the steps of its lifecycle.",
       "fix": null,
       "node": "ADR-003",
-      "detail": null
+      "detail": null,
+      "files": null
     }
   ],
   "summary": {

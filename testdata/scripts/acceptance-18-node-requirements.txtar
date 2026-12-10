@@ -271,7 +271,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/file-missing-key: Rule file-missing-key. Run bondstone explain profile/file-missing-key to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "docs/package.json"
+      "detail": "docs/package.json",
+      "files": null
     },
     {
       "rule": "profile/link-max",
@@ -283,7 +284,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/link-max: Rule link-max. Run bondstone explain profile/link-max to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "refs"
+      "detail": "refs",
+      "files": null
     },
     {
       "rule": "profile/section",
@@ -295,7 +297,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/section: Rule section. Run bondstone explain profile/section to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/tagged-false",
@@ -307,7 +310,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/tagged-false: Rule tagged-false. Run bondstone explain profile/tagged-false to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "profile/text",
@@ -319,7 +323,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/text: Rule text. Run bondstone explain profile/text to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "profile/link-all",
@@ -331,7 +336,8 @@ func One() {}
       "hint": "Make DOC-1 satisfy profile/link-all: Rule link-all. Run bondstone explain profile/link-all to see what it asks.",
       "fix": null,
       "node": "DOC-1",
-      "detail": "DOC-2"
+      "detail": "DOC-2",
+      "files": null
     },
     {
       "rule": "profile/document",
@@ -343,7 +349,8 @@ func One() {}
       "hint": "Make I-1 satisfy profile/document: Rule document. Run bondstone explain profile/document to see what it asks.",
       "fix": null,
       "node": "I-1",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "profile/document",
@@ -355,7 +362,8 @@ func One() {}
       "hint": "Make I-2 satisfy profile/document: Rule document. Run bondstone explain profile/document to see what it asks.",
       "fix": null,
       "node": "I-2",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "profile/field-of-an-item",
@@ -367,7 +375,8 @@ func One() {}
       "hint": "Make I-2 satisfy profile/field-of-an-item: Rule field-of-an-item. Run bondstone explain profile/field-of-an-item to see what it asks.",
       "fix": null,
       "node": "I-2",
-      "detail": "priority"
+      "detail": "priority",
+      "files": null
     },
     {
       "rule": "profile/file-json-derived-path",
@@ -379,7 +388,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/file-json-derived-path: Rule file-json-derived-path. Run bondstone explain profile/file-json-derived-path to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "docs/package.json"
+      "detail": "docs/package.json",
+      "files": null
     },
     {
       "rule": "profile/file-toml-given-path",
@@ -391,7 +401,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/file-toml-given-path: Rule file-toml-given-path. Run bondstone explain profile/file-toml-given-path to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "docs/versions.toml"
+      "detail": "docs/versions.toml",
+      "files": null
     },
     {
       "rule": "profile/file-yaml-fixed-value",
@@ -403,7 +414,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/file-yaml-fixed-value: Rule file-yaml-fixed-value. Run bondstone explain profile/file-yaml-fixed-value to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "docs/DOC-2.yaml"
+      "detail": "docs/DOC-2.yaml",
+      "files": null
     },
     {
       "rule": "profile/items",
@@ -415,7 +427,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/items: Rule items. Run bondstone explain profile/items to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "item"
+      "detail": "item",
+      "files": null
     },
     {
       "rule": "profile/link-min",
@@ -427,7 +440,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/link-min: Rule link-min. Run bondstone explain profile/link-min to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": "refs"
+      "detail": "refs",
+      "files": null
     },
     {
       "rule": "profile/tagged-true",
@@ -439,7 +453,8 @@ func One() {}
       "hint": "Make DOC-2 satisfy profile/tagged-true: Rule tagged-true. Run bondstone explain profile/tagged-true to see what it asks.",
       "fix": null,
       "node": "DOC-2",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "profile/field",
@@ -451,7 +466,8 @@ func One() {}
       "hint": "Make DOC-3 satisfy profile/field: Rule field. Run bondstone explain profile/field to see what it asks.",
       "fix": null,
       "node": "DOC-3",
-      "detail": "area"
+      "detail": "area",
+      "files": null
     },
     {
       "rule": "profile/link-all-inverse",
@@ -463,7 +479,8 @@ func One() {}
       "hint": "Make DOC-3 satisfy profile/link-all-inverse: Rule link-all-inverse. Run bondstone explain profile/link-all-inverse to see what it asks.",
       "fix": null,
       "node": "DOC-3",
-      "detail": "DOC-4"
+      "detail": "DOC-4",
+      "files": null
     },
     {
       "rule": "profile/text-in-a-section",
@@ -475,7 +492,8 @@ func One() {}
       "hint": "Make DOC-3 satisfy profile/text-in-a-section: Rule text-in-a-section. Run bondstone explain profile/text-in-a-section to see what it asks.",
       "fix": null,
       "node": "DOC-3",
-      "detail": "Decision"
+      "detail": "Decision",
+      "files": null
     },
     {
       "rule": "profile/a-list",
@@ -487,7 +505,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/a-list: Rule a-list. Run bondstone explain profile/a-list to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": "area"
+      "detail": "area",
+      "files": null
     },
     {
       "rule": "profile/a-list",
@@ -499,7 +518,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/a-list: Rule a-list. Run bondstone explain profile/a-list to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": "Notes"
+      "detail": "Notes",
+      "files": null
     },
     {
       "rule": "profile/any",
@@ -511,7 +531,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/any: Rule any. Run bondstone explain profile/any to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": null
+      "detail": null,
+      "files": null
     },
     {
       "rule": "profile/field",
@@ -523,7 +544,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/field: Rule field. Run bondstone explain profile/field to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": "area"
+      "detail": "area",
+      "files": null
     },
     {
       "rule": "profile/file-missing",
@@ -535,7 +557,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/file-missing: Rule file-missing. Run bondstone explain profile/file-missing to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": "docs/nothing.json"
+      "detail": "docs/nothing.json",
+      "files": null
     },
     {
       "rule": "profile/hint-and-fix",
@@ -551,7 +574,8 @@ func One() {}
         "area"
       ],
       "node": "DOC-4",
-      "detail": "area"
+      "detail": "area",
+      "files": null
     },
     {
       "rule": "profile/link-inverse-count",
@@ -563,7 +587,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/link-inverse-count: Rule link-inverse-count. Run bondstone explain profile/link-inverse-count to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": "referenced-by"
+      "detail": "referenced-by",
+      "files": null
     },
     {
       "rule": "profile/link-where",
@@ -575,7 +600,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/link-where: Rule link-where. Run bondstone explain profile/link-where to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": "refs"
+      "detail": "refs",
+      "files": null
     },
     {
       "rule": "profile/text-in-a-section",
@@ -587,7 +613,8 @@ func One() {}
       "hint": "Make DOC-4 satisfy profile/text-in-a-section: Rule text-in-a-section. Run bondstone explain profile/text-in-a-section to see what it asks.",
       "fix": null,
       "node": "DOC-4",
-      "detail": "Decision"
+      "detail": "Decision",
+      "files": null
     }
   ],
   "summary": {

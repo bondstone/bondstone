@@ -134,10 +134,7 @@ func WriteText(w io.Writer, r *Report) error {
 // message and hint, and its fix after the hint when it has one.
 func Line(d Diagnostic) string {
 	var b strings.Builder
-	b.WriteString(d.Place.File)
-	if d.Place.HasLine() {
-		fmt.Fprintf(&b, ":%d:%d", d.Place.Line, d.Place.Column)
-	}
+	b.WriteString(place(d))
 	fmt.Fprintf(&b, ": %s %s: %s Hint: %s", d.Severity, d.Rule, d.Message, d.Hint)
 	if len(d.Fix) > 0 {
 		b.WriteString(" Fix: ")
@@ -145,6 +142,20 @@ func Line(d Diagnostic) string {
 	}
 	b.WriteString("\n")
 	return b.String()
+}
+
+// place writes where a diagnostic lies: its file, with the line and column when a line is
+// known, or the word change for a violation of a diff rule on the change as a whole, which lies
+// in no file.
+// bondstone: REQ-OUT-001
+func place(d Diagnostic) string {
+	switch {
+	case d.Place.File == "":
+		return "change"
+	case d.Place.HasLine():
+		return fmt.Sprintf("%s:%d:%d", d.Place.File, d.Place.Line, d.Place.Column)
+	}
+	return d.Place.File
 }
 
 // QuoteFix writes the arguments of a fix joined by spaces, each that is empty or holds a space,

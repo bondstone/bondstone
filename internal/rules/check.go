@@ -1,5 +1,6 @@
-// Package rules runs the node rules and existence rules of the components in use and of the
-// profile on the graph of documents and the files of the repository.
+// Package rules runs the rules of the components in use and of the profile: node rules and
+// existence rules on the graph of documents and the files of the repository, and diff rules on
+// the change from a base.
 package rules
 
 import (
@@ -13,7 +14,7 @@ import (
 	"github.com/bondstone/bondstone/internal/text"
 )
 
-// violation is one thing that a node rule or an existence rule finds wrong.
+// violation is one thing that a rule finds wrong.
 type violation struct {
 	rule    *config.Rule
 	node    *documents.Node
@@ -22,11 +23,11 @@ type violation struct {
 	detail  *string
 	values  map[string]string
 	message string
+	files   []string // what caused a violation of a diff rule
 }
 
 // Check runs every node rule and existence rule in use at its declared severity; diff rules
-// are skipped, since there is no base to compare with. It only calls the node rules and the
-// existence rules in turn.
+// need a base, and Diff runs them. It only calls the node rules and the existence rules in turn.
 func Check(r *repo.Repo, m *config.Model, g *documents.Graph, tagged map[string]bool) []diag.Diagnostic {
 	e := &evaluator{r: r, m: m, g: g, tagged: tagged, inv: buildInverse(g)}
 	var out []diag.Diagnostic
@@ -135,6 +136,7 @@ func diagnostic(rule *config.Rule, v violation) diag.Diagnostic {
 		Hint:     hintOf(rule, &v),
 		Fix:      fixOf(rule, &v),
 		Detail:   v.detail,
+		Files:    v.files,
 	}
 	if v.node != nil && v.node.ID != "" {
 		id := v.node.ID

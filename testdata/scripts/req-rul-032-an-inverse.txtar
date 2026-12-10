@@ -1,0 +1,109 @@
+# bondstone: REQ-RUL-032
+# Scenario: An inverse
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/adr-002.md docs/adr/ADR-002-snooze.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/capabilities/CAP-reminders\.md: error profile/constrained-updated: CAP-reminders is named under constrains by ADR-002, which changed, and did not change Hint: '
+stdout '^1 error, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  constrained-updated:
+    kind: diff
+    description: Rule constrained-updated.
+    on: {nodes: {type: adr}}
+    require: {linked: {select: {type: adr, status: accepted, not: {base: {status: accepted}}}, link: constrains}}
+-- repo/docs/adr/ADR-002-snooze.md --
+---
+id: ADR-002
+type: adr
+title: Snooze reminders
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+-- repo/docs/capabilities/CAP-reminders.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: active
+owner: sam
+code: REM
+constrained-by: [ADR-002]
+---
+
+## Purpose
+Users are reminded of their habits.
+
+## Requirements
+
+### REQ-REM-001: Remind on time
+
+The app SHALL remind the user of a habit at its usual time.
+
+#### Scenario: A due reminder
+- WHEN the time of "Read" comes
+- THEN the user is reminded of "Read"
+-- repo/src/reminders.py --
+"""Reminders."""
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(now):
+    for habit in due(now):
+        notify(habit)
+-- change/adr-002.md --
+---
+id: ADR-002
+type: adr
+title: Snooze reminders
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+Doing nothing: users asked for it.
