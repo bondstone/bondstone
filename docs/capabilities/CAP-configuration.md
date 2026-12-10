@@ -6,7 +6,7 @@ status: active
 owner: Adam Dworzy≈Ñski
 code: CFG
 depends-on: [CAP-output]
-constrained-by: [ADR-001, ADR-002, ADR-003, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030, ADR-032, ADR-037]
+constrained-by: [ADR-001, ADR-002, ADR-003, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-026, ADR-027, ADR-030, ADR-032, ADR-037, ADR-049]
 ---
 
 ## Purpose
@@ -717,7 +717,7 @@ A type named in a pack or an adapter may refer only to that component's own type
 
 status: active
 
-Every rule of a pack, a bridge, a preset or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and one of the commands `check`, `gen`, `profile check`, `init`, `new`, `status`, `supersede`, `context`, `rules`, `explain`, `graph`, `packs`, `pack test` and `report`, whether or not the running engine has it yet, and never `waive`, `update` or `baseline`, since a fix never adds a waiver, moves a pin or records known violations: agents run it without asking.
+Every rule of a pack, a bridge, a preset or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter, other than `Known-Violations-Reset` in any case, the key kept for resetting known violations, so that no trailer for a refactoring ever resets them; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and one of the commands `check`, `gen`, `profile check`, `init`, `new`, `status`, `supersede`, `context`, `rules`, `explain`, `graph`, `packs`, `pack test` and `report`, whether or not the running engine has it yet, and never `waive`, `update` or `baseline`, since a fix never adds a waiver, moves a pin or records known violations: agents run it without asking.
 
 `require` is one requirement or a list of them. Each is a map with exactly one key that says what it asks, from those of its rule's kind, and no settings but that key's:
 
@@ -744,6 +744,12 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, ‚
 - GIVEN a node rule with `on`, an existence rule with `select`, a node rule with `exempt`, and a node rule without `require`
 - WHEN `bondstone profile check` runs
 - THEN it reports one error for each
+
+#### Scenario: The key kept for known violations
+
+- GIVEN diff rules with `exempt: Known-Violations-Reset`, `exempt: known-violations-reset` and `exempt: Spec-Impact`
+- WHEN `bondstone profile check` runs
+- THEN it reports two `config.invalid` errors, at the first two values of `exempt`, each saying that the key is kept for resetting known violations, and nothing about the third; and the exit status is 2
 
 #### Scenario: Requirements that do not fit
 
@@ -1156,7 +1162,7 @@ A lock lets a standard hold where a repository cannot quietly loosen it; no waiv
 
 status: active
 
-The profile's `waivers` SHALL be a list of entries with no keys but `rule`, the full name of a rule or a built-in check; one of `node`, an id, `file`, a path, and `all`, `true`; `until`, a date; and `reason`, text; and `bondstone check` SHALL report a `waiver.invalid` error at each waiver that lacks a `rule`, an `until` or a `reason` that is not empty; that names not exactly one of a node, a file and `all: true`; whose rule is no rule in use and no built-in check; whose rule is locked; whose rule is `config.invalid` or a check on waivers; whose node is no node of the graph, or whose file is no file of the repository; or that has the same rule and the same node, file or `all` as a waiver before it. An invalid waiver drops nothing.
+The profile's `waivers` SHALL be a list of entries with no keys but `rule`, the full name of a rule or a built-in check; one of `node`, an id, `file`, a path, and `all`, `true`; `until`, a date; and `reason`, text; and `bondstone check` SHALL report a `waiver.invalid` error at each waiver that lacks a `rule`, an `until` or a `reason` that is not empty; that names not exactly one of a node, a file and `all: true`; whose rule is no rule in use and no built-in check; whose rule is locked; whose rule is `config.invalid`, a check on waivers or `exemption.malformed`; whose node is no node of the graph, or whose file is no file of the repository; or that has the same rule and the same node, file or `all` as a waiver before it. An invalid waiver drops nothing.
 
 A key that a waiver does not have, or a value of the wrong kind, such as an `until` that is not a date `YYYY-MM-DD`, is a configuration error, as everywhere in the configuration. Each check on a waiver is reported at the waiver's entry in the profile, on no node, with the waiver's rule as its detail. `bondstone profile check` reports no check on waivers, since it knows no nodes, and applies only the waivers that are valid.
 
@@ -1168,9 +1174,9 @@ A key that a waiver does not have, or a value of the wrong kind, such as an `unt
 
 #### Scenario: Rules that no waiver covers
 
-- GIVEN the pack `adr` in use, a profile that extends a preset with `locks: {link.broken: {}}`, and waivers for `adr/colour`, `alternatives`, `link.broken` and `waiver.unused`, each with `all: true`, an `until` and a `reason`
+- GIVEN the pack `adr` in use, a profile that extends a preset with `locks: {link.broken: {}}`, and waivers for `adr/colour`, `alternatives`, `link.broken`, `waiver.unused` and `exemption.malformed`, each with `all: true`, an `until` and a `reason`
 - WHEN `bondstone check` runs
-- THEN it reports four `waiver.invalid` errors: an unknown rule, a rule that needs its full name `adr/alternatives`, a locked rule, and a check on waivers
+- THEN it reports five `waiver.invalid` errors: an unknown rule, a rule that needs its full name `adr/alternatives`, a locked rule, a check on waivers, and the check on malformed trailers, which a waiver would let exempt a change by a typo
 
 #### Scenario: Nothing to cover
 

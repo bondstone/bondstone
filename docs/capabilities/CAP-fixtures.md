@@ -5,7 +5,7 @@ title: Fixtures
 status: active
 owner: Adam Dworzyński
 code: FXT
-depends-on: [CAP-rules, CAP-components, CAP-history, CAP-output]
+depends-on: [CAP-rules, CAP-components, CAP-history, CAP-exemptions, CAP-output]
 constrained-by: [ADR-018, ADR-030, ADR-033]
 ---
 
@@ -167,13 +167,13 @@ A fixture SHALL pass when the diagnostics of its check, with or without a base, 
 - WHEN `bondstone pack test` runs
 - THEN the fixture passes
 
-### REQ-FXT-005: Skip fixtures that need exemptions
+### REQ-FXT-005: Exempt the change of a fixture by its message
 
 status: active
 
-`bondstone pack test` SHALL skip a fixture that has `base/` and whose `message` holds, in its last paragraph, a trailer whose key, compared without regard to case, is the `exempt` of a diff rule of its head configuration at a severity other than `ignore`, list it as skipped, saying that it needs exemptions, which this engine does not run yet, and let it fail nothing; every other fixture with `base/` runs, with its diff rules.
+`bondstone pack test` SHALL check a fixture that has `base/` with its `message` as the message of the one commit of its change, so that the trailers in the message's last paragraph exempt the violations of its diff rules, and are reported when malformed, as the trailers of a commit are (REQ-EXM-001 to REQ-EXM-004); an exempted violation pairs only with an entry of `expect` with `severity: info` and `suppressed: exempted`. It SHALL skip no fixture because of its trailers.
 
-A fixture without a base runs whatever rules it has, since diff rules run only against a base.
+A fixture holds one commit and no work that is not committed, so several commits, merges and the trailer given for the next commit are left to the engine's own tests.
 
 #### Scenario: A pack with both
 
@@ -181,17 +181,35 @@ A fixture without a base runs whatever rules it has, since diff rules run only a
 - WHEN `bondstone pack test library/packs/adr` runs
 - THEN it runs all ten fixtures, `accepted-edited`, `decided-deleted`, `start-status`, `status-step` and `supersede-passes` against their bases, lists each as passed, and the exit status is 0
 
-#### Scenario: A preset with diff rules
+#### Scenario: A preset with an exempted fixture
 
-- GIVEN `library/presets/starter` of this repository, whose fixtures with a base extend `starter`, which has the diff rule `living-specs-updated` with `exempt: Spec-Impact`, and of which only `exempted` has a message with a trailer `Spec-Impact`
+- GIVEN `library/presets/starter` of this repository, whose fixtures with a base extend `starter`, which has the diff rule `living-specs-updated` with `exempt: Spec-Impact`, and whose fixture `exempted` has a message with a trailer `Spec-Impact` and expects the rule on `CAP-habits` as info, exempted
 - WHEN `bondstone pack test library/presets/starter` runs
-- THEN it lists `passes` and `spec-forgotten` as passed and `exempted` as skipped, saying that it needs exemptions, which this engine does not run yet, writes the summary `3 fixtures: 2 passed, 0 failed, 1 skipped`, and the exit status is 0
+- THEN it lists `exempted`, `passes` and `spec-forgotten` as passed, writes the summary `3 fixtures: 3 passed, 0 failed, 0 skipped`, and the exit status is 0
+
+#### Scenario: Expected without its exemption
+
+- GIVEN a copy of the fixture `exempted` of `library/presets/starter` whose `expect` holds `{rule: starter/living-specs-updated, node: CAP-habits, severity: error}` instead
+- WHEN `bondstone pack test` runs
+- THEN the fixture fails, listing that entry as expected and not reported, and the info of the exempted violation as reported and not expected
 
 #### Scenario: A trailer that no rule opts in to
 
-- GIVEN a pack `notes` with two fixtures with a base whose head profile has a diff rule `specs-updated` with `exempt: Spec-Impact`: one whose message holds the trailer `Reviewed-By: kim`, and one whose message holds `spec-impact: none` and whose head profile has `severities: {profile/specs-updated: ignore}`
+- GIVEN a pack `notes` with two fixtures with a base whose head profile has a diff rule `specs-updated` with `exempt: Spec-Impact`, whose change breaks it: one whose message holds the trailer `Reviewed-By: kim`, and one whose message holds `spec-impact: none` and whose head profile has `severities: {profile/specs-updated: ignore}`
 - WHEN `bondstone pack test` runs
-- THEN both fixtures run against their bases
+- THEN both fixtures run against their bases, the first with `profile/specs-updated` as an error, and the second without it
+
+#### Scenario: A malformed trailer
+
+- GIVEN a fixture of that pack whose message's last paragraph is `Spec-Impact: [] rename`, and which expects `{rule: exemption.malformed, severity: error, detail: "Spec-Impact: [] rename"}` and `profile/specs-updated` as an error
+- WHEN `bondstone pack test` runs
+- THEN the fixture passes
+
+#### Scenario: CRLF and a byte-order mark
+
+- GIVEN the fixture `exempted` of `library/presets/starter`, and a copy in which `fixture.yaml` and every file of `base/` and `head/` have CRLF line endings and a byte-order mark
+- WHEN `bondstone pack test --format json` runs on each
+- THEN both fixtures pass, and the outputs are identical, apart from the folder of the component
 
 ### REQ-FXT-006: Run fixtures apart from the repository and the user's git settings
 
@@ -217,20 +235,20 @@ status: active
 
 With `--format json`, `bondstone pack test` SHALL write the shape of REQ-OUT-002, with `command` `"pack test"`, the problems of fixtures in `diagnostics`, and `fixtures`, a list in the order of the text output, each with `component` (`kind`, `name` and `folder`), `fixture`, `result` (`"pass"`, `"fail"` or `"skip"`), `reason` (for a skipped fixture, else `null`), `missing` (the entries of `expect` that no diagnostic paired with, as written) and `unexpected` (the diagnostics that no entry paired with, in the shape of `diagnostics`), and `tested`, the counts `passed`, `failed` and `skipped`.
 
-#### Scenario: Pass, fail and skip as data
+#### Scenario: Pass and fail as data
 
-- GIVEN a pack with a fixture that passes, one that fails and one with a base whose message holds a trailer that a diff rule of its head profile names under `exempt`
+- GIVEN a pack with a fixture that passes, one that fails, and one with a base whose message holds a trailer that exempts a violation, which it expects as exempted
 - WHEN `bondstone pack test --format json` runs
-- THEN `fixtures` holds three entries with the results `"pass"`, `"fail"` and `"skip"`, `tested` is `{"passed": 1, "failed": 1, "skipped": 1}`, `outcome` is `"violations"`, and the exit status is 1
+- THEN `fixtures` holds three entries with the results `"pass"`, `"fail"` and `"pass"`, each with `reason` `null`, `tested` is `{"passed": 2, "failed": 1, "skipped": 0}`, `outcome` is `"violations"`, and the exit status is 1
 
 ### REQ-FXT-008: Pass the fixtures of the library
 
 status: active
 
-Every fixture of each pack, bridge, adapter and preset in this repository's `library/` that `bondstone pack test` does not skip SHALL pass it.
+Every fixture of each pack, bridge, adapter and preset in this repository's `library/` SHALL pass `bondstone pack test`, and none SHALL be skipped.
 
 #### Scenario: The library
 
 - GIVEN this repository's `library/`
 - WHEN `bondstone pack test` runs on every folder of `library/packs/`, `library/bridges/`, `library/adapters/` and `library/presets/`
-- THEN no fixture fails, the only fixtures skipped are the fixtures `exempted` of the bridge `bug-capability` and of the presets `starter` and `starter-cli`, whose messages hold the trailer `Spec-Impact`, and the exit status is 0
+- THEN every fixture passes, among them the fixtures `exempted` of the bridge `bug-capability` and of the presets `starter` and `starter-cli`, whose messages hold the trailer `Spec-Impact`, none is skipped, and the exit status is 0
