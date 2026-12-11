@@ -13,16 +13,22 @@ import (
 
 // Orphans gives the generated files that no view in use writes, sorted by path: the Markdown
 // files of this repository whose first line says that a view generated them, and whose path is
-// the file of no view, compared exactly as git records it. Only that line of a file is read.
+// the file of no view, compared exactly as git records it. A path that differs from a view's
+// file only in case is skipped when the working tree holds the view's file, named as the view
+// names it, and nothing named as the path, as where the file system ignores case: git lists the
+// old name of a file renamed in case until the rename is staged, and deleting it would delete the
+// view. Only the first line of a file is read.
 // bondstone: REQ-VEW-009
 func Orphans(r *repo.Repo, made []Made) []Orphan {
 	written := map[string]bool{}
+	folded := map[string][]string{}
 	for _, m := range made {
 		written[m.File] = true
+		folded[strings.ToLower(m.File)] = append(folded[strings.ToLower(m.File)], m.File)
 	}
 	var out []Orphan
 	for path := range r.Files {
-		if written[path] {
+		if written[path] || sameFileAs(r, path, folded[strings.ToLower(path)]) {
 			continue
 		}
 		if view, ok := orphanView(r, path); ok {
@@ -31,6 +37,49 @@ func Orphans(r *repo.Repo, made []Made) []Orphan {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].File < out[j].File })
 	return out
+}
+
+// sameFileAs tells whether a path names, in the working tree, the file of a view that differs
+// from it only in case, under the name the view gives it: so the path is only another spelling
+// of the view's file, which holds no file named as the path.
+func sameFileAs(r *repo.Repo, path string, files []string) bool {
+	if len(files) == 0 || named(r, path) {
+		return false
+	}
+	fi, err := os.Lstat(abs(r, path))
+	if err != nil {
+		return false
+	}
+	for _, f := range files {
+		if gi, err := os.Lstat(abs(r, f)); err == nil && os.SameFile(fi, gi) && named(r, f) {
+			return true
+		}
+	}
+	return false
+}
+
+// named tells whether every folder and the file of a path are named in the working tree exactly
+// as the path spells them, case included.
+func named(r *repo.Repo, path string) bool {
+	dir := ""
+	for _, part := range strings.Split(path, "/") {
+		entries, err := os.ReadDir(abs(r, dir))
+		if err != nil {
+			return false
+		}
+		found := false
+		for _, e := range entries {
+			if e.Name() == part {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+		dir = strings.TrimPrefix(dir+"/"+part, "/")
+	}
+	return true
 }
 
 // orphanView gives the view that the first line of a file names, when the file is a generated

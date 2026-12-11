@@ -267,7 +267,7 @@ A view is compared whatever else is wrong with the documents, and a file that di
 
 status: active
 
-`bondstone check` SHALL report `view.orphan`, an error, at each generated file (REQ-VEW-001) whose name ends in `.md` and whose path is the `file` of no view in use, compared as git records paths, case included, among the files of the repository that git tracks or that its own `.gitignore` files do not ignore, anywhere in the repository except in another repository's folder, one that holds a `.bondstone/profile.yaml` of its own or a git submodule; with the view that its first line names as its detail, on no node, without a line, and with the fix `bondstone gen`.
+`bondstone check` SHALL report `view.orphan`, an error, at each generated file (REQ-VEW-001) whose name ends in `.md` and whose path is the `file` of no view in use, compared as git records paths, case included, among the files of the repository that git tracks or that its own `.gitignore` files do not ignore, anywhere in the repository except in another repository's folder, one that holds a `.bondstone/profile.yaml` of its own or a git submodule; with the view that its first line names as its detail, on no node, without a line, and with the fix `bondstone gen`. A path that differs from the `file` of a view only in case, and names the same file as it in the working tree, as where the file system ignores case, is that view's file and not reported.
 
 #### Scenario: A view that is gone
 
@@ -280,6 +280,12 @@ status: active
 - GIVEN a repository whose view `adr/decision-log` wrote `docs/adr/README.md`, after its `file` became `docs/adr/index.md`
 - WHEN `bondstone check` runs
 - THEN it reports `view.orphan` at `docs/adr/README.md` and `view.missing` at `docs/adr/index.md`
+
+#### Scenario: The old name of a file that changed in case
+
+- GIVEN the repository of *A file that changed in case* of REQ-VEW-011 after `bondstone gen`, before the change of name is committed, so that git still lists `docs/adr/readme.md`
+- WHEN `bondstone gen` runs again, then `bondstone check`
+- THEN `bondstone gen` writes `Views: 0 written, 0 deleted, 1 unchanged, 0 not written.`, `docs/adr/` still holds `README.md`, and `bondstone check` reports nothing, also where the file system ignores case
 
 #### Scenario: Only in this repository
 
