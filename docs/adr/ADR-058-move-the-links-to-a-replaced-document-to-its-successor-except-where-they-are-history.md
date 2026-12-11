@@ -2,7 +2,7 @@
 id: ADR-058
 type: adr
 title: Move the links to a replaced document to its successor, except where they are history
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-11
 ---

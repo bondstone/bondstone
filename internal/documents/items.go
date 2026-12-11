@@ -219,3 +219,37 @@ func (c *checker) fieldValue(n *Node, key string, at text.Place, value string) (
 	}
 	return root, root != nil && sink.Len() == 0
 }
+
+// FieldBlock gives the number of the first line below the heading of an item, and the lines of
+// its field block, each with its offset in the source of its document; none when the item has no
+// field block.
+func (n *Node) FieldBlock() (below int, lines []markdown.Line) {
+	d := n.Document
+	below, _ = d.Source.Pos(n.itemFrom)
+	// A heading at the end of a file without a line ending has no line below it.
+	if n.itemFrom == len(d.Source.Text) && !strings.HasSuffix(d.Source.Text, "\n") {
+		below++
+	}
+	for _, b := range d.blocks().Blocks {
+		if d.BodyStart+b.Start < n.itemFrom {
+			continue
+		}
+		if d.BodyStart+b.Start < n.itemTo && b.Kind == markdown.Paragraph && len(b.Lines) > 0 && fieldBlockRe.MatchString(b.Lines[0].Text) {
+			for _, l := range b.Lines {
+				lines = append(lines, markdown.Line{Start: d.BodyStart + l.Start, Text: l.Text})
+			}
+		}
+		break
+	}
+	return below, lines
+}
+
+// FieldLine splits a line of a field block into its key and its value, as written. ok is false
+// for a line that is not key: value.
+func FieldLine(line string) (key, value string, ok bool) {
+	m := fieldLineRe.FindStringSubmatch(line)
+	if m == nil {
+		return "", "", false
+	}
+	return m[1], m[2], true
+}

@@ -2,7 +2,7 @@
 id: ADR-057
 type: adr
 title: Refuse an edit that would add an error, judged by checking the result before writing
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-11
 ---

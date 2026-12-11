@@ -18,8 +18,8 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		{[]string{"packs", "--frmat", "json"}, `"--frmat"`, "packs takes --format text|json and -C <dir>."},
 		{[]string{"update", "--frmat", "json"}, `"--frmat"`, "update takes <name>..., --restore, --format text|json and -C <dir>."},
 		{[]string{"packs", "adr"}, `"adr"`, "packs takes --format text|json and -C <dir>."},
-		{nil, "no command given", "The commands are: check, profile check, gen, rules, explain, pack test, packs, update."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, rules, explain, pack test, packs, update."},
+		{nil, "no command given", "The commands are: check, profile check, gen, new, status, supersede, waive, rules, explain, pack test, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, new, status, supersede, waive, rules, explain, pack test, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)
@@ -73,6 +73,46 @@ func TestGenOptions(t *testing.T) {
 		}
 		if !strings.HasPrefix(errs.String(), "bondstone: ") || !strings.Contains(errs.String(), "Hint: gen takes --format text|json and -C <dir>.\n") {
 			t.Errorf("%v: standard error %q", args, errs.String())
+		}
+	}
+}
+
+// A command line of an editing command that cannot be parsed names the command and gives its
+// options.
+func TestEditingCommandLines(t *testing.T) {
+	newHint := "new takes <type> <title>, --status <status>, --owner <name>, --set <key>=<value>..., --dry-run, --date YYYY-MM-DD, --format text|json and -C <dir>."
+	statusHint := "status takes <id> <status>, --date YYYY-MM-DD, --format text|json and -C <dir>."
+	supersedeHint := "supersede takes <id> <title>, --status <status>, --owner <name>, --set <key>=<value>..., --date YYYY-MM-DD, --format text|json and -C <dir>."
+	waiveHint := "waive takes <rule>, --node <id>, --file <path> or --all, --until YYYY-MM-DD, --reason <text>, --date YYYY-MM-DD, --format text|json and -C <dir>."
+	for _, c := range []struct {
+		args []string
+		hint string
+	}{
+		{[]string{"new", "adr"}, newHint},
+		{[]string{"new", "adr", "A", "B"}, newHint},
+		{[]string{"new", "adr", "A", "--nosuch"}, newHint},
+		{[]string{"new", "adr", "A", "--format", "xml"}, newHint},
+		{[]string{"new", "adr", "A", "--date", "2027-6-30"}, newHint},
+		{[]string{"status", "ADR-001"}, statusHint},
+		{[]string{"status", "ADR-001", "accepted", "more"}, statusHint},
+		{[]string{"status", "ADR-001", "accepted", "--dry-run"}, statusHint},
+		{[]string{"status", "ADR-001", "accepted", "--owner", "sam"}, statusHint},
+		{[]string{"supersede", "ADR-001"}, supersedeHint},
+		{[]string{"supersede", "ADR-001", "A", "B"}, supersedeHint},
+		{[]string{"supersede", "ADR-001", "A", "--dry-run"}, supersedeHint},
+		{[]string{"waive", "--all", "--until", "2027-06-30"}, waiveHint},
+		{[]string{"waive", "a", "b", "--all", "--until", "2027-06-30"}, waiveHint},
+		{[]string{"waive", "link.broken", "--all", "--until", "2027-6-30"}, waiveHint},
+		{[]string{"waive", "link.broken", "--all"}, waiveHint},
+		{[]string{"waive", "link.broken", "--all", "--until", "2027-06-30", "--set", "a=b"}, waiveHint},
+	} {
+		var out, errs bytes.Buffer
+		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)
+		if status != 3 || out.Len() != 0 {
+			t.Errorf("%v: exit status %d, standard output %q; want 3 and nothing", c.args, status, out.String())
+		}
+		if !strings.HasPrefix(errs.String(), "bondstone "+c.args[0]+": ") || !strings.Contains(errs.String(), "Hint: "+c.hint+"\n") {
+			t.Errorf("%v: standard error %q", c.args, errs.String())
 		}
 	}
 }

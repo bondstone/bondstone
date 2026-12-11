@@ -164,7 +164,69 @@ type Report struct {
 	Refused     *Refusal
 	Fixtures    *FixturesPart // only for pack test
 	Gen         *GenPart      // only for gen
+	Edit        *EditPart     // only for new, status, supersede and waive
 	Error       *EnvError
+}
+
+// EditPart is what an editing command did, or why it refused.
+type EditPart struct {
+	Changes []EditChange // in the order of the text output
+	DryRun  bool
+	Refused *EnvError // why the command refused, or nil
+	Line    string    // the lines of text of the command, each ending in LF but the last
+	// What the command adds, nil when it refused or the configuration is wrong.
+	Document   *NewDocument // new and supersede
+	Status     *StatusStep  // status
+	Superseded *StatusStep  // supersede
+	Moved      []LinkEntry  // supersede
+	Kept       []LinkEntry  // supersede
+	Waiver     *WaiverPart  // waive
+}
+
+// EditChange is one file that an editing command created, edited or wrote.
+type EditChange struct {
+	Action string   // created, edited or written
+	File   string   // relative to the root, with /
+	Nodes  []string // the ids created or changed in the file; empty for a view and the profile
+	View   string   // the qualified name of a view, or ""
+}
+
+// NewDocument is the document that new or supersede created.
+type NewDocument struct {
+	ID           string
+	Type         string // its full name
+	Title        string
+	Status       string // "" for a type without a lifecycle
+	Owner        string // "" for a type that is not owned
+	File         string
+	Placeholders int
+}
+
+// StatusStep is a step that a node took.
+type StatusStep struct {
+	Node string
+	File string // that of the node's document
+	From string // "" for a status that was not written and has no default
+	To   string
+}
+
+// LinkEntry is one link to a replaced document that supersede moved or kept.
+type LinkEntry struct {
+	Node   string // that holds the link
+	File   string
+	Link   string // the link's name as written
+	Reason string // only of a kept link: finished, immutable or other tool
+}
+
+// WaiverPart is the waiver that waive added.
+type WaiverPart struct {
+	Rule   string // its full name
+	Node   string
+	File   string
+	All    bool
+	Until  string
+	Reason string
+	Drops  int // how many violations it drops on the date of the run
 }
 
 // GenChange is one file that bondstone gen wrote or deleted.

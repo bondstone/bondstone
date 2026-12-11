@@ -1,0 +1,169 @@
+# bondstone: REQ-EDT-011
+# Scenario: The id and the place as data
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone new adr 'Use SQLite for storage' --owner sam --date 2027-01-01 --format json
+status 0
+cmp stdout ../want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- want.json --
+{
+  "version": 1,
+  "command": "new",
+  "outcome": "ok",
+  "diagnostics": [
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-use-sqlite-for-storage.md",
+      "line": 11,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-use-sqlite-for-storage.md",
+      "line": 15,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-use-sqlite-for-storage.md",
+      "line": 19,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-use-sqlite-for-storage.md",
+      "line": 23,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 4,
+    "infos": 0
+  },
+  "changes": [
+    {
+      "action": "created",
+      "file": "docs/adr/ADR-003-use-sqlite-for-storage.md",
+      "nodes": [
+        "ADR-003"
+      ],
+      "view": null
+    },
+    {
+      "action": "written",
+      "file": "docs/adr/README.md",
+      "nodes": [],
+      "view": "adr/decision-log"
+    }
+  ],
+  "dry-run": false,
+  "document": {
+    "id": "ADR-003",
+    "type": "adr/adr",
+    "title": "Use SQLite for storage",
+    "status": "proposed",
+    "owner": "sam",
+    "file": "docs/adr/ADR-003-use-sqlite-for-storage.md",
+    "placeholders": 4
+  },
+  "refused": null
+}

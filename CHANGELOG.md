@@ -13,4 +13,5 @@
   - [008-diff-rules](specs/008-diff-rules/spec.md): Diff rules (implemented)
   - [009-exemptions](specs/009-exemptions/spec.md): Exemptions (implemented)
   - [010-views](specs/010-views/spec.md): Views (implemented)
+  - [011-editing](specs/011-editing/spec.md): Editing (implemented)
   - [BUG-001](docs/bugs/BUG-001-a-second-gen-deletes-a-view-that-changed-in-case.md): A second gen deletes a view that changed in case (fixed)

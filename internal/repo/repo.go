@@ -32,7 +32,29 @@ type Repo struct {
 	Files  map[string]Entry
 	Others []string // folders that are another repository, sorted
 
-	objects *catFile // reads the files of a commit; nil for the working tree
+	objects *catFile          // reads the files of a commit; nil for the working tree
+	overlay map[string][]byte // the bytes of With; nil for a repository as it is
+}
+
+// With gives a copy of the repository as it would be with files that hold these bytes: Read and
+// Present give them, and the file set lists a path that it does not hold as an untracked file.
+// The repository itself, and the disk, stay as they are.
+func (r *Repo) With(files map[string][]byte) *Repo {
+	c := &Repo{Root: r.Root, Others: r.Others, objects: r.objects,
+		Files: make(map[string]Entry, len(r.Files)+len(files)), overlay: map[string][]byte{}}
+	for path, e := range r.Files {
+		c.Files[path] = e
+	}
+	for path, b := range r.overlay {
+		c.overlay[path] = b
+	}
+	for path, b := range files {
+		c.overlay[path] = b
+		if _, ok := c.Files[path]; !ok {
+			c.Files[path] = Entry{Path: path}
+		}
+	}
+	return c
 }
 
 // Open finds the git working tree that holds dir and lists its files.
@@ -151,7 +173,7 @@ func (r *Repo) Present(path string) bool {
 	if _, ok := r.Files[path]; !ok {
 		return false
 	}
-	if r.objects != nil {
+	if _, ok := r.overlay[path]; ok || r.objects != nil {
 		return true
 	}
 	_, err := os.Lstat(r.abs(path))
@@ -203,6 +225,9 @@ func (r *Repo) Read(path string) ([]byte, error) {
 	}
 	if e.Symlink {
 		return nil, ErrSymlink
+	}
+	if b, ok := r.overlay[path]; ok {
+		return b, nil
 	}
 	if r.objects != nil {
 		return r.objects.read(e.Object)

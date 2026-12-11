@@ -2,7 +2,7 @@
 id: CMD-supersede
 type: command
 title: supersede
-status: planned
+status: experimental
 summary: Replaces a document by a successor and moves the links that say what holds today.
 implements: [CAP-editing, CAP-views, CAP-output]
 ---
@@ -47,15 +47,18 @@ edited docs/capabilities/CAP-reminders.md (CAP-reminders)
 wrote docs/adr/README.md (view adr/decision-log)
 Superseded ADR-003 by ADR-004 in docs/adr/ADR-004-schedule-reminders-with-a-background-job.md; moved 1 link, kept 1.
 kept decided-by of 002-remind in specs/002-remind/spec.md: finished
-0 errors, 0 warnings
+docs/adr/ADR-004-schedule-reminders-with-a-background-job.md:12:1: warn document.placeholder: a placeholder is left in ADR-004 Hint: ...
+...
+0 errors, 4 warnings
 ```
 
-A decision that is only proposed is rejected instead:
+A decision that is only proposed cannot be replaced:
 
 ```text
 $ bondstone supersede ADR-005 "Other" --owner sam
-bondstone supersede: ADR-005 is proposed, and its lifecycle allows no step from there to superseded
-Hint: Reject it with bondstone status ADR-005 rejected, and record the new choice with bondstone new adr.
+0 errors, 0 warnings
+bondstone supersede: ADR-005 is proposed, and its lifecycle allows no step from there to superseded; the steps from there are accepted and rejected
+Hint: Move it with bondstone status ADR-005 accepted, or scaffold another with bondstone new adr.
 ```
 
 ## Machine output
@@ -80,6 +83,8 @@ Hint: Reject it with bondstone status ADR-005 rejected, and record the new choic
 
 `document`, `superseded`, `moved` and `kept` are `null` when it refused or the configuration is wrong.
 
+A replacement, with the four placeholder warnings of the successor left out of `diagnostics`:
+
 ```json
 {
   "version": 1,
@@ -88,7 +93,7 @@ Hint: Reject it with bondstone status ADR-005 rejected, and record the new choic
   "diagnostics": [],
   "summary": {
     "errors": 0,
-    "warnings": 0,
+    "warnings": 4,
     "infos": 0
   },
   "changes": [

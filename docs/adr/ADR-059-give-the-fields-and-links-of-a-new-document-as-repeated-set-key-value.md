@@ -2,7 +2,7 @@
 id: ADR-059
 type: adr
 title: Give the fields and links of a new document as repeated --set key=value
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-11
 ---

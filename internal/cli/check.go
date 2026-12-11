@@ -54,6 +54,12 @@ type checkResult struct {
 	diags   []diag.Diagnostic
 	checked *diag.Checked // nil when the documents were not read
 	base    *diag.Base    // nil without a base
+	// model, graph and tagged are what the check read; graph is nil, and wrong true, while the
+	// configuration has an error.
+	model  *config.Model
+	graph  *documents.Graph
+	tagged map[string]bool
+	wrong  bool
 }
 
 // baseRead is the base commit as read.
@@ -101,7 +107,7 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 	}
 	// While the configuration has an error, no document is read.
 	if wrong {
-		return checkResult{diags: gated}, nil
+		return checkResult{diags: gated, model: m, wrong: true}, nil
 	}
 	found, checked, g := documents.Check(r, m)
 	run.Nodes = g.IDs()
@@ -113,7 +119,7 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 		return checkResult{}, envErr
 	}
 	found = append(found, viewed...)
-	result := checkResult{checked: &checked}
+	result := checkResult{checked: &checked, model: m, graph: g, tagged: tagged}
 	var exemptions *rules.Exemptions
 	if from != nil {
 		result.base = &diag.Base{Ref: from.Ref, Commit: from.Commit}

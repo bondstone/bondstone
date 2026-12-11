@@ -1,0 +1,114 @@
+# bondstone: REQ-EDT-015
+# Scenario: A link of an item
+
+source library/packs/adr repo/.bondstone/packs/adr
+source library/packs/capability repo/.bondstone/packs/capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone supersede ADR-001 Again --owner sam
+status 0
+stdout '^Superseded ADR-001 by ADR-002 in docs/adr/ADR-002-again\.md; moved 1 link, kept 0\.$'
+stdout '^edited docs/capabilities/CAP-habits\.md \(REQ-HAB-001\)$'
+cmp docs/capabilities/CAP-habits.md ../want.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [follows@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+follows: ADR-001
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- want.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+follows: ADR-002
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/.bondstone/bridges/follows/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge follows.
+requires:
+  packs: [capability@^1.0, adr@^1.0]
+links:
+  follows:
+    description: What it follows.
+    from: requirement
+    to: adr
+    inverse: follows-by

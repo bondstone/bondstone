@@ -1,0 +1,345 @@
+# Acceptance: 13. Nothing forgotten
+# After a merged design, the commands that the check names: nothing-forgotten
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+exec git add -A
+exec git commit -q -m design
+exec git checkout -q -b work
+mkdir src specs/004-snooze
+cp $WORK/change/snooze.go src/snooze.go
+cp $WORK/change/spec.md specs/004-snooze/spec.md
+cp $WORK/change/plan.md specs/004-snooze/plan.md
+cp $WORK/change/tasks.md specs/004-snooze/tasks.md
+exec bondstone gen
+exec git add -A
+exec git commit -q -m build
+
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand $WORK/before.json
+cmp stdout $WORK/before.json
+exec bondstone status ADR-002 accepted
+status 0
+exec bondstone status REQ-REM-003 active
+status 0
+exec bondstone status CMD-snooze experimental
+status 0
+exec bondstone status CMD-snooze experimental
+status 0
+stdout '^CMD-snooze is experimental already\.$'
+cp $WORK/change/release.md docs/releases/1.1.0.md
+exec bondstone gen
+exec bondstone check --base=main --format json
+status 0
+expand $WORK/after.json
+cmp stdout $WORK/after.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/adr/ADR-002-snooze.md --
+---
+id: ADR-002
+type: adr
+title: Snooze in the app
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-reminders.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: active
+owner: Sam
+code: REM
+constrained-by: [ADR-002]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-REM-003: Snooze
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/docs/cli/CMD-snooze.md --
+---
+id: CMD-snooze
+type: command
+title: snooze
+status: planned
+summary: Snoozes a reminder.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+None.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.
+-- repo/docs/releases/1.1.0.md --
+---
+id: 1.1.0
+type: release
+title: Snoozing
+status: planned
+version: 1.1.0
+---
+
+## Highlights
+
+Nothing yet.
+-- change/snooze.go --
+// bondstone: REQ-REM-003
+func Snooze() {}
+
+// bondstone: CMD-snooze
+func RunSnooze() {}
+-- change/spec.md --
+---
+decided-by: [ADR-002]
+modifies: [CAP-reminders]
+delivers: [REQ-REM-003]
+delivers-commands: [CMD-snooze]
+---
+# Feature Specification: Snooze
+-- change/plan.md --
+# Plan
+-- change/tasks.md --
+- [x] Build it.
+-- change/release.md --
+---
+id: 1.1.0
+type: release
+title: Snoozing
+status: planned
+version: 1.1.0
+includes: [004-snooze]
+---
+
+## Highlights
+
+Nothing yet.
+-- before.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "change-capability/capabilities-updated",
+      "severity": "warn",
+      "file": "docs/capabilities/CAP-reminders.md",
+      "line": null,
+      "column": null,
+      "message": "CAP-reminders is named under modifies by 004-snooze, which changed, and did not change",
+      "hint": "A change that is finished now names CAP-reminders under modifies, but CAP-reminders did not change. Update CAP-reminders so that it says what was built: new or changed requirements and scenarios, and their statuses. If CAP-reminders needs no change after all, remove it from modifies in that change; if the user agrees that the behaviour did not change, the commit may carry the trailer \"Spec-Impact: [CAP-reminders] <reason>\".",
+      "fix": null,
+      "node": "CAP-reminders",
+      "detail": null,
+      "files": [
+        "specs/004-snooze/spec.md"
+      ],
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "starter/living-specs-updated",
+      "severity": "error",
+      "file": "docs/capabilities/CAP-reminders.md",
+      "line": null,
+      "column": null,
+      "message": "CAP-reminders is traced from code that changed in src/snooze.go, and did not change",
+      "hint": "Code tagged for CAP-reminders changed. Update CAP-reminders in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer \"Spec-Impact: <reason>\".",
+      "fix": null,
+      "node": "CAP-reminders",
+      "detail": null,
+      "files": [
+        "src/snooze.go"
+      ],
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "cli/planned-untagged",
+      "severity": "warn",
+      "file": "docs/cli/CMD-snooze.md",
+      "line": null,
+      "column": null,
+      "message": "CMD-snooze is planned and is tagged in code",
+      "hint": "Code is tagged for CMD-snooze, so the command exists. Once that code works, move it on with bondstone status CMD-snooze experimental.",
+      "fix": [
+        "bondstone",
+        "status",
+        "CMD-snooze",
+        "experimental"
+      ],
+      "node": "CMD-snooze",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "starter-cli/references-updated",
+      "severity": "warn",
+      "file": "docs/cli/CMD-snooze.md",
+      "line": null,
+      "column": null,
+      "message": "CMD-snooze is traced from code that changed in src/snooze.go, and did not change",
+      "hint": "Code tagged for CMD-snooze changed. Update CMD-snooze in this change: its synopsis, options, exit codes, examples and machine output, wherever they no longer match the code. If nothing that users see of the command changed, ask the user whether the commit may carry the trailer \"Spec-Impact: <reason>\".",
+      "fix": null,
+      "node": "CMD-snooze",
+      "detail": null,
+      "files": [
+        "src/snooze.go"
+      ],
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "release-change/change-released",
+      "severity": "warn",
+      "file": "specs/004-snooze/spec.md",
+      "line": null,
+      "column": null,
+      "message": "004-snooze is implemented and has 0 included-in links; expected at least 1",
+      "hint": "Add 004-snooze to includes in the planned release, and a line for it under its Highlights. If no release is planned, scaffold the next one with bondstone new release and its version; a new release starts as planned and is released in a later change.",
+      "fix": null,
+      "node": "004-snooze",
+      "detail": "included-in",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "change-adr/decided",
+      "severity": "error",
+      "file": "specs/004-snooze/spec.md",
+      "line": 2,
+      "column": 14,
+      "message": "decided-by of 004-snooze names ADR-002, which does not match {status: [accepted, deprecated, superseded]}",
+      "hint": "004-snooze is finished but rests on ADR-002, which is not accepted. If ADR-002 is still proposed, ask the user whether to accept it. If so, first give it what an accepted decision needs, as bondstone explain adr lists it, such as its alternatives; then accept it in this change with bondstone status ADR-002 accepted, which is allowed in the change that proposes it too. If ADR-002 was rejected, remove it from decided-by in 004-snooze and name the decision that was taken instead.",
+      "fix": null,
+      "node": "004-snooze",
+      "detail": "ADR-002",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "change-capability/delivered-built",
+      "severity": "error",
+      "file": "specs/004-snooze/spec.md",
+      "line": 4,
+      "column": 12,
+      "message": "delivers of 004-snooze names REQ-REM-003, which does not match {any: [{status: active, tagged: true}, {status: removed}]}",
+      "hint": "004-snooze is finished but delivers REQ-REM-003, which is not built. If its code is done, tag that code with \"bondstone: REQ-REM-003\" and activate it with bondstone status REQ-REM-003 active, together with its capability if that is still a draft. If REQ-REM-003 is not part of 004-snooze after all, remove it from delivers in 004-snooze.",
+      "fix": null,
+      "node": "004-snooze",
+      "detail": "REQ-REM-003",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "change-cli/commands-built",
+      "severity": "error",
+      "file": "specs/004-snooze/spec.md",
+      "line": 5,
+      "column": 21,
+      "message": "delivers-commands of 004-snooze names CMD-snooze, which does not match {not: {status: planned}}",
+      "hint": "004-snooze is finished but delivers CMD-snooze, which is still planned. If its code is done, tag that code with \"bondstone: CMD-snooze\" and move it on with bondstone status CMD-snooze experimental. If CMD-snooze is not part of 004-snooze after all, remove it from delivers-commands in 004-snooze.",
+      "fix": null,
+      "node": "004-snooze",
+      "detail": "CMD-snooze",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 4,
+    "warnings": 4,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 5,
+    "items": 1
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}
+-- after.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 5,
+    "items": 1
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

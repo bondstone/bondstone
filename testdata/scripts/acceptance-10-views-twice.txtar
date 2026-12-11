@@ -1,5 +1,5 @@
 # Acceptance: 10. Repeatable
-# Generating views twice; the scaffolded document comes with build editing: views-twice
+# Generating views twice: views-twice
 
 engine $WORK/.home/p
 library $WORK/.home/p

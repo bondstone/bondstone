@@ -2,7 +2,7 @@
 id: ADR-060
 type: adr
 title: Decompose letters for a slug with golang.org/x/text
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-11
 ---

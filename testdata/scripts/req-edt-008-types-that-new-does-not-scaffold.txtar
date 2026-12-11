@@ -1,0 +1,36 @@
+# bondstone: REQ-EDT-008
+# Scenario: Types that new does not scaffold
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone new requirement Snooze
+status 1
+stderr '^bondstone new: requirement is an item type: its items are added by hand as headings ### \{id\}: \{title\} in the section Requirements of a capability$'
+stderr '^Hint: .+'
+! exec bondstone new feature Snooze
+status 1
+stderr '^bondstone new: feature is a type of the adapter speckit, whose files are written by their tool, not by bondstone$'
+stderr '^Hint: .+'
+! exec bondstone new decision Snooze
+status 1
+stderr '^bondstone new: no document type is named decision; the document types in use are adr, bug, capability, command and release$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/.gitkeep --
+

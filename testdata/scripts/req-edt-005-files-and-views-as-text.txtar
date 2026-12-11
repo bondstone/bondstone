@@ -1,0 +1,49 @@
+# bondstone: REQ-EDT-005
+# Scenario: Files and views as text
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone status ADR-001 accepted
+status 0
+cmp stdout ../want.txt
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- want.txt --
+edited docs/adr/ADR-001-use-sqlite.md (ADR-001)
+wrote docs/adr/README.md (view adr/decision-log)
+ADR-001: proposed -> accepted
+0 errors, 0 warnings

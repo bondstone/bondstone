@@ -55,3 +55,9 @@ func (l *loader) templates(c *Component) {
 			path, c.describe(), listOr(docTypesOf(c)))
 	}
 }
+
+// Template gives the bytes of the template of a document type, from where its component is: the
+// repository or the installed library.
+func (m *Model) Template(t *Type) ([]byte, error) {
+	return m.read(t.Pack.Dir + "/templates/" + t.Name + ".md")
+}

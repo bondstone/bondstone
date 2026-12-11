@@ -1,0 +1,86 @@
+# bondstone: REQ-EDT-015
+# Scenario: A link in an immutable document
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+cp docs/notes/NOTE-1.md ../note.md
+exec bondstone supersede ADR-001 Again --owner sam
+status 0
+stdout '^kept cites of NOTE-1 in docs/notes/NOTE-1\.md: immutable$'
+cmp docs/notes/NOTE-1.md ../note.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, note@^1.0]
+bridges: [note-adr@^1.0]
+managed: [docs]
+-- repo/.bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    traits:
+      lifecycle:
+        statuses: [draft, final]
+        steps:
+          draft: [final]
+      immutable: {statuses: [final]}
+-- repo/.bondstone/packs/note/templates/note.md --
+Text.
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: One
+status: final
+cites: ADR-001
+---
+
+Text.
+-- repo/.bondstone/bridges/note-adr/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge note-adr.
+requires:
+  packs: [note@^1.0, adr@^1.0]
+links:
+  cites:
+    description: What it cites.
+    from: note
+    to: adr
+    inverse: cites-by

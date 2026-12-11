@@ -1,0 +1,45 @@
+# bondstone: REQ-EDT-008
+# Scenario: Missing and unknown keys
+
+source library/packs/cli repo/.bondstone/packs/cli
+source library/packs/capability repo/.bondstone/packs/capability
+source library/bridges/cli-capability repo/.bondstone/bridges/cli-capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone new command add --owner sam
+status 1
+stderr '^bondstone new: the type command needs the field summary, which has no default$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+! exec bondstone new command add --set summary=Adds --set colour=red
+status 1
+stderr '^bondstone new: colour is no field and no link of command; its fields are summary and its links implements$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+! exec bondstone new command add --set summary=Adds --set summary=More
+status 1
+stderr '^bondstone new: the field summary of command holds one value, and --set summary was given 2 times$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+! exec bondstone new command add --set summary=Adds --set implements=CAP-none
+status 1
+stderr '^bondstone new: CAP-none, given under implements, names no node$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0, capability@^1.0]
+bridges: [cli-capability@^1.0]
+managed: [docs]
+-- repo/.gitkeep --
+

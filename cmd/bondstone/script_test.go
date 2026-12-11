@@ -138,6 +138,7 @@ func scriptParams(dir string) testscript.Params {
 			"settime":  cmdSetTime,
 			"sametime": cmdSameTime,
 			"rev":      cmdRev,
+			"envfile":  cmdEnvFile,
 		},
 	}
 }
@@ -276,6 +277,18 @@ func cmdRev(ts *testscript.TestScript, neg bool, args []string) {
 	id := strings.TrimSpace(string(out))
 	ts.Setenv(args[0], id)
 	ts.Setenv(args[0]+"_SHORT", id[:12])
+}
+
+// cmdEnvFile sets the script variable NAME to what a file holds, without its last LF, so that
+// a command gets an argument that holds a line break, which a script cannot write: envfile NAME
+// FILE.
+func cmdEnvFile(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 2 {
+		ts.Fatalf("usage: envfile NAME FILE")
+	}
+	b, err := os.ReadFile(ts.MkAbs(args[1]))
+	ts.Check(err)
+	ts.Setenv(args[0], strings.TrimSuffix(string(lf(b)), "\n"))
 }
 
 // cmdEngine installs the engine as users do: engine PREFIX places a copy of the test binary

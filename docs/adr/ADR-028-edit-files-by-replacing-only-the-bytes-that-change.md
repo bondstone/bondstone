@@ -2,7 +2,7 @@
 id: ADR-028
 type: adr
 title: Edit files by replacing only the bytes that change
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

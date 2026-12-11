@@ -1,70 +1,51 @@
 # bondstone: REQ-RUL-018
 # Scenario: A fix for a command that does not exist yet
 
-engine $WORK/.home/p
-library $WORK/.home/p
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
 exec git init -q
-exec bondstone update
 exec bondstone gen
-exec bondstone check --format json
-status 0
-stdout '"rule": "change-capability/built-activated",\s+"severity": "warn",'
-stdout '"hint": "Code is tagged for REQ-HAB-001, which BUG-001 delivers\. '
-stdout '"fix": null,\s+"node": "BUG-001",'
+exec git add -A
+exec git commit -qm base
 
--- .bondstone/profile.yaml --
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/read-first",'
+stdout '"hint": "Read what concerns docs/adr/ADR-001-x\.md before editing it\.",\s+"fix": null,\s+"node": "ADR-001",'
+
+-- repo/.bondstone/profile.yaml --
 engine: ^1.0
 target: main
-packs: [bug@^1.0, capability@^1.0]
-bridges: [bug-capability@^1.0, change-capability@^1.0]
+packs: [adr@^1.0]
 managed: [docs]
-code:
-  include: ["src/**"]
-
--- docs/bugs/BUG-001-x.md --
+rules:
+  read-first:
+    description: A decision is read first.
+    select: {type: adr}
+    require: {field: date}
+    fix: bondstone context {file}
+    hint: Read what concerns {file} before editing it.
+-- repo/docs/adr/ADR-001-x.md --
 ---
-id: BUG-001
-type: bug
-title: Bug 1
-status: open
-date: 2026-01-01
-delivers: [REQ-HAB-001]
----
-
-## Symptom
-
-Text.
-
-## Reproduction
-
-Text.
--- docs/capabilities/CAP-habits.md --
----
-id: CAP-habits
-type: capability
-title: Habits
-status: draft
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
 owner: Sam
-code: HAB
 ---
 
-## Purpose
+## Context
 
 Text.
 
-## Requirements
+## Decision
 
-### REQ-HAB-001: Something
+Text.
 
-status: planned
+## Consequences
 
-The app SHALL work.
+Text.
 
-#### Scenario: Works
+## Alternatives
 
-- GIVEN a
-- WHEN b
-- THEN c
--- src/habits.go --
-// bondstone: REQ-HAB-001
-func A() {}
+Text.

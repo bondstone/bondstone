@@ -2,7 +2,7 @@
 id: CMD-status
 type: command
 title: status
-status: planned
+status: experimental
 summary: Moves a document or an item one step along its lifecycle.
 implements: [CAP-editing, CAP-views, CAP-output]
 ---
@@ -22,7 +22,7 @@ Run it to activate what is built, to accept or retire a decision, to move a comm
 ## Options
 
 - `<id>`: the id of a document or an item. A node of a type without a lifecycle, a status derived from files and a file of another tool, such as a Spec Kit feature, are refused.
-- `<status>`: one of the statuses of the node's lifecycle, which the steps of the lifecycle allow from its current status. A document, or the document of an item, that is immutable in its status and whose type does not let its status change there is refused.
+- `<status>`: one of the statuses of the node's lifecycle, which the steps of the lifecycle allow from its current status. A node that has no status yet takes one that a new node may start with. A document, or the document of an item, that is immutable in its status and whose type does not let its status change there is refused.
 - `--date YYYY-MM-DD`: the date of the run, which decides whether a waiver has expired. Without it, today's date in UTC. The same option as for `check`.
 - `--format text|json`: how the result is written, `text` by default; `json` as *Machine output* describes.
 - `-C <dir>`: run as if bondstone had started in `<dir>`.
@@ -62,6 +62,7 @@ A step that the lifecycle does not allow:
 
 ```text
 $ bondstone status CMD-snooze stable
+0 errors, 0 warnings
 bondstone status: CMD-snooze is planned, and its lifecycle allows only experimental from there
 Hint: Move it with bondstone status CMD-snooze experimental first; stable comes after experimental.
 ```
@@ -70,7 +71,7 @@ A step that would add an error:
 
 ```text
 $ bondstone status REQ-EXP-001 active
-docs/capabilities/CAP-export.md:21:1: error capability/active-in-active: REQ-EXP-001 is active, but CAP-export is draft Hint: ... If the code of CAP-export is built, activate it with bondstone status CAP-export active. ...
+docs/capabilities/CAP-export.md:21:1: error capability/active-in-active: REQ-EXP-001 is active and lies in CAP-export, which does not match {status: active} Hint: ... If the code of CAP-export is built, activate it with bondstone status CAP-export active. ...
 1 error, 0 warnings
 bondstone status: the step would add 1 error; nothing was changed
 Hint: Fix what is listed first, then run the command again.

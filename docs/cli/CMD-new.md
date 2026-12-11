@@ -2,7 +2,7 @@
 id: CMD-new
 type: command
 title: new
-status: planned
+status: experimental
 summary: Scaffolds a document with its id, place, status, owner and template.
 implements: [CAP-editing, CAP-views, CAP-output]
 ---
@@ -23,10 +23,10 @@ Run it whenever a document is needed, instead of writing one by hand, and read t
 
 - `<type>`: the document type, by its short name, such as `adr`, or as `<component>/<type>` when the short name is ambiguous. An item type, a type of an adapter and an unknown type are refused.
 - `<title>`: the title, written as given. It gives the slug of the id or the place, where the type's patterns hold `{slug}`: the title with every letter's marks dropped, in lowercase, with every run of other characters than ASCII letters and digits replaced by `-`. A title that is empty, that holds a line break, or that gives no slug where one is needed is refused.
-- `--status <status>`: the status of the new document, one that its lifecycle allows for new ones. Without it, the first status of the lifecycle.
+- `--status <status>`: the status of the new document, one that its lifecycle allows for new ones; a type without a lifecycle takes none. Without it, the first status of the lifecycle.
 - `--owner <name>`: the owner of a document of an owned type. Without it, the value of `git config user.name`; when neither gives one, the command refuses.
 - `--set <key>=<value>`: a field or a link of the type, split at the first `=` and read as the key expects, such as `--set code=REM`, `--set version=1.1.0` or `--set depends-on=CAP-habits`. Give it once per value: a key given more than once gives a list, in the order given, and is refused for a field that holds one value. A key that is no field and no link of the type, or is `id`, `type`, `title`, `status` or `owner`, is refused, and so is a link to an id that names no node. A field that is not given gets its `default`, `today` being the date of the run; a required field without one, and a link that needs a target, must be given.
-- `--dry-run`: do and say everything but write: the lines read `would create` and `would write`, and refusals are the same.
+- `--dry-run`: do and say everything but write: the lines read `would create`, `would edit` and `would write`, and refusals are the same.
 - `--date YYYY-MM-DD`: the date of the run, which `today` stands for and which decides whether a waiver has expired. Without it, today's date in UTC. The same option as for `check`.
 - `--format text|json`: how the result is written, `text` by default; `json` as *Machine output* describes. The same option as for every command that reports.
 - `-C <dir>`: run as if bondstone had started in `<dir>`. The same option as for every command.
@@ -34,7 +34,7 @@ Run it whenever a document is needed, instead of writing one by hand, and read t
 ## Exit codes
 
 - `0`: the document was created, or would be with `--dry-run`. The placeholders it holds are listed, as errors when the document starts in a status after the first, and fail nothing.
-- `1`: refused, and no file changed: the type, the title, the status, the owner, a key or a value cannot be taken, as *Options* says; an id that a node already has, as for a release whose version exists; a place that holds a file, a symbolic link or a folder, lies below a symbolic link or a file, or lies in another repository; or the new document would add an error to the check, such as a capability that starts active without requirements. The diagnostics that it would add are listed.
+- `1`: refused, and no file changed: the type, the title, the status, the owner, a key or a value cannot be taken, as *Options* says; an id that a node already has, as for a release whose version exists, or that a value with `/` would lead out of the type's place; a place that holds a file, a symbolic link or a folder, lies below a symbolic link or a file, or lies in another repository; or the new document would add an error to the check, such as a capability that starts active without requirements. The diagnostics that it would add are listed.
 - `2`: the configuration is wrong, as `profile check` reports it. No file changed.
 - `3`: the command could not run: the command line cannot be parsed or lacks `<type>` or `<title>`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed as it is pinned, or a file cannot be written; files written before stay so.
 
@@ -47,7 +47,9 @@ $ bondstone new adr "Use SQLite for storage" --owner sam
 created docs/adr/ADR-003-use-sqlite-for-storage.md (ADR-003)
 wrote docs/adr/README.md (view adr/decision-log)
 New ADR-003 (adr/adr) in docs/adr/ADR-003-use-sqlite-for-storage.md, proposed; 4 placeholders to fill in.
-0 errors, 0 warnings
+docs/adr/ADR-003-use-sqlite-for-storage.md:11:1: warn document.placeholder: a placeholder is left in ADR-003 Hint: Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.
+...
+0 errors, 4 warnings
 ```
 
 The document it writes:
@@ -61,7 +63,6 @@ status: proposed
 owner: sam
 date: 2027-01-01
 ---
-
 ## Context
 
 {{ The forces at play: ... }}
@@ -75,28 +76,34 @@ $ bondstone new capability Reminders --set code=REM --set depends-on=CAP-habits
 created docs/capabilities/CAP-reminders.md (CAP-reminders)
 wrote docs/capabilities/README.md (view capability/capability-index)
 New CAP-reminders (capability/capability) in docs/capabilities/CAP-reminders.md, draft; 2 placeholders to fill in.
-0 errors, 0 warnings
+docs/capabilities/CAP-reminders.md:12:1: warn document.placeholder: a placeholder is left in CAP-reminders Hint: ...
+docs/capabilities/CAP-reminders.md:16:1: warn document.placeholder: a placeholder is left in CAP-reminders Hint: ...
+0 errors, 2 warnings
 $ bondstone new release Snoozing --set version=1.1.0
 created docs/releases/1.1.0.md (1.1.0)
 wrote docs/releases/README.md (view release/releases)
 New 1.1.0 (release/release) in docs/releases/1.1.0.md, planned; 1 placeholder to fill in.
-0 errors, 0 warnings
+docs/releases/1.1.0.md:10:1: warn document.placeholder: a placeholder is left in 1.1.0 Hint: ...
+0 errors, 1 warning
 ```
 
 A required field that is not given:
 
 ```text
 $ bondstone new command snooze
+0 errors, 0 warnings
 bondstone new: the type command needs the field summary, which has no default
 Hint: Give it with --set summary=<value>; bondstone explain command says what it means.
 ```
 
-A capability cannot start active without requirements:
+A capability cannot start active without requirements. The placeholders are listed too, as errors in a status after the first, but they are no reason to refuse:
 
 ```text
 $ bondstone new capability Export --set code=EXP --status active
-docs/capabilities/CAP-export.md: error capability/active-has-requirements: CAP-export has no requirement that is not removed Hint: ...
-1 error, 0 warnings
+docs/capabilities/CAP-export.md: error capability/active-has-requirements: CAP-export is active and has 0 requirement items that match {not: {status: removed}}; expected at least 1 Hint: ...
+docs/capabilities/CAP-export.md:11:1: error document.placeholder: a placeholder is left in CAP-export Hint: Replace the placeholder with the text it asks for.
+docs/capabilities/CAP-export.md:15:1: error document.placeholder: a placeholder is left in CAP-export Hint: Replace the placeholder with the text it asks for.
+3 errors, 0 warnings
 bondstone new: the new document would add 1 error; nothing was written
 Hint: Start it as draft, or fix what is listed first.
 ```
@@ -118,15 +125,33 @@ Hint: Start it as draft, or fix what is listed first.
 | `refused` | When it refused: `message` and `hint`. Else `null`. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
 
+A new decision, with the first of its four `diagnostics` shown:
+
 ```json
 {
   "version": 1,
   "command": "new",
   "outcome": "ok",
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-use-sqlite-for-storage.md",
+      "line": 11,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
   "summary": {
     "errors": 0,
-    "warnings": 0,
+    "warnings": 4,
     "infos": 0
   },
   "changes": [

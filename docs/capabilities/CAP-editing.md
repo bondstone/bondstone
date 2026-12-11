@@ -2,7 +2,7 @@
 id: CAP-editing
 type: capability
 title: Editing
-status: draft
+status: active
 owner: Adam Dworzyński
 code: EDT
 depends-on: [CAP-documents, CAP-configuration, CAP-views, CAP-output]
@@ -17,7 +17,7 @@ People and agents change what the check judges mechanically with commands instea
 
 ### REQ-EDT-001: Change only the bytes that an edit needs
 
-status: planned
+status: active
 
 When `bondstone new`, `bondstone status`, `bondstone supersede` or `bondstone waive` edits a file that exists, it SHALL replace only the bytes of each value it changes and insert only whole lines, keeping every other byte of the file, its comments, the order and quoting of its keys, its indentation, blank lines, line endings and byte-order mark included; each line it inserts SHALL end as the line it follows does, LF or CRLF, or, at the top of a file, as the line below it; when it inserts lines after a last line without a line ending, that line SHALL get the line ending of the line above it, LF in a file of one line, and the new last line none; and every file it does not change SHALL keep its bytes and its time of modification.
 
@@ -49,7 +49,7 @@ Places are found in the text as documents and configuration are read, with LF an
 
 ### REQ-EDT-002: Write each value so that it reads back as given
 
-status: planned
+status: active
 
 An editing command SHALL write a value into YAML without quotes when YAML, read as its key expects (REQ-CFG-005), gives back the same text, and otherwise in double quotes, with `"` and `\` escaped by `\`; a list as a flow list, `[a, b]`, each element written the same way, with a comma counting as a character that needs quotes; and it SHALL refuse a value that holds a line break or another control character, naming the option that gave it, and change nothing.
 
@@ -73,7 +73,7 @@ An editing command SHALL write a value into YAML without quotes when YAML, read 
 
 ### REQ-EDT-003: Refuse an edit that would add an error
 
-status: planned
+status: active
 
 Before it writes, an editing command SHALL check the repository as it would be after its edit, with the views that the edit made stale regenerated (REQ-EDT-004), as `bondstone check` without a base does, at the date of the run; when that check has an error that the repository did not have, judged by its rule, node, file and detail and counted, other than a `document.placeholder` in a document the command creates, it SHALL refuse, change no file, list the diagnostics that the edit would add, and say that it refused; otherwise it SHALL write, and list the diagnostics that the edit adds. While the configuration has an error, it SHALL report only those problems, as `bondstone profile check` does, and change no file.
 
@@ -117,7 +117,7 @@ Errors that were there before do not stop a command, so several can be fixed one
 
 ### REQ-EDT-004: Regenerate the views that an edit made stale
 
-status: planned
+status: active
 
 `bondstone new`, `bondstone status` and `bondstone supersede` SHALL write, as `bondstone gen` writes it (REQ-VEW-011), every view that was current before the edit and is stale after it, and leave every other view as it is, also one that was missing, stale or blocked before; they SHALL say which views they wrote.
 
@@ -143,7 +143,7 @@ A view that was already stale shows edits of others too, which `bondstone gen` i
 
 ### REQ-EDT-005: Report what an editing command did
 
-status: planned
+status: active
 
 An editing command SHALL write in text one line for each file it created, `created <file> (<id>)`, then for each it edited, `edited <file> (<ids of the nodes it changed there, separated by ", ">)`, `edited <file>` for the profile, each in the order of their paths, then one line for each view it wrote, `wrote <file> (view <name>)`, in the order of their paths, then the line that its command's requirement gives, then the diagnostics it lists (REQ-EDT-003), as REQ-OUT-001 writes them, and then the summary line; with `--dry-run`, `created`, `edited` and `wrote` read `would create`, `would edit` and `would write`. When it refuses, it SHALL write the diagnostics and the summary line on standard output and `bondstone <command>: <why it refused>` with a line `Hint: <what to do>` on standard error. With `--format json`, it SHALL write the shape of REQ-OUT-002 with its `command`, `diagnostics` the diagnostics it lists, `changes`, a list in the order of the text output with one entry per file it created, edited or wrote, each with `action` (`"created"`, `"edited"` or `"written"`), `file`, `nodes` (the ids it created or changed in the file, a list that is empty for a view and for the profile) and `view` (the qualified name of the view, or `null`), `dry-run` (a boolean), `refused` (when it refused, `message` and `hint`; else `null`), and what its command's requirement adds.
 
@@ -169,7 +169,7 @@ A refusal has the exit status 1 and the outcome `"violations"`; an edit that was
 
 ### REQ-EDT-006: Scaffold a document
 
-status: planned
+status: active
 
 `bondstone new <type> <title>` SHALL create, for a document type of a pack in use named by its short name or as `<component>/<type>`, one document at the place that its type's `path` gives with its id and the slug of its title filled in, creating the folders it needs, written in UTF-8 with LF line endings, no byte-order mark and an LF at its end; its frontmatter SHALL hold, in this order, `id`, `type` (the short name, or the qualified one when the short name is ambiguous), `title`, `status` when the type has a lifecycle, `owner` when it is owned, then each field of the type in the order of its declaration that is given with `--set` or has a `default`, `today` standing for the date of the run, then each link given with `--set` in the order given; and its body SHALL be the type's template, read as templates are (REQ-CFG-026), with its placeholders left to fill in.
 
@@ -207,7 +207,7 @@ A field that is neither given nor has a default is left out. Without the files o
 
 ### REQ-EDT-007: Pick the id of a new document
 
-status: planned
+status: active
 
 `bondstone new` SHALL fill in the type's `id` pattern with `{n:K}` as the number after the highest one of the ids in use that agree with the pattern in every other part, written with at least K digits and with more when it needs them, or 1 when there is none; `{slug}` as the slug of the title: the title with every letter decomposed and its marks dropped, in lowercase, every run of characters that are not ASCII letters or digits replaced by `-`, and `-` removed at both ends; and `{<field>}` as that field's value. The ids in use SHALL be those of every node, documents and items, and those that the places of documents that are not loaded name.
 
@@ -245,9 +245,9 @@ A title that gives no slug, a type whose id needs a field that is not given, and
 
 ### REQ-EDT-008: Fill in the status, the owner and what is given, or refuse
 
-status: planned
+status: active
 
-`bondstone new` SHALL give a new document the first status of its type's lifecycle, or the one that `--status` gives when the lifecycle allows it for new ones; the owner that `--owner` gives, or else the value of `git config user.name`; and each value of `--set <key>=<value>`, split at the first `=`, read as its key expects, a key given more than once giving a list in the order given. It SHALL refuse, name what is wrong and change nothing when the type is unknown, an item type, which says that items are added by hand under a heading in their document, or a type of an adapter, whose files bondstone does not write; when the title is empty; when `--status` is not a status that the lifecycle allows for new ones; when an owned type gets no owner; when a key is `id`, `type`, `title`, `status` or `owner`, or is neither a field of the type nor a link from it; when a key is given more than once for a field that holds one value; when a required field without a default, or a link that needs at least one target, is not given; when a link names an id that no node has; and when the place of the new document holds a file, a symbolic link or a folder, lies below a symbolic link or a file, or lies in another repository's folder.
+`bondstone new` SHALL give a new document the first status of its type's lifecycle, or the one that `--status` gives when the lifecycle allows it for new ones; the owner that `--owner` gives, or else the value of `git config user.name`; and each value of `--set <key>=<value>`, split at the first `=`, read as its key expects, a key given more than once giving a list in the order given. It SHALL refuse, name what is wrong and change nothing when the type is unknown, an item type, which says that items are added by hand under a heading in their document, or a type of an adapter, whose files bondstone does not write; when the title is empty; when `--status` is not a status that the lifecycle allows for new ones; when an owned type gets no owner; when a key is `id`, `type`, `title`, `status` or `owner`, or is neither a field of the type nor a link from it; when a key is given more than once for a field that holds one value; when a required field without a default, or a link that needs at least one target, is not given; when a link names an id that no node has; when a value makes an id that does not fit the place of its type, such as one with `/`; and when the place of the new document holds a file, a symbolic link or a folder, lies below a symbolic link or a file, or lies in another repository's folder.
 
 Whatever else the new document breaks is refused as REQ-EDT-003 says, such as a value that does not fit its field, or a capability that starts active without requirements.
 
@@ -255,7 +255,7 @@ Whatever else the new document breaks is refused as REQ-EDT-003 says, such as a 
 
 - GIVEN the pack `adr`, whose decisions may start as proposed or accepted
 - WHEN `bondstone new adr "Use SQLite" --owner sam --status accepted` runs, and in a copy `--status superseded`
-- THEN the first creates the decision as accepted, listing its placeholders as errors and its missing section Alternatives as the warning `adr/alternatives`, with exit status 0; the second refuses, naming `proposed` and `accepted`, and the exit status is 1
+- THEN the first creates the decision as accepted, listing its placeholders as errors, with exit status 0; the second refuses, naming `proposed` and `accepted`, and the exit status is 1
 
 #### Scenario: The owner from git
 
@@ -283,7 +283,7 @@ Whatever else the new document breaks is refused as REQ-EDT-003 says, such as a 
 
 ### REQ-EDT-009: Try a new document without writing it
 
-status: planned
+status: active
 
 With `--dry-run`, `bondstone new` SHALL do and report everything that it would do without it, refusals included, and write no file.
 
@@ -295,7 +295,7 @@ With `--dry-run`, `bondstone new` SHALL do and report everything that it would d
 
 ### REQ-EDT-010: Scaffold a document that reports nothing but its placeholders
 
-status: planned
+status: active
 
 A document that `bondstone new` creates in the first status of its type SHALL give `bondstone check` nothing to report but `document.placeholder` warnings on it, for every document type of the library's packs, in a repository on `starter-cli` that the check passed before.
 
@@ -307,9 +307,9 @@ A document that `bondstone new` creates in the first status of its type SHALL gi
 
 ### REQ-EDT-011: Give programs the document that new created
 
-status: planned
+status: active
 
-With `--format json`, `bondstone new` SHALL add `document`, with `id`, `type` (its full name), `title`, `status`, `owner` and `file`, the path of the new document relative to the root of the repository with `/`, and `placeholders`, how many it holds; `null` when it refused. In text, its line is `New <id> (<type>) in <file>, <status>; <n> placeholders to fill in.`
+With `--format json`, `bondstone new` SHALL add `document`, with `id`, `type` (its full name), `title`, `status`, `owner` and `file`, the path of the new document relative to the root of the repository with `/`, and `placeholders`, how many it holds; `null` when it refused. In text, its line is `New <id> (<type>) in <file>, <status>; <n> placeholders to fill in.`, without `, <status>` for a type without a lifecycle.
 
 An agent takes the id and the place of a new document from here, never by working them out.
 
@@ -321,9 +321,11 @@ An agent takes the id and the place of a new document from here, never by workin
 
 ### REQ-EDT-012: Move a status one step
 
-status: planned
+status: active
 
 `bondstone status <id> <status>` SHALL give the document or the item with that id the status given, when its lifecycle allows that step from its status, or allows every step since it has no `steps`: in a document, as the value of `status` in its frontmatter, inserting the line `status: <status>` below `title`, or below the last key when there is no `title`, when it has none; in an item, as the value of `status` in its field block, inserting `status: <status>` as the first line of the field block when it has none, and a field block of that line, followed by a blank line, below the heading and its blank line when the item has no field block. It SHALL refuse, name what is wrong and change nothing when the id names no node, or a node whose type has no lifecycle; when the status is not one of its lifecycle's statuses, naming them; when the step is not allowed, naming the statuses it allows from there; when the document, or the document of the item, is immutable in its status and its type does not let `status` change there; when its status is derived from files; and when it is a file of another tool. When the node is already in that status, it SHALL change nothing and say so, with exit status 0.
+
+A node that has no status, since none is written and its type gives no default, may be given one that its lifecycle allows for new ones, or the first status when it names none.
 
 One run takes one step, so `planned` to `removed` through `active` takes two runs. Whatever else the step breaks is refused as REQ-EDT-003 says.
 
@@ -365,7 +367,7 @@ One run takes one step, so `planned` to `removed` through `active` takes two run
 
 ### REQ-EDT-013: Give programs the status that changed
 
-status: planned
+status: active
 
 With `--format json`, `bondstone status` SHALL add `status`, with `node`, `file` (that of the node's document), `from` (the status before, or `null`) and `to`; `null` when it refused. In text, its line is `<id>: <from> -> <to>`, or `<id> is <status> already.` when nothing changed.
 
@@ -377,7 +379,7 @@ With `--format json`, `bondstone status` SHALL add `status`, with `node`, `file`
 
 ### REQ-EDT-014: Replace a document by a successor
 
-status: planned
+status: active
 
 `bondstone supersede <id> <title>` SHALL create, for a document whose type is `supersedable`, a successor of the same type as `bondstone new` would with that title, its options `--status`, `--owner` and `--set` and their refusals, the successor naming the replaced document under the trait's `link`; and give the replaced document the trait's `status` as `bondstone status` would. It SHALL refuse, name what is wrong and change nothing when the id names no node, an item or a file of another tool; when its type is not supersedable; when a successor already names it; when its lifecycle does not allow the step to the trait's status from its status, or its status may no longer change; and when `--set` gives the trait's link.
 
@@ -403,7 +405,7 @@ Whatever else the replacement breaks is refused as REQ-EDT-003 says. A successor
 
 ### REQ-EDT-015: Move the links that say what holds today
 
-status: planned
+status: active
 
 `bondstone supersede` SHALL replace the replaced document's id by the successor's in every link that names it, in place, in the frontmatter of documents and in the field blocks of items, keeping the order of a list, except in nodes that are finished, in documents that are immutable in their status and their items, and in the files of other tools, which keep the old id; and it SHALL list each link that it moved and each one it kept, with the reason.
 
@@ -429,7 +431,7 @@ The links of the replaced document itself stay as they are, and so do code tags,
 
 ### REQ-EDT-016: Give programs what supersede did
 
-status: planned
+status: active
 
 With `--format json`, `bondstone supersede` SHALL add `document`, the successor as `bondstone new` gives it (REQ-EDT-011); `superseded`, with `node`, `file`, `from` and `to`, as `bondstone status` gives it; `moved`, a list of the links it moved; and `kept`, a list of those it kept, each entry with `node` (that holds the link), `file`, `link` (the link's name as written) and, in `kept`, `reason`: `"finished"`, `"immutable"` or `"other tool"`, the first that holds; each list in the order of the nodes' ids; all `null` when it refused. In text, its lines are `Superseded <old> by <new> in <file>; moved <n> links, kept <m>.` and, for each link kept, `kept <link> of <node> in <file>: <reason>`.
 
@@ -441,7 +443,7 @@ With `--format json`, `bondstone supersede` SHALL add `document`, the successor 
 
 ### REQ-EDT-017: Add a waiver
 
-status: planned
+status: active
 
 `bondstone waive <rule> (--node <id> | --file <path> | --all) --until <YYYY-MM-DD> --reason <text>` SHALL add to the profile's `waivers` an entry with `rule`, the rule's full name, `node`, `file` or `all: true`, `until` and `reason`, in that order: in a block list, as a block entry indented as its entries are, after its last entry; in a flow list, as a flow mapping before its `]`; and without `waivers`, as the key `waivers` with a block list of the entry, indented by two spaces, at the end of the profile. It SHALL take a rule by its full name, or by a short name that only one rule has, as `bondstone explain` does, and refuse, name what is wrong and change nothing when the rule names no rule and no built-in check, naming the closest ones, or more than one; when the rule is locked, or is `config.invalid`, a check on waivers or `exemption.malformed`, which no waiver covers; when not exactly one of `--node`, `--file` and `--all` is given; when the node is no node of the graph, or the file no file of the repository; when the reason is missing or empty; when `--until` is not a date `YYYY-MM-DD` or is before the date of the run; and when the profile has a waiver with the same rule and the same node, file or `all`, expired or not.
 
@@ -479,7 +481,7 @@ A waiver that drops nothing is added, and the warning `waiver.unused` that it ad
 
 ### REQ-EDT-018: Give programs the waiver that was added
 
-status: planned
+status: active
 
 With `--format json`, `bondstone waive` SHALL add `waiver`, with `rule` (its full name), `node`, `file` and `all` (`true`, or `null` with a node or a file), `until`, `reason`, and `drops`, how many violations it drops on the date of the run; `null` when it refused. In text, its line is `Waived <rule> on <node <id> | file <path> | everything> until <date>; it drops <n> violations now.`
 
@@ -491,7 +493,7 @@ With `--format json`, `bondstone waive` SHALL add `waiver`, with `rule` (its ful
 
 ### REQ-EDT-019: Replace a decision of the example with the command
 
-status: planned
+status: active
 
 On the example of this repository, replacing its accepted decision `ADR-003` with `bondstone supersede` SHALL leave a change that passes `bondstone check` against its base, with nothing to report but the placeholders of the successor.
 
@@ -503,7 +505,7 @@ On the example of this repository, replacing its accepted decision `ADR-003` wit
 
 ### REQ-EDT-020: Move a build on with the commands that the check names
 
-status: planned
+status: active
 
 A repository on `starter-cli` with the Spec Kit adapter SHALL pass `bondstone check` against its base after a build that adds only tagged code and a finished feature is completed with the commands that the check names: `bondstone status` for the decision, the requirement and the command, the last as the fix the check offers, and the feature listed in the planned release by hand.
 
@@ -515,7 +517,7 @@ A repository on `starter-cli` with the Spec Kit adapter SHALL pass `bondstone ch
 
 ### REQ-EDT-021: Keep history valid when decisions and requirements retire
 
-status: planned
+status: active
 
 After `bondstone supersede` or `bondstone status` retires a decision that a finished change rests on, and `bondstone status` removes a requirement that it delivered, a repository on `starter-cli` with the Spec Kit adapter SHALL pass `bondstone check` against its base without an edit of that change; deleting an accepted decision SHALL still fail.
 

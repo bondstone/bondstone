@@ -27,6 +27,9 @@ type Model struct {
 
 	linksFrom, linksTo map[*Type][]*Link
 	sev                *severityLayers
+	// read gives the bytes of a file of the repository or of the installed library, as Load read
+	// the configuration.
+	read func(path string) ([]byte, error)
 }
 
 type loader struct {
@@ -58,6 +61,7 @@ func Load(r *repo.Repo, lib, source *library.Library) (*Model, []diag.Diagnostic
 		repo: r, lib: lib, srcLib: source, peeked: map[string]*peek{}, copies: map[key][]*Copy{},
 		m: &Model{Packs: map[string]*Component{}, Bridges: map[string]*Component{}, Adapters: map[string]*Component{}, Library: lib},
 	}
+	l.m.read = l.read
 	// The profile is read into a sink of its own: when its engine range does not accept this
 	// engine, nothing else is reported.
 	l.setSink(&diag.Sink{})

@@ -1,0 +1,53 @@
+# bondstone: REQ-EDT-012
+# Scenario: Nothing to change
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+settime docs/adr/ADR-001-use-sqlite.md
+exec bondstone status ADR-001 accepted
+status 0
+stdout '^ADR-001 is accepted already\.$'
+stdout '^0 errors, 0 warnings$'
+sametime docs/adr/ADR-001-use-sqlite.md
+exec bondstone status ADR-001 accepted --format json
+status 0
+stdout '"changes": \[\],'
+stdout '"from": "accepted",\s+"to": "accepted"'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

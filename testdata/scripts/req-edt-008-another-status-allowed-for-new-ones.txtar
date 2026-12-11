@@ -1,0 +1,42 @@
+# bondstone: REQ-EDT-008
+# Scenario: Another status allowed for new ones
+
+source library/packs/adr a/.bondstone/packs/adr
+cd a
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+cd $WORK
+source library/packs/adr b/.bondstone/packs/adr
+cd b
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+cd $WORK
+
+cd a
+exec bondstone new adr 'Use SQLite' --owner sam --status accepted
+status 0
+grep '^status: accepted$' docs/adr/ADR-001-use-sqlite.md
+stdout -count=4 '^docs/adr/ADR-001-use-sqlite\.md:\d+:\d+: error document\.placeholder: '
+stdout '^4 errors, 0 warnings$'
+cd $WORK/b
+! exec bondstone new adr 'Use SQLite' --owner sam --status superseded
+status 1
+stderr '^bondstone new: adr may start only as proposed or accepted, not as superseded$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]

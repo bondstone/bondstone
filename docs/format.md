@@ -135,7 +135,7 @@ An item type can have `fields` and the traits `lifecycle`, `finished`, `code-tra
 
 ### 3.5 Templates
 
-`templates/<type>.md` holds the body of a new document, without frontmatter. `new` writes the frontmatter itself, in this order: `id`, `type`, `title`, `status`, `owner`, then the fields in the order they are declared, then the links that were given. The template holds placeholders ([section 10](#10-documents)) that say how to write each part well, and no substitutions.
+`templates/<type>.md` holds the body of a new document, without frontmatter. `bondstone new` writes the frontmatter itself, in this order: `id`, `type`, `title`, `status` when the type has a lifecycle, `owner` when it is owned, then the fields that are given or have a default, in the order they are declared, then the links in the order they were given. The template follows it as it is, with LF line endings and without a byte-order mark. It holds placeholders ([section 10](#10-documents)) that say how to write each part well, and no substitutions.
 
 ## 4. Bridges
 
