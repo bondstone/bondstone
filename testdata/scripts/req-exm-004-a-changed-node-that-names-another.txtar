@@ -7,6 +7,7 @@ cd $WORK/one
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -14,6 +15,7 @@ cp $WORK/change/bug-001.md docs/bugs/BUG-001-after-midnight.md
 cp $WORK/change/release.md docs/releases/1.0.0.md
 exec git commit -q -a -m 'Fix' -m 'Spec-Impact: none (the scenario Done today covers it)'
 rev C HEAD
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 stdout '^docs/capabilities/CAP-habits\.md:24:1: info bug-capability/scenario-added: REQ-HAB-002 is named under delivers by BUG-001, which changed, and did not change Exempted: Spec-Impact: none \(the scenario Done today covers it\) \(commit '$C_SHORT'\) Hint: '
@@ -23,6 +25,7 @@ cd $WORK/two
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -31,6 +34,7 @@ cp $WORK/change/release.md docs/releases/1.0.0.md
 exec git commit -q -a -m 'Fix' -m 'Spec-Impact: none (the scenario Done today covers it)'
 cp $WORK/change/bug-corrected.md docs/bugs/BUG-001-after-midnight.md
 exec git commit -q -a -m 'Correct a word'
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/capabilities/CAP-habits\.md:24:1: error bug-capability/scenario-added: REQ-HAB-002 is named under delivers by BUG-001, which changed, and did not change Hint: '

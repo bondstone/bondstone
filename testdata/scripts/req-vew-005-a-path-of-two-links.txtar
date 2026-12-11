@@ -1,0 +1,155 @@
+# bondstone: REQ-VEW-005
+# Scenario: A path of two links
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+grep -count=1 '^\| \[CMD-add\]\(CMD-add\.md\) \|  \| x \|$' docs/cli/decisions.md
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0, cli@^1.0]
+bridges: [adr-capability@^1.0, cli-capability@^1.0]
+managed: [docs]
+views:
+  command-decisions:
+    file: docs/cli/decisions.md
+    layout: matrix
+    rows: {type: command}
+    columns: {type: adr}
+    path: [implements, constrained-by]
+-- docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: sam
+code: HAB
+constrained-by: ADR-002
+---
+
+## Purpose
+
+What it is for.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+status: planned
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+-- docs/capabilities/CAP-reminders.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: active
+owner: sam
+code: REM
+constrained-by: [ADR-001, ADR-002]
+---
+
+## Purpose
+
+What it is for.
+
+## Requirements
+
+### REQ-REM-001: Remind
+
+status: planned
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+-- docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: planned
+summary: Adds a habit
+implements: CAP-habits
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+Text.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.

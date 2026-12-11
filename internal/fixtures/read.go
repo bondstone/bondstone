@@ -35,7 +35,7 @@ func read(base string, c Component) ([]Fixture, []diag.Diagnostic) {
 	var sink diag.Sink
 	for _, n := range names {
 		dir := filepath.Join(c.Dir, "fixtures", n)
-		fixture := Fixture{Name: n, Dir: dir, Rel: rel(base, dir)}
+		fixture := Fixture{Name: n, Dir: dir, Rel: rel(base, dir), Gen: true}
 		if readFixture(base, &fixture, &sink) {
 			out = append(out, fixture)
 		}

@@ -7,6 +7,7 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b fix
@@ -14,11 +15,13 @@ cp $WORK/change/habits.py src/habits.py
 mkdir docs/bugs
 cp $WORK/change/bug.md docs/bugs/BUG-001-after-midnight.md
 cp $WORK/change/release.md docs/releases/1.1.0.md
+exec bondstone gen
 exec git add -A
 exec git commit -q -m 'Fix the day of a completion'
 rev COMMIT HEAD
 rev BASE main
 expand $WORK/want.json
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 cmp stdout $WORK/want.json

@@ -7,27 +7,30 @@ cd $WORK/unchanged
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 mv docs/adr/ADR-002-snooze.md docs/adr/ADR-002-snooze-reminders.md
-exec bondstone check --base=main
-status 0
-! stdout 'Hint: '
-stdout '^0 errors, 0 warnings$'
+exec bondstone gen
+! exec bondstone check --base=main --format json
+status 1
+stdout '"diagnostics": \[\s+\{\s+"rule": "profile/modified",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/README\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 cd $WORK/edited
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 rm docs/adr/ADR-002-snooze.md
 cp $WORK/change/adr-002.md docs/adr/ADR-002-snooze-reminders.md
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "profile/added",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze-reminders\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/adr-edited",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze-reminders\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/deleted",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "profile/added",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze-reminders\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/adr-edited",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze-reminders\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/deleted",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/modified",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/README\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 -- unchanged/.bondstone/profile.yaml --
 engine: ^1.0

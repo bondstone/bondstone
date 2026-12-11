@@ -2,7 +2,7 @@
 id: ADR-006
 type: adr
 title: Let views show matrices and linked nodes
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-04
 ---

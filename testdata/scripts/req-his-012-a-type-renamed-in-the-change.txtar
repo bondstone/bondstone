@@ -7,10 +7,12 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp ../change/adr.md docs/adr/ADR-001-x.md
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 stdout '^docs/adr/ADR-001-x\.md: info history\.unreadable-base: ADR-001 is not compared with its base: no component in use declares the type decision; '

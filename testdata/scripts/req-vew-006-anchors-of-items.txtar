@@ -1,0 +1,78 @@
+# bondstone: REQ-VEW-006
+# Scenario: Anchors of items
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+grep -count=1 '\(CAP-habits\.md#req-hab-001-create-a-habit-1\)' docs/capabilities/requirements.md
+grep -count=1 '\(CAP-habits\.md#req-hab-002-log-a-completion--fast\)' docs/capabilities/requirements.md
+grep -count=1 '\(CAP-habits\.md#req-hab-003-run-check-twice\)' docs/capabilities/requirements.md
+grep -count=1 '\(CAP-habits\.md#req-hab-004-z%C3%A4hlen\)' docs/capabilities/requirements.md
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+What it is for.
+
+#### REQ-HAB-001: Create a habit
+
+See below.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-002: Log a completion — fast
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-003: Run `check` twice
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-004: Zählen
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works

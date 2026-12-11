@@ -109,7 +109,7 @@ The place of an adapter's type is its pattern alone, unlike that of a pack's typ
 
 #### Scenario: Only the files in the place
 
-- GIVEN a profile with `adapters: [speckit@^1.0]`, the library of this repository installed, pins that `bondstone update` wrote, `specs/001-a/spec.md` without frontmatter, and next to it `plan.md`, `tasks.md`, `research.md` and `checklists/requirements.md`, and `specs/README.md`, none of them with frontmatter
+- GIVEN a profile with `adapters: [speckit@^1.0]`, the library of this repository installed, pins that `bondstone update` wrote, `specs/001-a/spec.md` without frontmatter, and next to it `plan.md`, `tasks.md`, `research.md` and `checklists/requirements.md`, and `specs/notes.md`, none of them with frontmatter, and the view of the adapter as `bondstone gen` wrote it
 - WHEN `bondstone check` runs
 - THEN the output is the two lines `Checked 1 document and 0 items.` and `0 errors, 0 warnings`, and the exit status is 0
 

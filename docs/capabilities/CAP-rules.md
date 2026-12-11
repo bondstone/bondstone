@@ -733,9 +733,9 @@ The scenarios use the repository of *A spec forgotten* of REQ-RUL-024 with three
 
 #### Scenario: A document moved
 
-- GIVEN a base that also holds the proposed decision `ADR-002` in `docs/adr/ADR-002-snooze.md`, a profile rule `adr-edited` with `kind: diff`, `on: {nodes: {type: adr}, changes: [modified]}` and `require: {changed: {type: capability}}`, and a change that moves `ADR-002` to `docs/adr/ADR-002-snooze-reminders.md` unchanged; and a copy of the change that also edits a line of its section Context
+- GIVEN a base that also holds the proposed decision `ADR-002` in `docs/adr/ADR-002-snooze.md`, a profile rule `adr-edited` with `kind: diff`, `on: {nodes: {type: adr}, changes: [modified]}` and `require: {changed: {type: capability}}`, and a change that moves `ADR-002` to `docs/adr/ADR-002-snooze-reminders.md` unchanged; and a copy of the change that also edits a line of its section Context, each with the views as `bondstone gen` writes them at the base and in the change
 - WHEN `bondstone check --base=main --format json` runs on each
-- THEN the first reports nothing; the second reports `profile/adr-edited` with `files` `["docs/adr/ADR-002-snooze-reminders.md"]`, since the node is the same, and `profile/added` with that file and `profile/deleted` with `["docs/adr/ADR-002-snooze.md"]`, since a file that moves and changes is deleted and added
+- THEN the first reports only `profile/modified` with `["docs/adr/README.md"]`, the decision log, which links the moved file; the second reports that too, `profile/adr-edited` with `files` `["docs/adr/ADR-002-snooze-reminders.md"]`, since the node is the same, and `profile/added` with that file and `profile/deleted` with `["docs/adr/ADR-002-snooze.md"]`, since a file that moves and changes is deleted and added
 
 #### Scenario: An item changes with its document
 

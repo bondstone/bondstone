@@ -1,0 +1,63 @@
+# bondstone: REQ-VEW-008
+# Scenario: Missing
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "view\.missing",\s+"severity": "error",\s+"file": "docs/adr/README\.md",\s+"line": null,\s+"column": null,\s+"message": "docs/adr/README\.md does not exist, and the view adr/decision\-log writes it",\s+"hint": "Run bondstone gen, which writes the view from the documents and the configuration\.",\s+"fix": \[\s+"bondstone",\s+"gen"\s+\],\s+"node": null,\s+"detail": "adr/decision\-log",\s+"files": null'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.

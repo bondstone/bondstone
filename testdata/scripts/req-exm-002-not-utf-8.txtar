@@ -7,6 +7,7 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -15,6 +16,7 @@ latin1 $WORK/message
 # git rewrites bytes that are not UTF-8 unless it is told another encoding.
 exec git -c i18n.commitEncoding=ISO-8859-1 commit -q -a --cleanup=verbatim -F $WORK/message
 rev C HEAD
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^change: error exemption\.malformed: the trailer "Spec-Impact: none \(caf�\)" of commit '$C_SHORT' is not UTF-8 Hint: Write the trailer as "Spec-Impact: <reason>", or as "Spec-Impact: \[<ids>\] <reason>" with the ids of existing nodes, and reword the commit''s message, such as with git commit --amend for the last commit\.$'

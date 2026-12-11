@@ -8,12 +8,14 @@ exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
 gitlink docs/adr/ADR-002-y.md ADR-001-x.md
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 exec git rm -q --cached docs/adr/ADR-002-y.md
 rm docs/adr/ADR-002-y.md
 cp ../change/adr.md docs/adr/ADR-002-y.md
+exec bondstone gen
 exec git add docs/adr/ADR-002-y.md
 exec bondstone check --base=main
 status 0

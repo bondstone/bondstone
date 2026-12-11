@@ -8,6 +8,7 @@ cp src/gen.go.list .git/info/exclude
 exec git config core.excludesFile $WORK/.home/excludes
 cp src/gen.go.list $WORK/.home/excludes
 exec bondstone update
+exec bondstone gen
 ! exec bondstone check
 status 1
 stdout '^src/gen\.go:1:15: error code\.unknown-node: '

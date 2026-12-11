@@ -7,11 +7,13 @@ cd $WORK/edit
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/habits.py src/habits.py
 cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 ! stdout 'Hint: '
@@ -22,10 +24,12 @@ cd $WORK/add
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/streaks.py src/streaks.py
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout -count=1 '^change: error profile/new-code: '

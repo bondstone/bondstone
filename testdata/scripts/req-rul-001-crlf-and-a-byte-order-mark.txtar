@@ -7,10 +7,12 @@ crlf b/.bondstone/profile.yaml b/.bondstone/packs/adr/pack.yaml b/docs/adr/ADR-0
 bom b/.bondstone/profile.yaml b/.bondstone/packs/adr/pack.yaml b/docs/adr/ADR-001-x.md
 cd a
 exec git init -q
+exec bondstone gen
 exec bondstone check --format json
 cp stdout ../a.json
 cd ../b
 exec git init -q
+exec bondstone gen
 exec bondstone check --format json
 cp stdout ../b.json
 cd ..

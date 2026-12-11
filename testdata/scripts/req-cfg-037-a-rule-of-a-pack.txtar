@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check --date 2027-01-01
 status 0
 stdout '^\.bondstone/profile\.yaml:\d+:3: warn waiver\.unused: the waiver of adr/alternatives on ADR-001 drops no violation '

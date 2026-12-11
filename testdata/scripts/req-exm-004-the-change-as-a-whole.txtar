@@ -7,6 +7,7 @@ cd $WORK/one
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -14,6 +15,7 @@ cp $WORK/change/create.py src/habits.py
 cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
 exec git commit -q -a -m 'Colour' -m 'Spec-Impact: none (rename)'
 rev C HEAD
+exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
 stdout '"rule": "starter-cli/change-recorded",\s+"severity": "info",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\],\s+"suppressed": "exempted",\s+"exemptions": \[\s+\{\s+"commit": "'$C'",\s+"trailer": "Spec-Impact: none \(rename\)"'
@@ -23,6 +25,7 @@ cd $WORK/two
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -30,6 +33,7 @@ cp $WORK/change/create.py src/habits.py
 cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
 exec git commit -q -a -m 'Colour' -m 'Spec-Impact: none (rename)'
 cp $WORK/change/streaks.py src/streaks.py
+exec bondstone gen
 exec git add -A
 exec git commit -q -a -m 'Streaks'
 exec bondstone check --base=main --format json

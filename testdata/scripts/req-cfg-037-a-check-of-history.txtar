@@ -7,9 +7,11 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
+exec bondstone gen
 exec bondstone check --date 2027-01-01
 status 0
 ! stdout 'waiver'

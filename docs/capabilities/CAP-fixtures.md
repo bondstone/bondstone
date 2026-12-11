@@ -5,7 +5,7 @@ title: Fixtures
 status: active
 owner: Adam Dworzyński
 code: FXT
-depends-on: [CAP-rules, CAP-components, CAP-history, CAP-exemptions, CAP-output]
+depends-on: [CAP-rules, CAP-components, CAP-history, CAP-exemptions, CAP-views, CAP-output]
 constrained-by: [ADR-018, ADR-030, ADR-033]
 ---
 
@@ -93,7 +93,7 @@ A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/
 
 status: active
 
-`bondstone pack test` SHALL copy the fixture's `head/` byte for byte into a new git repository outside the repository it runs in, commit it, and check it as `bondstone check` does without a base; for a fixture with `base/`, it SHALL first copy `base/` byte for byte and commit it, then replace every file with those of `head/` and commit them with the fixture's `message`, or the message `Change` when it has none, and check as `bondstone check --base=<the first commit>` does; in both, with the fixture's `date` as the date of the run, taking components from that repository's own `.bondstone/` first, then from the source of the component under test, the folder that holds its `packs/`, `bridges/`, `adapters/` and `presets/`, and then from the installed library; components of the source under test need no pin, every other one from outside the fixture does. Until bondstone writes views, `gen` changes nothing.
+`bondstone pack test` SHALL copy the fixture's `head/` byte for byte into a new git repository outside the repository it runs in, commit it, and check it as `bondstone check` does without a base; for a fixture with `base/`, it SHALL first copy `base/` byte for byte and commit it, then replace every file with those of `head/` and commit them with the fixture's `message`, or the message `Change` when it has none, and check as `bondstone check --base=<the first commit>` does; in both, with the fixture's `date` as the date of the run, taking components from that repository's own `.bondstone/` first, then from the source of the component under test, the folder that holds its `packs/`, `bridges/`, `adapters/` and `presets/`, and then from the installed library; components of the source under test need no pin, every other one from outside the fixture does. Unless the fixture has `gen: false`, it SHALL write the views of each state before it commits that state, as `bondstone gen` does in it with that state's own configuration, writing none while that configuration is wrong, so that a fixture holds no views and no view is reported as missing or stale; with `gen: false` it writes none, so that a fixture can show the checks of views. A fixture whose views cannot be written is not checked, and is reported as wrong, as one whose check cannot run is.
 
 #### Scenario: A bridge and the packs beside it
 
@@ -124,6 +124,24 @@ status: active
 - GIVEN a fixture of the pack `adr` whose `base/` holds the accepted decision `ADR-001` and the proposed `ADR-002` with LF line endings, whose `head/` holds the same text with CRLF line endings and a byte-order mark and `ADR-002` accepted, and which expects nothing; and a copy of it whose `base/` has CRLF line endings and a byte-order mark and whose `head/` has LF
 - WHEN `bondstone pack test` runs on each
 - THEN both fixtures pass
+
+#### Scenario: Views generated first
+
+- GIVEN the pack `adr` of the library in a source `src/`, whose view `decision-log` writes `docs/adr/README.md`, and a fixture without `gen` whose head holds two complete decisions and no `docs/adr/README.md`, and which expects nothing
+- WHEN `bondstone pack test src/packs/adr` runs
+- THEN the fixture passes
+
+#### Scenario: Views of a base
+
+- GIVEN a fixture of that pack with a base, whose `base/` holds the accepted decision `ADR-001` and whose `head/` adds the proposed `ADR-002`, neither with a view, and a profile in each with the diff rule `log-unchanged`, `kind: diff`, `on: {paths: [docs/adr/README.md], changes: [modified]}` and `require: {changed: {type: adr}, min: 0, max: 0}`, and which expects that rule on the change once
+- WHEN `bondstone pack test src/packs/adr` runs
+- THEN the fixture passes, since the view was written in the base before it was committed, so that the head modified it rather than adding it
+
+#### Scenario: Views not generated
+
+- GIVEN a fixture of that pack with `gen: false`, whose head holds two complete decisions and no view, and which expects `{rule: view.missing, file: docs/adr/README.md, severity: error, detail: adr/decision-log}`
+- WHEN `bondstone pack test src/packs/adr` runs
+- THEN the fixture passes; without `gen: false` it fails, listing that entry as expected and not reported
 
 #### Scenario: The fixture's date
 

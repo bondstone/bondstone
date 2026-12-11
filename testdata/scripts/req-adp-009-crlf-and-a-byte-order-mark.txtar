@@ -12,10 +12,12 @@ exec bondstone update
 crlf specs/001-a/spec.md specs/001-a/plan.md specs/001-a/tasks.md specs/002-b/spec.md specs/002-b/plan.md specs/002-b/tasks.md specs/003-c/spec.md specs/004-d/spec.md specs/004-d/tasks.md
 bom specs/001-a/spec.md specs/001-a/plan.md specs/001-a/tasks.md specs/002-b/spec.md specs/002-b/plan.md specs/002-b/tasks.md specs/003-c/spec.md specs/004-d/spec.md specs/004-d/tasks.md
 cd ../a
+exec bondstone gen
 ! exec bondstone check --format json
 status 1
 cp stdout ../a.json
 cd ../b
+exec bondstone gen
 ! exec bondstone check --format json
 status 1
 cp stdout ../b.json

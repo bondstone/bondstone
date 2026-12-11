@@ -1,0 +1,163 @@
+# bondstone: REQ-VEW-008
+# Scenario: Severities and waivers
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/warn
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+cp ../changed.md docs/adr/ADR-002-store-habits-locally-with-sqlite.md
+exec bondstone check --date 2027-01-01
+status 0
+stdout '^docs/adr/README\.md: warn view\.stale: '
+stdout '^0 errors, 1 warning$'
+cd $WORK/waived
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+cp ../changed.md docs/adr/ADR-002-store-habits-locally-with-sqlite.md
+exec bondstone check --date 2027-01-01
+status 0
+! stdout 'view\.'
+! stdout 'waiver\.'
+stdout '^0 errors, 0 warnings$'
+
+-- warn/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {view.stale: warn}
+-- warn/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- warn/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- waived/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: view.stale
+    file: docs/adr/README.md
+    until: 2027-06-30
+    reason: The view is written again with the next change.
+-- waived/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- waived/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- changed.md --
+---
+id: ADR-002
+type: adr
+title: Store habits in SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.

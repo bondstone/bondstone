@@ -1,0 +1,133 @@
+# Acceptance: 2. Broken
+# On the example: broken
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+cp $WORK/change/SOL-2.md docs/discovery/SOL-2-streak-freeze.md
+cp $WORK/change/reminders.py src/reminders.py
+! exec bondstone check --date 2027-01-01 --format json
+status 1
+cmp stdout $WORK/want.json
+
+-- change/SOL-2.md --
+---
+id: SOL-2
+type: solution
+title: Streak freeze
+status: idea
+addresses: OPP-9
+---
+
+## Idea
+
+A user can freeze a streak for one day a week, so that one missed day does not reset it.
+
+## Assumptions
+
+Users who keep their streak keep their habit. A freeze does not make the streak feel worthless. It is untested.
+-- change/reminders.py --
+"""Reminders: a local notification at each habit's usual time."""
+
+from datetime import date, datetime
+
+from store import Habit, Store
+
+
+def notify(title: str, body: str) -> None:
+    """Hand a notification to the operating system."""
+    print(f"[notification] {title}: {body}")
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(store: Store, now: datetime) -> list[str]:
+    """Remind of every habit whose usual time is now, and return their names."""
+    sent = []
+    for habit in store.habits_at(now.strftime("%H:%M")):
+        if skip_reminder(store, habit, now.date()):
+            continue
+        notify("Time to " + habit.name, "Log it once you are done.")
+        sent.append(habit.name)
+    return sent
+
+
+# bondstone: REQ-REM-002
+def skip_reminder(store: Store, habit: Habit, day: date) -> bool:
+    """A habit that is already done that day gets no reminder."""
+    return store.is_done(habit, day)
+
+
+# bondstone: REQ-REM-009
+def snooze(habit: Habit) -> None:
+    """Remind again later."""
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "view.stale",
+      "severity": "error",
+      "file": "docs/discovery/README.md",
+      "line": null,
+      "column": null,
+      "message": "docs/discovery/README.md is not what the view discovery/tree makes of the documents now",
+      "hint": "Run bondstone gen, which writes the view again from the documents and the configuration; never edit a generated file by hand.",
+      "fix": [
+        "bondstone",
+        "gen"
+      ],
+      "node": null,
+      "detail": "discovery/tree",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "link.broken",
+      "severity": "error",
+      "file": "docs/discovery/SOL-2-streak-freeze.md",
+      "line": 6,
+      "column": 12,
+      "message": "addresses of SOL-2 names OPP-9, which is no node",
+      "hint": "Write the id of an existing opportunity under addresses, or remove OPP-9.",
+      "fix": null,
+      "node": "SOL-2",
+      "detail": "OPP-9",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "code.unknown-node",
+      "severity": "error",
+      "file": "src/reminders.py",
+      "line": 31,
+      "column": 14,
+      "message": "the tag names REQ-REM-009, which is no node",
+      "hint": "Write the id of an existing node in the tag, or remove REQ-REM-009 from it.",
+      "fix": null,
+      "node": null,
+      "detail": "REQ-REM-009",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 3,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 11,
+    "items": 4
+  },
+  "base": null
+}

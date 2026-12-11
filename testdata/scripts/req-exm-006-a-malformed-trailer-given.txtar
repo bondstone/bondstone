@@ -7,9 +7,11 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 cp $WORK/change/create.py src/habits.py
+exec bondstone gen
 ! exec bondstone check --base=HEAD --trailer 'Spec-Impact: []'
 status 1
 stdout '^change: error exemption\.malformed: the trailer "Spec-Impact: \[\]" given with --trailer names no node in its brackets and has no reason Hint: '

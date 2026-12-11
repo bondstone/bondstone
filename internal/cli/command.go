@@ -19,6 +19,7 @@ import (
 var hints = map[string]string{
 	checkName:        "check takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	profileCheckName: "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
+	genName:          "gen takes --format text|json and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
 	explainName:      "explain takes one name, --format text|json and -C <dir>.",
 	rulesName:        "rules takes --format text|json and -C <dir>.",

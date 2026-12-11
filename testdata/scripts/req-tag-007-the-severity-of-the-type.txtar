@@ -4,11 +4,13 @@
 exec git -C a init -q
 exec git -C b init -q
 cd a
+exec bondstone gen
 ! exec bondstone check
 status 1
 stdout '^docs/capabilities/CAP-habits\.md:16:1: error code\.uncovered: '
 stdout '^1 error, 0 warnings$'
 cd ../b
+exec bondstone gen
 exec bondstone check
 status 0
 ! stdout 'code\.uncovered'

@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^src/habits\.go:1:15: warn code\.retired: the tag names REQ-HAB-003, which is removed and no longer needs code'

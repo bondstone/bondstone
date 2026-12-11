@@ -3,6 +3,7 @@
 
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^docs/capabilities/CAP-habits\.md: info code\.uncovered: CAP-habits '

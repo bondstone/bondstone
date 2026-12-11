@@ -7,6 +7,7 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -14,6 +15,7 @@ cp $WORK/change/streaks.py src/streaks.py
 cp $WORK/change/habits.py src/habits.py
 cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
 rm src/old.py
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 stdout '"diagnostics": \[\s+\{\s+"rule": "profile/added",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/streaks\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/deleted",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/old\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/modified",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/capabilities/CAP-habits\.md",\s+"src/habits\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'

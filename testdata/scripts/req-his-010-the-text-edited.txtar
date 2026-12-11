@@ -7,10 +7,12 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp ../change/adr.md docs/adr/ADR-001-x.md
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/adr/ADR-001-x\.md:16:1: error history\.immutable: ADR-001 was accepted at the base and its body changed; only status and owner may change in that status Hint: Restore ADR-001 as it was at the base, and record the new choice as a new adr that supersedes it\.$'

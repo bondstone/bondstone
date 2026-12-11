@@ -18,6 +18,7 @@ func TestEveryCheckIsExplained(t *testing.T) {
 		"history.new-status": Error, "history.step": Error, "history.immutable": Error,
 		"history.deleted": Warn, "history.unreadable-base": Info,
 		"exemption.malformed": Error,
+		"view.missing":        Error, "view.stale": Error, "view.orphan": Error, "view.blocked": Error,
 	}
 	for _, id := range []string{
 		"document.unreadable", "document.no-frontmatter", "document.no-type", "document.unknown-type",
@@ -64,6 +65,19 @@ func TestEveryCheckIsExplained(t *testing.T) {
 	if c, _ := LookupCheck("exemption.malformed"); !strings.HasPrefix(c.Fires, "In a check against a base, ") ||
 		!strings.Contains(c.Fires, "It runs only in a check against a base") {
 		t.Errorf("exemption.malformed does not say that it runs only in a check against a base: %q", c.Fires)
+	}
+	for _, id := range []string{"view.missing", "view.stale", "view.orphan"} {
+		if c, _ := LookupCheck(id); !strings.Contains(c.Fix, "bondstone gen, which resolves it") {
+			t.Errorf("%s does not say that bondstone gen resolves it: %q", id, c.Fix)
+		}
+	}
+	if c, _ := LookupCheck("view.stale"); !strings.Contains(c.Fires, "Line endings, a byte-order mark and the LF at the end of a view do not count") {
+		t.Errorf("view.stale does not say what does not count: %q", c.Fires)
+	}
+	for _, id := range []string{"view.missing", "view.stale", "view.orphan", "view.blocked"} {
+		if c, _ := LookupCheck(id); c.Varies {
+			t.Errorf("%s is marked as varying", id)
+		}
 	}
 	if c, _ := LookupCheck(CodeUncovered); !strings.Contains(c.Fires, "default severity is the one that the node's type gives under code-traceable, and warn when the type gives none") {
 		t.Errorf("code.uncovered does not say where its default severity comes from: %q", c.Fires)

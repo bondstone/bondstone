@@ -3,6 +3,7 @@
 
 source library/packs/adr .bondstone/packs/adr
 exec git init -q
+exec bondstone gen
 exec bondstone check
 status 0
 cmp stdout want.txt

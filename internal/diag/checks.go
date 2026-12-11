@@ -53,6 +53,10 @@ const (
 	SupersessionFinal     = "supersession.final"
 	SupersessionMultiple  = "supersession.multiple"
 	SupersessionStatus    = "supersession.status"
+	ViewBlocked           = "view.blocked"
+	ViewMissing           = "view.missing"
+	ViewOrphan            = "view.orphan"
+	ViewStale             = "view.stale"
 	WaiverExpired         = "waiver.expired"
 	WaiverInvalid         = "waiver.invalid"
 	WaiverUnused          = "waiver.unused"
@@ -406,6 +410,47 @@ var Checks = []Check{
 		Fix: "Give the replaced document that status, or remove the link.",
 	},
 	{
+		ID:      ViewBlocked,
+		Default: Error,
+		Fires: "At the `file` of a view in use stands a file that bondstone did not generate, a symbolic " +
+			"link or a folder, or the file lies below a symbolic link, below a file that bondstone gen does " +
+			"not delete, or in another repository's folder.",
+		Why: "A file there is someone's, so bondstone never writes over it, and the view cannot be written.",
+		Fix: "Move or rename what stands there, or give the view another file in its configuration. " +
+			"bondstone gen does not resolve it.",
+	},
+	{
+		ID:      ViewMissing,
+		Default: Error,
+		Fires: "A view of a pack, bridge, adapter or the profile in use has no file at its `file`, or " +
+			"one that the repository's own `.gitignore` files ignore and git does not track.",
+		Why: "A view is committed so that readers need no tool; one that is not there shows them nothing.",
+		Fix: "Run bondstone gen, which resolves it by writing the view. A view whose file `.gitignore` " +
+			"ignores is not written: remove it from `.gitignore`, or give the view another file.",
+	},
+	{
+		ID:      ViewOrphan,
+		Default: Error,
+		Fires: "A Markdown file anywhere in the repository but another repository's folder says in its " +
+			"first line that a view generated it, and no view in use writes that file, as when a view " +
+			"was removed or writes another file now.",
+		Why: "A view that nothing makes any more would never change again, and would mislead.",
+		Fix: "Run bondstone gen, which resolves it by deleting the file. To keep its text, remove its " +
+			"first line, which makes it a file of your own.",
+	},
+	{
+		ID:      ViewStale,
+		Default: Error,
+		Fires: "The file of a view is generated, and its text is not what the view makes of the " +
+			"documents and the configuration now. Line endings, a byte-order mark and the LF at the " +
+			"end of a view do not count; anything else that differs does, whether the documents " +
+			"changed or someone edited the view.",
+		Why: "A view that lags behind the documents misleads its readers, and an edit by hand would " +
+			"be lost at the next bondstone gen.",
+		Fix: "Run bondstone gen, which resolves it by writing the view again. Never edit a view by " +
+			"hand; change the documents or the configuration it is made from.",
+	},
+	{
 		ID:      WaiverExpired,
 		Default: Error,
 		Fires: "A valid waiver in the profile has an until date before the date of the run. It " +
@@ -529,6 +574,8 @@ const (
 	ProblemAdapterTypeKey
 	ProblemAdapterTrait
 	ProblemAdapterLink
+	ProblemViewFit
+	ProblemViewPlace
 )
 
 // hints gives the hint for each kind of problem.
@@ -594,7 +641,7 @@ var hints = map[Problem]string{
 	ProblemItemOf:        "Name under item-of a document type of the same pack.",
 	ProblemItemTrait:     "Remove the trait: an item type has only lifecycle, finished, code-traceable and indexed.",
 	ProblemDefaultStatus: "Remove default: a document always writes its status.",
-	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case.",
+	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case and lies neither below nor above another view's file.",
 	ProblemUnconnected: "Add a bridge that connects these packs, or remove the packs that this " +
 		"repository does not need.",
 	ProblemPresetKey: "Remove the key: a preset only combines packs, bridges and adapters, and has " +
@@ -645,6 +692,10 @@ var hints = map[Problem]string{
 		"tool's file.",
 	ProblemAdapterTrait: "Remove the trait.",
 	ProblemAdapterLink:  "Remove the column or the name; show links in a view of the profile or a bridge.",
+	ProblemViewFit: "Name only columns, links and inverses that the types the view selects have, or select " +
+		"the types that have them; otherwise the view is always empty there.",
+	ProblemViewPlace: "Give the view another file in its configuration, outside .bondstone/, which holds " +
+		"configuration only, and outside every folder .git, which git never tracks.",
 }
 
 // HintFor gives the hint for a kind of problem. It is never empty.

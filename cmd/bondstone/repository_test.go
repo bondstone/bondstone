@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/bondstone/bondstone/internal/cli"
+	"github.com/bondstone/bondstone/internal/text"
 )
 
 type jsonReport struct {
@@ -109,7 +110,13 @@ func TestDocumentsOfThisRepository(t *testing.T) {
 		rel, _ := filepath.Rel(root, p)
 		rel = filepath.ToSlash(rel)
 		if !d.IsDir() && filepath.Ext(rel) == ".md" && rel != "docs/design.md" && rel != "docs/format.md" {
-			documents++
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			if _, generated := text.GeneratedView(b); !generated {
+				documents++
+			}
 		}
 		return nil
 	})
@@ -154,6 +161,55 @@ func TestPinsOfThisRepository(t *testing.T) {
 	// The date is given, before that waiver expires, so that the test does not fail once it has.
 	r, status = runInstalled(t, scratch, "check", "--date", "2027-01-01")
 	wantNothing(t, r, status)
+}
+
+// The scenario This repository of REQ-VEW-013: on a git worktree of this repository at HEAD,
+// check reports nothing about a view, and gen writes and deletes nothing.
+// bondstone: REQ-VEW-013
+func TestViewsOfThisRepository(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wt := filepath.Join(t.TempDir(), "wt")
+	git := func(dir string, args ...string) string {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return string(out)
+	}
+	git(root, "worktree", "add", "--detach", wt, "HEAD")
+	t.Cleanup(func() { git(root, "worktree", "remove", "--force", wt) })
+	prefix := t.TempDir()
+	if err := installLibraryFrom(filepath.Join(wt, "library"), prefix); err != nil {
+		t.Fatal(err)
+	}
+
+	r, _ := runAt(t, prefix, wt, "check")
+	for _, d := range r.Diagnostics {
+		if strings.HasPrefix(d.Rule, "view.") {
+			t.Errorf("%s: %s %s: %s", d.File, d.Severity, d.Rule, d.Message)
+		}
+	}
+
+	var out bytes.Buffer
+	status := cli.Main([]string{filepath.Join(prefix, "bin", "bondstone"), "gen", "--format", "json", "-C", wt}, &out, io.Discard)
+	var gen struct {
+		Changes []struct{ Action, File string } `json:"changes"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &gen); err != nil {
+		t.Fatalf("the output does not parse: %v\n%s", err, out.String())
+	}
+	if status != 0 || gen.Changes == nil || len(gen.Changes) != 0 {
+		t.Errorf("gen: exit status %d, changes %v; want 0 and none", status, gen.Changes)
+	}
+	if changed := git(wt, "status", "--porcelain"); changed != "" {
+		t.Errorf("gen changed the working tree:\n%s", changed)
+	}
 }
 
 // The scenario This repository of REQ-RUL-028, and acceptance 7 of section 17 of
@@ -322,14 +378,25 @@ func TestCheckWithinSeconds(t *testing.T) {
 	must(engine, "update")
 	// No automatic repacking, which would run on while the checks are timed.
 	must("git", "config", "gc.auto", "0")
+	must(engine, "gen")
 	must("git", "add", "-A")
 	must("git", "commit", "-q", "-m", "base")
 	must("git", "checkout", "-q", "-b", "work")
 	g.change()
+	must(engine, "gen")
 	must("git", "add", "-A")
 	must("git", "commit", "-q", "-m", "change", "-m", "Spec-Impact: none (a new function that does nothing)")
-	if out, _ := run("git", "diff", "--name-only", "main"); strings.Count(out, "\n") != 100 {
-		t.Fatalf("the branch changes %d files, want 100", strings.Count(out, "\n"))
+	// The views that the change makes stale are written again, besides its 100 files.
+	changed, _ := run("git", "diff", "--name-only", "main")
+	files := 0
+	for _, f := range strings.Fields(changed) {
+		b, err := os.ReadFile(filepath.Join(g.dir, f))
+		if _, generated := text.GeneratedView(b); err != nil || !generated {
+			files++
+		}
+	}
+	if files != 100 {
+		t.Fatalf("the branch changes %d files besides views, want 100", files)
 	}
 
 	// Each command runs three times and its fastest run counts, so that a run that the machine

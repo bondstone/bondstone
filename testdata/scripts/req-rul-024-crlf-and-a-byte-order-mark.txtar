@@ -7,11 +7,13 @@ cd $WORK/lf
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/habits.py src/habits.py
 rev BASE main
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 cp $WORK/want.json $WORK/want-lf.json
@@ -25,6 +27,7 @@ exec bondstone update
 cp .bondstone/pins.yaml $WORK/pins.yaml
 crlf .bondstone/profile.yaml .bondstone/pins.yaml docs/adr/ADR-001-store-habits-locally-with-sqlite.md docs/capabilities/CAP-habits.md src/habits.py
 bom .bondstone/profile.yaml .bondstone/pins.yaml docs/adr/ADR-001-store-habits-locally-with-sqlite.md docs/capabilities/CAP-habits.md src/habits.py
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -34,6 +37,7 @@ cp $WORK/original/adr.md docs/adr/ADR-001-store-habits-locally-with-sqlite.md
 cp $WORK/original/cap.md docs/capabilities/CAP-habits.md
 cp $WORK/change/habits.py src/habits.py
 rev BASE main
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 cp $WORK/want.json $WORK/want-base-crlf.json
@@ -44,6 +48,7 @@ cd $WORK/tree-crlf
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -51,6 +56,7 @@ cp $WORK/change/habits.py src/habits.py
 crlf .bondstone/profile.yaml .bondstone/pins.yaml docs/adr/ADR-001-store-habits-locally-with-sqlite.md docs/capabilities/CAP-habits.md src/habits.py
 bom .bondstone/profile.yaml .bondstone/pins.yaml docs/adr/ADR-001-store-habits-locally-with-sqlite.md docs/capabilities/CAP-habits.md src/habits.py
 rev BASE main
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 cp $WORK/want.json $WORK/want-tree-crlf.json

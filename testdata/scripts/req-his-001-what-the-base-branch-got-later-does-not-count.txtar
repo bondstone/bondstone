@@ -7,6 +7,7 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -15,6 +16,7 @@ exec git checkout -q main
 cp ../change/adr-001.md docs/adr/ADR-001-x.md
 exec git commit -q -a -m later
 exec git checkout -q work
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 stdout '^Compared with main at '$BASE'\.$'

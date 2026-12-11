@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^docs/capabilities/CAP-habits\.md:16:1: warn code\.uncovered: REQ-HAB-001 is active, which needs code, and no tag that covers code names it'

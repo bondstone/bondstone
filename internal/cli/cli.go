@@ -22,6 +22,8 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return usage(stderr, "no command given")
 	case args[0] == checkName:
 		return command(checkName, runCheck, args[1:], started, stdout, stderr)
+	case args[0] == genName:
+		return command(genName, runGen, args[1:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "pack" && args[1] == "test":
 		return command(packTestName, runPackTest, args[2:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "profile" && args[1] == "check":
@@ -49,6 +51,6 @@ func Main(args []string, stdout, stderr io.Writer) int {
 
 // usage reports a command line that cannot be run.
 func usage(stderr io.Writer, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, rules, explain, pack test, packs, update."})
+	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, gen, rules, explain, pack test, packs, update."})
 	return diag.Environment.ExitStatus()
 }

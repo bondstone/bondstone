@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 cmp stdout want.txt
@@ -23,7 +24,7 @@ Plain text of the plan.
 Plain text of the research.
 -- specs/001-a/checklists/requirements.md --
 Plain text of the checklist.
--- specs/README.md --
+-- specs/notes.md --
 Plain text of the list.
 -- want.txt --
 Checked 1 document and 0 items.

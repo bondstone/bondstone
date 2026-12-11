@@ -8,6 +8,7 @@ exec git add -A
 exec git commit -q -m old
 rm src/old.go
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 ! stdout 'src/old\.go'

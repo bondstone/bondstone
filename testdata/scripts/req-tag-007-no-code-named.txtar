@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check --format json
 status 0
 stdout '"rule": "code\.uncovered",\n\s+"severity": "warn",\n\s+"file": "docs/capabilities/CAP-habits\.md",\n\s+"line": 16,\n\s+"column": 1,\n\s+"message": "[^\n]*",\n\s+"hint": "[^\n]*code\.include[^\n]*",\n\s+"fix": null,\n\s+"node": "REQ-HAB-001",\n\s+"detail": null'

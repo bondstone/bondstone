@@ -7,6 +7,7 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b design
@@ -14,6 +15,7 @@ cp $WORK/design/adr-002.md docs/adr/ADR-002-snooze.md
 cp $WORK/design/cap.md docs/capabilities/CAP-reminders.md
 mkdir specs/001-snooze-reminder
 cp $WORK/design/spec.md specs/001-snooze-reminder/spec.md
+exec bondstone gen
 exec git add -A
 exec git commit -q -m design
 exec git checkout -q main
@@ -25,6 +27,7 @@ cp $WORK/build/plan.md specs/001-snooze-reminder/plan.md
 cp $WORK/build/tasks.md specs/001-snooze-reminder/tasks.md
 cp $WORK/build/release.md docs/releases/1.1.0.md
 cp $WORK/accept/adr-002.md docs/adr/ADR-002-snooze.md
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 ! stdout ': error '

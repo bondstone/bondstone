@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^docs/cli/CMD-export\.md: warn cli/planned-untagged: CMD-export is planned and is tagged in code '

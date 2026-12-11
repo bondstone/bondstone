@@ -12,7 +12,7 @@
 
 ## Phase N+1: Documents (always last)
 
-**Purpose**: The living docs say what was built. One task per node that the frontmatter of spec.md names; the bondstone finish command runs after the last task and is no task itself.
+**Purpose**: The living docs say what was built. One task per node that the frontmatter of spec.md names; the bondstone finish command runs after the last task and is no task itself. A status that moves makes views stale: run `bondstone gen`, which writes them, after these tasks.
 
 - [ ] TXXX Tag the code that implements REQ-XXX-001 with a comment `bondstone: REQ-XXX-001` above it, in src/[file]
 - [ ] TXXX Activate REQ-XXX-001 in docs/capabilities/CAP-xxx.md, and CAP-xxx if it is a draft; once its code is tagged, `bondstone check --base` reports no `code.uncovered` for it, and no `history.step`, which it reports for a status that does not move along the steps of its lifecycle

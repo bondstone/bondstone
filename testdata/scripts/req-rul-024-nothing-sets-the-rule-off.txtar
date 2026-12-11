@@ -7,10 +7,12 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/adr-002.md docs/adr/ADR-002-snooze.md
+exec bondstone gen
 exec git add -A
 exec git commit -q -m change
 exec bondstone check --base=main
