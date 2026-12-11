@@ -50,8 +50,9 @@ link.broken                   built-in  error   default      locked by team at e
 profile/dated                 node      warn    default
 section.missing               built-in  error   default
 starter/living-specs-updated  diff      error   default
+view.stale                    built-in  error   default
 ...
-47 rules: 4 of components and the profile, 43 built-in checks
+51 rules: 4 of components and the profile, 47 built-in checks
 ```
 
 The columns are separated by at least two spaces and aligned; the `...` stands for the lines left out here.

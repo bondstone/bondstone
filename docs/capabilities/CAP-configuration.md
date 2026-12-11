@@ -1395,3 +1395,53 @@ Each of these asks something that no node or file could satisfy, or that cannot 
 - GIVEN the packs `adr` and `capability`, and rules with `select: {type: adr}` and `select: {}`, each with `require: {items: requirement}`
 - WHEN `bondstone profile check` runs
 - THEN it reports the first only, saying that requirements are items of `capability`
+
+### REQ-CFG-041: Let the parts of a view fit together
+
+status: planned
+
+Bondstone SHALL report as a `config.invalid` error at its place: a view whose `file` lies in `.bondstone/`, which holds configuration only; in a table whose `select` names types under its own `type` or roles under its own `role`, a column that none of those types, nor the types that take those roles, has: a field, a link that goes from it, an inverse of a link that goes to it, `status` where none has a lifecycle or a derived status, `owner` where none is owned, and `document` where none is an item type; in a tree, the first name of `follow` when none of the types that its `select` names so has that link or inverse, and each later name that none of the types reached by the name before has; and in a matrix, the first name of `path` when none of the types that its `rows` names so has it, each later name that none of the types reached by the name before has, and a last name that reaches none of the types that its `columns` names so, when it names any. A link reaches the types it goes to, and its inverse the types it goes from, each a type or the types that take a role; a selector that names neither types nor roles under its own keys is not checked.
+
+Each of these makes a column that is always empty or a path that never leads anywhere, so it is reported where the view is written instead of showing nothing.
+
+#### Scenario: The views of the library
+
+- GIVEN the library of this repository installed, a profile with `extends: [starter-cli@^1.0]` and `adapters: [speckit@^1.0]`, and pins that `bondstone update` wrote
+- WHEN `bondstone profile check` runs
+- THEN it reports nothing about any view
+
+#### Scenario: A view in the configuration folder
+
+- GIVEN a profile view with `file: .bondstone/README.md`
+- WHEN `bondstone profile check` runs
+- THEN it reports `config.invalid` at that `file`, saying that `.bondstone/` holds configuration only, and the exit status is 2
+
+#### Scenario: Columns that no selected type has
+
+- GIVEN the packs `adr` and `capability` and the bridge `adr-capability`, and a profile table with `select: {type: adr}` and `columns: [id, owner, status, code, depends-on, constrains, constrained-by, document]`
+- WHEN `bondstone profile check` runs
+- THEN it reports four `config.invalid` errors, at `code`, `depends-on`, `constrained-by` and `document`, each naming the type `adr`; and nothing about `owner`, `status` or `constrains`
+
+#### Scenario: Columns of a role
+
+- GIVEN the packs `capability` and `adr`, the bridges `change-capability` and `adr-capability`, the adapter `speckit`, and profile tables with `select: {role: change}`, one with `columns: [id, delivers]` and one with `columns: [id, supersedes]`
+- WHEN `bondstone profile check` runs
+- THEN it reports the second table's `supersedes` only, saying that no type with the role `change` has it
+
+#### Scenario: A tree whose links do not join
+
+- GIVEN the packs `adr` and `capability` and the bridge `adr-capability`, and profile trees with `select: {type: adr}`, one with `follow: [constrains, depends-on]`, one with `follow: [constrains, supersedes]` and one with `follow: [constrained-by]`
+- WHEN `bondstone profile check` runs
+- THEN it reports the second tree's `supersedes`, saying that the capabilities reached by `constrains` have no such link, and the third tree's `constrained-by`; and nothing about the first
+
+#### Scenario: A matrix whose path does not reach its columns
+
+- GIVEN the packs `adr`, `capability` and `cli` and the bridges `adr-capability` and `cli-capability`, and profile matrices with `rows: {type: command}` and `columns: {type: adr}`, one with `path: [implements]` and one with `path: [implements, constrained-by]`
+- WHEN `bondstone profile check` runs
+- THEN it reports the first matrix's `implements`, saying that it reaches `capability` and the columns are `adr`; and nothing about the second
+
+#### Scenario: Selectors without types
+
+- GIVEN the pack `adr`, and a profile table with `select: {status: accepted}` and `columns: [id, code]`, where no type in use has the field `code`
+- WHEN `bondstone profile check` runs
+- THEN it reports `code` as REQ-CFG-029 does, as a name that the configuration does not declare, and nothing more about the table
