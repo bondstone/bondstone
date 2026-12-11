@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: VEW
 depends-on: [CAP-documents, CAP-configuration, CAP-output]
-constrained-by: [ADR-006, ADR-030, ADR-031, ADR-037, ADR-054, ADR-055]
+constrained-by: [ADR-006, ADR-030, ADR-031, ADR-037, ADR-054, ADR-055, ADR-056]
 ---
 
 ## Purpose
