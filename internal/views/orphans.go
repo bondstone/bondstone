@@ -21,11 +21,11 @@ func Orphans(r *repo.Repo, made []Made) []Orphan {
 		written[m.File] = true
 	}
 	var out []Orphan
-	for path, e := range r.Files {
-		if !strings.HasSuffix(path, ".md") || written[path] || e.Symlink || e.Gitlink || r.InOther(path) || !r.Present(path) {
+	for path := range r.Files {
+		if written[path] {
 			continue
 		}
-		if view, ok := text.GeneratedView(firstLine(abs(r, path))); ok {
+		if view, ok := orphanView(r, path); ok {
 			out = append(out, Orphan{File: path, View: view})
 		}
 	}
@@ -33,8 +33,20 @@ func Orphans(r *repo.Repo, made []Made) []Orphan {
 	return out
 }
 
-// firstLine reads a file up to its first LF, and no more than a first line of a generated file
-// could ever take; nothing when it cannot be read.
+// orphanView gives the view that the first line of a file names, when the file is a generated
+// Markdown file of this repository that Orphans would list, were it the file of no view.
+// bondstone: REQ-VEW-009
+func orphanView(r *repo.Repo, path string) (view string, ok bool) {
+	e, listed := r.Lookup(path)
+	if !listed || !strings.HasSuffix(path, ".md") || e.Symlink || e.Gitlink || r.InOther(path) || !r.Present(path) {
+		return "", false
+	}
+	return text.GeneratedView(firstLine(abs(r, path)))
+}
+
+// firstLine reads a file up to the end of its first line, at an LF or a CR, as documents are
+// read, and no more than a first line of a generated file could ever take; nothing when it
+// cannot be read or its first line is longer.
 func firstLine(file string) []byte {
 	if fi, err := os.Lstat(file); err != nil || !fi.Mode().IsRegular() {
 		return nil
@@ -44,9 +56,23 @@ func firstLine(file string) []byte {
 		return nil
 	}
 	defer f.Close()
-	line, err := bufio.NewReader(f).ReadSlice('\n')
-	if err != nil && err != io.EOF {
-		return nil
+	rd := bufio.NewReader(f)
+	var line []byte
+	for len(line) < firstLineMax {
+		c, err := rd.ReadByte()
+		if err == io.EOF {
+			return line
+		}
+		if err != nil {
+			return nil
+		}
+		line = append(line, c)
+		if c == '\n' || c == '\r' {
+			return line
+		}
 	}
-	return line
+	return nil
 }
+
+// firstLineMax is the most bytes that firstLine reads.
+const firstLineMax = 4096

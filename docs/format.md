@@ -279,7 +279,7 @@ Patterns are regular expressions in the syntax that RE2, Go and Rust share: no l
 | `rows`, `path` | Matrix: a selector for the rows, and the links or inverses that lead from a row to a column. |
 | `reverse` | `true` to turn the order of the ids around. |
 
-A column can also be `type` or `owner`. The `file` cannot lie in `.bondstone/`, and a column or a name of `follow` or `path` that none of the selected types could ever have is a configuration error.
+A column can also be `type` or `owner`. The `file` cannot lie in `.bondstone/` or in a folder `.git`, nor be another view's file or lie below one, also where case is ignored, and a column or a name of `follow` or `path` that none of the selected types could ever have is a configuration error.
 
 The first line of a generated file is exactly as follows, with the qualified name of the view filled in, and only a file that starts with this line, after a byte-order mark if there is one, counts as generated:
 

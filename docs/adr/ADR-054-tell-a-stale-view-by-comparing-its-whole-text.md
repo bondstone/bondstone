@@ -13,7 +13,7 @@ A view is generated Markdown that is committed, so that readers need no tool, an
 
 ## Decision
 
-The check computes the text of every view from the working tree, as `gen` would write it, and compares it with the file, both read as every other text is: without a byte-order mark, with every CRLF read as LF and a last line without LF read as if it had one. A file that differs in anything else is stale, whatever made it differ. `gen` writes only the views that are missing or stale, always with LF line endings and without a byte-order mark, and leaves a view that is current byte for byte as it is, also when its line endings are CRLF. Nothing but the first line, which names the view, marks a file as generated; it holds no fingerprint.
+The check computes the text of every view from the working tree, as `gen` would write it, and compares it with the file, both read as every other text is: without a byte-order mark, with every CRLF and every CR alone read as LF and a last line without LF read as if it had one. A file that differs in anything else is stale, whatever made it differ. `gen` writes only the views that are missing or stale, always with LF line endings and without a byte-order mark, and leaves a view that is current byte for byte as it is, also when its line endings are CRLF. Nothing but the first line, which names the view, marks a file as generated; it holds no fingerprint.
 
 ## Consequences
 

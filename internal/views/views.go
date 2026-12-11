@@ -35,6 +35,7 @@ const (
 	Folder
 	OtherRepo
 	SymlinkAbove // a folder above the file is a symbolic link
+	FileAbove    // a folder above the file is a file that gen does not delete
 )
 
 // Judged is a view and how its file stands.
@@ -42,7 +43,7 @@ type Judged struct {
 	Made  Made
 	State State
 	Why   Why    // for Blocked
-	Other string // for OtherRepo and SymlinkAbove: the folder of the other repository, or the link
+	Other string // for OtherRepo, SymlinkAbove and FileAbove: the folder of the other repository, the link or the file
 }
 
 // Orphan is a generated file that no view in use writes.

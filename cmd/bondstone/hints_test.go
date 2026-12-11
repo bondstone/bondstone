@@ -11,7 +11,7 @@ import (
 
 // Every diagnostic has a hint: the scripts of the configuration, of the documents, of the
 // components, of the code tags, of the rules, of the fixtures, of history, of the exemptions, of
-// the views and of the acceptance scenarios run again, and after each check, profile check, update, packs, rules, explain or pack
+// the views and of the acceptance scenarios run again, and after each check, gen, profile check, update, packs, rules, explain or pack
 // test, the command runs again as JSON, with --base or --base=<rev> as the script gave it, and
 // records any diagnostic whose hint is empty, those of a fixture that it does not expect
 // included.

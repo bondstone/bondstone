@@ -465,8 +465,8 @@ func declared(names []string) string {
 	return ": " + listOr(names)
 }
 
-// viewFiles reports views that write the same file, also where the two paths differ only in
-// case, at the file of each.
+// viewFiles reports views that write the same file, and views whose file lies below another
+// view's file, also where the two paths differ only in case, at the file of each.
 // bondstone: REQ-CFG-030
 func (l *loader) viewFiles() {
 	var views []*View
@@ -519,6 +519,57 @@ func (l *loader) viewFiles() {
 		l.sink.Invalid(v.File.Place, diag.ProblemViewFile, "%s is %s, which %s; expected %s",
 			yamlx.In("file", "the view "+v.FullName()), v.File.Text, who, expected)
 	}
+	for _, v := range views {
+		if v.File.Text != "" {
+			l.nestedViewFiles(v, views)
+		}
+	}
+}
+
+// nestedViewFiles reports, at the file of a view, the views that write below it, as if it were
+// a folder, and the views below whose file it lies, also where case differs.
+// bondstone: REQ-CFG-030
+func (l *loader) nestedViewFiles(v *View, views []*View) {
+	file := strings.ToLower(v.File.Text)
+	var below, above []string
+	belowCase, aboveCase := false, false
+	for _, o := range views {
+		other := strings.ToLower(o.File.Text)
+		switch {
+		case o == v || o.File.Text == "":
+		case strings.HasPrefix(other, file+"/"):
+			below = append(below, fmt.Sprintf("the view %s writes %s", o.FullName(), o.File.Text))
+			belowCase = belowCase || !strings.HasPrefix(o.File.Text, v.File.Text+"/")
+		case strings.HasPrefix(file, other+"/"):
+			above = append(above, fmt.Sprintf("%s, which the view %s writes", o.File.Text, o.FullName()))
+			aboveCase = aboveCase || !strings.HasPrefix(v.File.Text, o.File.Text+"/")
+		}
+	}
+	subject := yamlx.In("file", "the view "+v.FullName())
+	if len(below) > 0 {
+		expected := "a file below which no other view writes"
+		if belowCase {
+			expected += ", also where case is ignored"
+		}
+		l.sink.Invalid(v.File.Place, diag.ProblemViewFile, "%s is %s, below which %s; expected %s",
+			subject, v.File.Text, joinAnd(below), expected)
+	}
+	if len(above) > 0 {
+		expected := "a file below no other view's file"
+		if aboveCase {
+			expected += ", also where case is ignored"
+		}
+		l.sink.Invalid(v.File.Place, diag.ProblemViewFile, "%s is %s, which lies below %s; expected %s",
+			subject, v.File.Text, joinAnd(above), expected)
+	}
+}
+
+// joinAnd joins phrases with commas and a last "and".
+func joinAnd(parts []string) string {
+	if len(parts) == 1 {
+		return parts[0]
+	}
+	return strings.Join(parts[:len(parts)-1], ", ") + " and " + parts[len(parts)-1]
 }
 
 // article gives the indefinite article of a word.

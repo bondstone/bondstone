@@ -988,7 +988,7 @@ Sections and the keys of a `file` requirement are not names of the configuration
 
 status: active
 
-No two views of the packs, bridges, adapters and the profile SHALL have the same `file`, also when the two paths differ only in case, since such files cannot both exist where the file system ignores case; bondstone SHALL report a `config.invalid` error at the `file` of each such view that names the other views by their qualified names.
+No two views of the packs, bridges, adapters and the profile SHALL have the same `file`, also when the two paths differ only in case, since such files cannot both exist where the file system ignores case; nor SHALL the `file` of one view lie below the `file` of another, as if that were a folder, compared in the same way, since one path cannot be a file and a folder at once; bondstone SHALL report a `config.invalid` error at the `file` of each such view that names the other views by their qualified names.
 
 #### Scenario: Two views, one file
 
@@ -1001,6 +1001,12 @@ No two views of the packs, bridges, adapters and the profile SHALL have the same
 - GIVEN the same pack, and a profile view whose `file` is `docs/adr/readme.md`
 - WHEN `bondstone profile check` runs
 - THEN it reports the two views as in the scenario before
+
+#### Scenario: A file below another view's file
+
+- GIVEN the same pack, and a profile view `log` whose `file` is `docs/adr/README.md/log.md`, and one `notes` whose `file` is `docs/ADR/readme.md/notes.md`
+- WHEN `bondstone profile check` runs
+- THEN it reports three `config.invalid` errors: at the `file` of `adr/decision-log`, naming `profile/log` and `profile/notes`, and at the `file` of each of `profile/log` and `profile/notes`, naming `adr/decision-log`
 
 #### Scenario: A view of an adapter
 
@@ -1400,7 +1406,7 @@ Each of these asks something that no node or file could satisfy, or that cannot 
 
 status: active
 
-Bondstone SHALL report as a `config.invalid` error at its place: a view whose `file` lies in `.bondstone/`, which holds configuration only; in a table whose `select` names types under its own `type` or roles under its own `role`, a column that none of those types, nor the types that take those roles, has: a field, a link that goes from it, an inverse of a link that goes to it, `status` where none has a lifecycle or a derived status, `owner` where none is owned, and `document` where none is an item type; in a tree, the first name of `follow` when none of the types that its `select` names so has that link or inverse, and each later name that none of the types reached by the name before has; and in a matrix, the first name of `path` when none of the types that its `rows` names so has it, each later name that none of the types reached by the name before has, and a last name that reaches none of the types that its `columns` names so, when it names any. A link reaches the types it goes to, and its inverse the types it goes from, each a type or the types that take a role; a selector that names neither types nor roles under its own keys is not checked.
+Bondstone SHALL report as a `config.invalid` error at its place: a view whose `file` lies in `.bondstone/`, which holds configuration only, or in a folder named `.git` in any case, which git never tracks; in a table whose `select` names types under its own `type` or roles under its own `role`, a column that none of those types, nor the types that take those roles, has: a field, a link that goes from it, an inverse of a link that goes to it, `status` where none has a lifecycle or a derived status, `owner` where none is owned, and `document` where none is an item type; in a tree, the first name of `follow` when none of the types that its `select` names so has that link or inverse, and each later name that none of the types reached by the name before has; and in a matrix, the first name of `path` when none of the types that its `rows` names so has it, each later name that none of the types reached by the name before has, and a last name that reaches none of the types that its `columns` names so, when it names any. A link reaches the types it goes to, and its inverse the types it goes from, each a type or the types that take a role; a selector that names neither types nor roles under its own keys is not checked.
 
 Each of these makes a column that is always empty or a path that never leads anywhere, so it is reported where the view is written instead of showing nothing.
 
@@ -1415,6 +1421,12 @@ Each of these makes a column that is always empty or a path that never leads any
 - GIVEN a profile view with `file: .bondstone/README.md`
 - WHEN `bondstone profile check` runs
 - THEN it reports `config.invalid` at that `file`, saying that `.bondstone/` holds configuration only, and the exit status is 2
+
+#### Scenario: A view in git's folder
+
+- GIVEN profile views with `file: .git/views.md` and `file: docs/.Git/views.md`
+- WHEN `bondstone profile check` runs
+- THEN it reports `config.invalid` at each `file`, saying that git never tracks a file in a folder `.git`, and the exit status is 2
 
 #### Scenario: Columns that no selected type has
 

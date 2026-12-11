@@ -18,13 +18,14 @@ func GeneratedLine(view string) string { return generatedStart + view + generate
 var viewNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$`)
 
 // GeneratedView tells whether the bytes of a file start with the line of a generated file,
-// after a byte-order mark if there is one and without its line ending, LF or CRLF, and gives
-// the name of the view that the line names, whether or not that view is in use.
+// after a byte-order mark if there is one and without its line ending, LF, CRLF or a CR alone,
+// as documents are read, and gives the name of the view that the line names, whether or not
+// that view is in use.
 // bondstone: REQ-VEW-001
 func GeneratedView(b []byte) (view string, ok bool) {
 	line := bytes.TrimPrefix(b, []byte("\xEF\xBB\xBF"))
-	if i := bytes.IndexByte(line, '\n'); i >= 0 {
-		line = bytes.TrimSuffix(line[:i], []byte("\r"))
+	if i := bytes.IndexAny(line, "\r\n"); i >= 0 {
+		line = line[:i]
 	}
 	name, ok := bytes.CutPrefix(line, []byte(generatedStart))
 	if !ok {

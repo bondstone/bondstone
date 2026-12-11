@@ -397,6 +397,20 @@ The implementing tasks above tagged the code of every requirement, T110 tagged R
 
 ---
 
+## Phase 13: Audit before verification
+
+**Purpose**: Close the gaps that an audit of the build against `docs/design.md` found, with the user's agreement where a requirement changed.
+
+- [X] T169 Correct the examples of `docs/cli/CMD-gen.md` to the output of a repository with `adr` and `capability`, whose view `capability/backlog` they left out, and the example of a wrong configuration to one that reports one error
+- [X] T170 Say in `docs/cli/CMD-profile-check.md` that `profile check` reports views whose parts do not fit together, views in `.bondstone/` or a folder `.git`, and views whose files are the same or lie below one another, with an example; add `CMD-profile-check` to `delivers-commands`
+- [X] T171 Run `gen` again as JSON in `checkHints` of `cmd/bondstone/script_test.go`, so that *Every diagnostic has a hint* of REQ-OUT-005 covers the scenarios of CAP-views whose command is `gen`
+- [X] T172 Read a CR alone as a line ending in views, as in documents: amend REQ-VEW-001 and REQ-VEW-008 and ADR-054, end the first line at a CR in `text.GeneratedView` and `firstLine` of `internal/views/orphans.go`; add *A CR alone* (`req-vew-001-a-cr-alone.txtar`) and a copy with lone CRs to *Line endings, a byte-order mark and the last LF do not count*
+- [X] T173 Report a view whose `file` lies in a folder `.git`, in any case, as REQ-CFG-041 now says, with a hint of its own that the view in `.bondstone/` shares (`ProblemViewPlace`); add *A view in git's folder* (`req-cfg-041-a-view-in-gits-folder.txtar`)
+- [X] T174 Report views whose files lie below one another, as REQ-CFG-030 now says, in `nestedViewFiles` of `internal/config/refnames.go`; add *A file below another view's file* (`req-cfg-030-a-file-below-another-views-file.txtar`)
+- [X] T175 Report `view.blocked` where a file that `gen` does not delete stands where a folder of a view's file would be, as REQ-VEW-010 now says (`FileAbove` in `internal/views/state.go`), and say so in the explanation of `view.blocked`, `docs/cli/CMD-gen.md`, `docs/cli/CMD-check.md`, `docs/format.md` and `contracts/diagnostics.md`; add *Below a file* (`req-vew-010-below-a-file.txtar`)
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

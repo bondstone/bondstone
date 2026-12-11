@@ -90,6 +90,9 @@ func blockedAt(j Judged) diag.Diagnostic {
 	case SymlinkAbove:
 		what = fmt.Sprintf("lies below the symbolic link %s", j.Other)
 		hint = fmt.Sprintf("Remove the symbolic link %s, or give the view %s another file in its configuration; bondstone never writes through a symbolic link.", j.Other, view)
+	case FileAbove:
+		what = fmt.Sprintf("lies below the file %s", j.Other)
+		hint = fmt.Sprintf("Move or rename %s, or give the view %s another file in its configuration; bondstone never writes over a file that it did not generate.", j.Other, view)
 	case Folder:
 		what = "is a folder"
 		hint = fmt.Sprintf("Move the folder %s, or give the view %s another file in its configuration.", file, view)

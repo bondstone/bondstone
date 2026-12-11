@@ -17,6 +17,8 @@ Each is a built-in check, default `error`, on no node (`node` `null`), at `<file
 | `view.blocked` | a file that is not generated | `the view <view> writes <file>, which holds a file that bondstone did not generate` | none |
 | `view.blocked` | a symbolic link | `the view <view> writes <file>, which is a symbolic link` | none |
 | `view.blocked` | a folder | `the view <view> writes <file>, which is a folder` | none |
+| `view.blocked` | a symbolic link `<link>` above the file | `the view <view> writes <file>, which lies below the symbolic link <link>` | none |
+| `view.blocked` | a file `<above>` above the file, that `gen` does not delete | `the view <view> writes <file>, which lies below the file <above>` | none |
 | `view.blocked` | another repository's folder `<dir>` | `the view <view> writes <file>, which lies in <dir>, another repository` | none |
 
 ### Hints
@@ -30,6 +32,8 @@ Each is a built-in check, default `error`, on no node (`node` `null`), at `<file
 | `view.blocked`, not generated | `Move or rename <file>, or give the view <view> another file in its configuration; bondstone never writes over a file that it did not generate.` |
 | `view.blocked`, a symbolic link | `Remove the symbolic link <file>, or give the view <view> another file in its configuration; bondstone never writes through a symbolic link.` |
 | `view.blocked`, a folder | `Move the folder <file>, or give the view <view> another file in its configuration.` |
+| `view.blocked`, a symbolic link above | `Remove the symbolic link <link>, or give the view <view> another file in its configuration; bondstone never writes through a symbolic link.` |
+| `view.blocked`, a file above | `Move or rename <above>, or give the view <view> another file in its configuration; bondstone never writes over a file that it did not generate.` |
 | `view.blocked`, another repository | `Give the view <view> a file of this repository; bondstone never writes into another repository.` |
 
 ### Explanations (`explain`, REQ-OUT-005)
@@ -39,7 +43,7 @@ Each is a built-in check, default `error`, on no node (`node` `null`), at `<file
 | `view.missing` | A view of a pack, bridge, adapter or the profile in use has no file at its `file`, or one that the repository's own `.gitignore` files ignore and git does not track. | A view is committed so that readers need no tool; one that is not there shows them nothing. | Run bondstone gen, which resolves it by writing the view. A view whose file `.gitignore` ignores is not written: remove it from `.gitignore`, or give the view another file. |
 | `view.stale` | The file of a view is generated, and its text is not what the view makes of the documents and the configuration now. Line endings, a byte-order mark and the LF at the end of a view do not count; anything else that differs does, whether the documents changed or someone edited the view. | A view that lags behind the documents misleads its readers, and an edit by hand would be lost at the next bondstone gen. | Run bondstone gen, which resolves it by writing the view again. Never edit a view by hand; change the documents or the configuration it is made from. |
 | `view.orphan` | A Markdown file anywhere in the repository but another repository's folder says in its first line that a view generated it, and no view in use writes that file, as when a view was removed or writes another file now. | A view that nothing makes any more would never change again, and would mislead. | Run bondstone gen, which resolves it by deleting the file. To keep its text, remove its first line, which makes it a file of your own. |
-| `view.blocked` | At the `file` of a view in use stands a file that bondstone did not generate, a symbolic link, a folder, or another repository's folder. | A file there is someone's, so bondstone never writes over it, and the view cannot be written. | Move or rename what stands there, or give the view another file in its configuration. bondstone gen does not resolve it. |
+| `view.blocked` | At the `file` of a view in use stands a file that bondstone did not generate, a symbolic link or a folder, or the file lies below a symbolic link, below a file that bondstone gen does not delete, or in another repository's folder. | A file there is someone's, so bondstone never writes over it, and the view cannot be written. | Move or rename what stands there, or give the view another file in its configuration. bondstone gen does not resolve it. |
 
 ## `gen`
 
@@ -65,6 +69,7 @@ Name only columns, links and inverses that the types the view selects have, or s
 | Case | Place | Message |
 | --- | --- | --- |
 | `file` in `.bondstone/` | the value of `file` | `"file" in the view <view> is <file>, which lies in .bondstone/, which holds configuration only; expected a file outside .bondstone/` |
+| `file` in a folder `<dir>` named `.git`, in any case | the value of `file` | `"file" in the view <view> is <file>, which lies in <dir>, a folder that git never tracks; expected a file outside every folder .git` |
 | a field or link column | the column | `"<name>" in <subject> is a column that none of <types> has as a field, a link from it or an inverse of a link to it; expected a column that one of them has` |
 | `status` | the column | `"status" in <subject> is a column that none of <types> has, since none has a lifecycle or a derived status` |
 | `owner` | the column | `"owner" in <subject> is a column that none of <types> has, since none is owned` |
@@ -74,3 +79,18 @@ Name only columns, links and inverses that the types the view selects have, or s
 | the last name of `path` | the last name | `"<name>" in <subject> reaches <types>, and "columns" names <types of the columns>; expected a path whose last name reaches one of them` |
 
 A name already reported by REQ-CFG-029, and a selector that names neither types nor roles under its own keys, add nothing here.
+
+The two cases of `file` have a hint of their own:
+
+```text
+Give the view another file in its configuration, outside .bondstone/, which holds configuration only, and outside every folder .git, which git never tracks.
+```
+
+## Views whose files lie below one another (REQ-CFG-030)
+
+Each is `config.invalid`, an error, at the `file` of the view, with the hint of two views that write the same file, `Give each view a file of its own, whose path differs from every other view's in more than case and lies neither below nor above another view's file.` Paths are compared without case; `, also where case is ignored` ends `expected` when a pair differs in case.
+
+| Case | Message |
+| --- | --- |
+| other views write below the file | `"file" in the view <view> is <file>, below which the view <other> writes <other file> and the view …; expected a file below which no other view writes` |
+| the file lies below other views' files | `"file" in the view <view> is <file>, which lies below <other file>, which the view <other> writes; expected a file below no other view's file` |

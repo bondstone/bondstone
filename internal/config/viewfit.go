@@ -27,8 +27,12 @@ func (l *loader) fitViews() {
 	}
 	for _, v := range views {
 		if strings.HasPrefix(v.File.Text, ".bondstone/") {
-			l.unfit(v.File.Place, "%s is %s, which lies in .bondstone/, which holds configuration only; expected a file outside .bondstone/",
+			l.sink.Invalid(v.File.Place, diag.ProblemViewPlace, "%s is %s, which lies in .bondstone/, which holds configuration only; expected a file outside .bondstone/",
 				yamlx.In("file", "the view "+v.FullName()), v.File.Text)
+		}
+		if dir, ok := gitFolder(v.File.Text); ok {
+			l.sink.Invalid(v.File.Place, diag.ProblemViewPlace, "%s is %s, which lies in %s, a folder that git never tracks; expected a file outside every folder .git",
+				yamlx.In("file", "the view "+v.FullName()), v.File.Text, dir)
 		}
 		switch v.Layout {
 		case "table":
@@ -41,6 +45,19 @@ func (l *loader) fitViews() {
 			l.fitMatrix(v)
 		}
 	}
+}
+
+// gitFolder gives the first folder of a path that is named .git, in any case, as git refuses
+// to track any path below such a folder.
+// bondstone: REQ-CFG-041
+func gitFolder(path string) (dir string, ok bool) {
+	parts := strings.Split(path, "/")
+	for i := 0; i < len(parts)-1; i++ {
+		if strings.EqualFold(parts[i], ".git") {
+			return strings.Join(parts[:i+1], "/"), true
+		}
+	}
+	return "", false
 }
 
 func (l *loader) unfit(at text.Place, format string, args ...any) {

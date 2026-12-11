@@ -50,12 +50,12 @@ func bondstoneMain() {
 	os.Exit(code)
 }
 
-// checkHints runs check, profile check, update, packs, rules, explain or pack test again with
-// --format json, and records every diagnostic whose hint is empty, those that a fixture does not
-// expect included. A second update changes nothing, since the first one moved the pins, and
-// update --restore, packs, rules, explain and pack test never write.
+// checkHints runs check, gen, profile check, update, packs, rules, explain or pack test again
+// with --format json, and records every diagnostic whose hint is empty, those that a fixture does
+// not expect included. A second gen or update changes nothing, since the first one wrote the
+// views or moved the pins, and update --restore, packs, rules, explain and pack test never write.
 func checkHints(args []string, file string) {
-	checks := len(args) >= 2 && (args[1] == "check" || args[1] == "update" || args[1] == "packs" ||
+	checks := len(args) >= 2 && (args[1] == "check" || args[1] == "gen" || args[1] == "update" || args[1] == "packs" ||
 		args[1] == "rules" || args[1] == "explain") || len(args) >= 3 && args[1] == "pack" && args[2] == "test"
 	profileChecks := len(args) >= 3 && args[1] == "profile" && args[2] == "check"
 	if !checks && !profileChecks {

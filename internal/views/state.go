@@ -66,13 +66,23 @@ func blocked(r *repo.Repo, file string) (why Why, other string) {
 			return OtherRepo, dir
 		}
 	}
-	// A folder above the file that is a symbolic link would lead the writing elsewhere.
+	// A symbolic link above the file would lead the writing elsewhere, and a file there that
+	// someone wrote is theirs. A generated file there that no view writes is an orphan, which
+	// gen deletes before it writes.
 	parts := strings.Split(file, "/")
 	for i := 1; i < len(parts); i++ {
 		dir := strings.Join(parts[:i], "/")
-		if fi, err := os.Lstat(abs(r, dir)); err == nil && fi.Mode()&fs.ModeSymlink != 0 {
+		fi, err := os.Lstat(abs(r, dir))
+		switch {
+		case err != nil || fi.IsDir():
+			continue
+		case fi.Mode()&fs.ModeSymlink != 0:
 			return SymlinkAbove, dir
 		}
+		if _, orphan := orphanView(r, dir); !orphan {
+			return FileAbove, dir
+		}
+		return 0, ""
 	}
 	e, listed := r.Lookup(file)
 	fi, err := os.Lstat(abs(r, file))
@@ -98,8 +108,8 @@ func generated(b []byte) bool {
 }
 
 // compare tells whether the generated file of a view holds the text of the view, read as every
-// text is: without a byte-order mark, with CRLF as LF, and with a last line without LF read as
-// if it had one. A file that is not UTF-8 is stale.
+// document is: without a byte-order mark, with CRLF and a CR alone as LF, and with a last line
+// without LF read as if it had one. A file that is not UTF-8 is stale.
 // bondstone: REQ-VEW-008
 func compare(r *repo.Repo, m Made) State {
 	b, err := r.Read(m.File)

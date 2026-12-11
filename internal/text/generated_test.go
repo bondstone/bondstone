@@ -11,7 +11,8 @@ func TestGeneratedLine(t *testing.T) {
 
 func TestGeneratedView(t *testing.T) {
 	line := GeneratedLine("adr/decision-log")
-	for _, b := range []string{line, line + "\n", line + "\r\n", "\uFEFF" + line + "\n", "\uFEFF" + line + "\r\nmore\r\n", line + "\n\n# Title\n"} {
+	for _, b := range []string{line, line + "\n", line + "\r\n", "\uFEFF" + line + "\n", "\uFEFF" + line + "\r\nmore\r\n", line + "\n\n# Title\n",
+		line + "\r", line + "\rmore\r", "\uFEFF" + line + "\r\r# Title\r"} {
 		if view, ok := GeneratedView([]byte(b)); !ok || view != "adr/decision-log" {
 			t.Errorf("GeneratedView(%q) = %q, %v; want adr/decision-log", b, view, ok)
 		}
@@ -26,8 +27,8 @@ func TestGeneratedView(t *testing.T) {
 		"\n" + line + "\n",
 		" " + line + "\n",
 		line + " \n",
-		line + "\r",
-		line + "\rmore\n",
+		"\r" + line + "\r",
+		line + " \r",
 	} {
 		if view, ok := GeneratedView([]byte(b)); ok {
 			t.Errorf("GeneratedView(%q) = %q; want no generated file", b, view)

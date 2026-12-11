@@ -1,0 +1,54 @@
+# bondstone: REQ-CFG-030
+# Scenario: A file below another view's file
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/adr/pack\.yaml:\d+:\d+: error config\.invalid: "file" in the view adr/decision-log is docs/adr/README\.md, below which the view profile/log writes docs/adr/README\.md/log\.md and the view profile/notes writes docs/ADR/readme\.md/notes\.md; expected a file below which no other view writes, also where case is ignored Hint: Give each view a file of its own, whose path differs from every other view''s in more than case and lies neither below nor above another view''s file\.$'
+stdout '^\.bondstone/profile\.yaml:6:11: error config\.invalid: "file" in the view profile/log is docs/adr/README\.md/log\.md, which lies below docs/adr/README\.md, which the view adr/decision-log writes; expected a file below no other view''s file '
+stdout '^\.bondstone/profile\.yaml:11:11: error config\.invalid: "file" in the view profile/notes is docs/ADR/readme\.md/notes\.md, which lies below docs/adr/README\.md, which the view adr/decision-log writes; expected a file below no other view''s file, also where case is ignored '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+views:
+  log:
+    file: docs/adr/README.md/log.md
+    layout: table
+    select: {type: adr}
+    columns: [id, title]
+  notes:
+    file: docs/ADR/readme.md/notes.md
+    layout: table
+    select: {type: adr}
+    columns: [id, title]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+links:
+  supersedes:
+    description: The decision this one replaces.
+    from: adr
+    to: adr
+    inverse: superseded-by
+views:
+  decision-log:
+    file: docs/adr/README.md
+    layout: table
+    select: {type: adr}
+    columns: [id, title, status]
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

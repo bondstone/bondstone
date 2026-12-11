@@ -413,7 +413,8 @@ var Checks = []Check{
 		ID:      ViewBlocked,
 		Default: Error,
 		Fires: "At the `file` of a view in use stands a file that bondstone did not generate, a symbolic " +
-			"link, a folder, or another repository's folder.",
+			"link or a folder, or the file lies below a symbolic link, below a file that bondstone gen does " +
+			"not delete, or in another repository's folder.",
 		Why: "A file there is someone's, so bondstone never writes over it, and the view cannot be written.",
 		Fix: "Move or rename what stands there, or give the view another file in its configuration. " +
 			"bondstone gen does not resolve it.",
@@ -574,6 +575,7 @@ const (
 	ProblemAdapterTrait
 	ProblemAdapterLink
 	ProblemViewFit
+	ProblemViewPlace
 )
 
 // hints gives the hint for each kind of problem.
@@ -639,7 +641,7 @@ var hints = map[Problem]string{
 	ProblemItemOf:        "Name under item-of a document type of the same pack.",
 	ProblemItemTrait:     "Remove the trait: an item type has only lifecycle, finished, code-traceable and indexed.",
 	ProblemDefaultStatus: "Remove default: a document always writes its status.",
-	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case.",
+	ProblemViewFile:      "Give each view a file of its own, whose path differs from every other view's in more than case and lies neither below nor above another view's file.",
 	ProblemUnconnected: "Add a bridge that connects these packs, or remove the packs that this " +
 		"repository does not need.",
 	ProblemPresetKey: "Remove the key: a preset only combines packs, bridges and adapters, and has " +
@@ -692,6 +694,8 @@ var hints = map[Problem]string{
 	ProblemAdapterLink:  "Remove the column or the name; show links in a view of the profile or a bridge.",
 	ProblemViewFit: "Name only columns, links and inverses that the types the view selects have, or select " +
 		"the types that have them; otherwise the view is always empty there.",
+	ProblemViewPlace: "Give the view another file in its configuration, outside .bondstone/, which holds " +
+		"configuration only, and outside every folder .git, which git never tracks.",
 }
 
 // HintFor gives the hint for a kind of problem. It is never empty.

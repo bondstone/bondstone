@@ -1,7 +1,7 @@
 ---
 modifies: [CAP-views, CAP-configuration, CAP-documents, CAP-fixtures, CAP-output, CAP-adapters, CAP-rules]
-delivers: [REQ-VEW-001, REQ-VEW-002, REQ-VEW-003, REQ-VEW-004, REQ-VEW-005, REQ-VEW-006, REQ-VEW-007, REQ-VEW-008, REQ-VEW-009, REQ-VEW-010, REQ-VEW-011, REQ-VEW-012, REQ-VEW-013, REQ-VEW-014, REQ-CFG-041, REQ-DOC-001, REQ-DOC-002, REQ-FXT-003, REQ-OUT-005]
-delivers-commands: [CMD-gen, CMD-check, CMD-pack-test, CMD-rules]
+delivers: [REQ-VEW-001, REQ-VEW-002, REQ-VEW-003, REQ-VEW-004, REQ-VEW-005, REQ-VEW-006, REQ-VEW-007, REQ-VEW-008, REQ-VEW-009, REQ-VEW-010, REQ-VEW-011, REQ-VEW-012, REQ-VEW-013, REQ-VEW-014, REQ-CFG-030, REQ-CFG-041, REQ-DOC-001, REQ-DOC-002, REQ-FXT-003, REQ-OUT-005]
+delivers-commands: [CMD-gen, CMD-check, CMD-pack-test, CMD-profile-check, CMD-rules]
 decided-by: [ADR-006, ADR-030, ADR-031, ADR-037, ADR-054, ADR-055, ADR-056]
 ---
 
@@ -71,9 +71,9 @@ The packs, bridges and adapters of the library already declare twelve views, and
 
 ### User Story 6 - Reject views that could never show anything (Priority: P6)
 
-**Delivers**: REQ-CFG-041 (CAP-configuration)
+**Delivers**: REQ-CFG-030, REQ-CFG-041 (CAP-configuration)
 
-**Why this priority**: A column that no selected type has, a tree whose links do not join, a matrix whose path cannot reach its columns, or a view written into `.bondstone/` would make a view that is always empty or a file in the configuration. `profile check` reports each where the view is declared, and the views of the library pass.
+**Why this priority**: A column that no selected type has, a tree whose links do not join, a matrix whose path cannot reach its columns, a view written into `.bondstone/` or a folder `.git`, or a view whose file lies below another view's file would make a view that is always empty, a file in the configuration, a file that git never tracks, or two views that can never both be written. `profile check` reports each where the view is declared, and the views of the library pass.
 
 **Independent Test**: The scenarios of the requirements it delivers.
 
