@@ -7,6 +7,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 ! exec bondstone check
 status 1
 stdout '^src/a\.go:1:15: error code\.unknown-node: '

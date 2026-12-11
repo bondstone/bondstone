@@ -133,7 +133,7 @@ status: active
 
 #### Scenario: Views of a base
 
-- GIVEN a fixture of that pack with a base, whose `base/` holds the accepted decision `ADR-001` and whose `head/` adds the proposed `ADR-002`, neither with a view, and a profile in each with the diff rule `log-unchanged`, `kind: diff`, `on: {paths: [docs/adr/README.md], changes: [modified]}` and `require: {changed: {type: adr}, max: 0}`, and which expects that rule on the change once
+- GIVEN a fixture of that pack with a base, whose `base/` holds the accepted decision `ADR-001` and whose `head/` adds the proposed `ADR-002`, neither with a view, and a profile in each with the diff rule `log-unchanged`, `kind: diff`, `on: {paths: [docs/adr/README.md], changes: [modified]}` and `require: {changed: {type: adr}, min: 0, max: 0}`, and which expects that rule on the change once
 - WHEN `bondstone pack test src/packs/adr` runs
 - THEN the fixture passes, since the view was written in the base before it was committed, so that the head modified it rather than adding it
 

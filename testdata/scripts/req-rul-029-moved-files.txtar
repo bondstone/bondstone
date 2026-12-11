@@ -7,11 +7,13 @@ cd $WORK/unchanged
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 mkdir src/habits
 mv src/habits.py src/habits/core.py
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 ! stdout 'Hint: '
@@ -21,12 +23,14 @@ cd $WORK/edited
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 mkdir src/habits
 rm src/habits.py
 cp $WORK/change/core.py src/habits/core.py
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/capabilities/CAP-habits\.md: error starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py and src/habits/core\.py, '

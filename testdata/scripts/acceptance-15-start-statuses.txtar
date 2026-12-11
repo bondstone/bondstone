@@ -7,6 +7,7 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -15,6 +16,7 @@ cp ../change/CMD-export.md docs/cli/CMD-export.md
 cp ../change/ADR-001.md docs/adr/ADR-001-sync.md
 cp ../change/cli.py src/cli.py
 rev BASE main
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 expand ../want.json

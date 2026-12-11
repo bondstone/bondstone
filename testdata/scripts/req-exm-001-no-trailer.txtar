@@ -7,11 +7,13 @@ cd $WORK/alone
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/create.py src/habits.py
 exec git commit -q -a -m 'Spec-Impact: none'
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/capabilities/CAP-habits\.md: error starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py, and did not change Hint: '
@@ -21,11 +23,13 @@ cd $WORK/earlier
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/create.py src/habits.py
 exec git commit -q -a -m 'Rename a variable' -m 'Spec-Impact: none' -m 'More text.'
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/capabilities/CAP-habits\.md: error starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py, and did not change Hint: '
@@ -35,11 +39,13 @@ cd $WORK/other
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/create.py src/habits.py
 exec git commit -q -a -m 'Rename a variable' -m 'Reviewed-By: kim'
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/capabilities/CAP-habits\.md: error starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py, and did not change Hint: '

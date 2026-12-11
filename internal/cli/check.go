@@ -12,6 +12,7 @@ import (
 	"github.com/bondstone/bondstone/internal/library"
 	"github.com/bondstone/bondstone/internal/repo"
 	"github.com/bondstone/bondstone/internal/rules"
+	"github.com/bondstone/bondstone/internal/views"
 )
 
 const checkName = "check"
@@ -76,8 +77,8 @@ func readBase(root, commit string, m *config.Model) (baseRead, *diag.EnvError) {
 }
 
 // checkRepo checks a repository as bondstone check does: the configuration, which stops the
-// run when it has an error, then the documents, the code and the rules, and with a base what
-// the checks of history find, all their diagnostics together through the gate.
+// run when it has an error, then the documents, the code, the rules and the views, and with a
+// base what the checks of history find, all their diagnostics together through the gate.
 func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base baseArg) (checkResult, *diag.EnvError) {
 	m, diags, envErr := loadRepo(r, lib, source)
 	if envErr != nil {
@@ -107,6 +108,11 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 	coded, tagged := code.Check(r, m, g)
 	found = append(found, coded...)
 	found = append(found, rules.Check(r, m, g, tagged)...)
+	viewed, envErr := views.Check(r, m, g, tagged)
+	if envErr != nil {
+		return checkResult{}, envErr
+	}
+	found = append(found, viewed...)
 	result := checkResult{checked: &checked}
 	var exemptions *rules.Exemptions
 	if from != nil {

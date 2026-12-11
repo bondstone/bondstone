@@ -2,6 +2,7 @@
 # Scenario: Items are counted
 
 exec git init -q
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^Checked 1 document and 3 items\.$'

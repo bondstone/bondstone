@@ -31,7 +31,9 @@ type nameUse struct {
 	subject string     // where the name is, such as "status" in "select" in the rule adr/x
 	owner   *Component // nil for the profile
 	types   []*NameRef // for a status or a field: the types named beside it
-	link    *LinkRef   // for a link of a requirement: what the name resolves to
+	link    *LinkRef   // for a link of a requirement or a view: what the name resolves to
+	view    *View      // for a column: its view, and its place among the columns
+	column  int
 }
 
 // builtinFields are the keys that every node may have.
@@ -245,11 +247,20 @@ func (l *loader) resolveColumn(u nameUse) {
 		}
 		for _, t := range c.Types {
 			if t.Fields[u.ref.Text] != nil {
+				u.columnIs(ColumnField)
 				return
 			}
 		}
 	}
+	u.columnIs(ColumnLink)
 	l.resolveLink(u, true)
+}
+
+// columnIs notes on a view what one of its columns is.
+func (u nameUse) columnIs(kind ColumnKind) {
+	if u.view != nil {
+		u.view.ColumnKinds[u.column] = kind
+	}
 }
 
 // linkScope gives the components whose links and inverses an owner may name: a pack its own,
@@ -419,7 +430,7 @@ func (l *loader) resolveLink(u nameUse, column bool) {
 		name, u.subject, linkWords(u.owner), oneOf(linkNames(scope), "a link or an inverse"))
 }
 
-// record notes on the link of a requirement what a name of a component stands for: the link
+// record notes on the link of a requirement or a view what a name of a component stands for: the link
 // of that name, and the links whose inverse has it.
 func (u nameUse) record(c *Component, name string) {
 	if u.link == nil {

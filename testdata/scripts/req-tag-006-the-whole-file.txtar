@@ -9,12 +9,14 @@ crlf b/src/habits.go
 bom b/src/habits.go
 cd a
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 ! stdout 'code\.'
 stdout '^0 errors, 0 warnings$'
 cd ../b
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 ! stdout 'code\.'

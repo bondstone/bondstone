@@ -8,12 +8,14 @@ exec git -C b init -q
 noeol b/src/habits.go
 cd a
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^src/habits\.go:3:4: warn code\.empty-region: the tag of REQ-HAB-001, REQ-HAB-002 covers no code'
 stdout '^0 errors, 1 warning$'
 cd ../b
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^src/habits\.go:3:4: warn code\.empty-region: the tag of REQ-HAB-001, REQ-HAB-002 covers no code'

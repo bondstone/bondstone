@@ -7,6 +7,7 @@ cd $WORK/proposed
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -19,6 +20,7 @@ cp $WORK/build/cap.md docs/capabilities/CAP-reminders.md
 cp $WORK/build/plan.md specs/001-snooze-reminder/plan.md
 cp $WORK/build/tasks.md specs/001-snooze-reminder/tasks.md
 cp $WORK/build/release.md docs/releases/1.1.0.md
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^specs/001-snooze-reminder/spec\.md:2:14: error change-adr/decided: decided-by of 001-snooze-reminder names ADR-002, '
@@ -28,6 +30,7 @@ cd $WORK/accepted
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -41,6 +44,7 @@ cp $WORK/build/plan.md specs/001-snooze-reminder/plan.md
 cp $WORK/build/tasks.md specs/001-snooze-reminder/tasks.md
 cp $WORK/build/release.md docs/releases/1.1.0.md
 cp $WORK/accept/adr-002.md docs/adr/ADR-002-snooze.md
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 ! stdout ': error '

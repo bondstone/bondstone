@@ -7,10 +7,12 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 rev BASE main
+exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
 stdout '"base": \{\n    "ref": "main",\n    "commit": "'$BASE'"\n  \}'

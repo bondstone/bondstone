@@ -3,6 +3,7 @@
 
 source library/packs/adr .bondstone/packs/adr
 exec git init -q
+exec bondstone gen
 ! exec bondstone check
 status 1
 stdout '^docs/adr/ADR-001-x\.md: error document\.misplaced: the document states the type story, whose documents live at stories/\{id\}\.md Hint: Move the file to stories/\{id\}\.md, or correct its type\.$'

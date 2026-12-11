@@ -1,0 +1,162 @@
+# bondstone: REQ-VEW-012
+# Scenario: A view not written as data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd hand
+exec git init -q
+exec bondstone update
+! exec bondstone gen --format json
+status 1
+cmp stdout $WORK/want.json
+cd ../wrong
+exec git init -q
+! exec bondstone gen --format json
+status 2
+stdout '"outcome": "configuration",'
+stdout '"changes": \[\],\s+"views": null\s+\}'
+
+-- hand/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- hand/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- hand/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- hand/docs/adr/README.md --
+# Decisions
+
+Written by hand.
+-- wrong/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+colour: blue
+-- wrong/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- wrong/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- want.json --
+{
+  "version": 1,
+  "command": "gen",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "view.blocked",
+      "severity": "error",
+      "file": "docs/adr/README.md",
+      "line": null,
+      "column": null,
+      "message": "the view adr/decision-log writes docs/adr/README.md, which holds a file that bondstone did not generate",
+      "hint": "Move or rename docs/adr/README.md, or give the view adr/decision-log another file in its configuration; bondstone never writes over a file that it did not generate.",
+      "fix": null,
+      "node": null,
+      "detail": "adr/decision-log",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "infos": 0
+  },
+  "changes": [],
+  "views": {
+    "written": 0,
+    "deleted": 0,
+    "unchanged": 0,
+    "unwritten": 1
+  }
+}

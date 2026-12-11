@@ -8,9 +8,17 @@ import (
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
+// ColumnKind says what a column of a table is.
+type ColumnKind int
+
+const (
+	ColumnBuiltin ColumnKind = iota // id, type, title, status, owner or document
+	ColumnField                     // a field of a type in use
+	ColumnLink                      // a link or an inverse
+)
+
 // View is a view of a pack, a bridge or the profile. Its keys and shape are read, the names in
-// it resolved and its file compared with those of the other views; it is not written in this
-// build.
+// it resolved and its file compared with those of the other views; package views writes it.
 type View struct {
 	Owner         string
 	Name          string
@@ -25,6 +33,13 @@ type View struct {
 	Rows          *Selector
 	MatrixColumns *Selector
 	Path          []string
+
+	// What the names of Columns, Follow and Path stand for, in the same order. A column that
+	// is no link, or a name that did not resolve, has an empty LinkRef.
+	ColumnKinds []ColumnKind
+	ColumnLinks []*LinkRef
+	FollowLinks []*LinkRef
+	PathLinks   []*LinkRef
 }
 
 // FullName gives owner/name.
@@ -119,7 +134,7 @@ func (l *loader) view(owner, name string, at text.Place, n *yamlx.Node) *View {
 			l.sink.Invalid(m.Node.Place, diag.ProblemMissingKey, "missing required key %q in %s, a %s", k, where, v.Layout)
 		}
 	}
-	names := func(k string, nonEmpty bool, kind useKind) []string {
+	names := func(k string, nonEmpty bool, use func(n *yamlx.Node, name, subject string)) []string {
 		items, ok := l.r.List(m.Get(k), yamlx.In(k, where), "names")
 		if ok && nonEmpty && len(items) == 0 {
 			l.sink.Invalid(m.Get(k).Place, diag.ProblemWrongValue, "%s is an empty list; expected at least one link or inverse name", yamlx.In(k, where))
@@ -128,30 +143,44 @@ func (l *loader) view(owner, name string, at text.Place, n *yamlx.Node) *View {
 		for _, it := range items {
 			if s, ok := l.r.NonEmptyText(it, yamlx.In(k, where)); ok {
 				out = append(out, s)
-				l.use(kind, it, s, yamlx.In(k, where), nil)
+				use(it, s, yamlx.In(k, where))
 			}
 		}
 		return out
+	}
+	column := func(n *yamlx.Node, name, subject string) { l.useViewColumn(v, n, name, subject) }
+	links := func(into *[]*LinkRef) func(n *yamlx.Node, name, subject string) {
+		return func(n *yamlx.Node, name, subject string) { *into = append(*into, l.useLink(n, name, subject)) }
 	}
 	switch v.Layout {
 	case "table":
 		v.Select = l.selector(m.Get("select"), yamlx.In("select", where), false)
 		if m.Has("columns") {
-			v.Columns = names("columns", false, useColumn)
+			v.Columns = names("columns", false, column)
 		}
 	case "tree":
 		v.Select = l.selector(m.Get("select"), yamlx.In("select", where), false)
 		if m.Has("follow") {
-			v.Follow = names("follow", true, useLink)
+			v.Follow = names("follow", true, links(&v.FollowLinks))
 		}
 	case "matrix":
 		v.Rows = l.selector(m.Get("rows"), yamlx.In("rows", where), false)
 		v.MatrixColumns = l.selector(m.Get("columns"), yamlx.In("columns", where), false)
 		if m.Has("path") {
-			v.Path = names("path", true, useLink)
+			v.Path = names("path", true, links(&v.PathLinks))
 		}
 	}
 	return v
+}
+
+// useViewColumn records a column of a table, so that what it stands for is noted on the view
+// once its name is resolved.
+func (l *loader) useViewColumn(v *View, n *yamlx.Node, name, subject string) {
+	v.ColumnKinds = append(v.ColumnKinds, ColumnBuiltin)
+	v.ColumnLinks = append(v.ColumnLinks, &LinkRef{Text: name, Place: n.Place})
+	l.use(useColumn, n, name, subject, nil)
+	u := &l.uses[len(l.uses)-1]
+	u.view, u.column, u.link = v, len(v.ColumnKinds)-1, v.ColumnLinks[len(v.ColumnLinks)-1]
 }
 
 func (l *loader) unknownViewKey(m *yamlx.Map, k, where string, own []string) {

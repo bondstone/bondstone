@@ -10,15 +10,15 @@ import (
 )
 
 // Every diagnostic has a hint: the scripts of the configuration, of the documents, of the
-// components, of the code tags, of the rules, of the fixtures, of history, of the exemptions and
-// of the acceptance scenarios run again, and after each check, profile check, update, packs, rules, explain or pack
+// components, of the code tags, of the rules, of the fixtures, of history, of the exemptions, of
+// the views and of the acceptance scenarios run again, and after each check, profile check, update, packs, rules, explain or pack
 // test, the command runs again as JSON, with --base or --base=<rev> as the script gave it, and
 // records any diagnostic whose hint is empty, those of a fixture that it does not expect
 // included.
 func TestEveryDiagnosticHasAHint(t *testing.T) {
 	var files []string
 	for _, pattern := range []string{"req-cfg-*.txtar", "req-doc-*.txtar", "req-cmp-*.txtar", "req-tag-*.txtar",
-		"req-rul-*.txtar", "req-fxt-*.txtar", "req-his-*.txtar", "req-exm-*.txtar", "acceptance-*.txtar"} {
+		"req-rul-*.txtar", "req-fxt-*.txtar", "req-his-*.txtar", "req-exm-*.txtar", "req-vew-*.txtar", "acceptance-*.txtar"} {
 		found, err := filepath.Glob(filepath.Join("..", "..", "testdata", "scripts", pattern))
 		if err != nil || (len(found) == 0 && !strings.HasPrefix(pattern, "acceptance-")) {
 			t.Fatalf("no scripts %s: %v", pattern, err)

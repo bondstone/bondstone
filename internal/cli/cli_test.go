@@ -18,8 +18,8 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		{[]string{"packs", "--frmat", "json"}, `"--frmat"`, "packs takes --format text|json and -C <dir>."},
 		{[]string{"update", "--frmat", "json"}, `"--frmat"`, "update takes <name>..., --restore, --format text|json and -C <dir>."},
 		{[]string{"packs", "adr"}, `"adr"`, "packs takes --format text|json and -C <dir>."},
-		{nil, "no command given", "The commands are: check, profile check, rules, explain, pack test, packs, update."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, rules, explain, pack test, packs, update."},
+		{nil, "no command given", "The commands are: check, profile check, gen, rules, explain, pack test, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, rules, explain, pack test, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)
@@ -60,5 +60,19 @@ func TestUpdateNamesInAnyOrder(t *testing.T) {
 	}
 	if !strings.Contains(o1, `"command": "update"`) {
 		t.Errorf("update did not run: %q", o1)
+	}
+}
+
+// gen takes --format and -C only.
+func TestGenOptions(t *testing.T) {
+	for _, args := range [][]string{{"gen", "--strict"}, {"gen", "--date", "2027-01-01"}, {"gen", "--base"}} {
+		var out, errs bytes.Buffer
+		status := Main(append([]string{"bondstone"}, args...), &out, &errs)
+		if status != 3 || out.Len() != 0 {
+			t.Errorf("%v: exit status %d, standard output %q; want 3 and nothing", args, status, out.String())
+		}
+		if !strings.HasPrefix(errs.String(), "bondstone: ") || !strings.Contains(errs.String(), "Hint: gen takes --format text|json and -C <dir>.\n") {
+			t.Errorf("%v: standard error %q", args, errs.String())
+		}
 	}
 }

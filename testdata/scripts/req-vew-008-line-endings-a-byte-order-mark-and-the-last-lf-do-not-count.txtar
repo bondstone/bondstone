@@ -1,0 +1,189 @@
+# bondstone: REQ-VEW-008
+# Scenario: Line endings, a byte-order mark and the last LF do not count
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/crlf
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+crlf docs/adr/README.md
+exec bondstone check
+status 0
+! stdout 'README'
+cd $WORK/bom
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+bom docs/adr/README.md
+exec bondstone check
+status 0
+! stdout 'README'
+cd $WORK/noeol
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+noeol docs/adr/README.md
+exec bondstone check
+status 0
+! stdout 'README'
+
+-- crlf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- crlf/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- crlf/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- bom/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- bom/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- bom/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- noeol/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- noeol/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- noeol/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.

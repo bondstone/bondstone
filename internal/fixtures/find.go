@@ -33,7 +33,7 @@ type Fixture struct {
 	Date        string
 	HasBase     bool
 	Message     string // of the commit of the head, for a fixture with a base
-	Gen         bool
+	Gen         bool   // its views are written before each state is committed
 }
 
 // Entry is one thing that a fixture expects the check to report.
@@ -71,6 +71,12 @@ type Result struct {
 // source of the component under test, on a date, and against the commit base unless that is
 // empty.
 type CheckFunc func(r *repo.Repo, lib, source *library.Library, date, base string) (diags []diag.Diagnostic, env *diag.EnvError)
+
+// GenFunc writes the views of the repository in a folder as bondstone gen does, with the
+// installed library and the source of the component under test, on a date; it writes nothing
+// while the configuration is wrong. It gives an environment error when a view cannot be
+// written.
+type GenFunc func(dir string, lib, source *library.Library, date string) *diag.EnvError
 
 // Find gives the components to test: each folder given, relative to base, which holds
 // <kind>.yaml and lies in a folder <kind>s, where a kind is pack, bridge, adapter or preset; or,
@@ -168,7 +174,7 @@ func rel(base, abs string) string {
 // wrong runs each in a repository of its own and compares what it expects with what is
 // reported. It gives the results, the problems of fixtures as config.invalid errors, and an
 // environment error when a fixture cannot be run at all.
-func Run(base string, components []Component, lib *library.Library, check CheckFunc, today string) ([]Result, []diag.Diagnostic, *diag.EnvError) {
+func Run(base string, components []Component, lib *library.Library, check CheckFunc, gen GenFunc, today string) ([]Result, []diag.Diagnostic, *diag.EnvError) {
 	var results []Result
 	var problems []diag.Diagnostic
 	for _, c := range components {
@@ -183,7 +189,7 @@ func Run(base string, components []Component, lib *library.Library, check CheckF
 		}
 		source := library.OpenAs(c.Source, nil, library.SourcePrefix)
 		for _, f := range fixtures {
-			res, bad, env := runOne(base, c, f, lib, source, check, today)
+			res, bad, env := runOne(base, c, f, lib, source, check, gen, today)
 			if env != nil {
 				return nil, nil, env
 			}
@@ -197,7 +203,7 @@ func Run(base string, components []Component, lib *library.Library, check CheckF
 }
 
 // runOne runs a fixture and compares what it reports with what it expects.
-func runOne(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, today string) (*Result, []diag.Diagnostic, *diag.EnvError) {
+func runOne(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, gen GenFunc, today string) (*Result, []diag.Diagnostic, *diag.EnvError) {
 	date := f.Date
 	if date == "" {
 		date = today
@@ -205,7 +211,7 @@ func runOne(base string, c Component, f Fixture, lib, source *library.Library, c
 	// A fixture with a base is checked against it, with its message as that of the one commit of
 	// its change, so that the trailers there exempt as those of any commit do. None is skipped.
 	// bondstone: REQ-FXT-005
-	diags, bad, env := runFixture(base, c, f, lib, source, check, date)
+	diags, bad, env := runFixture(base, c, f, lib, source, check, gen, date)
 	if env != nil || bad != nil {
 		return nil, bad, env
 	}

@@ -163,7 +163,30 @@ type Report struct {
 	Explained   *ExplainPart
 	Refused     *Refusal
 	Fixtures    *FixturesPart // only for pack test
+	Gen         *GenPart      // only for gen
 	Error       *EnvError
+}
+
+// GenChange is one file that bondstone gen wrote or deleted.
+type GenChange struct {
+	Action string `json:"action"` // written or deleted
+	File   string `json:"file"`
+	View   string `json:"view"` // the qualified name of the view
+}
+
+// ViewCounts counts the views that gen wrote, the files it deleted, the views that were
+// current, and those that it did not write.
+type ViewCounts struct {
+	Written   int `json:"written"`
+	Deleted   int `json:"deleted"`
+	Unchanged int `json:"unchanged"`
+	Unwritten int `json:"unwritten"`
+}
+
+// GenPart is what bondstone gen did.
+type GenPart struct {
+	Changes []GenChange
+	Views   *ViewCounts // nil while the configuration is wrong
 }
 
 // PacksPart is what bondstone packs lists.

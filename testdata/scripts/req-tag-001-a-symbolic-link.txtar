@@ -7,6 +7,7 @@ library $WORK/.home/p
 exec git init -q
 exec bondstone update
 symlink src/b.go -> a.go
+exec bondstone gen
 ! exec bondstone check
 status 1
 stdout '^src/a\.go:1:15: error code\.unknown-node: '

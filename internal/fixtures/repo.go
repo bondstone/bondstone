@@ -15,11 +15,32 @@ import (
 )
 
 // runFixture builds the repository of a fixture, checks it, against its base when it has one,
-// and removes it. A check that cannot run is a problem of the fixture, reported at its head
-// profile.
+// and removes it. A check that cannot run, or views that cannot be written, are a problem of
+// the fixture, reported at its head profile.
 // bondstone: REQ-FXT-003
-func runFixture(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, date string) (diags, problems []diag.Diagnostic, env *diag.EnvError) {
-	dir, from, cleanup, env := build(f)
+func runFixture(base string, c Component, f Fixture, lib, source *library.Library, check CheckFunc, gen GenFunc, date string) (diags, problems []diag.Diagnostic, env *diag.EnvError) {
+	wrong := func(what string, env *diag.EnvError) []diag.Diagnostic {
+		return []diag.Diagnostic{{
+			Rule: diag.ConfigInvalid, Severity: diag.Error,
+			Place:   text.FileOnly(f.Rel + "/head/.bondstone/profile.yaml"),
+			Message: fmt.Sprintf(what, f.Name, env.Message),
+			Hint:    env.Hint,
+		}}
+	}
+	var unwritten *diag.EnvError
+	views := func(dir string) error {
+		if !f.Gen {
+			return nil
+		}
+		if unwritten = gen(dir, lib, source, date); unwritten != nil {
+			return unwritten
+		}
+		return nil
+	}
+	dir, from, cleanup, env := build(f, views)
+	if unwritten != nil {
+		return nil, wrong("the views of the fixture %s cannot be written: %s", unwritten), nil
+	}
 	if env != nil {
 		return nil, nil, env
 	}
@@ -30,13 +51,7 @@ func runFixture(base string, c Component, f Fixture, lib, source *library.Librar
 	}
 	diags, env = check(r, lib, source, date, from)
 	if env != nil {
-		bad := diag.Diagnostic{
-			Rule: diag.ConfigInvalid, Severity: diag.Error,
-			Place:   text.FileOnly(f.Rel + "/head/.bondstone/profile.yaml"),
-			Message: fmt.Sprintf("the check of the fixture %s cannot run: %s", f.Name, env.Message),
-			Hint:    env.Hint,
-		}
-		return nil, []diag.Diagnostic{bad}, nil
+		return nil, wrong("the check of the fixture %s cannot run: %s", env), nil
 	}
 	return diags, nil, nil
 }
@@ -46,7 +61,7 @@ func runFixture(base string, c Component, f Fixture, lib, source *library.Librar
 // one, whose commit it then gives. The folders are made writable and removed by cleanup, since
 // git writes its objects read-only and Windows refuses to delete them.
 // bondstone: REQ-FXT-006
-func build(f Fixture) (dir, base string, cleanup func(), env *diag.EnvError) {
+func build(f Fixture, views func(dir string) error) (dir, base string, cleanup func(), env *diag.EnvError) {
 	fail := func(format string, args ...any) (string, string, func(), *diag.EnvError) {
 		return "", "", func() {}, &diag.EnvError{
 			Message: fmt.Sprintf("the repository of the fixture %s cannot be made: %s", f.Name, fmt.Sprintf(format, args...)),
@@ -92,9 +107,9 @@ func build(f Fixture) (dir, base string, cleanup func(), env *diag.EnvError) {
 		return fail("%v", err)
 	}
 	if f.HasBase {
-		base, err = commitBaseAndHead(f, dir, git)
+		base, err = commitBaseAndHead(f, dir, views, git)
 	} else {
-		err = commitTree(filepath.Join(f.Dir, "head"), dir, git, "-m", "fixture")
+		err = commitTree(filepath.Join(f.Dir, "head"), dir, views, git, "-m", "fixture")
 	}
 	if err != nil {
 		cleanup()
@@ -107,8 +122,8 @@ func build(f Fixture) (dir, base string, cleanup func(), env *diag.EnvError) {
 // holds exactly the files of the head, with the fixture's message or Change. It gives the id of
 // the commit of the base, which the check compares with.
 // bondstone: REQ-FXT-003
-func commitBaseAndHead(f Fixture, dir string, git func(args ...string) (string, error)) (string, error) {
-	if err := commitTree(filepath.Join(f.Dir, "base"), dir, git, "--allow-empty", "-m", "Base"); err != nil {
+func commitBaseAndHead(f Fixture, dir string, views func(dir string) error, git func(args ...string) (string, error)) (string, error) {
+	if err := commitTree(filepath.Join(f.Dir, "base"), dir, views, git, "--allow-empty", "-m", "Base"); err != nil {
 		return "", err
 	}
 	base, err := git("rev-parse", "HEAD")
@@ -130,12 +145,18 @@ func commitBaseAndHead(f Fixture, dir string, git func(args ...string) (string, 
 	if strings.TrimSpace(message) == "" {
 		message = "Change"
 	}
-	return base, commitTree(filepath.Join(f.Dir, "head"), dir, git, "--allow-empty", "-m", message)
+	return base, commitTree(filepath.Join(f.Dir, "head"), dir, views, git, "--allow-empty", "-m", message)
 }
 
-// commitTree copies a folder byte for byte into a repository and commits what it holds then.
-func commitTree(from, dir string, git func(args ...string) (string, error), commit ...string) error {
+// commitTree copies a folder byte for byte into a repository, writes the views of that state
+// unless the fixture says not to, and commits what the repository holds then, so that a state
+// holds its views before it is committed.
+// bondstone: REQ-FXT-003
+func commitTree(from, dir string, views func(dir string) error, git func(args ...string) (string, error), commit ...string) error {
 	if err := copyTree(from, dir); err != nil {
+		return err
+	}
+	if err := views(dir); err != nil {
 		return err
 	}
 	if _, err := git("add", "-A"); err != nil {

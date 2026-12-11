@@ -7,12 +7,14 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/normalise.py src/habits.py
 exec git commit -q -a -m 'Tidy' -m 'Spec-Impact: [] tidy'
 rev C HEAD
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^change: error exemption\.malformed: the trailer "Spec-Impact: \[\] tidy" of commit '$C_SHORT' names no node in its brackets Hint: Write the trailer as "Spec-Impact: <reason>", or as "Spec-Impact: \[<ids>\] <reason>" with the ids of existing nodes, and reword the commit''s message, such as with git commit --amend for the last commit\.$'

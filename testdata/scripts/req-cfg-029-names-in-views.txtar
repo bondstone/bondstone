@@ -7,7 +7,9 @@ status 2
 stdout '"colour" in "columns" in the view adr/table is no column; expected id, type, title, status, owner, document, a field of a type in use, or a link or inverse of the pack adr itself: supersedes, superseded-by '
 stdout '"replaces" in "follow" in the view adr/tree is no link or inverse of the pack adr itself; expected one of supersedes, superseded-by '
 stdout '"decision" names no type of the pack adr itself; expected one of adr '
-stdout '^3 errors, 0 warnings$'
+stdout '"owner" in "columns" in the view adr/table is a column that none of the type adr has, since none is owned '
+stdout '"document" in "columns" in the view adr/table is a column that none of the type adr has, since none is an item type '
+stdout '^5 errors, 0 warnings$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

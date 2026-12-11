@@ -7,6 +7,7 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -15,6 +16,7 @@ rm docs/adr/ADR-001-x.md docs/adr/ADR-002-y.md
 exec git checkout -q -- .
 # The files of the working tree have CRLF now, so they differ from a copy with LF.
 ! cmp docs/adr/ADR-001-x.md ../lf/adr-001.md
+exec bondstone gen
 exec bondstone check --base=HEAD
 status 0
 stdout '^0 errors, 0 warnings$'

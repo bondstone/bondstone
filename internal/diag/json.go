@@ -18,7 +18,9 @@ type jsonReport struct {
 	Checked     *Checked         `json:"checked,omitempty"`
 	*jsonBase
 	*jsonPacks
+	*jsonChanges
 	*jsonUpdate
+	*jsonGen
 	*jsonRules
 	*jsonExplain
 	*jsonFixtures
@@ -74,10 +76,19 @@ type jsonComponent struct {
 	NamedBy     []string `json:"named-by"`
 }
 
+// jsonChanges is the key changes of update and of gen, which each fill with changes of their
+// own: two fields of one name at one depth would both be left out.
+type jsonChanges struct {
+	Changes any `json:"changes"` // []jsonChange for update, []GenChange for gen
+}
+
 type jsonUpdate struct {
-	Changes []jsonChange `json:"changes"`
-	Pins    PinCounts    `json:"pins"`
-	Refused *jsonError   `json:"refused,omitempty"`
+	Pins    PinCounts  `json:"pins"`
+	Refused *jsonError `json:"refused,omitempty"`
+}
+
+type jsonGen struct {
+	Views *ViewCounts `json:"views"`
 }
 
 type jsonChange struct {
@@ -166,6 +177,18 @@ func baseJSON(r *Report) *jsonBase {
 	return &jsonBase{Base: r.Base}
 }
 
+// genJSON gives what gen did as the machine output writes it: changes, a list of the files it
+// wrote and deleted in the order of the text output, and views, their counts, or null while the
+// configuration is wrong.
+// bondstone: REQ-VEW-012
+func genJSON(g *GenPart) (*jsonChanges, *jsonGen) {
+	changes := g.Changes
+	if changes == nil {
+		changes = []GenChange{}
+	}
+	return &jsonChanges{Changes: changes}, &jsonGen{Views: g.Views}
+}
+
 // WriteJSON writes a report for programs: one JSON object with its keys in a fixed order,
 // indented by two spaces, without HTML escaping, ending in LF.
 // bondstone: REQ-OUT-002
@@ -238,19 +261,24 @@ func WriteJSON(w io.Writer, r *Report) error {
 		out.jsonPacks = jp
 	}
 	if u := r.Update; u != nil {
-		ju := &jsonUpdate{Changes: []jsonChange{}, Pins: u.Pins}
+		ju := &jsonUpdate{Pins: u.Pins}
+		changes := []jsonChange{}
 		for _, c := range u.Changes {
 			jc := jsonChange{Action: c.Action, Kind: c.Kind, Name: c.Name, Version: c.Version.String(), Fingerprint: c.Fingerprint}
 			if c.Previous != nil {
 				prev := c.Previous.String()
 				jc.Previous = &prev
 			}
-			ju.Changes = append(ju.Changes, jc)
+			changes = append(changes, jc)
 		}
+		out.jsonChanges = &jsonChanges{Changes: changes}
 		if u.Refused != nil {
 			ju.Refused = &jsonError{Message: u.Refused.Message, Hint: u.Refused.Hint}
 		}
 		out.jsonUpdate = ju
+	}
+	if r.Gen != nil {
+		out.jsonChanges, out.jsonGen = genJSON(r.Gen)
 	}
 	if r.Error != nil {
 		out.Error = &jsonError{Message: r.Error.Message, Hint: r.Error.Hint}

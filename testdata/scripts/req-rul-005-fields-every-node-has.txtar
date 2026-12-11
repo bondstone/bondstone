@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 ! exec bondstone check
 status 1
 stdout '^docs/adr/ADR-001-x\.md: error profile/alt: ADR-001 is proposed and has no section "Alternatives" '

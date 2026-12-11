@@ -4,6 +4,7 @@
 source library/packs/capability .bondstone/packs/capability
 source library/bridges/change-capability .bondstone/bridges/change-capability
 exec git init -q
+exec bondstone gen
 ! exec bondstone check
 status 1
 stdout '^stories/ST-1\.md:2:33: error field\.unknown: "deliver" is no link from story; it has modifies, delivers '

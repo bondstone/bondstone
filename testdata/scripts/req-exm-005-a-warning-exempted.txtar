@@ -7,6 +7,7 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -14,6 +15,7 @@ cp $WORK/change/create.py src/habits.py
 cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
 exec git commit -q -a -m 'Colour' -m 'Spec-Impact: none (rename)'
 rev C HEAD
+exec bondstone gen
 exec bondstone check --base=main
 status 0
 stdout '^change: info starter-cli/change-recorded: src/habits\.py set the rule off, [^\n]* Exempted: Spec-Impact: none \(rename\) \(commit '$C_SHORT'\) Hint: '

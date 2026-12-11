@@ -1,0 +1,35 @@
+# bondstone: REQ-CFG-041
+# Scenario: Columns that no selected type has
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp with-views.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout -count=4 'config\.invalid'
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "code" in "columns" in the view profile/decisions is a column that none of the type adr has as a field, a link from it or an inverse of a link to it; expected a column that one of them has'
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "depends-on" in "columns" in the view profile/decisions is a column that none of the type adr has as a field, a link from it or an inverse of a link to it; expected a column that one of them has'
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "constrained-by" in "columns" in the view profile/decisions is a column that none of the type adr has as a field, a link from it or an inverse of a link to it; expected a column that one of them has'
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "document" in "columns" in the view profile/decisions is a column that none of the type adr has, since none is an item type'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- with-views.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+views:
+  decisions:
+    file: docs/decisions.md
+    layout: table
+    select: {type: adr}
+    columns: [id, owner, status, code, depends-on, constrains, constrained-by, document]

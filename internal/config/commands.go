@@ -12,7 +12,7 @@ type Command struct {
 // names one that this engine does not have is no problem: it is not offered until the engine
 // has it.
 var Commands = []Command{
-	{"check", true}, {"gen", false}, {"profile check", true}, {"init", false}, {"new", false},
+	{"check", true}, {"gen", true}, {"profile check", true}, {"init", false}, {"new", false},
 	{"status", false}, {"supersede", false}, {"context", false}, {"rules", true},
 	{"explain", true}, {"graph", false}, {"packs", true}, {"pack test", true}, {"report", false},
 }

@@ -27,7 +27,20 @@ func runPackTest(e *env) *diag.Report {
 		result, env := checkRepo(r, lib, source, date, baseArg{rev: base})
 		return result.diags, env
 	}
-	results, problems, envErr := fixtures.Run(e.start, components, e.lib, check, e.opts.date)
+	// The views of a state are written as bondstone gen writes them. A repository whose
+	// configuration cannot be loaded at all is left to the check, which says why.
+	gen := func(dir string, lib, source *library.Library, date string) *diag.EnvError {
+		r, env := repo.Open(dir)
+		if env != nil {
+			return env
+		}
+		if _, _, env := loadRepo(r, lib, source); env != nil {
+			return nil
+		}
+		_, _, env = genRepo(r, lib, source, date)
+		return env
+	}
+	results, problems, envErr := fixtures.Run(e.start, components, e.lib, check, gen, e.opts.date)
 	if envErr != nil {
 		return diag.NewEnvReport(packTestName, envErr)
 	}

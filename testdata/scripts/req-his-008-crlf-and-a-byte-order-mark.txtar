@@ -7,6 +7,7 @@ cd $WORK/lf
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -14,6 +15,7 @@ cp ../change/adr-001.md docs/adr/ADR-001-x.md
 cp ../change/adr-002.md docs/adr/ADR-002-x.md
 cp ../change/adr-003.md docs/adr/ADR-003-x.md
 rev BASE main
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 expand ../want-lf.json
@@ -25,6 +27,7 @@ exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
 crlf docs/adr/ADR-001-x.md docs/adr/ADR-002-x.md docs/adr/ADR-003-x.md
 bom docs/adr/ADR-001-x.md docs/adr/ADR-002-x.md docs/adr/ADR-003-x.md
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -32,6 +35,7 @@ cp ../change/adr-001.md docs/adr/ADR-001-x.md
 cp ../change/adr-002.md docs/adr/ADR-002-x.md
 cp ../change/adr-003.md docs/adr/ADR-003-x.md
 rev BASE main
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 expand ../want-crlf.json

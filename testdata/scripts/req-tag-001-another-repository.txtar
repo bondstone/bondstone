@@ -11,6 +11,7 @@ exec git add src/vendor
 exec git ls-files -s src/vendor
 stdout '^160000 '
 exec bondstone update
+exec bondstone gen
 exec bondstone check
 status 0
 ! stdout 'src/example'

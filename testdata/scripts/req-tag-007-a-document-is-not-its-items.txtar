@@ -2,6 +2,7 @@
 # Scenario: A document is not its items
 
 exec git init -q
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^docs/capabilities/CAP-habits\.md: warn code\.uncovered: CAP-habits is active, which needs code, and no tag that covers code names it'

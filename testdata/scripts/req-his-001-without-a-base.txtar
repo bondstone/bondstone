@@ -7,10 +7,12 @@ cd repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp ../change/adr-001.md docs/adr/ADR-001-x.md
+exec bondstone gen
 exec bondstone check
 status 0
 ! stdout 'Compared with'

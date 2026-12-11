@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 ! exec bondstone check --format json
 status 1
 stdout '"rule": "profile/binds-active",\s+"severity": "error",\s+"file": "docs/adr/ADR-001-x\.md",\s+"line": null,\s+"column": null,'

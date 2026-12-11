@@ -1,0 +1,29 @@
+# bondstone: REQ-CFG-041
+# Scenario: A view in the configuration folder
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp with-views.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:7:11: error config\.invalid: "file" in the view profile/readme is \.bondstone/README\.md, which lies in \.bondstone/, which holds configuration only; expected a file outside \.bondstone/ Hint: Name only columns, links and inverses that the types the view selects have, or select the types that have them; otherwise the view is always empty there\.$'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- with-views.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+views:
+  readme:
+    file: .bondstone/README.md
+    layout: table
+    select: {type: adr}
+    columns: [id]

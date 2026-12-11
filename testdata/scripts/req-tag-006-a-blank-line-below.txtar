@@ -5,6 +5,7 @@ engine $WORK/.home/p
 library $WORK/.home/p
 exec git init -q
 exec bondstone update
+exec bondstone gen
 exec bondstone check --format json
 status 0
 stdout '"rule": "code\.empty-region",\n\s+"severity": "warn",\n\s+"file": "src/habits\.py",\n\s+"line": 2,\n\s+"column": 3,\n\s+"message": "[^\n]*",\n\s+"hint": "[^\n]*",\n\s+"fix": null,\n\s+"node": null,\n\s+"detail": "REQ-HAB-001"'

@@ -2,6 +2,7 @@
 # Scenario: Nothing wrong
 
 exec git init -q
+exec bondstone gen
 exec bondstone check
 status 0
 cmp stdout want.txt

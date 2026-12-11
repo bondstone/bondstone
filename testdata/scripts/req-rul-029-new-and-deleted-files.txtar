@@ -7,10 +7,12 @@ cd $WORK/added
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 cp $WORK/change/streaks.py src/streaks.py
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/capabilities/CAP-habits\.md: error starter/living-specs-updated: CAP-habits is traced from code that changed in src/streaks\.py, '
@@ -20,10 +22,12 @@ cd $WORK/deleted
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
 rm src/reminders.py
+exec bondstone gen
 ! exec bondstone check --base=main
 status 1
 stdout '^docs/capabilities/CAP-reminders\.md: error starter/living-specs-updated: CAP-reminders is traced from code that changed in src/reminders\.py, and did not change Hint: '

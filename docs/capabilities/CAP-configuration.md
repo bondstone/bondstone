@@ -982,7 +982,7 @@ Sections and the keys of a `file` requirement are not names of the configuration
 
 - GIVEN the same pack `adr`, a table with `columns: [id, title, owner, document, date, supersedes, superseded-by, colour]`, a tree with `follow: [replaces]`, and a matrix with `rows: {type: adr}`, `columns: {type: decision}` and `path: [supersedes]`
 - WHEN `bondstone profile check` runs
-- THEN it reports three `config.invalid` errors, at `colour`, `replaces` and `decision`
+- THEN it reports `config.invalid` errors at `colour`, `replaces` and `decision`, for names that the configuration does not declare; and, as REQ-CFG-041 says, at `owner` and `document`, since the type `adr` is not owned and is no item type
 
 ### REQ-CFG-030: Let no two views write the same file
 

@@ -7,6 +7,7 @@ cd $WORK/without
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -18,6 +19,7 @@ cp $WORK/change/ours.py src/habits.py
 exec git commit -q -a -m 'Title' -m 'Spec-Impact: none (rename)'
 ! exec git merge side
 cp $WORK/change/resolved.py src/habits.py
+exec bondstone gen
 exec git add src/habits.py
 exec git commit -q -F $WORK/plain-message
 ! exec bondstone check --base=main
@@ -29,6 +31,7 @@ cd $WORK/with
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -40,6 +43,7 @@ cp $WORK/change/ours.py src/habits.py
 exec git commit -q -a -m 'Title' -m 'Spec-Impact: none (rename)'
 ! exec git merge side
 cp $WORK/change/resolved.py src/habits.py
+exec bondstone gen
 exec git add src/habits.py
 exec git commit -q -F $WORK/trailer-message
 exec bondstone check --base=main

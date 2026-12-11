@@ -2,6 +2,7 @@
 # Scenario: Warnings do not fail
 
 exec git init -q
+exec bondstone gen
 exec bondstone check
 status 0
 stdout '^docs/adr/ADR-002-y\.md:\d+:1: warn document\.placeholder: '

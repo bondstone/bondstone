@@ -88,6 +88,11 @@ func WriteText(w io.Writer, r *Report) error {
 		_, err := io.WriteString(w, b.String())
 		return err
 	}
+	if r.Gen != nil {
+		writeGen(&b, r)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
 	for _, d := range r.Diagnostics {
 		b.WriteString(Line(d))
 	}
@@ -125,9 +130,35 @@ func WriteText(w io.Writer, r *Report) error {
 		}
 		writeChecked(&b, r.Checked)
 	}
-	fmt.Fprintf(&b, "%s, %s\n", count(r.Summary.Errors, "error"), count(r.Summary.Warnings, "warning"))
+	writeSummary(&b, r.Summary)
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+// writeSummary writes the last line of a report that counts its diagnostics.
+// bondstone: REQ-OUT-001
+func writeSummary(b *strings.Builder, s Summary) {
+	fmt.Fprintf(b, "%s, %s\n", count(s.Errors, "error"), count(s.Warnings, "warning"))
+}
+
+// writeGen writes what gen did: a line for each file it wrote or deleted, then what it
+// reports, the counts of the views unless the configuration is wrong, and the summary.
+// bondstone: REQ-VEW-011
+func writeGen(b *strings.Builder, r *Report) {
+	for _, c := range r.Gen.Changes {
+		verb := "wrote"
+		if c.Action == "deleted" {
+			verb = "deleted"
+		}
+		fmt.Fprintf(b, "%s %s (view %s)\n", verb, c.File, c.View)
+	}
+	for _, d := range r.Diagnostics {
+		b.WriteString(Line(d))
+	}
+	if v := r.Gen.Views; v != nil {
+		fmt.Fprintf(b, "Views: %d written, %d deleted, %d unchanged, %d not written.\n", v.Written, v.Deleted, v.Unchanged, v.Unwritten)
+	}
+	writeSummary(b, r.Summary)
 }
 
 // Line writes a diagnostic as one line for people, ending in LF: its place, severity, rule,

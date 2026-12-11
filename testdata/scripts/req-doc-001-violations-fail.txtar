@@ -2,6 +2,7 @@
 # Scenario: Violations fail
 
 exec git init -q
+exec bondstone gen
 ! exec bondstone check --format json
 status 1
 stdout '"outcome": "violations",$'

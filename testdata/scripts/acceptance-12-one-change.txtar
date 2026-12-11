@@ -7,6 +7,7 @@ cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -20,6 +21,7 @@ cp $WORK/build/plan.md specs/001-snooze-reminder/plan.md
 cp $WORK/build/tasks.md specs/001-snooze-reminder/tasks.md
 cp $WORK/build/release.md docs/releases/1.1.0.md
 rev BASE main
+exec bondstone gen
 ! exec bondstone check --base=main --format json
 status 1
 expand $WORK/want-proposed.json
@@ -27,6 +29,7 @@ cmp stdout $WORK/want-proposed.json
 # As the hint says: the decision is given its alternatives and accepted in the same change.
 cp $WORK/accept/adr-002.md docs/adr/ADR-002-snooze.md
 rev BASE main
+exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
 expand $WORK/want.json

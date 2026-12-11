@@ -7,6 +7,7 @@ cd $WORK/plain
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -14,6 +15,7 @@ cp $WORK/change/create.py src/habits.py
 exec git commit -q -a -m 'Rename a variable' -m 'Spec-Impact: none (rename of a local variable)'
 rev PLAIN HEAD
 rev PLAIN_BASE main
+exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
 expand $WORK/plain.json
@@ -23,6 +25,7 @@ cd $WORK/crlf
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main
 exec bondstone update
+exec bondstone gen
 exec git add -A
 exec git commit -q -m base
 exec git checkout -q -b work
@@ -32,6 +35,7 @@ bom $WORK/message
 exec git commit -q -a --cleanup=verbatim -F $WORK/message
 rev CRLF HEAD
 rev CRLF_BASE main
+exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
 expand $WORK/crlf.json

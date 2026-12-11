@@ -128,6 +128,7 @@ func (l *loader) resolve() {
 	l.clashes()
 	l.resolveUses()
 	l.fitRules()
+	l.fitViews()
 	l.viewFiles()
 	l.groups()
 	l.applySeverities()
