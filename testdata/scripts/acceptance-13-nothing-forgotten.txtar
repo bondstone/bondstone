@@ -26,8 +26,8 @@ exec git commit -q -m build
 rev BASE main
 ! exec bondstone check --base=main --format json
 status 1
-expand $WORK/before.json
-cmp stdout $WORK/before.json
+expand $WORK/want-build.json
+cmp stdout $WORK/want-build.json
 exec bondstone status ADR-002 accepted
 status 0
 exec bondstone status REQ-REM-003 active
@@ -41,8 +41,8 @@ cp $WORK/change/release.md docs/releases/1.1.0.md
 exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
-expand $WORK/after.json
-cmp stdout $WORK/after.json
+expand $WORK/want.json
+cmp stdout $WORK/want.json
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0
@@ -171,7 +171,7 @@ includes: [004-snooze]
 ## Highlights
 
 Nothing yet.
--- before.json --
+-- want-build.json --
 {
   "version": 1,
   "command": "check",
@@ -323,7 +323,7 @@ Nothing yet.
     "commit": "$BASE"
   }
 }
--- after.json --
+-- want.json --
 {
   "version": 1,
   "command": "check",

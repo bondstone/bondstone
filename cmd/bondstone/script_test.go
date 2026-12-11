@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -108,8 +109,41 @@ func appendFile(path, s string) {
 	f.WriteString(s)
 }
 
+// hintedScripts are the prefixes of the scripts whose diagnostics must each have a hint: those of the
+// configuration, of the documents, of the components, of the code tags, of the rules, of the
+// fixtures, of history, of the exemptions, of the views, of editing and of the acceptance
+// scenarios.
+var hintedScripts = []string{"req-cfg-", "req-doc-", "req-cmp-", "req-tag-", "req-rul-", "req-fxt-", "req-his-", "req-exm-",
+	"req-vew-", "req-edt-", "acceptance-"}
+
+// TestScripts runs every scenario script. It holds Every diagnostic has a hint too, in the same
+// run: in a script that hintedScripts names, after each check, gen, profile check, update, packs, rules,
+// explain or pack test, the command runs again as JSON, with --base or --base=<rev> as the script
+// gave it, and records any diagnostic whose hint is empty, those of a fixture that it does not
+// expect included, and the script fails on one. An editing command does not run again, since it
+// would edit again; the check that its script runs after it does.
 func TestScripts(t *testing.T) {
-	testscript.Run(t, scriptParams(filepath.Join("..", "..", "testdata", "scripts")))
+	p := scriptParams(filepath.Join("..", "..", "testdata", "scripts"))
+	setupScript := p.Setup
+	p.Setup = func(env *testscript.Env) error {
+		if err := setupScript(env); err != nil {
+			return err
+		}
+		// testscript runs a script in the folder script-<name>.
+		name := strings.TrimPrefix(filepath.Base(env.WorkDir), "script-")
+		if !slices.ContainsFunc(hintedScripts, func(prefix string) bool { return strings.HasPrefix(name, prefix) }) {
+			return nil
+		}
+		hints := filepath.Join(env.WorkDir, ".home", "hints")
+		env.Setenv(hintsFileEnv, hints)
+		env.Defer(func() {
+			if b, err := os.ReadFile(hints); err == nil && len(b) > 0 {
+				env.T().Fatal("diagnostics without a hint:\n" + string(b))
+			}
+		})
+		return nil
+	}
+	testscript.Run(t, p)
 }
 
 // scriptParams gives the harness of the scenario scripts.

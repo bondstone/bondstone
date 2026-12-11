@@ -4,15 +4,21 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/bondstone/bondstone/internal/config"
 	"github.com/bondstone/bondstone/internal/documents"
 )
 
-// checkText refuses a value that holds a line break or another control character, which cannot
-// be written into one line of YAML, naming the option that gave it.
+// checkText refuses a value that is not UTF-8, in which every document and the profile are
+// written, or that holds a line break or another control character, which cannot be written
+// into one line of YAML, naming the option that gave it.
 // bondstone: REQ-EDT-002
 func checkText(option, value string) *Refusal {
+	option = strings.ToValidUTF8(option, "�")
+	if !utf8.ValidString(value) {
+		return refuse("Give "+option+" in UTF-8; documents and the profile are UTF-8.", "the %s is not UTF-8", option)
+	}
 	for _, r := range value {
 		switch {
 		case r == '\n' || r == '\r' || r == ' ' || r == ' ':
@@ -81,6 +87,33 @@ func setValues(m *config.Model, g *documents.Graph, t *config.Type, args []strin
 		}
 	}
 	return out, needed(m, t, out)
+}
+
+// notReplaced refuses a new document that names, under the link of its type's trait
+// supersedable, a document that does not have the trait's status yet: bondstone supersede
+// replaces it, which also gives it that status and moves the links to it. A document that has
+// that status already may be named, by the successor that it lacks.
+// bondstone: REQ-EDT-008
+func notReplaced(t *config.Type, g *documents.Graph, values []*given) *Refusal {
+	link := replacementLink(t)
+	if link == nil {
+		return nil
+	}
+	status := t.Traits.Supersedable.Status
+	for _, o := range values {
+		if o.link != link {
+			continue
+		}
+		for _, id := range o.values {
+			if n := g.ByID[id][0]; n.StatusKnown && n.Status == status {
+				continue
+			}
+			return refuse("Run bondstone supersede "+id+" <title> instead: it creates the successor, names "+id+" under "+o.key+
+				", gives it the status "+status+" and moves the links to it.",
+				"%s is not %s yet, so bondstone supersede replaces it, not bondstone new", id, status)
+		}
+	}
+	return nil
 }
 
 // needed refuses a new document that lacks a required field without a default, or a link that

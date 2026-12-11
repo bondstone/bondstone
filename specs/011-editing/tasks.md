@@ -368,6 +368,21 @@ The implementing tasks above tagged the code of every requirement; T089 tagged R
 
 ---
 
+## Phase 11: Audit before verification
+
+**Purpose**: Close the gaps that an audit of the build against `docs/design.md` found, with the user's agreement where a requirement changed.
+
+- [X] T172 Compare acceptance 13 with `want-build.json` and `want.json`, as AGENTS.md asks of an acceptance script, in place of `before.json` and `after.json`
+- [X] T173 Cover the scenarios of CAP-editing in *Every diagnostic has a hint* of REQ-OUT-005: add CAP-editing to the scenario, and `req-edt-*.txtar` to `TestEveryDiagnosticHasAHint` in `cmd/bondstone/hints_test.go`, which runs the checks of those scripts again but never an editing command
+- [X] T174 Refuse in `new` the supersedable link to a document that does not have the trait's status yet, naming `bondstone supersede`, as REQ-EDT-008 now says (`notReplaced` in `internal/editing/set.go`, not run for the successor that `supersede` creates), where a refusal of the check before writing listed a fix that was refused in turn; say so in `docs/cli/CMD-new.md` and contracts/refusals.md; add *A replacement that supersede makes* (`req-edt-008-a-replacement-that-supersede-makes.txtar`)
+- [X] T175 Refuse a value that is not UTF-8, naming its option, as REQ-EDT-002 now says (`checkText` in `internal/editing/set.go`), where the check before writing named a file not yet written; say so in `docs/cli/CMD-new.md`, `docs/cli/CMD-waive.md` and contracts/refusals.md; add *Text that is not UTF-8* (`req-edt-002-text-that-is-not-utf-8.txtar`), skipped on Windows, whose command line cannot hold such text
+- [X] T176 Correct the consequences of ADR-060: a slug follows the Unicode of `golang.org/x/text` and of Go's standard library, and a check never makes one
+- [X] T177 Give `go test` in `scripts/verify.sh` 30 minutes, since the tests of `cmd/bondstone` take longer than its default of 10 on the Windows runner of CI
+- [X] T178 Hold *Every diagnostic has a hint* in the one run of `TestScripts`, for the scripts that `hintedScripts` in `cmd/bondstone/script_test.go` names, in place of `TestEveryDiagnosticHasAHint`, which ran 802 of the scripts a second time; say so in AGENTS.md
+- [X] T179 Fix BUG-002, recorded with `bondstone new bug`: a check against a base takes 5.1 seconds on the Windows runner of CI, more than REQ-HIS-013 allows, since it looked at and read every file of the working tree again for the commit whose trailer it compares. `onDisk` in `internal/history/disk.go` remembers, for one change, whether each file of the working tree is there and the id of its blob, and takes the id of a blob of a commit from the commit; `changedFiles` and `Step` share it. List BUG-002 in the planned release
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

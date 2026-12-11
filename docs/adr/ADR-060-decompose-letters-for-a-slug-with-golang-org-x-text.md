@@ -17,7 +17,7 @@ We decompose a title with `golang.org/x/text/unicode/norm` (NFD), drop the chara
 
 ## Consequences
 
-Every letter that Unicode decomposes into a base letter and marks gives its base letter, `é`, `ü`, `ñ`, `ø` excepted, which has no decomposition and becomes `-` like other characters without an ASCII form. The engine gains one module, maintained by the Go project, pure Go, with no command, file or network use at run time; its Unicode version follows the module's version, so a slug may change only when the pin of the module moves, which a review sees in `go.mod`. A title of letters without a decomposition into ASCII, such as `日本`, gives no slug and is refused.
+Every letter that Unicode decomposes into a base letter and marks gives its base letter, `é`, `ü`, `ñ`, `ø` excepted, which has no decomposition and becomes `-` like other characters without an ASCII form. The engine gains one module, maintained by the Go project, pure Go, with no command, file or network use at run time. The decompositions follow the version of Unicode of the module, and the marks that are dropped that of Go's standard library, so a slug may change only when the pin of the module or the version of Go moves, both of which a review sees in `go.mod`. A check never makes a slug: it matches the `{slug}` of an id or a place by its pattern, so its result depends on neither. A title of letters without a decomposition into ASCII, such as `日本`, gives no slug and is refused.
 
 ## Alternatives
 

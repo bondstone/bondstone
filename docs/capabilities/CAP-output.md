@@ -178,8 +178,8 @@ The built-in checks are not documents: a repository reads their explanations thr
 
 #### Scenario: Every diagnostic has a hint
 
-- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components, CAP-documents, CAP-code, CAP-rules, CAP-fixtures, CAP-history, CAP-exemptions and CAP-views that reports a problem
-- WHEN the command of the scenario runs in each, with `--format json`
+- GIVEN the test repositories of every scenario of CAP-configuration, CAP-components, CAP-documents, CAP-code, CAP-rules, CAP-fixtures, CAP-history, CAP-exemptions, CAP-views and CAP-editing that reports a problem
+- WHEN the command of the scenario runs in each, with `--format json`, or, where that command edits, the check that the scenario runs after it
 - THEN every diagnostic has a `hint` that is not empty
 
 ### REQ-OUT-006: Fail on warnings when asked

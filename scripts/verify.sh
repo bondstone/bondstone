@@ -74,7 +74,10 @@ generates_nothing() {
 }
 
 echo "== go test ./..."
-if ! go test ./...; then
+# The scripts of cmd/bondstone run the binary and git hundreds of times, twice over for the hints;
+# on the slower runners of CI, Windows among them, that takes longer than go test's default of
+# 10 minutes.
+if ! go test -timeout 30m ./...; then
   failed+=("go test")
 fi
 

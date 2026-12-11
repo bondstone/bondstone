@@ -8,6 +8,7 @@ The requirements say when each command refuses and what the refusal names; this 
 
 | When | Message | Hint |
 | --- | --- | --- |
+| a value is not UTF-8 | `the <option> is not UTF-8` | `Give <option> in UTF-8; documents and the profile are UTF-8.` |
 | a value holds a line break | `the <option> holds a line break` | `Give <option> on one line; a value is written into one line of YAML.` |
 | a value holds another control character | `the <option> holds the control character U+<XXXX>` | `Remove it from <option>.` |
 
@@ -32,6 +33,7 @@ The requirements say when each command refuses and what the refusal names; this 
 | required field not given | `the type <type> needs the field <field>, which has no default` | `Give it with --set <field>=<value>; bondstone explain <type> says what it means.` |
 | link not given | `the type <type> needs at least <n> targets under <link>` | `Give it with --set <link>=<id>, once per target.` |
 | id names no node | `<id>, given under <link>, names no node` | `Give the id of an existing node; bondstone check lists what is there.` |
+| `new` names under the supersedable link a document without the trait's status | `<id> is not <status> yet, so bondstone supersede replaces it, not bondstone new` | `Run bondstone supersede <id> <title> instead: it creates the successor, names <id> under <link>, gives it the status <status> and moves the links to it.` |
 | id taken | `<id> is the id of <id> in <file> already` | `Give another value to the field it comes from, or change <id> instead.` |
 | place taken | `the place of the new document, <path>, holds a file` / `a symbolic link` / `a folder` / `lies below the symbolic link <dir>` / `lies below the file <dir>` / `lies in <dir>, another repository` | `Move what stands there, or give another title.` |
 

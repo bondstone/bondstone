@@ -51,7 +51,7 @@ Places are found in the text as documents and configuration are read, with LF an
 
 status: active
 
-An editing command SHALL write a value into YAML without quotes when YAML, read as its key expects (REQ-CFG-005), gives back the same text, and otherwise in double quotes, with `"` and `\` escaped by `\`; a list as a flow list, `[a, b]`, each element written the same way, with a comma counting as a character that needs quotes; and it SHALL refuse a value that holds a line break or another control character, naming the option that gave it, and change nothing.
+An editing command SHALL write a value into YAML without quotes when YAML, read as its key expects (REQ-CFG-005), gives back the same text, and otherwise in double quotes, with `"` and `\` escaped by `\`; a list as a flow list, `[a, b]`, each element written the same way, with a comma counting as a character that needs quotes; and it SHALL refuse a value that is not UTF-8, or that holds a line break or another control character, naming the option that gave it, and change nothing.
 
 #### Scenario: Text that YAML would read otherwise
 
@@ -70,6 +70,12 @@ An editing command SHALL write a value into YAML without quotes when YAML, read 
 - GIVEN the pack `adr`
 - WHEN `bondstone new adr` runs with the title `two` LF `lines`
 - THEN it refuses, saying that the title holds a line break, writes no file, and the exit status is 1
+
+#### Scenario: Text that is not UTF-8
+
+- GIVEN the pack `adr`
+- WHEN `bondstone new adr` runs with the title `Café` in Latin-1, and `bondstone new adr Café` with the same name for `--owner`
+- THEN each refuses, saying that the title, or `--owner`, is not UTF-8, lists no diagnostic, writes no file, and the exit status is 1
 
 ### REQ-EDT-003: Refuse an edit that would add an error
 
@@ -247,7 +253,7 @@ A title that gives no slug, a type whose id needs a field that is not given, and
 
 status: active
 
-`bondstone new` SHALL give a new document the first status of its type's lifecycle, or the one that `--status` gives when the lifecycle allows it for new ones; the owner that `--owner` gives, or else the value of `git config user.name`; and each value of `--set <key>=<value>`, split at the first `=`, read as its key expects, a key given more than once giving a list in the order given. It SHALL refuse, name what is wrong and change nothing when the type is unknown, an item type, which says that items are added by hand under a heading in their document, or a type of an adapter, whose files bondstone does not write; when the title is empty; when `--status` is not a status that the lifecycle allows for new ones; when an owned type gets no owner; when a key is `id`, `type`, `title`, `status` or `owner`, or is neither a field of the type nor a link from it; when a key is given more than once for a field that holds one value; when a required field without a default, or a link that needs at least one target, is not given; when a link names an id that no node has; when a value makes an id that does not fit the place of its type, such as one with `/`; and when the place of the new document holds a file, a symbolic link or a folder, lies below a symbolic link or a file, or lies in another repository's folder.
+`bondstone new` SHALL give a new document the first status of its type's lifecycle, or the one that `--status` gives when the lifecycle allows it for new ones; the owner that `--owner` gives, or else the value of `git config user.name`; and each value of `--set <key>=<value>`, split at the first `=`, read as its key expects, a key given more than once giving a list in the order given. It SHALL refuse, name what is wrong and change nothing when the type is unknown, an item type, which says that items are added by hand under a heading in their document, or a type of an adapter, whose files bondstone does not write; when the title is empty; when `--status` is not a status that the lifecycle allows for new ones; when an owned type gets no owner; when a key is `id`, `type`, `title`, `status` or `owner`, or is neither a field of the type nor a link from it; when a key is given more than once for a field that holds one value; when a required field without a default, or a link that needs at least one target, is not given; when a link names an id that no node has; when the link of the type's trait `supersedable` names a document that does not have the trait's `status` yet, saying that `bondstone supersede` replaces it; when a value makes an id that does not fit the place of its type, such as one with `/`; and when the place of the new document holds a file, a symbolic link or a folder, lies below a symbolic link or a file, or lies in another repository's folder.
 
 Whatever else the new document breaks is refused as REQ-EDT-003 says, such as a value that does not fit its field, or a capability that starts active without requirements.
 
@@ -280,6 +286,12 @@ Whatever else the new document breaks is refused as REQ-EDT-003 says, such as a 
 - GIVEN the pack `adr`, and a folder `docs/adr/ADR-001-use-sqlite.md/`
 - WHEN `bondstone new adr "Use SQLite" --owner sam` runs
 - THEN it refuses, naming `docs/adr/ADR-001-use-sqlite.md`, and changes nothing
+
+#### Scenario: A replacement that supersede makes
+
+- GIVEN the pack `adr`, an accepted decision `ADR-001`, and a superseded decision `ADR-002` that no decision names under `supersedes`
+- WHEN `bondstone new adr "Store in files" --owner sam --set supersedes=ADR-001` runs, then `bondstone new adr "Store in files" --owner sam --set supersedes=ADR-002`
+- THEN the first refuses, lists no diagnostic, says that `ADR-001` is not superseded yet, with the hint to run `bondstone supersede ADR-001 <title>` instead, and changes nothing; the second creates `ADR-003` with `supersedes: ADR-002`, and `bondstone check` then reports nothing but the placeholders of `ADR-003`
 
 ### REQ-EDT-009: Try a new document without writing it
 

@@ -44,14 +44,15 @@ type Change struct {
 	base map[*documents.Node]*documents.Node // the readable base version of a node
 	head map[*documents.Node]*documents.Node // the node of the working tree that a base node is
 	kind map[*documents.Node]string          // how a node changed
+	disk *onDisk                             // what its comparisons learned of the working tree
 }
 
 // Changes gives what the change from the base to the working tree did.
 func Changes(m *config.Model, head, base *repo.Repo, headGraph, baseGraph *documents.Graph) *Change {
 	c := &Change{HeadRepo: head, BaseRepo: base, HeadGraph: headGraph, BaseGraph: baseGraph,
 		base: map[*documents.Node]*documents.Node{}, head: map[*documents.Node]*documents.Node{},
-		kind: map[*documents.Node]string{}}
-	c.Files = changedFiles(head, base)
+		kind: map[*documents.Node]string{}, disk: newOnDisk()}
+	c.Files = changedFiles(c.disk, head, base)
 	c.matchNodes()
 	return c
 }
@@ -70,11 +71,12 @@ func (c *Change) KindOf(n *documents.Node) string { return c.kind[n] }
 // changedFiles compares the files of the base commit with those of the working tree: a path
 // that only one of them has is added or deleted, and one that both have is modified when its
 // content differs, line endings, a byte-order mark and the LF at the end apart. A file whose
-// bytes are those of the blob of the base is the same without reading it. A deleted and an
-// added file with the same content are one file moved, which changes nothing.
+// bytes are those of the blob of the base is the same without reading the blob; what disk
+// remembers of the working tree is looked at and read only once. A deleted and an added file
+// with the same content are one file moved, which changes nothing.
 // bondstone: REQ-RUL-025
-func changedFiles(head, base *repo.Repo) []FileChange {
-	now, then := filesOf(head), filesOf(base)
+func changedFiles(disk *onDisk, head, base *repo.Repo) []FileChange {
+	now, then := filesOf(disk, head), filesOf(disk, base)
 	var out []FileChange
 	var added, deleted []string
 	for path := range now {
@@ -83,10 +85,10 @@ func changedFiles(head, base *repo.Repo) []FileChange {
 			continue
 		}
 		object := base.Files[path].Object
-		is, errIs := head.Content(path)
-		if errIs == nil && blobID(is, len(object)) == object {
+		if id, err := disk.idOf(head, path, len(object)); err == nil && id == object {
 			continue
 		}
+		is, errIs := head.Content(path)
 		was, errWas := base.Content(path)
 		if errIs != nil || errWas != nil || !bytes.Equal(Normalise(was), Normalise(is)) {
 			out = append(out, FileChange{Path: path, Kind: Modified})
@@ -113,10 +115,10 @@ func changedFiles(head, base *repo.Repo) []FileChange {
 // filesOf gives the paths that a change compares: those of the file set that are there, but no
 // submodule and nothing of another repository.
 // bondstone: REQ-RUL-025
-func filesOf(r *repo.Repo) map[string]bool {
+func filesOf(disk *onDisk, r *repo.Repo) map[string]bool {
 	out := map[string]bool{}
 	for path, e := range r.Files {
-		if !e.Gitlink && !r.InOther(path) && r.Present(path) {
+		if !e.Gitlink && !r.InOther(path) && disk.there(r, path) {
 			out[path] = true
 		}
 	}

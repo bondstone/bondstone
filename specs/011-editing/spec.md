@@ -96,7 +96,7 @@ The check already says what is wrong and names the command that would fix it, bu
 - Every decision under `decided-by` is accepted.
 - Acceptance tests hold scenarios 6, 10 (its scaffolded document), 13 and 17 of section 17 of `docs/design.md`.
 - Each kind of edit is tested on a file with LF, one with CRLF and a byte-order mark, and one whose last line has no line ending (ADR-028); CI runs the tests on Linux, macOS and Windows, and on Linux with git 2.25.
-- `TestEveryCheckIsExplained` holds the explanations of `supersession.status` and `history.immutable` that name the new commands, and `TestEveryDiagnosticHasAHint` still holds.
+- `TestEveryCheckIsExplained` holds the explanations of `supersession.status` and `history.immutable` that name the new commands, and *Every diagnostic has a hint* still holds, now in `TestScripts`.
 - The companion's `by-hand.md` and its commands say that `new`, `status` and `supersede` exist and are run instead of the steps by hand, and that `waive` is run only when the user agrees to the waiver.
 - `bondstone check --base` reports no error and no warning on this repository, checked against its target branch, and on its example. A violation is fixed in the documents, by an offered fix or by running `bondstone gen`, never by a severity, a waiver or a trailer that the user has not agreed to.
 - `bondstone pack test` passes on every folder of `library/`, now that the fixes of `change-capability`, `change-cli` and `cli` are offered. A component of `library/` that must change for its fixtures to pass is pinned again only with the user's agreement.

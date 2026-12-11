@@ -235,6 +235,9 @@ func (r *Repo) Read(path string) ([]byte, error) {
 	return os.ReadFile(r.abs(path))
 }
 
+// InWorkingTree tells whether the files are those of the working tree, rather than of a commit.
+func (r *Repo) InWorkingTree() bool { return r.objects == nil }
+
 // Close ends what reading a commit started; for the working tree it does nothing.
 func (r *Repo) Close() error {
 	if r.objects == nil {

@@ -22,6 +22,8 @@ type NewArgs struct {
 	Owner       *string  // --owner, or nil
 	Set         []string // each --set as given, in the order given
 	Date        string   // the date of the run, which today stands for
+
+	replaces bool // set by Supersede, whose successor names the document it replaces
 }
 
 // New creates one document of a document type, with the next id, at the place that its type
@@ -40,6 +42,11 @@ func New(r *repo.Repo, m *config.Model, g *documents.Graph, a NewArgs) (*Plan, *
 	values, no := setValues(m, g, t, a.Set)
 	if no != nil {
 		return nil, no
+	}
+	if !a.replaces {
+		if no := notReplaced(t, g, values); no != nil {
+			return nil, no
+		}
 	}
 	status, no := startStatus(m, t, a.Status)
 	if no != nil {

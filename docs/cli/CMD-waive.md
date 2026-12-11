@@ -26,7 +26,7 @@ A waiver weakens the gate for a while. Add one only when the user decided that a
 - `--file <path>`: waive the violations in this file, relative to the root of the repository with `/`, which must be a file of the repository.
 - `--all`: waive every violation of the rule. Exactly one of `--node`, `--file` and `--all` is given.
 - `--until YYYY-MM-DD`: the last day the waiver holds, not before the date of the run.
-- `--reason <text>`: why the exception is right, in one line that is not empty.
+- `--reason <text>`: why the exception is right, in one line of UTF-8 that is not empty.
 - `--date YYYY-MM-DD`: the date of the run, which `--until` may not be before and which decides whether waivers have expired. Without it, today's date in UTC. The same option as for `check`.
 - `--format text|json`: how the result is written, `text` by default; `json` as *Machine output* describes.
 - `-C <dir>`: run as if bondstone had started in `<dir>`.

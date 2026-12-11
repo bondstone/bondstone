@@ -21,7 +21,7 @@ go test ./cmd/bondstone -run 'TestScripts/req-edt-'               # the scenario
 go test ./cmd/bondstone -run 'TestScripts/req-(doc-012|rul-018|rul-020|cfg-022)'
 go test ./cmd/bondstone -run 'TestScripts/acceptance-(6|10|13|17)-'
 go test ./internal/diag -run 'TestEveryCheckIsExplained'          # supersession.status, history.immutable
-go test ./cmd/bondstone -run 'TestEveryDiagnosticHasAHint|TestFixturesOfTheLibrary'
+go test ./cmd/bondstone -run 'TestScripts|TestFixturesOfTheLibrary'   # TestScripts holds Every diagnostic has a hint too
 go test ./internal/text ./internal/yamlx ./internal/repo ./internal/editing
 ```
 

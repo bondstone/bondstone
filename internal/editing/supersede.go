@@ -35,6 +35,7 @@ func Supersede(r *repo.Repo, m *config.Model, g *documents.Graph, a SupersedeArg
 	args := a.New
 	args.Type = old.Type.QualifiedName()
 	args.Set = append(slices.Clone(args.Set), name+"="+old.ID)
+	args.replaces = true
 	plan, no := New(r, m, g, args)
 	if no != nil {
 		return nil, no
@@ -75,7 +76,7 @@ func replaceable(m *config.Model, g *documents.Graph, id string) (*documents.Nod
 	if s == nil || s.Link == nil {
 		return nil, nil, "", refuse("Edit "+id+" in place, or change its status with bondstone status.", "%s is not supersedable", typ)
 	}
-	link := n.Type.Pack.Links[strings.TrimPrefix(s.Link.Text, n.Type.Pack.Name+"/")]
+	link := replacementLink(n.Type)
 	if successor := successorOf(g, n, link); successor != "" {
 		return nil, nil, "", refuse("Replace "+successor+" instead.", "%s is replaced by %s already", id, successor)
 	}
@@ -97,6 +98,16 @@ func replaceable(m *config.Model, g *documents.Graph, id string) (*documents.Nod
 		return nil, nil, "", no
 	}
 	return n, link, s.Status, nil
+}
+
+// replacementLink gives the link under which a successor names the document it replaces, as the
+// trait supersedable of a type names it; nil for a type without one.
+func replacementLink(t *config.Type) *config.Link {
+	s := t.Traits.Supersedable
+	if s == nil || s.Link == nil {
+		return nil
+	}
+	return t.Pack.Links[strings.TrimPrefix(s.Link.Text, t.Pack.Name+"/")]
 }
 
 // successorOf gives the id of a document that names another under the link of a replacement, or
