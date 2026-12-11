@@ -1,0 +1,176 @@
+# bondstone: REQ-VEW-014
+# Scenario: No date
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+status 0
+cp $WORK/change/1.1.0.md docs/releases/1.1.0.md
+exec bondstone gen
+! exec bondstone check --format json
+status 1
+stdout '"rule": "release/released-dated",(\n[^\n]*){0,11}?\s+"node": "1\.1\.0",'
+stdout '"errors": 1,\s+"warnings": 0,'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+What it is for.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-002: Snooze a reminder
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-003: Remind once
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+-- repo/src/habits.go --
+package habits
+
+// bondstone: REQ-HAB-001
+func Create() {}
+
+// bondstone: REQ-HAB-002
+func Snooze() {}
+
+// bondstone: REQ-HAB-003
+func Remind() {}
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: First release
+status: released
+version: 1.0.0
+date: 2026-10-01
+includes: [001-create-habit]
+---
+
+## Highlights
+
+What is new.
+-- repo/docs/releases/1.1.0.md --
+---
+id: 1.1.0
+type: release
+title: Snoozing
+status: released
+version: 1.1.0
+date: 2026-11-30
+includes: [003-snooze-reminder, BUG-001]
+---
+
+## Highlights
+
+What is new.
+-- repo/docs/bugs/BUG-001-reminder-fires-twice.md --
+---
+id: BUG-001
+type: bug
+title: Reminder fires twice
+status: fixed
+date: 2026-11-20
+cause: right
+modifies: CAP-habits
+delivers: REQ-HAB-003
+---
+
+## Symptom
+
+A reminder arrives twice.
+
+## Reproduction
+
+Set a reminder and wait.
+-- repo/specs/001-create-habit/spec.md --
+---
+modifies: CAP-habits
+delivers: REQ-HAB-001
+---
+
+# Feature Specification: Create a habit
+
+What it does.
+-- repo/specs/001-create-habit/plan.md --
+# Plan
+
+How it is built.
+-- repo/specs/001-create-habit/tasks.md --
+# Tasks
+
+- [x] Build it.
+-- repo/specs/003-snooze-reminder/spec.md --
+---
+modifies: CAP-habits
+delivers: REQ-HAB-002
+---
+
+# Feature Specification: Snooze a reminder
+
+What it does.
+-- repo/specs/003-snooze-reminder/plan.md --
+# Plan
+
+How it is built.
+-- repo/specs/003-snooze-reminder/tasks.md --
+# Tasks
+
+- [x] Build it.
+-- change/1.1.0.md --
+---
+id: 1.1.0
+type: release
+title: Snoozing
+status: released
+version: 1.1.0
+includes: [003-snooze-reminder, BUG-001]
+---
+
+## Highlights
+
+What is new.

@@ -53,7 +53,7 @@
 | [REQ-CFG-038](CAP-configuration.md#req-cfg-038-take-the-date-of-a-run) | Take the date of a run | active | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CFG-039](CAP-configuration.md#req-cfg-039-let-a-hint-or-a-fix-use-only-what-every-requirement-of-its-rule-gives) | Let a hint or a fix use only what every requirement of its rule gives | active | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CFG-040](CAP-configuration.md#req-cfg-040-let-the-parts-of-a-requirement-fit-together) | Let the parts of a requirement fit together | active | [CAP-configuration](CAP-configuration.md) |
-| [REQ-CFG-041](CAP-configuration.md#req-cfg-041-let-the-parts-of-a-view-fit-together) | Let the parts of a view fit together | planned | [CAP-configuration](CAP-configuration.md) |
+| [REQ-CFG-041](CAP-configuration.md#req-cfg-041-let-the-parts-of-a-view-fit-together) | Let the parts of a view fit together | active | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CMP-001](CAP-components.md#req-cmp-001-find-the-installed-library) | Find the installed library | active | [CAP-components](CAP-components.md) |
 | [REQ-CMP-002](CAP-components.md#req-cmp-002-take-each-component-from-the-first-place-whose-copy-fits) | Take each component from the first place whose copy fits | active | [CAP-components](CAP-components.md) |
 | [REQ-CMP-003](CAP-components.md#req-cmp-003-read-the-installed-library-as-it-lies-on-disk) | Read the installed library as it lies on disk | active | [CAP-components](CAP-components.md) |
@@ -156,17 +156,17 @@
 | [REQ-TAG-005](CAP-code.md#req-tag-005-check-the-nodes-that-tags-name) | Check the nodes that tags name | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-006](CAP-code.md#req-tag-006-report-tags-that-cover-no-code) | Report tags that cover no code | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-007](CAP-code.md#req-tag-007-report-nodes-that-need-code-and-have-no-tag) | Report nodes that need code and have no tag | active | [CAP-code](CAP-code.md) |
-| [REQ-VEW-001](CAP-views.md#req-vew-001-tell-a-generated-file-by-its-first-line) | Tell a generated file by its first line | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-002](CAP-views.md#req-vew-002-write-every-view-in-one-layout) | Write every view in one layout | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-003](CAP-views.md#req-vew-003-lay-out-a-table) | Lay out a table | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-004](CAP-views.md#req-vew-004-lay-out-a-tree) | Lay out a tree | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-005](CAP-views.md#req-vew-005-lay-out-a-matrix) | Lay out a matrix | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-006](CAP-views.md#req-vew-006-link-every-id-to-its-document-or-item) | Link every id to its document or item | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-007](CAP-views.md#req-vew-007-sort-ids-naturally-and-turn-the-order-around-when-asked) | Sort ids naturally, and turn the order around when asked | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-008](CAP-views.md#req-vew-008-report-views-that-are-missing-or-stale) | Report views that are missing or stale | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-009](CAP-views.md#req-vew-009-report-generated-files-that-no-view-makes) | Report generated files that no view makes | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-010](CAP-views.md#req-vew-010-never-write-over-a-file-that-is-not-generated) | Never write over a file that is not generated | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-011](CAP-views.md#req-vew-011-generate-the-views) | Generate the views | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-012](CAP-views.md#req-vew-012-give-programs-the-result-of-gen) | Give programs the result of gen | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-013](CAP-views.md#req-vew-013-keep-the-views-of-this-repository-and-its-example-current) | Keep the views of this repository and its example current | planned | [CAP-views](CAP-views.md) |
-| [REQ-VEW-014](CAP-views.md#req-vew-014-pass-a-release-with-the-rules-and-views-of-starter-cli) | Pass a release with the rules and views of starter-cli | planned | [CAP-views](CAP-views.md) |
+| [REQ-VEW-001](CAP-views.md#req-vew-001-tell-a-generated-file-by-its-first-line) | Tell a generated file by its first line | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-002](CAP-views.md#req-vew-002-write-every-view-in-one-layout) | Write every view in one layout | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-003](CAP-views.md#req-vew-003-lay-out-a-table) | Lay out a table | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-004](CAP-views.md#req-vew-004-lay-out-a-tree) | Lay out a tree | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-005](CAP-views.md#req-vew-005-lay-out-a-matrix) | Lay out a matrix | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-006](CAP-views.md#req-vew-006-link-every-id-to-its-document-or-item) | Link every id to its document or item | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-007](CAP-views.md#req-vew-007-sort-ids-naturally-and-turn-the-order-around-when-asked) | Sort ids naturally, and turn the order around when asked | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-008](CAP-views.md#req-vew-008-report-views-that-are-missing-or-stale) | Report views that are missing or stale | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-009](CAP-views.md#req-vew-009-report-generated-files-that-no-view-makes) | Report generated files that no view makes | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-010](CAP-views.md#req-vew-010-never-write-over-a-file-that-is-not-generated) | Never write over a file that is not generated | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-011](CAP-views.md#req-vew-011-generate-the-views) | Generate the views | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-012](CAP-views.md#req-vew-012-give-programs-the-result-of-gen) | Give programs the result of gen | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-013](CAP-views.md#req-vew-013-keep-the-views-of-this-repository-and-its-example-current) | Keep the views of this repository and its example current | active | [CAP-views](CAP-views.md) |
+| [REQ-VEW-014](CAP-views.md#req-vew-014-pass-a-release-with-the-rules-and-views-of-starter-cli) | Pass a release with the rules and views of starter-cli | active | [CAP-views](CAP-views.md) |

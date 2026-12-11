@@ -233,4 +233,4 @@ When `.bondstone/profile.yaml` exists, tasks.md ends with the Documents phase of
 - each capability under `modifies`: update its text so that it says what was built; `bondstone check --base` reports a living spec whose tagged code changed and that the change did not update, and a capability that a finished change names under `modifies` and that did not change;
 - each command under `delivers-commands`: update its reference to match the code, and move it from planned to experimental; `bondstone check --base` reports a reference whose tagged code changed and that the change did not update.
 
-How a status moves and how code is tagged is in `.specify/extensions/bondstone/by-hand.md`. Decisions are accepted by `/speckit-bondstone-finish` once the user agrees, and finish is no task: it runs after the last task is ticked.
+How a status moves and how code is tagged is in `.specify/extensions/bondstone/by-hand.md`. A status that moves makes views stale; `bondstone gen` writes them. Decisions are accepted by `/speckit-bondstone-finish` once the user agrees, and finish is no task: it runs after the last task is ticked.

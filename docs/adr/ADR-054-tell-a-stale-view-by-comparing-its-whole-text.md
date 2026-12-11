@@ -2,7 +2,7 @@
 id: ADR-054
 type: adr
 title: Tell a stale view by comparing its whole text
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-11
 ---

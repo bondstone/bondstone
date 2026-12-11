@@ -2,7 +2,7 @@
 id: ADR-056
 type: adr
 title: Ask git on a temporary index whether .gitignore ignores a path
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-11
 ---

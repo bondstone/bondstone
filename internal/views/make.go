@@ -240,7 +240,7 @@ func (mk *maker) cell(v *config.View, i int, n *documents.Node) string {
 
 // tree lays out a tree: each node that the view selects, and below it, level by level, the
 // nodes it reaches by the names of follow.
-// bondstone: REQ-VEW-004
+// bondstone: REQ-VEW-004, REQ-VEW-014
 func (mk *maker) tree(v *config.View) []string {
 	var lines []string
 	// way holds the ids from the root to the node whose level below is written.

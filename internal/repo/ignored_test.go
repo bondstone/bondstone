@@ -33,7 +33,7 @@ func TestIgnored(t *testing.T) {
 
 	got, env := r.Ignored([]string{
 		"listed.md", "deep/listed.md", "out/below/view.md", "a.gen.md", "kept.gen.md",
-		"sub/inner.md", "inner.md", "excluded.md", "global.md", "plain.md", "with \"quotes\".md",
+		"sub/inner.md", "inner.md", "excluded.md", "global.md", "plain.md", "with space.md",
 	})
 	if env != nil {
 		t.Fatal(env.Message)

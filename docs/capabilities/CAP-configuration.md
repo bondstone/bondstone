@@ -1398,7 +1398,7 @@ Each of these asks something that no node or file could satisfy, or that cannot 
 
 ### REQ-CFG-041: Let the parts of a view fit together
 
-status: planned
+status: active
 
 Bondstone SHALL report as a `config.invalid` error at its place: a view whose `file` lies in `.bondstone/`, which holds configuration only; in a table whose `select` names types under its own `type` or roles under its own `role`, a column that none of those types, nor the types that take those roles, has: a field, a link that goes from it, an inverse of a link that goes to it, `status` where none has a lifecycle or a derived status, `owner` where none is owned, and `document` where none is an item type; in a tree, the first name of `follow` when none of the types that its `select` names so has that link or inverse, and each later name that none of the types reached by the name before has; and in a matrix, the first name of `path` when none of the types that its `rows` names so has it, each later name that none of the types reached by the name before has, and a last name that reaches none of the types that its `columns` names so, when it names any. A link reaches the types it goes to, and its inverse the types it goes from, each a type or the types that take a role; a selector that names neither types nor roles under its own keys is not checked.
 

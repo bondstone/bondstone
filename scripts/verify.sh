@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify a build before it is merged: the tests, then bondstone's check of this repository and
-# of its example.
+# of its example, and that their views are current.
 #
 #   scripts/verify.sh [<base branch>]
 #
@@ -10,8 +10,10 @@
 # at <prefix>/share/bondstone/library for the binary at <prefix>/bin/bondstone. The steps are
 # the tests; `bondstone update --restore`, which verifies that the library installed from
 # library/ is the one that this repository is pinned to; `bondstone check`, which checks the
-# configuration, the documents, the code tags and the rules too; the same two steps for
-# example/; and `bondstone pack test` on every pack, bridge, adapter and preset of library/.
+# configuration, the documents, the code tags, the rules and the views too; `bondstone gen`,
+# which must write and delete nothing, so that a view edited by hand or forgotten fails; the
+# same three steps for example/; and `bondstone pack test` on every pack, bridge, adapter and
+# preset of library/.
 #
 # With a base branch, the check is `bondstone check --base=<base branch>`, or
 # `--base=origin/<base branch>` when only that exists, so that it also compares this repository
@@ -20,7 +22,8 @@
 # checked against the former. Without a base branch, both are checked without a base.
 #
 # `pack test` runs every fixture of every pack, bridge, adapter and preset of library/, with a
-# base or without, with their diff rules and the trailers of their messages, and skips none.
+# base or without, with their diff rules and the trailers of their messages, its views written
+# first unless it says `gen: false`. There is none that it cannot run, and it skips none.
 set -uo pipefail
 
 if [ $# -gt 1 ] || { [ $# -eq 1 ] && [ -z "$1" ]; }; then
@@ -61,6 +64,15 @@ copy_example() {
   cp -R example/. "$tmp/example" && scratch_git add -A && scratch_git commit -q --allow-empty -m change
 }
 
+# generates_nothing runs bondstone gen in a folder and fails when it writes or deletes a file.
+generates_nothing() {
+  local out status
+  out=$("$exe" gen -C "$1")
+  status=$?
+  printf '%s\n' "$out"
+  [ $status -eq 0 ] && grep -q '^Views: 0 written, 0 deleted, ' <<<"$out"
+}
+
 echo "== go test ./..."
 if ! go test ./...; then
   failed+=("go test")
@@ -82,6 +94,10 @@ if go build -o "$exe" ./cmd/bondstone; then
   if ! "$exe" "${check[@]}"; then
     failed+=("bondstone ${check[*]}")
   fi
+  echo "== bondstone gen"
+  if ! generates_nothing .; then
+    failed+=("bondstone gen, which must change nothing")
+  fi
   if copy_example; then
     check=(check)
     if [ -n "$base" ]; then
@@ -94,6 +110,10 @@ if go build -o "$exe" ./cmd/bondstone; then
     echo "== example: bondstone ${check[*]}"
     if ! "$exe" "${check[@]}" -C "$tmp/example"; then
       failed+=("bondstone ${check[*]} in the example")
+    fi
+    echo "== example: bondstone gen"
+    if ! generates_nothing "$tmp/example"; then
+      failed+=("bondstone gen in the example, which must change nothing")
     fi
   else
     failed+=("copying the example")

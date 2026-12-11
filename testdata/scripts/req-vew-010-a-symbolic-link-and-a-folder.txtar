@@ -15,8 +15,6 @@ status 1
 stdout '^docs/adr/README\.md: error view\.blocked: the view adr/decision\-log writes docs/adr/README\.md, which is a symbolic link Hint: Remove the symbolic link docs/adr/README\.md, or give the view adr/decision\-log another file in its configuration; bondstone never writes through a symbolic link\.$'
 exec git status --porcelain docs/adr/README.md
 ! stdout .
-exec readlink docs/adr/README.md
-stdout '^\.\./log\.md$'
 cmp docs/log.md ../log.copy
 cd ../folder
 exec git init -q

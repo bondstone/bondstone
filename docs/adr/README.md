@@ -9,7 +9,7 @@
 | [ADR-003](ADR-003-share-standards-across-repositories-through-presets.md) | Share standards across repositories through presets | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-004](ADR-004-declare-the-ids-and-place-of-a-type-once.md) | Declare the ids and place of a type once | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-005](ADR-005-make-code-coverage-depend-on-status.md) | Make code coverage depend on status | accepted | 2026-12-04 | Adam Dworzyński |  |  |
-| [ADR-006](ADR-006-let-views-show-matrices-and-linked-nodes.md) | Let views show matrices and linked nodes | proposed | 2026-12-04 | Adam Dworzyński |  |  |
+| [ADR-006](ADR-006-let-views-show-matrices-and-linked-nodes.md) | Let views show matrices and linked nodes | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-007](ADR-007-make-every-document-state-its-type.md) | Make every document state its type | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-008](ADR-008-read-other-tools-through-one-optional-adapter-each.md) | Read other tools through one optional adapter each | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-009](ADR-009-let-a-new-document-start-in-any-status-allowed-for-new-ones.md) | Let a new document start in any status allowed for new ones | accepted | 2026-12-04 | Adam Dworzyński |  |  |
@@ -57,6 +57,6 @@
 | [ADR-051](ADR-051-read-the-commits-of-a-change-with-rev-list-and-their-trailers-from-commit-objects.md) | Read the commits of a change with rev-list, and their trailers from commit objects | accepted | 2026-12-10 | Adam Dworzyński |  |  |
 | [ADR-052](ADR-052-count-the-lines-of-a-merge-that-differ-from-every-parent-at-their-place-in-the-merge.md) | Count the lines of a merge that differ from every parent, at their place in the merge | accepted | 2026-12-10 | Adam Dworzyński |  |  |
 | [ADR-053](ADR-053-find-what-caused-a-violation-from-the-violation-and-its-rule.md) | Find what caused a violation from the violation and its rule | accepted | 2026-12-10 | Adam Dworzyński |  |  |
-| [ADR-054](ADR-054-tell-a-stale-view-by-comparing-its-whole-text.md) | Tell a stale view by comparing its whole text | proposed | 2026-12-11 | Adam Dworzyński |  |  |
-| [ADR-055](ADR-055-write-views-in-one-fixed-github-markdown-layout.md) | Write views in one fixed GitHub Markdown layout | proposed | 2026-12-11 | Adam Dworzyński |  |  |
-| [ADR-056](ADR-056-ask-git-on-a-temporary-index-whether-gitignore-ignores-a-path.md) | Ask git on a temporary index whether .gitignore ignores a path | proposed | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-054](ADR-054-tell-a-stale-view-by-comparing-its-whole-text.md) | Tell a stale view by comparing its whole text | accepted | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-055](ADR-055-write-views-in-one-fixed-github-markdown-layout.md) | Write views in one fixed GitHub Markdown layout | accepted | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-056](ADR-056-ask-git-on-a-temporary-index-whether-gitignore-ignores-a-path.md) | Ask git on a temporary index whether .gitignore ignores a path | accepted | 2026-12-11 | Adam Dworzyński |  |  |

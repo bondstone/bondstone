@@ -1,0 +1,216 @@
+# Acceptance: 16. Release
+# A later edit of a released version: a-later-edit
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+status 0
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/1.0.0.md docs/releases/1.0.0.md
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+What it is for.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-002: Snooze a reminder
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-003: Remind once
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+-- repo/src/habits.go --
+package habits
+
+// bondstone: REQ-HAB-001
+func Create() {}
+
+// bondstone: REQ-HAB-002
+func Snooze() {}
+
+// bondstone: REQ-HAB-003
+func Remind() {}
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: First release
+status: released
+version: 1.0.0
+date: 2026-10-01
+includes: [001-create-habit]
+---
+
+## Highlights
+
+What is new.
+-- repo/docs/releases/1.1.0.md --
+---
+id: 1.1.0
+type: release
+title: Snoozing
+status: released
+version: 1.1.0
+date: 2026-11-30
+includes: [003-snooze-reminder, BUG-001]
+---
+
+## Highlights
+
+What is new.
+-- repo/docs/bugs/BUG-001-reminder-fires-twice.md --
+---
+id: BUG-001
+type: bug
+title: Reminder fires twice
+status: fixed
+date: 2026-11-20
+cause: right
+modifies: CAP-habits
+delivers: REQ-HAB-003
+---
+
+## Symptom
+
+A reminder arrives twice.
+
+## Reproduction
+
+Set a reminder and wait.
+-- repo/specs/001-create-habit/spec.md --
+---
+modifies: CAP-habits
+delivers: REQ-HAB-001
+---
+
+# Feature Specification: Create a habit
+
+What it does.
+-- repo/specs/001-create-habit/plan.md --
+# Plan
+
+How it is built.
+-- repo/specs/001-create-habit/tasks.md --
+# Tasks
+
+- [x] Build it.
+-- repo/specs/003-snooze-reminder/spec.md --
+---
+modifies: CAP-habits
+delivers: REQ-HAB-002
+---
+
+# Feature Specification: Snooze a reminder
+
+What it does.
+-- repo/specs/003-snooze-reminder/plan.md --
+# Plan
+
+How it is built.
+-- repo/specs/003-snooze-reminder/tasks.md --
+# Tasks
+
+- [x] Build it.
+-- change/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: First release
+status: released
+version: 1.0.0
+date: 2026-10-01
+includes: [001-create-habit]
+---
+
+## Highlights
+
+What was new, told again.
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "history.immutable",
+      "severity": "error",
+      "file": "docs/releases/1.0.0.md",
+      "line": 13,
+      "column": 1,
+      "message": "1.0.0 was released at the base and its body changed; only status may change in that status",
+      "hint": "Restore 1.0.0 as it was at the base.",
+      "fix": null,
+      "node": "1.0.0",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 6,
+    "items": 3
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

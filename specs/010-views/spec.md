@@ -1,5 +1,5 @@
 ---
-modifies: [CAP-views, CAP-configuration, CAP-documents, CAP-fixtures, CAP-output]
+modifies: [CAP-views, CAP-configuration, CAP-documents, CAP-fixtures, CAP-output, CAP-adapters, CAP-rules]
 delivers: [REQ-VEW-001, REQ-VEW-002, REQ-VEW-003, REQ-VEW-004, REQ-VEW-005, REQ-VEW-006, REQ-VEW-007, REQ-VEW-008, REQ-VEW-009, REQ-VEW-010, REQ-VEW-011, REQ-VEW-012, REQ-VEW-013, REQ-VEW-014, REQ-CFG-041, REQ-DOC-001, REQ-DOC-002, REQ-FXT-003, REQ-OUT-005]
 delivers-commands: [CMD-gen, CMD-check, CMD-pack-test, CMD-rules]
 decided-by: [ADR-006, ADR-030, ADR-031, ADR-037, ADR-054, ADR-055, ADR-056]

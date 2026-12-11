@@ -27,7 +27,7 @@ It writes nothing in the repository and leaves no folder behind, needs no networ
 
 - `0`: every fixture that ran passed. Components without fixtures fail nothing.
 - `1`: at least one fixture failed.
-- `2`: a fixture is wrong: a `fixture.yaml` that is missing or invalid, a fixture without `head/`, a `head/` or `base/` without a profile in it, `message` without `base/`, or waivers without `date`. None of that component's fixtures runs then. A fixture whose check cannot run, such as a head profile whose `engine` range does not accept this engine or a pin of a component that the installed library does not hold, is reported as a `config.invalid` error at its `head/.bondstone/profile.yaml`, and listed as neither passed nor failed.
+- `2`: a fixture is wrong: a `fixture.yaml` that is missing or invalid, a fixture without `head/`, a `head/` or `base/` without a profile in it, `message` without `base/`, or waivers without `date`. None of that component's fixtures runs then. A fixture whose check cannot run, such as a head profile whose `engine` range does not accept this engine or a pin of a component that the installed library does not hold, is reported as a `config.invalid` error at its `head/.bondstone/profile.yaml`, and listed as neither passed nor failed. So is a fixture whose views cannot be written, with the message `the views of the fixture <name> cannot be written: <message>`.
 - `3`: the command could not run: the command line cannot be parsed, a folder given is no component folder, or no folder is given and the current folder is in no git working tree.
 
 When several hold, the highest number wins.

@@ -2,7 +2,7 @@
 id: ADR-055
 type: adr
 title: Write views in one fixed GitHub Markdown layout
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-11
 ---
