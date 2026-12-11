@@ -1,0 +1,154 @@
+# bondstone: REQ-EDT-014
+# Scenario: CRLF and a byte-order mark
+
+source library/packs/adr repo/.bondstone/packs/adr
+source library/packs/capability repo/.bondstone/packs/capability
+source library/bridges/adr-capability repo/.bondstone/bridges/adr-capability
+crlf repo/docs/adr/ADR-001-use-sqlite.md repo/docs/capabilities/CAP-habits.md want-adr.md want-cap.md
+bom repo/docs/adr/ADR-001-use-sqlite.md repo/docs/capabilities/CAP-habits.md want-adr.md want-cap.md
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone supersede ADR-001 'Store habits locally' --owner sam --date 2027-01-01
+status 0
+cmp docs/adr/ADR-001-use-sqlite.md ../want-adr.md
+cmp docs/capabilities/CAP-habits.md ../want-cap.md
+! grep '\r' docs/adr/ADR-003-store-habits-locally.md
+! grep '\x{FEFF}' docs/adr/ADR-003-store-habits-locally.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- want-adr.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: superseded
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- want-cap.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-003]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

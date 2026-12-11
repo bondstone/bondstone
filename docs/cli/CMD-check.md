@@ -92,6 +92,16 @@ Checked 4 documents and 0 items.
 1 error, 0 warnings
 ```
 
+A requirement whose code is built offers the command that activates it, and a replaced decision the one that marks it superseded; each refuses, and changes nothing, when the step would add an error:
+
+```text
+$ bondstone check
+docs/adr/ADR-003-schedule-reminders.md:5:9: error supersession.status: ADR-003 is replaced by ADR-004, but its status is accepted, not superseded Hint: Give ADR-003 the status superseded, or remove ADR-003 from supersedes. Fix: bondstone status ADR-003 superseded
+specs/004-snooze/spec.md: warn change-capability/built-activated: delivers of 004-snooze names REQ-REM-003, which does not match {not: {status: planned, tagged: true}} Hint: Code is tagged for REQ-REM-003, which 004-snooze delivers. Once that code does what REQ-REM-003 says, activate it with bondstone status REQ-REM-003 active, together with its capability if that is still a draft. Fix: bondstone status REQ-REM-003 active
+Checked 13 documents and 31 items.
+1 error, 1 warning
+```
+
 A view that a document changed since it was generated is stale, and `bondstone gen` writes it again:
 
 ```text

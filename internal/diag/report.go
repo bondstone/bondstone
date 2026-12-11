@@ -310,3 +310,100 @@ func writeUpdate(b *strings.Builder, u *UpdatePart) {
 	fmt.Fprintf(b, "Pins: %d pinned, %d moved, %d unpinned, %d unchanged.\n",
 		u.Pins.Pinned, u.Pins.Moved, u.Pins.Unpinned, u.Pins.Unchanged)
 }
+
+// WriteEdit writes the report of an editing command for people. On standard output: a line for
+// each file it created, edited or wrote, the lines of its command, the diagnostics it lists and
+// the summary. When it refused, only the diagnostics and the summary go there, and why it
+// refused to standard error.
+// bondstone: REQ-EDT-005
+func WriteEdit(stdout, stderr io.Writer, r *Report) error {
+	var b strings.Builder
+	e := r.Edit
+	for _, c := range e.Changes {
+		b.WriteString(changeLine(c, e.DryRun))
+	}
+	if e.Line != "" {
+		b.WriteString(e.Line + "\n")
+	}
+	for _, d := range r.Diagnostics {
+		b.WriteString(Line(d))
+	}
+	writeSummary(&b, r.Summary)
+	if _, err := io.WriteString(stdout, b.String()); err != nil {
+		return err
+	}
+	if e.Refused != nil {
+		return WriteRefusal(stderr, r.Command, e.Refused)
+	}
+	return nil
+}
+
+// changeLine writes what an editing command did, or with --dry-run would do, to one file.
+// bondstone: REQ-EDT-005
+func changeLine(c EditChange, dryRun bool) string {
+	verb := map[string]string{"created": "created", "edited": "edited", "written": "wrote"}[c.Action]
+	if dryRun {
+		verb = "would " + map[string]string{"created": "create", "edited": "edit", "written": "write"}[c.Action]
+	}
+	switch {
+	case c.View != "":
+		return fmt.Sprintf("%s %s (view %s)\n", verb, c.File, c.View)
+	case len(c.Nodes) == 0:
+		return fmt.Sprintf("%s %s\n", verb, c.File)
+	}
+	return fmt.Sprintf("%s %s (%s)\n", verb, c.File, strings.Join(c.Nodes, ", "))
+}
+
+// WriteRefusal writes why an editing command changed nothing, for standard error.
+// bondstone: REQ-EDT-005
+func WriteRefusal(w io.Writer, command string, e *EnvError) error {
+	_, err := fmt.Fprintf(w, "bondstone %s: %s\nHint: %s\n", command, e.Message, e.Hint)
+	return err
+}
+
+// NewLine gives the line of new: the document it created.
+// bondstone: REQ-EDT-011
+func NewLine(d *NewDocument) string {
+	status := ""
+	if d.Status != "" {
+		status = ", " + d.Status
+	}
+	return fmt.Sprintf("New %s (%s) in %s%s; %s to fill in.", d.ID, d.Type, d.File, status, count(d.Placeholders, "placeholder"))
+}
+
+// StatusLine gives the line of status: the step, or that the node was in that status already.
+// bondstone: REQ-EDT-013
+func StatusLine(s *StatusStep) string {
+	if s.From == s.To {
+		return fmt.Sprintf("%s is %s already.", s.Node, s.To)
+	}
+	from := s.From
+	if from == "" {
+		from = "none"
+	}
+	return fmt.Sprintf("%s: %s -> %s", s.Node, from, s.To)
+}
+
+// SupersedeLine gives the lines of supersede: what replaced what, and each link that it kept.
+// bondstone: REQ-EDT-016
+func SupersedeLine(old *StatusStep, successor *NewDocument, moved, kept []LinkEntry) string {
+	lines := []string{fmt.Sprintf("Superseded %s by %s in %s; moved %s, kept %d.",
+		old.Node, successor.ID, successor.File, count(len(moved), "link"), len(kept))}
+	for _, k := range kept {
+		lines = append(lines, fmt.Sprintf("kept %s of %s in %s: %s", k.Link, k.Node, k.File, k.Reason))
+	}
+	return strings.Join(lines, "\n")
+}
+
+// WaiveLine gives the line of waive: the waiver, and how many violations it drops.
+// bondstone: REQ-EDT-018
+func WaiveLine(w *WaiverPart) string {
+	target := "everything"
+	switch {
+	case w.Node != "":
+		target = "node " + w.Node
+	case w.File != "":
+		target = "file " + w.File
+	}
+	return fmt.Sprintf("Waived %s on %s until %s; it drops %s now.", w.Rule, target, w.Until, count(w.Drops, "violation"))
+}

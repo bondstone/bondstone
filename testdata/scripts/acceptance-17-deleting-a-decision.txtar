@@ -1,0 +1,252 @@
+# Acceptance: 17. History stays valid
+# Deleting an accepted decision: deleting-a-decision
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+exec git add -A
+exec git commit -qm base
+exec git checkout -q -b work
+rm docs/adr/ADR-002-keep.md
+cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
+exec bondstone gen
+exec git add -A
+exec git commit -q -m delete
+rev BASE main
+! exec bondstone check --base=main --format json
+status 1
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001, ADR-002]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Two
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/specs/001-habits/spec.md --
+---
+decided-by: [ADR-001, ADR-002]
+delivers: [REQ-HAB-001]
+---
+# Feature Specification: Habits
+-- repo/specs/001-habits/plan.md --
+# Plan
+-- repo/specs/001-habits/tasks.md --
+- [x] Habits.
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: Version 1.0.0
+status: released
+version: 1.0.0
+date: 2026-06-01
+includes: [001-habits]
+---
+
+## Highlights
+
+Text.
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+
+// bondstone: REQ-HAB-002
+func REQHAB002() {}
+-- change/cap.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Two
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "history.deleted",
+      "severity": "warn",
+      "file": "docs/adr/ADR-002-keep.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-002 was accepted at the base and is deleted, which skips the step that would retire it",
+      "hint": "Restore ADR-002 and move it to deprecated or superseded instead of deleting it, or leave the warning if it should go without a trace.",
+      "fix": null,
+      "node": "ADR-002",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "history.immutable",
+      "severity": "error",
+      "file": "docs/adr/ADR-002-keep.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-002 was accepted at the base and it is deleted",
+      "hint": "Restore ADR-002 as it was at the base, and record the new choice as a new adr that supersedes it.",
+      "fix": null,
+      "node": "ADR-002",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "link.broken",
+      "severity": "error",
+      "file": "specs/001-habits/spec.md",
+      "line": 2,
+      "column": 23,
+      "message": "decided-by of 001-habits names ADR-002, which is no node",
+      "hint": "Write the id of an existing adr under decided-by, or remove ADR-002.",
+      "fix": null,
+      "node": "001-habits",
+      "detail": "ADR-002",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 1,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 4,
+    "items": 2
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

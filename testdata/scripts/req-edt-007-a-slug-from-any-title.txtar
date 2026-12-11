@@ -1,0 +1,21 @@
+# bondstone: REQ-EDT-007
+# Scenario: A slug from any title
+
+source library/packs/capability repo/.bondstone/packs/capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone new capability 'Zählt Gewohnheiten — täglich!' --owner sam --set code=ZG
+status 0
+grep '^id: CAP-zahlt-gewohnheiten-taglich$' docs/capabilities/CAP-zahlt-gewohnheiten-taglich.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- repo/.gitkeep --
+

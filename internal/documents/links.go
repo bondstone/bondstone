@@ -57,7 +57,7 @@ func (c *checker) links() {
 			if named[lk] == nil {
 				named[lk] = map[string]bool{}
 			}
-			use := &LinkUse{Link: lk, Key: p.Key.Place}
+			use := &LinkUse{Link: lk, Name: key, Key: p.Key.Place}
 			if !c.targets(n, key, p.Value, use, named[lk]) {
 				unread[lk] = true
 			}

@@ -1,0 +1,37 @@
+# bondstone: REQ-EDT-002
+# Scenario: Text that is not UTF-8
+
+[windows] skip 'a command line on Windows is UTF-16, so it cannot hold text that is not UTF-8'
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+latin1 ../name.txt
+envfile NAME ../name.txt
+! exec bondstone new adr $NAME --owner sam
+status 1
+stdout '^0 errors, 0 warnings$'
+! stdout ': (error|warn|info) '
+stderr '^bondstone new: the title is not UTF-8$'
+stderr '^Hint: Give title in UTF-8; documents and the profile are UTF-8\.$'
+! exec bondstone new adr Café --owner $NAME
+status 1
+stdout '^0 errors, 0 warnings$'
+! stdout ': (error|warn|info) '
+stderr '^bondstone new: the --owner is not UTF-8$'
+stderr '^Hint: Give --owner in UTF-8; documents and the profile are UTF-8\.$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/.gitkeep --
+
+-- name.txt --
+Café

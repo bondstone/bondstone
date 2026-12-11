@@ -38,6 +38,12 @@ func (t *Type) IsFinal(status string) bool {
 	return lc != nil && len(lc.Steps) > 0 && len(lc.Steps[status]) == 0
 }
 
+// Allows tells whether the lifecycle allows the step from one status to another: every step
+// when it has no steps.
+func (lc *Lifecycle) Allows(from, to string) bool {
+	return len(lc.Steps) == 0 || contains(lc.Steps[from], to)
+}
+
 // lifecycle reads a lifecycle: statuses, a list of distinct names that is not empty, and new,
 // steps and, in an item type only, default, which name statuses of that list.
 // bondstone: REQ-CFG-017

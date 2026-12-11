@@ -1,0 +1,103 @@
+# Acceptance: 6. An agent replaces ADR-003
+# On the example: supersede
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+exec bondstone supersede ADR-003 'Schedule reminders with a background job' --owner sam --date 2027-01-01 --format json
+status 0
+stdout '"id": "ADR-004",'
+stdout '"file": "docs/adr/ADR-004-schedule-reminders-with-a-background-job\.md",'
+rev BASE main
+exec bondstone check --base=main --date 2027-01-01 --format json
+status 0
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-004-schedule-reminders-with-a-background-job.md",
+      "line": 12,
+      "column": 1,
+      "message": "a placeholder is left in ADR-004",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-004 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-004",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-004-schedule-reminders-with-a-background-job.md",
+      "line": 16,
+      "column": 1,
+      "message": "a placeholder is left in ADR-004",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-004 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-004",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-004-schedule-reminders-with-a-background-job.md",
+      "line": 20,
+      "column": 1,
+      "message": "a placeholder is left in ADR-004",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-004 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-004",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-004-schedule-reminders-with-a-background-job.md",
+      "line": 24,
+      "column": 1,
+      "message": "a placeholder is left in ADR-004",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-004 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-004",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 4,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 12,
+    "items": 4
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

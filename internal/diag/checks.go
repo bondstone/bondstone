@@ -267,7 +267,8 @@ var Checks = []Check{
 		Fires: "In a check against a base, when a document that was immutable in its status at the base " +
 			"changed, beyond the fields its type allows, was deleted, or got another id.",
 		Why: "Others rest on what such a document said, so it is replaced rather than rewritten.",
-		Fix: "Restore the document as it was at the base, and replace it with a new one that supersedes it where its type allows that.",
+		Fix: "Revert the edit; to change what the document says, replace it with bondstone supersede <id> <title>, " +
+			"where its type is supersedable.",
 	},
 	{
 		ID:      HistoryNewStatus,
@@ -407,7 +408,9 @@ var Checks = []Check{
 		Fires:   "A document that another replaces does not have the status of a replaced one.",
 		Why: "Replacements form single chains, so that a reader always finds the one document that " +
 			"holds today.",
-		Fix: "Give the replaced document that status, or remove the link.",
+		Fix: "Run bondstone status <id> <status>, which the check offers as the fix where the lifecycle allows " +
+			"the step from the document's status and its status may still change; otherwise remove the document " +
+			"from the successor's link.",
 	},
 	{
 		ID:      ViewBlocked,

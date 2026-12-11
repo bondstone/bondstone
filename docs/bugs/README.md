@@ -5,3 +5,4 @@
 | Id | Title | Status | Cause | Date |
 | --- | --- | --- | --- | --- |
 | [BUG-001](BUG-001-a-second-gen-deletes-a-view-that-changed-in-case.md) | A second gen deletes a view that changed in case | fixed | wrong | 2026-12-11 |
+| [BUG-002](BUG-002-a-check-against-a-base-takes-more-than-5-seconds-on-windows.md) | A check against a base takes more than 5 seconds on Windows | fixed | right | 2026-12-11 |

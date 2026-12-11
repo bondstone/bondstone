@@ -31,7 +31,7 @@
 | [ADR-025](ADR-025-tell-four-outcomes-apart-by-exit-status.md) | Tell four outcomes apart by exit status | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-026](ADR-026-find-the-profile-at-the-root-of-the-git-working-tree.md) | Find the profile at the root of the git working tree | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-027](ADR-027-write-the-engine-in-go.md) | Write the engine in Go | accepted | 2026-12-04 | Adam Dworzyński |  |  |
-| [ADR-028](ADR-028-edit-files-by-replacing-only-the-bytes-that-change.md) | Edit files by replacing only the bytes that change | proposed | 2026-12-04 | Adam Dworzyński |  |  |
+| [ADR-028](ADR-028-edit-files-by-replacing-only-the-bytes-that-change.md) | Edit files by replacing only the bytes that change | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-029](ADR-029-install-the-engine-and-the-library-into-one-prefix.md) | Install the engine and the library into one prefix | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-030](ADR-030-take-the-files-of-the-repository-from-git-as-git-2-25-allows.md) | Take the files of the repository from git, as git 2.25 allows | accepted | 2026-12-04 | Adam Dworzyński |  |  |
 | [ADR-031](ADR-031-read-the-body-of-a-document-as-commonmark.md) | Read the body of a document as CommonMark | accepted | 2026-12-08 | Adam Dworzyński |  |  |
@@ -60,3 +60,7 @@
 | [ADR-054](ADR-054-tell-a-stale-view-by-comparing-its-whole-text.md) | Tell a stale view by comparing its whole text | accepted | 2026-12-11 | Adam Dworzyński |  |  |
 | [ADR-055](ADR-055-write-views-in-one-fixed-github-markdown-layout.md) | Write views in one fixed GitHub Markdown layout | accepted | 2026-12-11 | Adam Dworzyński |  |  |
 | [ADR-056](ADR-056-ask-git-on-a-temporary-index-whether-gitignore-ignores-a-path.md) | Ask git on a temporary index whether .gitignore ignores a path | accepted | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-057](ADR-057-refuse-an-edit-that-would-add-an-error-judged-by-checking-the-result-before-writing.md) | Refuse an edit that would add an error, judged by checking the result before writing | accepted | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-058](ADR-058-move-the-links-to-a-replaced-document-to-its-successor-except-where-they-are-history.md) | Move the links to a replaced document to its successor, except where they are history | accepted | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-059](ADR-059-give-the-fields-and-links-of-a-new-document-as-repeated-set-key-value.md) | Give the fields and links of a new document as repeated --set key=value | accepted | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-060](ADR-060-decompose-letters-for-a-slug-with-golang-org-x-text.md) | Decompose letters for a slug with golang.org/x/text | accepted | 2026-12-11 | Adam Dworzyński |  |  |

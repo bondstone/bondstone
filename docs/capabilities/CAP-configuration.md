@@ -771,7 +771,7 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, â
 
 #### Scenario: Fixes for commands that come later
 
-- GIVEN rules with `fix: bondstone status {node} accepted`, `fix: bondstone new release` and `fix: bondstone pack test`, run by an engine that has none of these commands
+- GIVEN rules with `fix: bondstone context {file}`, `fix: bondstone graph` and `fix: bondstone init`, run by an engine that has none of these commands
 - WHEN `bondstone profile check` runs
 - THEN it reports nothing about them
 

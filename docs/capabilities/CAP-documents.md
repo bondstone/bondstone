@@ -537,7 +537,7 @@ A value that is not an id or a list of ids is `field.invalid`. A path is no id: 
 
 status: active
 
-For a type with the trait `supersedable`, where a successor names under the trait's `link` the document it replaces, bondstone SHALL report as `supersession.status` a replaced document whose status is not the trait's `status`; as `supersession.multiple` a document that more than one successor names; as `supersession.final` a successor whose status is final, without a next step, and is not the trait's `status`; as `supersession.cycle` every document of a cycle of replacements; and as the warning `supersession.dangling` a document with the trait's `status` that no successor names.
+For a type with the trait `supersedable`, where a successor names under the trait's `link` the document it replaces, bondstone SHALL report as `supersession.status` a replaced document whose status is not the trait's `status`, with the fix `bondstone status <id> <the trait's status>` when its lifecycle allows that step from its status and its status may still change, and no fix otherwise; as `supersession.multiple` a document that more than one successor names; as `supersession.final` a successor whose status is final, without a next step, and is not the trait's `status`; as `supersession.cycle` every document of a cycle of replacements; and as the warning `supersession.dangling` a document with the trait's `status` that no successor names.
 
 A lifecycle without steps has no final status.
 
@@ -550,8 +550,14 @@ A lifecycle without steps has no final status.
 #### Scenario: Replaced but not superseded
 
 - GIVEN `ADR-001` accepted, and `ADR-002` with `supersedes: ADR-001`
-- WHEN `bondstone check` runs
-- THEN it reports `supersession.status` at the `status` of `ADR-001`, naming `ADR-002`
+- WHEN `bondstone check --format json` runs, then the fix it offers
+- THEN it reports `supersession.status` at the `status` of `ADR-001`, naming `ADR-002`, with `fix` `["bondstone", "status", "ADR-001", "superseded"]`; the fix ends with exit status 0, and the next check reports nothing about supersession
+
+#### Scenario: No fix where the step is not allowed
+
+- GIVEN `ADR-001` proposed, and `ADR-002` with `supersedes: ADR-001`
+- WHEN `bondstone check --format json` runs
+- THEN it reports `supersession.status` on `ADR-001` with `fix` `null`, since `proposed` cannot step to `superseded`
 
 #### Scenario: Replaced twice
 

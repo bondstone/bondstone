@@ -1,0 +1,98 @@
+# bondstone: REQ-EDT-017
+# Scenario: Waivers that are refused
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+cp .bondstone/profile.yaml ../profile.yaml
+
+! exec bondstone waive adr/colour --node ADR-001 --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: no rule or built-in check is named adr/colour; '
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive link.broken --all --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: link\.broken is locked by the preset team, so no waiver covers it$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive waiver.unused --all --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: no waiver covers waiver\.unused$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive exemption.malformed --all --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: no waiver covers exemption\.malformed$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive section.missing --node ADR-099 --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: ADR-099 names no node$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive section.missing --file docs/none.md --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: docs/none\.md is no file of the repository$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive section.missing --node ADR-001 --all --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: give exactly one of --node, --file and --all$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive section.missing --node ADR-001 --until 2027-06-30  --date 2027-01-01
+status 1
+stderr '^bondstone waive: the reason is missing$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive field.missing --node ADR-001 --until 2026-12-31 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: --until 2026-12-31 is before the date of the run, 2027-01-01$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+! exec bondstone waive section.missing --node ADR-001 --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: the profile has a waiver of section\.missing on node ADR-001 already, until 2026-12-31, at line 7$'
+stderr '^Hint: .+'
+cmp .bondstone/profile.yaml ../profile.yaml
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: section.missing
+    node: ADR-001
+    until: 2026-12-31
+    reason: Later
+-- repo/.bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The rules of a team.
+locks:
+  link.broken: {}
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.

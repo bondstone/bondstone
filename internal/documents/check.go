@@ -70,6 +70,7 @@ type Node struct {
 // LinkUse is one key of a node that names a link.
 type LinkUse struct {
 	Link    *config.Link
+	Name    string // the key as written, short or qualified
 	Key     text.Place
 	Targets []Target
 }

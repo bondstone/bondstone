@@ -1,0 +1,369 @@
+# bondstone: REQ-EDT-016
+# Scenario: Moved and kept as data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+exec git add -A
+exec git commit -qm base
+
+exec bondstone supersede ADR-001 'Store habits locally' --owner sam --date 2027-01-01 --format json
+status 0
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001, ADR-002]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/docs/capabilities/CAP-sync.md --
+---
+id: CAP-sync
+type: capability
+title: Sync
+status: active
+owner: Sam
+code: SYN
+constrained-by: ADR-001
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-SYN-001: Sync
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/specs/001-store/spec.md --
+---
+modifies: [CAP-habits]
+decided-by: [ADR-001]
+---
+# Feature Specification: Store
+-- repo/specs/001-store/plan.md --
+# Plan
+-- repo/specs/001-store/tasks.md --
+- [x] Store.
+-- repo/docs/bugs/BUG-001-open.md --
+---
+id: BUG-001
+type: bug
+title: Bug 1
+status: open
+date: 2026-01-01
+decided-by: ADR-001
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- repo/docs/bugs/BUG-002-fixed.md --
+---
+id: BUG-002
+type: bug
+title: Bug 2
+status: fixed
+date: 2026-01-01
+cause: right
+delivers: [REQ-HAB-001]
+decided-by: [ADR-001]
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: Version 1.0.0
+status: planned
+version: 1.0.0
+includes: [001-store, BUG-002]
+---
+
+## Highlights
+
+Text.
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+
+// bondstone: REQ-SYN-001
+func REQSYN001() {}
+-- want.json --
+{
+  "version": 1,
+  "command": "supersede",
+  "outcome": "ok",
+  "diagnostics": [
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-store-habits-locally.md",
+      "line": 12,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-store-habits-locally.md",
+      "line": 16,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-store-habits-locally.md",
+      "line": 20,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-003-store-habits-locally.md",
+      "line": 24,
+      "column": 1,
+      "message": "a placeholder is left in ADR-003",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-003 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 4,
+    "infos": 0
+  },
+  "changes": [
+    {
+      "action": "created",
+      "file": "docs/adr/ADR-003-store-habits-locally.md",
+      "nodes": [
+        "ADR-003"
+      ],
+      "view": null
+    },
+    {
+      "action": "edited",
+      "file": "docs/adr/ADR-001-use-sqlite.md",
+      "nodes": [
+        "ADR-001"
+      ],
+      "view": null
+    },
+    {
+      "action": "edited",
+      "file": "docs/bugs/BUG-001-open.md",
+      "nodes": [
+        "BUG-001"
+      ],
+      "view": null
+    },
+    {
+      "action": "edited",
+      "file": "docs/capabilities/CAP-habits.md",
+      "nodes": [
+        "CAP-habits"
+      ],
+      "view": null
+    },
+    {
+      "action": "edited",
+      "file": "docs/capabilities/CAP-sync.md",
+      "nodes": [
+        "CAP-sync"
+      ],
+      "view": null
+    },
+    {
+      "action": "written",
+      "file": "docs/adr/README.md",
+      "nodes": [],
+      "view": "adr/decision-log"
+    },
+    {
+      "action": "written",
+      "file": "docs/adr/changes.md",
+      "nodes": [],
+      "view": "change-adr/changes"
+    }
+  ],
+  "dry-run": false,
+  "document": {
+    "id": "ADR-003",
+    "type": "adr/adr",
+    "title": "Store habits locally",
+    "status": "proposed",
+    "owner": "sam",
+    "file": "docs/adr/ADR-003-store-habits-locally.md",
+    "placeholders": 4
+  },
+  "superseded": {
+    "node": "ADR-001",
+    "file": "docs/adr/ADR-001-use-sqlite.md",
+    "from": "accepted",
+    "to": "superseded"
+  },
+  "moved": [
+    {
+      "node": "BUG-001",
+      "file": "docs/bugs/BUG-001-open.md",
+      "link": "decided-by"
+    },
+    {
+      "node": "CAP-habits",
+      "file": "docs/capabilities/CAP-habits.md",
+      "link": "constrained-by"
+    },
+    {
+      "node": "CAP-sync",
+      "file": "docs/capabilities/CAP-sync.md",
+      "link": "constrained-by"
+    }
+  ],
+  "kept": [
+    {
+      "node": "001-store",
+      "file": "specs/001-store/spec.md",
+      "link": "decided-by",
+      "reason": "finished"
+    },
+    {
+      "node": "BUG-002",
+      "file": "docs/bugs/BUG-002-fixed.md",
+      "link": "decided-by",
+      "reason": "finished"
+    }
+  ],
+  "refused": null
+}

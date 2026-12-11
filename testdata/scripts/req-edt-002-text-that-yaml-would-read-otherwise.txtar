@@ -1,0 +1,26 @@
+# bondstone: REQ-EDT-002
+# Scenario: Text that YAML would read otherwise
+
+source library/packs/cli repo/.bondstone/packs/cli
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone new command 'list: all' --set 'summary=Lists #1 and "more", in order' --owner kim
+status 0
+grep '^title: "list: all"$' docs/cli/CMD-list-all.md
+grep '^summary: "Lists #1 and \\"more\\", in order"$' docs/cli/CMD-list-all.md
+exec bondstone check --format json
+status 0
+! stdout 'field\.invalid'
+grep 'list: all .*Lists #1 and "more", in order' docs/cli/README.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0]
+managed: [docs]
+-- repo/.gitkeep --
+

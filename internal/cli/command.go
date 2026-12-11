@@ -25,6 +25,21 @@ var hints = map[string]string{
 	rulesName:        "rules takes --format text|json and -C <dir>.",
 	packsName:        "packs takes --format text|json and -C <dir>.",
 	updateName:       "update takes <name>..., --restore, --format text|json and -C <dir>.",
+	newName:          "new takes <type> <title>, --status <status>, --owner <name>, --set <key>=<value>..., --dry-run, --date YYYY-MM-DD, --format text|json and -C <dir>.",
+	statusName:       "status takes <id> <status>, --date YYYY-MM-DD, --format text|json and -C <dir>.",
+	supersedeName:    "supersede takes <id> <title>, --status <status>, --owner <name>, --set <key>=<value>..., --date YYYY-MM-DD, --format text|json and -C <dir>.",
+	waiveName:        "waive takes <rule>, --node <id>, --file <path> or --all, --until YYYY-MM-DD, --reason <text>, --date YYYY-MM-DD, --format text|json and -C <dir>.",
+}
+
+// arguments gives, for each editing command, how many arguments it takes and what they are.
+var arguments = map[string]struct {
+	count int
+	what  string
+}{
+	newName:       {2, "a type and a title"},
+	statusName:    {2, "an id and a status"},
+	supersedeName: {2, "an id and a title"},
+	waiveName:     {1, "one rule"},
 }
 
 // options is what a command line gives.
@@ -43,6 +58,19 @@ type options struct {
 	trailers     []string
 	noExemptions bool
 	started      string // the path the engine was started as
+
+	// The options of the editing commands: set holds each --set as given; status, owner and
+	// dryRun are those of new and supersede; the others are those of waive, node, file and reason
+	// nil when not given.
+	set    []string
+	status *string
+	owner  *string
+	dryRun bool
+	node   *string
+	file   *string
+	all    bool
+	until  string
+	reason *string
 }
 
 // env is what a command runs on: the repository, the installed library and the options.
@@ -71,6 +99,10 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	case updateName:
 		fs.BoolVar(&o.restore, "restore", false, "")
 	}
+	if _, editing := arguments[name]; editing {
+		date = fs.String("date", "", "")
+		editOptions(fs, name, &o)
+	}
 	if name == checkName {
 		fs.Func("trailer", "", func(s string) error {
 			o.trailers = append(o.trailers, s)
@@ -97,7 +129,7 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		if at := len(rest) - fs.NArg(); spaced[at] {
 			return valueAfterSpace(stderr, name, fs.Arg(0))
 		}
-		if name != updateName && name != explainName && name != packTestName {
+		if _, editing := arguments[name]; !editing && name != updateName && name != explainName && name != packTestName {
 			return commandLineError(stderr, name, fmt.Sprintf("unexpected argument %q for %q", fs.Arg(0), name))
 		}
 		o.names = append(o.names, fs.Arg(0))
@@ -123,6 +155,12 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	if name == explainName && len(o.names) != 1 {
 		return commandLineError(stderr, name, fmt.Sprintf("explain takes one name, and was given %d", len(o.names)))
 	}
+	if a, editing := arguments[name]; editing && len(o.names) != a.count {
+		return commandLineError(stderr, name, fmt.Sprintf("%s takes %s, and was given %s", name, a.what, argumentCount(len(o.names))))
+	}
+	if msg := misusedUntil(name, o); msg != "" {
+		return commandLineError(stderr, name, msg)
+	}
 	if o.restore && len(o.names) > 0 {
 		return commandLineError(stderr, name, fmt.Sprintf("--restore takes no names, and was given %q", o.names[0]))
 	}
@@ -131,12 +169,66 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		diag.WriteJSON(stdout, report)
 	} else if report.Error != nil {
 		diag.WriteEnvText(stderr, report.Error)
+	} else if report.Edit != nil {
+		diag.WriteEdit(stdout, stderr, report)
 	} else if report.Update != nil && report.Update.Refused != nil {
 		diag.WriteEnvText(stderr, report.Update.Refused)
 	} else {
 		diag.WriteText(stdout, report)
 	}
 	return report.Outcome.ExitStatus()
+}
+
+// editOptions declares the options of an editing command besides --date, --format and -C.
+func editOptions(fs *flag.FlagSet, name string, o *options) {
+	// given keeps a value that may be empty apart from one that was not given.
+	given := func(option string, into **string) {
+		fs.Func(option, "", func(s string) error {
+			*into = &s
+			return nil
+		})
+	}
+	switch name {
+	case newName, supersedeName:
+		given("status", &o.status)
+		given("owner", &o.owner)
+		fs.Func("set", "", func(s string) error {
+			o.set = append(o.set, s)
+			return nil
+		})
+		if name == newName {
+			fs.BoolVar(&o.dryRun, "dry-run", false, "")
+		}
+	case waiveName:
+		given("node", &o.node)
+		given("file", &o.file)
+		given("reason", &o.reason)
+		fs.BoolVar(&o.all, "all", false, "")
+		fs.StringVar(&o.until, "until", "", "")
+	}
+}
+
+// misusedUntil says why the --until of waive cannot be taken as given: it must be a date. It
+// gives "" when it can, and for every other command.
+func misusedUntil(name string, o options) string {
+	if name != waiveName {
+		return ""
+	}
+	if o.until == "" {
+		return `"waive" needs --until YYYY-MM-DD`
+	}
+	if _, err := time.Parse("2006-01-02", o.until); err != nil || len(o.until) != 10 {
+		return fmt.Sprintf("%q is not a valid date YYYY-MM-DD for --until", o.until)
+	}
+	return ""
+}
+
+// argumentCount writes how many arguments were given.
+func argumentCount(n int) string {
+	if n == 1 {
+		return "1 argument"
+	}
+	return fmt.Sprintf("%d arguments", n)
 }
 
 // misusedExemptions says why --trailer and --no-exemptions cannot be taken as given: each needs
@@ -251,8 +343,14 @@ func badCommandLine(stderr io.Writer, name string, args []string, err error) int
 }
 
 // commandLineError writes a command line error and gives the exit status of the environment.
+// An editing command names itself, as it does when it refuses.
 func commandLineError(stderr io.Writer, name, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: hints[name]})
+	e := &diag.EnvError{Message: msg, Hint: hints[name]}
+	if _, editing := arguments[name]; editing {
+		diag.WriteRefusal(stderr, name, e)
+	} else {
+		diag.WriteEnvText(stderr, e)
+	}
 	return diag.Environment.ExitStatus()
 }
 

@@ -1,0 +1,23 @@
+# bondstone: REQ-RUL-020
+# Scenario: A fix that this engine does not offer
+
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone explain profile/read-first
+status 0
+stdout '^Fix: bondstone context \{file\} \(not offered: this engine has no command context\)$'
+exec bondstone explain profile/read-first --format json
+status 0
+stdout '"fix": "bondstone context \{file\}",\s+"fix-offered": false'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  read-first:
+    description: A decision is read first.
+    select: {type: adr}
+    require: {field: date}
+    fix: bondstone context {file}

@@ -15,6 +15,7 @@ type finding struct {
 	node   *Node      // nil for a document that is not loaded
 	detail string     // what tells it apart from others of its rule on the node, or empty
 	hint   string
+	fix    []string // one command that resolves it, or nil
 }
 
 // report adds a problem with the severity of its check.
@@ -32,6 +33,7 @@ func (c *checker) reportAs(severity diag.Severity, f finding, format string, arg
 		Place:    f.at,
 		Message:  fmt.Sprintf(format, args...),
 		Hint:     f.hint,
+		Fix:      f.fix,
 	}
 	if f.node != nil && f.node.ID != "" {
 		d.Node = &f.node.ID

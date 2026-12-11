@@ -1,0 +1,288 @@
+# Acceptance: 10. Repeatable
+# A scaffolded document has nothing to report but its placeholders: scaffolded
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+exec bondstone new adr 'Use SQLite' --owner sam
+status 0
+exec bondstone new capability Export --owner sam --set code=EXP
+status 0
+exec bondstone new command export --owner sam --set 'summary=Exports the habits'
+status 0
+exec bondstone new release Export --set version=1.1.0
+status 0
+exec bondstone new bug 'Export fails' --owner sam
+status 0
+exec bondstone check --format json
+status 0
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-001-use-sqlite.md",
+      "line": 11,
+      "column": 1,
+      "message": "a placeholder is left in ADR-001",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-001 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-001-use-sqlite.md",
+      "line": 15,
+      "column": 1,
+      "message": "a placeholder is left in ADR-001",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-001 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-001-use-sqlite.md",
+      "line": 19,
+      "column": 1,
+      "message": "a placeholder is left in ADR-001",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-001 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/adr/ADR-001-use-sqlite.md",
+      "line": 23,
+      "column": 1,
+      "message": "a placeholder is left in ADR-001",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once ADR-001 leaves the status proposed.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/bugs/BUG-001-export-fails.md",
+      "line": 10,
+      "column": 1,
+      "message": "a placeholder is left in BUG-001",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once BUG-001 leaves the status open.",
+      "fix": null,
+      "node": "BUG-001",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/bugs/BUG-001-export-fails.md",
+      "line": 14,
+      "column": 1,
+      "message": "a placeholder is left in BUG-001",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once BUG-001 leaves the status open.",
+      "fix": null,
+      "node": "BUG-001",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/capabilities/CAP-export.md",
+      "line": 11,
+      "column": 1,
+      "message": "a placeholder is left in CAP-export",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once CAP-export leaves the status draft.",
+      "fix": null,
+      "node": "CAP-export",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/capabilities/CAP-export.md",
+      "line": 15,
+      "column": 1,
+      "message": "a placeholder is left in CAP-export",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once CAP-export leaves the status draft.",
+      "fix": null,
+      "node": "CAP-export",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/cli/CMD-export.md",
+      "line": 10,
+      "column": 1,
+      "message": "a placeholder is left in CMD-export",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once CMD-export leaves the status planned.",
+      "fix": null,
+      "node": "CMD-export",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/cli/CMD-export.md",
+      "line": 14,
+      "column": 1,
+      "message": "a placeholder is left in CMD-export",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once CMD-export leaves the status planned.",
+      "fix": null,
+      "node": "CMD-export",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/cli/CMD-export.md",
+      "line": 18,
+      "column": 1,
+      "message": "a placeholder is left in CMD-export",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once CMD-export leaves the status planned.",
+      "fix": null,
+      "node": "CMD-export",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/cli/CMD-export.md",
+      "line": 22,
+      "column": 1,
+      "message": "a placeholder is left in CMD-export",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once CMD-export leaves the status planned.",
+      "fix": null,
+      "node": "CMD-export",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/cli/CMD-export.md",
+      "line": 26,
+      "column": 1,
+      "message": "a placeholder is left in CMD-export",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once CMD-export leaves the status planned.",
+      "fix": null,
+      "node": "CMD-export",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    },
+    {
+      "rule": "document.placeholder",
+      "severity": "warn",
+      "file": "docs/releases/1.1.0.md",
+      "line": 10,
+      "column": 1,
+      "message": "a placeholder is left in 1.1.0",
+      "hint": "Replace the placeholder with the text it asks for; it becomes an error once 1.1.0 leaves the status planned.",
+      "fix": null,
+      "node": "1.1.0",
+      "detail": null,
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 14,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 6,
+    "items": 1
+  },
+  "base": null
+}

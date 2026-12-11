@@ -10,7 +10,7 @@ import "github.com/bondstone/bondstone/internal/repo"
 func Step(whole *Change, head, parent *repo.Repo) *Change {
 	c := *whole
 	c.HeadRepo, c.BaseRepo = withoutShared(head, parent), withoutShared(parent, head)
-	c.Files = changedFiles(c.HeadRepo, c.BaseRepo)
+	c.Files = changedFiles(c.disk, c.HeadRepo, c.BaseRepo)
 	return &c
 }
 

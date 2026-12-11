@@ -81,6 +81,27 @@
 | [REQ-DOC-012](CAP-documents.md#req-doc-012-check-supersession) | Check supersession | active | [CAP-documents](CAP-documents.md) |
 | [REQ-DOC-013](CAP-documents.md#req-doc-013-derive-a-status-from-files) | Derive a status from files | active | [CAP-documents](CAP-documents.md) |
 | [REQ-DOC-014](CAP-documents.md#req-doc-014-report-each-problem-of-a-document-where-it-lies) | Report each problem of a document where it lies | active | [CAP-documents](CAP-documents.md) |
+| [REQ-EDT-001](CAP-editing.md#req-edt-001-change-only-the-bytes-that-an-edit-needs) | Change only the bytes that an edit needs | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-002](CAP-editing.md#req-edt-002-write-each-value-so-that-it-reads-back-as-given) | Write each value so that it reads back as given | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-003](CAP-editing.md#req-edt-003-refuse-an-edit-that-would-add-an-error) | Refuse an edit that would add an error | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-004](CAP-editing.md#req-edt-004-regenerate-the-views-that-an-edit-made-stale) | Regenerate the views that an edit made stale | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-005](CAP-editing.md#req-edt-005-report-what-an-editing-command-did) | Report what an editing command did | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-006](CAP-editing.md#req-edt-006-scaffold-a-document) | Scaffold a document | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-007](CAP-editing.md#req-edt-007-pick-the-id-of-a-new-document) | Pick the id of a new document | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-008](CAP-editing.md#req-edt-008-fill-in-the-status-the-owner-and-what-is-given-or-refuse) | Fill in the status, the owner and what is given, or refuse | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-009](CAP-editing.md#req-edt-009-try-a-new-document-without-writing-it) | Try a new document without writing it | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-010](CAP-editing.md#req-edt-010-scaffold-a-document-that-reports-nothing-but-its-placeholders) | Scaffold a document that reports nothing but its placeholders | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-011](CAP-editing.md#req-edt-011-give-programs-the-document-that-new-created) | Give programs the document that new created | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-012](CAP-editing.md#req-edt-012-move-a-status-one-step) | Move a status one step | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-013](CAP-editing.md#req-edt-013-give-programs-the-status-that-changed) | Give programs the status that changed | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-014](CAP-editing.md#req-edt-014-replace-a-document-by-a-successor) | Replace a document by a successor | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-015](CAP-editing.md#req-edt-015-move-the-links-that-say-what-holds-today) | Move the links that say what holds today | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-016](CAP-editing.md#req-edt-016-give-programs-what-supersede-did) | Give programs what supersede did | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-017](CAP-editing.md#req-edt-017-add-a-waiver) | Add a waiver | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-018](CAP-editing.md#req-edt-018-give-programs-the-waiver-that-was-added) | Give programs the waiver that was added | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-019](CAP-editing.md#req-edt-019-replace-a-decision-of-the-example-with-the-command) | Replace a decision of the example with the command | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-020](CAP-editing.md#req-edt-020-move-a-build-on-with-the-commands-that-the-check-names) | Move a build on with the commands that the check names | active | [CAP-editing](CAP-editing.md) |
+| [REQ-EDT-021](CAP-editing.md#req-edt-021-keep-history-valid-when-decisions-and-requirements-retire) | Keep history valid when decisions and requirements retire | active | [CAP-editing](CAP-editing.md) |
 | [REQ-EXM-001](CAP-exemptions.md#req-exm-001-read-the-trailers-of-a-change) | Read the trailers of a change | active | [CAP-exemptions](CAP-exemptions.md) |
 | [REQ-EXM-002](CAP-exemptions.md#req-exm-002-report-malformed-trailers) | Report malformed trailers | active | [CAP-exemptions](CAP-exemptions.md) |
 | [REQ-EXM-003](CAP-exemptions.md#req-exm-003-exempt-the-nodes-that-a-trailer-names) | Exempt the nodes that a trailer names | active | [CAP-exemptions](CAP-exemptions.md) |

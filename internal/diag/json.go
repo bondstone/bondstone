@@ -24,8 +24,12 @@ type jsonReport struct {
 	*jsonRules
 	*jsonExplain
 	*jsonFixtures
-	Refusal *jsonRefused `json:"refused,omitempty"` // of explain; update has its own, one level down
-	Error   *jsonError   `json:"error,omitempty"`
+	*jsonEdit
+	// Refusal is a *jsonRefused of explain, which leaves the key out when it did not refuse, or
+	// a *jsonError of an editing command, which writes null then; update has its own, one level
+	// down.
+	Refusal any        `json:"refused,omitempty"`
+	Error   *jsonError `json:"error,omitempty"`
 }
 
 type jsonBase struct {
@@ -79,7 +83,7 @@ type jsonComponent struct {
 // jsonChanges is the key changes of update and of gen, which each fill with changes of their
 // own: two fields of one name at one depth would both be left out.
 type jsonChanges struct {
-	Changes any `json:"changes"` // []jsonChange for update, []GenChange for gen
+	Changes any `json:"changes"` // []jsonChange for update, []GenChange for gen, []jsonEditChange
 }
 
 type jsonUpdate struct {
@@ -199,6 +203,9 @@ func WriteJSON(w io.Writer, r *Report) error {
 		Outcome:     r.Outcome.String(),
 		Diagnostics: []jsonDiagnostic{},
 		Summary:     r.Summary,
+	}
+	if r.Edit != nil {
+		editJSON(&out, r)
 	}
 	// bondstone: REQ-CFG-028
 	out.Loaded = r.Loaded

@@ -79,7 +79,7 @@ func (c *checker) replaced(n *Node, s *config.Supersedable, link string, success
 		if n.Status == "" {
 			has = "it has no status"
 		}
-		c.report(finding{rule: diag.SupersessionStatus, at: n.StatusPlace, node: n,
+		c.report(finding{rule: diag.SupersessionStatus, at: n.StatusPlace, node: n, fix: statusFix(n, s.Status),
 			hint: fmt.Sprintf("Give %s the status %s, or remove %s from %s.", n.name(), s.Status, n.name(), link)},
 			"%s is replaced by %s, but %s, not %s", n.name(), and(names), has, s.Status)
 	case len(names) == 0 && n.Status == s.Status:
@@ -87,6 +87,21 @@ func (c *checker) replaced(n *Node, s *config.Supersedable, link string, success
 			hint: fmt.Sprintf("Name %s under %s in the document that replaces it.", n.name(), link)},
 			"%s is %s, but no document names it under %s", n.name(), s.Status, link)
 	}
+}
+
+// statusFix gives the command that gives a replaced document the status of a replaced one,
+// where its lifecycle allows the step and its status may still change; else nil.
+// bondstone: REQ-DOC-012
+func statusFix(n *Node, to string) []string {
+	const command = "bondstone status"
+	lc, im := n.Type.Traits.Lifecycle, n.Type.Traits.Immutable
+	switch {
+	case !config.HasCommand(command), lc == nil, !lc.Allows(n.Status, to):
+		return nil
+	case im != nil && slices.Contains(im.Statuses, n.Status) && !slices.Contains(im.Fields, "status"):
+		return nil
+	}
+	return append(strings.Fields(command), n.ID, to)
 }
 
 // replacement is one document that a node replaces, with where the node says so.

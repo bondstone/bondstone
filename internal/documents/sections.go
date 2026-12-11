@@ -87,34 +87,50 @@ func (n *Node) Section(name string) (string, bool) {
 // warning while the document is in the first status of its lifecycle, an error otherwise.
 // bondstone: REQ-DOC-010
 func (c *checker) placeholders(d *Document) {
-	// Code is blanked, so that neither end of a placeholder is found in it.
-	body := []byte(d.Source.Text[d.BodyStart:])
-	for _, r := range d.body.Code {
-		for i := r.Start; i < r.End; i++ {
-			body[i] = ' '
-		}
-	}
 	n := d.Node
 	severity, hint := diag.Error, "Replace the placeholder with the text it asks for."
 	if first := d.Type.FirstStatus(); first != "" && n.StatusKnown && n.Status == first {
 		severity = diag.Warn
 		hint = fmt.Sprintf("Replace the placeholder with the text it asks for; it becomes an error once %s leaves the status %s.", n.name(), first)
 	}
+	for _, offset := range placeholderOffsets(d.Source.Text[d.BodyStart:], d.body.Code) {
+		c.reportAs(severity, finding{rule: diag.DocumentPlaceholder, at: d.Source.Place(d.BodyStart + offset), node: n, hint: hint},
+			"a placeholder is left in %s", n.name())
+	}
+}
+
+// placeholderOffsets gives where each placeholder of a body starts outside code, from {{ to
+// the next }}.
+// bondstone: REQ-DOC-010
+func placeholderOffsets(text string, code []markdown.Range) []int {
+	// Code is blanked, so that neither end of a placeholder is found in it.
+	body := []byte(text)
+	for _, r := range code {
+		for i := r.Start; i < r.End; i++ {
+			body[i] = ' '
+		}
+	}
+	var out []int
 	rest := string(body)
-	for offset := d.BodyStart; ; {
+	for offset := 0; ; {
 		open := strings.Index(rest, "{{")
 		if open < 0 {
-			return
+			return out
 		}
 		length := strings.Index(rest[open+2:], "}}")
 		if length < 0 {
-			return
+			return out
 		}
-		c.reportAs(severity, finding{rule: diag.DocumentPlaceholder, at: d.Source.Place(offset + open), node: n, hint: hint},
-			"a placeholder is left in %s", n.name())
+		out = append(out, offset+open)
 		next := open + 2 + length + 2
 		rest, offset = rest[next:], offset+next
 	}
+}
+
+// Placeholders gives how many placeholders a body holds, as the check of placeholders counts
+// them.
+func Placeholders(body string) int {
+	return len(placeholderOffsets(body, markdown.Parse(body).Code))
 }
 
 // sectionOf gives the indexes of the blocks in the level-2 sections with a name. A section

@@ -505,9 +505,15 @@ The hint of a rule's violation SHALL be the rule's `hint` with each placeholder 
 
 #### Scenario: A fix for a command that does not exist yet
 
-- GIVEN the bridge `change-capability`, whose rule `built-activated` has `fix: bondstone status {target} active`, and an open bug that delivers a planned requirement that is tagged
-- WHEN `bondstone check --format json` runs with an engine that has no command `status`
-- THEN `change-capability/built-activated` has `fix` `null` and its hint, which says to run that command, and the exit status is 0
+- GIVEN a profile rule with `fix: bondstone context {file}`, `hint: Read what concerns {file} before editing it.` and `require: {field: date}`, and a decision without a date
+- WHEN `bondstone check --format json` runs with an engine that has no command `context`
+- THEN the violation of the rule has `fix` `null` and its hint, and the exit status is 1
+
+#### Scenario: A fix that status makes possible
+
+- GIVEN the bridge `change-capability`, whose rule `built-activated` has `fix: bondstone status {target} active`, and an open bug `BUG-001` that delivers the planned requirement `REQ-HAB-002`, which is tagged, of an active capability
+- WHEN `bondstone check --format json` runs, then the fix it offers
+- THEN `change-capability/built-activated` has `fix` `["bondstone", "status", "REQ-HAB-002", "active"]`; the fix ends with exit status 0, and the next check reports nothing about `BUG-001`
 
 #### Scenario: A value that holds a space
 
@@ -555,7 +561,13 @@ status: active
 
 - GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
 - WHEN `bondstone explain change-capability/built-activated` runs
-- THEN it names the bridge `change-capability`, the kind `node`, the description, the selector and the requirement, the severity `warn` set by `default`, the hint with `{node}` and `{target}` as written, and the fix `bondstone status {target} active`, saying that this engine does not offer it because it has no command `status`; and the exit status is 0
+- THEN it names the bridge `change-capability`, the kind `node`, the description, the selector and the requirement, the severity `warn` set by `default`, the hint with `{node}` and `{target}` as written, and the fix `bondstone status {target} active`, offered by this engine; and the exit status is 0
+
+#### Scenario: A fix that this engine does not offer
+
+- GIVEN a profile rule `read-first` with `select: {type: adr}`, `require: {field: date}` and `fix: bondstone context {file}`
+- WHEN `bondstone explain profile/read-first` runs, and again with `--format json`
+- THEN the text gives the fix `bondstone context {file}`, saying that this engine does not offer it because it has no command `context`, and the JSON has `fix` `"bondstone context {file}"` and `fix-offered` `false`
 
 #### Scenario: A diff rule
 

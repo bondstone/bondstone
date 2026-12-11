@@ -1,0 +1,49 @@
+# bondstone: REQ-EDT-012
+# Scenario: A status that may no longer change
+
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone status R-1 open
+status 1
+stderr '^bondstone status: R-1 is immutable while closed, and its status may not change$'
+stderr '^Hint: Leave it as it is; its status is history\.$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [record@^1.0]
+managed: [docs]
+-- repo/.bondstone/packs/record/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Records.
+types:
+  record:
+    description: A record.
+    id: R-{n}
+    path: docs/records/{id}.md
+    traits:
+      lifecycle:
+        statuses: [open, closed]
+        steps:
+          open: [closed]
+      owned: true
+      immutable: {statuses: [closed], fields: [owner]}
+-- repo/.bondstone/packs/record/templates/record.md --
+Text.
+-- repo/docs/records/R-1.md --
+---
+id: R-1
+type: record
+title: One
+status: closed
+owner: Sam
+---
+
+Text.

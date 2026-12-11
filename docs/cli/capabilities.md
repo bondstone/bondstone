@@ -2,13 +2,17 @@
 
 # Commands and the capabilities they implement
 
-|  | [CAP-adapters](../capabilities/CAP-adapters.md) | [CAP-code](../capabilities/CAP-code.md) | [CAP-components](../capabilities/CAP-components.md) | [CAP-configuration](../capabilities/CAP-configuration.md) | [CAP-documents](../capabilities/CAP-documents.md) | [CAP-exemptions](../capabilities/CAP-exemptions.md) | [CAP-fixtures](../capabilities/CAP-fixtures.md) | [CAP-history](../capabilities/CAP-history.md) | [CAP-output](../capabilities/CAP-output.md) | [CAP-rules](../capabilities/CAP-rules.md) | [CAP-views](../capabilities/CAP-views.md) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [CMD-check](CMD-check.md) | x | x | x | x | x | x |  | x | x | x | x |
-| [CMD-explain](CMD-explain.md) | x |  | x | x |  |  |  |  | x | x |  |
-| [CMD-gen](CMD-gen.md) |  |  | x | x |  |  |  |  | x |  | x |
-| [CMD-pack-test](CMD-pack-test.md) |  |  |  |  |  | x | x | x | x | x | x |
-| [CMD-packs](CMD-packs.md) |  |  | x |  |  |  |  |  | x |  |  |
-| [CMD-profile-check](CMD-profile-check.md) | x |  | x | x |  |  |  |  | x |  |  |
-| [CMD-rules](CMD-rules.md) |  |  | x | x |  |  |  |  | x | x |  |
-| [CMD-update](CMD-update.md) |  |  | x |  |  |  |  |  | x |  |  |
+|  | [CAP-adapters](../capabilities/CAP-adapters.md) | [CAP-code](../capabilities/CAP-code.md) | [CAP-components](../capabilities/CAP-components.md) | [CAP-configuration](../capabilities/CAP-configuration.md) | [CAP-documents](../capabilities/CAP-documents.md) | [CAP-editing](../capabilities/CAP-editing.md) | [CAP-exemptions](../capabilities/CAP-exemptions.md) | [CAP-fixtures](../capabilities/CAP-fixtures.md) | [CAP-history](../capabilities/CAP-history.md) | [CAP-output](../capabilities/CAP-output.md) | [CAP-rules](../capabilities/CAP-rules.md) | [CAP-views](../capabilities/CAP-views.md) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [CMD-check](CMD-check.md) | x | x | x | x | x |  | x |  | x | x | x | x |
+| [CMD-explain](CMD-explain.md) | x |  | x | x |  |  |  |  |  | x | x |  |
+| [CMD-gen](CMD-gen.md) |  |  | x | x |  |  |  |  |  | x |  | x |
+| [CMD-new](CMD-new.md) |  |  |  |  |  | x |  |  |  | x |  | x |
+| [CMD-pack-test](CMD-pack-test.md) |  |  |  |  |  |  | x | x | x | x | x | x |
+| [CMD-packs](CMD-packs.md) |  |  | x |  |  |  |  |  |  | x |  |  |
+| [CMD-profile-check](CMD-profile-check.md) | x |  | x | x |  |  |  |  |  | x |  |  |
+| [CMD-rules](CMD-rules.md) |  |  | x | x |  |  |  |  |  | x | x |  |
+| [CMD-status](CMD-status.md) |  |  |  |  |  | x |  |  |  | x |  | x |
+| [CMD-supersede](CMD-supersede.md) |  |  |  |  |  | x |  |  |  | x |  | x |
+| [CMD-update](CMD-update.md) |  |  | x |  |  |  |  |  |  | x |  |  |
+| [CMD-waive](CMD-waive.md) |  |  |  | x |  | x |  |  |  | x |  |  |

@@ -36,7 +36,7 @@ A rule is named by its full name, or by its short name when no other rule and no
 
 ## Examples
 
-What a rule of a bridge wants, and that its fix needs a later engine:
+What a rule of a bridge wants, and the fix that a check offers for it:
 
 ```text
 $ bondstone explain change-capability/built-activated
@@ -46,7 +46,15 @@ Selects: {role: change, finished: false}
 Requires: {link: delivers, all: {not: {status: planned, tagged: true}}}
 Severity: warn, by default
 Hint: Code is tagged for {target}, which {node} delivers. Once that code does what {target} says, activate it with bondstone status {target} active, together with its capability if that is still a draft.
-Fix: bondstone status {target} active (not offered: this engine has no command status)
+Fix: bondstone status {target} active
+```
+
+A fix whose command this engine does not have yet is shown, and not offered:
+
+```text
+$ bondstone explain profile/read-first
+...
+Fix: bondstone context {file} (not offered: this engine has no command context)
 ```
 
 What a diff rule asks, and what sets it off:

@@ -66,6 +66,14 @@ func TestEveryCheckIsExplained(t *testing.T) {
 		!strings.Contains(c.Fires, "It runs only in a check against a base") {
 		t.Errorf("exemption.malformed does not say that it runs only in a check against a base: %q", c.Fires)
 	}
+	if c, _ := LookupCheck(SupersessionStatus); !strings.Contains(c.Fix, "bondstone status <id> <status>") ||
+		!strings.Contains(c.Fix, "where the lifecycle allows the step") {
+		t.Errorf("supersession.status does not say that bondstone status resolves it where the lifecycle allows the step: %q", c.Fix)
+	}
+	if c, _ := LookupCheck(HistoryImmutable); !strings.Contains(c.Fix, "bondstone supersede <id> <title>") ||
+		!strings.Contains(c.Fix, "where its type is supersedable") {
+		t.Errorf("history.immutable does not say that bondstone supersede replaces a document whose type allows it: %q", c.Fix)
+	}
 	for _, id := range []string{"view.missing", "view.stale", "view.orphan"} {
 		if c, _ := LookupCheck(id); !strings.Contains(c.Fix, "bondstone gen, which resolves it") {
 			t.Errorf("%s does not say that bondstone gen resolves it: %q", id, c.Fix)

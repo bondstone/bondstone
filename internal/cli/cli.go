@@ -36,6 +36,14 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return command(packsName, runPacks, args[1:], started, stdout, stderr)
 	case args[0] == updateName:
 		return command(updateName, runUpdate, args[1:], started, stdout, stderr)
+	case args[0] == newName:
+		return command(newName, runNew, args[1:], started, stdout, stderr)
+	case args[0] == statusName:
+		return command(statusName, runStatus, args[1:], started, stdout, stderr)
+	case args[0] == supersedeName:
+		return command(supersedeName, runSupersede, args[1:], started, stdout, stderr)
+	case args[0] == waiveName:
+		return command(waiveName, runWaive, args[1:], started, stdout, stderr)
 	case args[0] == "profile" && len(args) == 1:
 		return usage(stderr, `"profile" needs a command: check`)
 	case args[0] == "profile":
@@ -51,6 +59,6 @@ func Main(args []string, stdout, stderr io.Writer) int {
 
 // usage reports a command line that cannot be run.
 func usage(stderr io.Writer, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, gen, rules, explain, pack test, packs, update."})
+	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, gen, new, status, supersede, waive, rules, explain, pack test, packs, update."})
 	return diag.Environment.ExitStatus()
 }
