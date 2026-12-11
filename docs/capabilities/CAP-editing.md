@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: EDT
 depends-on: [CAP-documents, CAP-configuration, CAP-views, CAP-output]
-constrained-by: [ADR-004, ADR-009, ADR-010, ADR-013, ADR-014, ADR-015, ADR-016, ADR-028, ADR-037, ADR-057, ADR-058, ADR-059]
+constrained-by: [ADR-004, ADR-009, ADR-010, ADR-013, ADR-014, ADR-015, ADR-016, ADR-028, ADR-037, ADR-057, ADR-058, ADR-059, ADR-060]
 ---
 
 ## Purpose

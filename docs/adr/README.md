@@ -63,3 +63,4 @@
 | [ADR-057](ADR-057-refuse-an-edit-that-would-add-an-error-judged-by-checking-the-result-before-writing.md) | Refuse an edit that would add an error, judged by checking the result before writing | proposed | 2026-12-11 | Adam Dworzyński |  |  |
 | [ADR-058](ADR-058-move-the-links-to-a-replaced-document-to-its-successor-except-where-they-are-history.md) | Move the links to a replaced document to its successor, except where they are history | proposed | 2026-12-11 | Adam Dworzyński |  |  |
 | [ADR-059](ADR-059-give-the-fields-and-links-of-a-new-document-as-repeated-set-key-value.md) | Give the fields and links of a new document as repeated --set key=value | proposed | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-060](ADR-060-decompose-letters-for-a-slug-with-golang-org-x-text.md) | Decompose letters for a slug with golang.org/x/text | proposed | 2026-12-11 | Adam Dworzyński |  |  |
