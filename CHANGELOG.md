@@ -12,3 +12,4 @@
   - [007-history](specs/007-history/spec.md): History (implemented)
   - [008-diff-rules](specs/008-diff-rules/spec.md): Diff rules (implemented)
   - [009-exemptions](specs/009-exemptions/spec.md): Exemptions (implemented)
+  - [010-views](specs/010-views/spec.md): Views (implemented)

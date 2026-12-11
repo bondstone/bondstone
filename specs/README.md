@@ -13,4 +13,4 @@
 | [007-history](007-history/spec.md) | History | implemented |
 | [008-diff-rules](008-diff-rules/spec.md) | Diff rules | implemented |
 | [009-exemptions](009-exemptions/spec.md) | Exemptions | implemented |
-| [010-views](010-views/spec.md) | Views | planned |
+| [010-views](010-views/spec.md) | Views | implemented |
