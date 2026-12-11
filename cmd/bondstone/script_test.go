@@ -261,7 +261,8 @@ func cmdGitlink(ts *testscript.TestScript, neg bool, args []string) {
 }
 
 // cmdRev sets the script variable NAME to the full id of the commit that REVISION names in
-// the script's current folder: rev NAME REVISION.
+// the script's current folder, and NAME_SHORT to its first 12 digits, as bondstone writes a
+// commit for people: rev NAME REVISION.
 func cmdRev(ts *testscript.TestScript, neg bool, args []string) {
 	if neg || len(args) != 2 {
 		ts.Fatalf("usage: rev NAME REVISION")
@@ -272,7 +273,9 @@ func cmdRev(ts *testscript.TestScript, neg bool, args []string) {
 	if err != nil {
 		ts.Fatalf("%s names no commit: %v", args[1], err)
 	}
-	ts.Setenv(args[0], strings.TrimSpace(string(out)))
+	id := strings.TrimSpace(string(out))
+	ts.Setenv(args[0], id)
+	ts.Setenv(args[0]+"_SHORT", id[:12])
 }
 
 // cmdEngine installs the engine as users do: engine PREFIX places a copy of the test binary

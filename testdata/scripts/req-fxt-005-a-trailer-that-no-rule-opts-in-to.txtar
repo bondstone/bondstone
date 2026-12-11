@@ -18,24 +18,23 @@ types:
     description: A note.
     id: NOTE-{n}
     path: docs/notes/{id}.md
-    traits:
-      lifecycle: {statuses: [draft, filed]}
-      immutable: {statuses: [filed]}
 -- .bondstone/packs/notes/templates/note.md --
 A note.
 -- .bondstone/packs/notes/fixtures/another-trailer/fixture.yaml --
-description: A filed note is edited.
+description: Code changes, and no note does.
 message: |
-  Reword a note
+  Change the code
 
   Reviewed-By: kim
 expect:
-  - { rule: history.immutable, node: NOTE-1, severity: error }
+  - { rule: profile/specs-updated, severity: error }
 -- .bondstone/packs/notes/fixtures/another-trailer/base/.bondstone/profile.yaml --
 engine: ^1.0
 target: main
 packs: [notes@^1.0]
 managed: [docs]
+code:
+  include: ["src/**"]
 rules:
   specs-updated:
     kind: diff
@@ -48,15 +47,18 @@ rules:
 id: NOTE-1
 type: note
 title: Note 1
-status: filed
 ---
 
 Text.
+-- .bondstone/packs/notes/fixtures/another-trailer/base/src/a.py --
+a = 1
 -- .bondstone/packs/notes/fixtures/another-trailer/head/.bondstone/profile.yaml --
 engine: ^1.0
 target: main
 packs: [notes@^1.0]
 managed: [docs]
+code:
+  include: ["src/**"]
 rules:
   specs-updated:
     kind: diff
@@ -69,23 +71,25 @@ rules:
 id: NOTE-1
 type: note
 title: Note 1
-status: filed
 ---
 
-Other text.
+Text.
+-- .bondstone/packs/notes/fixtures/another-trailer/head/src/a.py --
+a = 2
 -- .bondstone/packs/notes/fixtures/ignored-rule/fixture.yaml --
-description: A filed note is edited.
+description: Code changes, and no note does.
 message: |
-  Reword a note
+  Change the code
 
   spec-impact: none
-expect:
-  - { rule: history.immutable, node: NOTE-1, severity: error }
+expect: []
 -- .bondstone/packs/notes/fixtures/ignored-rule/base/.bondstone/profile.yaml --
 engine: ^1.0
 target: main
 packs: [notes@^1.0]
 managed: [docs]
+code:
+  include: ["src/**"]
 rules:
   specs-updated:
     kind: diff
@@ -99,15 +103,18 @@ severities: {profile/specs-updated: ignore}
 id: NOTE-1
 type: note
 title: Note 1
-status: filed
 ---
 
 Text.
+-- .bondstone/packs/notes/fixtures/ignored-rule/base/src/a.py --
+a = 1
 -- .bondstone/packs/notes/fixtures/ignored-rule/head/.bondstone/profile.yaml --
 engine: ^1.0
 target: main
 packs: [notes@^1.0]
 managed: [docs]
+code:
+  include: ["src/**"]
 rules:
   specs-updated:
     kind: diff
@@ -121,7 +128,8 @@ severities: {profile/specs-updated: ignore}
 id: NOTE-1
 type: note
 title: Note 1
-status: filed
 ---
 
-Other text.
+Text.
+-- .bondstone/packs/notes/fixtures/ignored-rule/head/src/a.py --
+a = 2

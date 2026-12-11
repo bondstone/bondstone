@@ -45,7 +45,9 @@ The body of a new adr.
       "fix": null,
       "node": null,
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

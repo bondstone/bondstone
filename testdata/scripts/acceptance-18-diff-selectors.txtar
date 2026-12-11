@@ -234,7 +234,9 @@ def f():
       "files": [
         "docs/notes/NOTE-1.md",
         "docs/notes/NOTE-2.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/base-field",
@@ -249,7 +251,9 @@ def f():
       "detail": null,
       "files": [
         "docs/notes/NOTE-2.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/base-finished",
@@ -264,7 +268,9 @@ def f():
       "detail": null,
       "files": [
         "docs/notes/NOTE-2.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/base-not",
@@ -280,7 +286,9 @@ def f():
       "files": [
         "docs/notes/NOTE-3.md",
         "docs/notes/NOTE-4.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/base-status",
@@ -295,7 +303,9 @@ def f():
       "detail": null,
       "files": [
         "docs/notes/NOTE-1.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/base-tagged",
@@ -310,7 +320,9 @@ def f():
       "detail": null,
       "files": [
         "docs/notes/NOTE-1.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

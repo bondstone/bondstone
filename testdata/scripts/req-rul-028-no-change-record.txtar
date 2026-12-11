@@ -14,7 +14,7 @@ cp $WORK/change/habits.py src/habits.py
 cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
 exec bondstone check --base=main --format json
 status 0
-stdout '"diagnostics": \[\s+\{\s+"rule": "starter-cli/change-recorded",\s+"severity": "warn",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "src/habits\.py set the rule off, and no node that matches \{role: change\} changed, where at least 1 must",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "starter-cli/change-recorded",\s+"severity": "warn",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "src/habits\.py set the rule off, and no node that matches \{role: change\} changed, where at least 1 must",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0

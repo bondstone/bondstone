@@ -13,7 +13,7 @@ exec git checkout -q -b work
 rm docs/adr/ADR-002-snooze.md
 ! exec bondstone check --base=main --format json
 status 1
-stdout '\{\s+"rule": "profile/decision-dropped",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze\.md"\s+\]\s+\}'
+stdout '\{\s+"rule": "profile/decision-dropped",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/adr/ADR-002-snooze\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}'
 stdout '"rule": "history\.deleted",(\n      .*)+?\n      "node": "ADR-002",'
 
 -- repo/.bondstone/profile.yaml --

@@ -243,11 +243,17 @@ func (g generated) change() {
 	for n := 36; n <= 38; n++ {
 		g.capability(n, 4, "Users keep track of their habits without faults.")
 	}
-	for k := range 65 { // 65 code files, 10 of them with the tags of the activated requirements
+	// 65 code files, 10 of them with the tags of the activated requirements, and one tagged for
+	// a requirement of a capability that the change leaves alone, which a trailer of the commit
+	// has to exempt.
+	for k := range 65 {
 		n := 2000 + k
 		var ids []string
-		if k < 10 {
+		switch {
+		case k < 10:
 			ids = []string{requirementID(k+1, 5)}
+		case k == 10:
+			ids = []string{requirementID(genCapabilities/2, 1)}
 		}
 		g.code(n, "changed", ids...)
 	}

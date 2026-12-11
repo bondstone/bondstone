@@ -101,6 +101,16 @@ type jsonDiagnostic struct {
 	Node     *string  `json:"node"`
 	Detail   *string  `json:"detail"`
 	Files    []string `json:"files"`
+	// null unless a trailer exempts the violation
+	Suppressed *string         `json:"suppressed"`
+	Exemptions []jsonExemption `json:"exemptions"`
+}
+
+type jsonExemption struct {
+	Commit  *string  `json:"commit"` // null for a trailer given with --trailer
+	Trailer string   `json:"trailer"`
+	Nodes   []string `json:"nodes"`
+	Reason  string   `json:"reason"`
 }
 
 type jsonError struct {
@@ -109,7 +119,8 @@ type jsonError struct {
 }
 
 // toJSON gives a diagnostic as the machine output writes it: one on the change as a whole has
-// no file, and only a violation of a diff rule has files.
+// no file, only a violation of a diff rule has files, and only one that is exempted says so,
+// with every trailer that exempts it.
 // bondstone: REQ-OUT-002
 func toJSON(d Diagnostic) jsonDiagnostic {
 	jd := jsonDiagnostic{
@@ -128,6 +139,19 @@ func toJSON(d Diagnostic) jsonDiagnostic {
 	if d.Place.HasLine() {
 		line, column := d.Place.Line, d.Place.Column
 		jd.Line, jd.Column = &line, &column
+	}
+	if d.Suppressed != "" {
+		jd.Suppressed = &d.Suppressed
+	}
+	for _, e := range d.Exemptions {
+		je := jsonExemption{Trailer: e.Trailer, Nodes: e.Nodes, Reason: e.Reason}
+		if e.Commit != "" {
+			je.Commit = &e.Commit
+		}
+		if je.Nodes == nil {
+			je.Nodes = []string{}
+		}
+		jd.Exemptions = append(jd.Exemptions, je)
 	}
 	return jd
 }

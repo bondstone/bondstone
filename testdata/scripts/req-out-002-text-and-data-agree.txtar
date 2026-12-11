@@ -78,7 +78,9 @@ links:
       "fix": null,
       "node": null,
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "config.invalid",
@@ -91,7 +93,9 @@ links:
       "fix": null,
       "node": null,
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "config.invalid",
@@ -104,7 +108,9 @@ links:
       "fix": null,
       "node": null,
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "config.invalid",
@@ -117,7 +123,9 @@ links:
       "fix": null,
       "node": null,
       "detail": null,
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

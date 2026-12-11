@@ -29,7 +29,7 @@ rm src/old.py
 cp $WORK/change/old.py src/legacy/old.py
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "profile/added",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/legacy/old\.py"\s+\]\s+\},\s+\{\s+"rule": "profile/deleted",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/old\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "profile/added",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/legacy/old\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\},\s+\{\s+"rule": "profile/deleted",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/old\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 -- unchanged/.bondstone/profile.yaml --
 engine: ^1.0

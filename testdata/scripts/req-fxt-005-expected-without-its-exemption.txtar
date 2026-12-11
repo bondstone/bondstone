@@ -1,0 +1,23 @@
+# bondstone: REQ-FXT-005
+# Scenario: Expected without its exemption
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source library src
+rm src/presets/starter/fixtures/passes src/presets/starter/fixtures/spec-forgotten
+cp fixture.yaml src/presets/starter/fixtures/exempted/fixture.yaml
+! exec bondstone pack test src/presets/starter
+status 1
+stdout '^fail  preset starter  exempted$'
+stdout '^  expected, not reported: \{rule: starter/living-specs-updated, node: CAP-habits, severity: error\}$'
+stdout '^  reported, not expected: docs/capabilities/CAP-habits\.md: info starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py, and did not change Exempted: Spec-Impact: none \(rename of a local variable, no behaviour change\) \(commit [0-9a-f]{12}\) Hint: '
+stdout '^1 fixture: 0 passed, 1 failed, 0 skipped$'
+
+-- fixture.yaml --
+description: The change is expected to fail, though its trailer exempts it.
+message: |
+  Rename a local variable in create_habit
+
+  Spec-Impact: none (rename of a local variable, no behaviour change)
+expect:
+  - { rule: starter/living-specs-updated, node: CAP-habits, severity: error }

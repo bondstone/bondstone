@@ -7,8 +7,7 @@ import (
 // Compare pairs the entries that a fixture expects with the diagnostics that its check reports,
 // one to one and in any order, and gives the entries that no diagnostic paired with and the
 // diagnostics that no entry paired with. An entry with a detail pairs first, so that one without
-// cannot take the diagnostic it needs. No diagnostic is suppressed in this build, so an entry
-// with suppressed never pairs.
+// cannot take the diagnostic it needs.
 // bondstone: REQ-FXT-004
 func Compare(expect []Entry, diags []diag.Diagnostic) (missing []Entry, unexpected []diag.Diagnostic) {
 	diag.Sort(diags)
@@ -16,7 +15,7 @@ func Compare(expect []Entry, diags []diag.Diagnostic) (missing []Entry, unexpect
 	paired := make([]bool, len(expect))
 	for _, withDetail := range []bool{true, false} {
 		for i, e := range expect {
-			if (e.Detail != nil) != withDetail || e.Suppressed {
+			if (e.Detail != nil) != withDetail {
 				continue
 			}
 			for j, d := range diags {
@@ -41,10 +40,10 @@ func Compare(expect []Entry, diags []diag.Diagnostic) (missing []Entry, unexpect
 }
 
 // pairs tells whether a diagnostic is what an entry expects: its rule, its node or file, its
-// severity, and its detail when the entry gives one. An entry without node and file pairs with
-// a diagnostic on neither.
+// severity, what suppresses it, and its detail when the entry gives one. An entry without node
+// and file pairs with a diagnostic on neither.
 func pairs(e Entry, d diag.Diagnostic) bool {
-	if e.Rule != d.Rule || e.Severity != string(d.Severity) {
+	if e.Rule != d.Rule || e.Severity != string(d.Severity) || !suppressedAlike(e, d) {
 		return false
 	}
 	switch {
@@ -60,4 +59,12 @@ func pairs(e Entry, d diag.Diagnostic) bool {
 		return false
 	}
 	return e.Detail == nil || (d.Detail != nil && *d.Detail == *e.Detail)
+}
+
+// suppressedAlike tells whether an entry and a diagnostic agree on an exemption: an exempted
+// violation pairs only with an entry that says suppressed: exempted, and such an entry only with
+// it. No violation is known yet, so an entry with suppressed: known pairs with nothing.
+// bondstone: REQ-FXT-005
+func suppressedAlike(e Entry, d diag.Diagnostic) bool {
+	return e.Suppressed != "known" && e.Suppressed == d.Suppressed
 }

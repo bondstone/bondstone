@@ -165,6 +165,8 @@ func judge(m *config.Model, w config.Waiver, run Run, seen map[string]bool) []st
 		switch {
 		case w.Rule == diag.ConfigInvalid || strings.HasPrefix(w.Rule, "waiver."):
 			why = append(why, fmt.Sprintf("%s is a check that no waiver covers", w.Rule))
+		case w.Rule == diag.ExemptionMalformed:
+			why = append(why, w.Rule+" is a check that no waiver covers, since a waiver would let a typo exempt a change")
 		case !isCheck && !m.RuleInUse(w.Rule):
 			if full := shortOf(m, w.Rule); full != "" {
 				why = append(why, fmt.Sprintf("%s needs its full name %s", w.Rule, full))

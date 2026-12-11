@@ -206,7 +206,7 @@ func (m *Model) IsDiffRule(name string) bool {
 
 // ExemptKeys gives the trailer keys that the diff rules in use at a severity other than ignore
 // name under exempt, sorted, each once.
-// bondstone: REQ-FXT-005
+// bondstone: REQ-EXM-001, REQ-FXT-005
 func (m *Model) ExemptKeys() []string {
 	if m == nil || m.sev == nil {
 		return nil

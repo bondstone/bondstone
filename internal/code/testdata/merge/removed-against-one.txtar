@@ -1,0 +1,33 @@
+One parent removed a line, and the merge takes that.
+-- parent-1 --
+# bondstone: A
+def a():
+    a1
+    a3
+
+
+# bondstone: B
+def b():
+    b1
+-- parent-2 --
+# bondstone: A
+def a():
+    a1
+    a2
+    a3
+
+
+# bondstone: B
+def b():
+    b1
+-- merge --
+# bondstone: A
+def a():
+    a1
+    a3
+
+
+# bondstone: B
+def b():
+    b1
+-- touched --

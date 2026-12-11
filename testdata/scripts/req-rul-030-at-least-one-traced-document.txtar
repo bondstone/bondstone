@@ -13,7 +13,7 @@ exec git checkout -q -b work
 cp $WORK/change/normalise.py src/habits.py
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "profile/traced-somewhere",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "src/habits\.py set the rule off, and no document that is traced from the changed code and matches \{role: living-spec\} changed, where at least 1 must",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "profile/traced-somewhere",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "src/habits\.py set the rule off, and no document that is traced from the changed code and matches \{role: living-spec\} changed, where at least 1 must",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 cd $WORK/updated
 exec git init -q

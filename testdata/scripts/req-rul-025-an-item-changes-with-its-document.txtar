@@ -13,7 +13,7 @@ exec git checkout -q -b work
 cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "profile/requirement-edited",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/capabilities/CAP-habits\.md"\s+\]\s+\}\s+\],\s+"summary"'
+stdout '"diagnostics": \[\s+\{\s+"rule": "profile/requirement-edited",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"docs/capabilities/CAP-habits\.md"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\],\s+"summary"'
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0

@@ -238,7 +238,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/changed-max",
@@ -253,7 +255,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/changed-min",
@@ -268,7 +272,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/exists-max",
@@ -283,7 +289,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/exists-min",
@@ -298,7 +306,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/list",
@@ -313,7 +323,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/list",
@@ -328,7 +340,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/traced-min",
@@ -343,7 +357,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/linked",
@@ -358,7 +374,9 @@ Do it well.
       "detail": null,
       "files": [
         "docs/tasks/TASK-1.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/traced",
@@ -373,7 +391,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/traced-min",
@@ -388,7 +408,9 @@ Do it well.
       "detail": null,
       "files": [
         "src/a.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/inverse",
@@ -403,7 +425,9 @@ Do it well.
       "detail": null,
       "files": [
         "docs/notes/NOTE-3.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

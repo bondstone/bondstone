@@ -19,7 +19,7 @@ mkdir docs docs/adr
 cp $WORK/change/adr.md docs/adr/ADR-001-x.md
 ! exec bondstone check --base=main --format json
 status 1
-stdout '"diagnostics": \[\s+\{\s+"rule": "starter-cli/change-recorded",\s+"severity": "warn",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/a\.py",\s+"src/b\.py",\s+"src/c\.py",\s+"src/d\.py",\s+"src/e\.py"\s+\]\s+\}'
+stdout '"diagnostics": \[\s+\{\s+"rule": "starter-cli/change-recorded",\s+"severity": "warn",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/a\.py",\s+"src/b\.py",\s+"src/c\.py",\s+"src/d\.py",\s+"src/e\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}'
 stdout '"rule": "section\.missing",(\n      .*)+?\n      "detail": "Consequences",\n      "files": null'
 
 -- repo/.bondstone/profile.yaml --

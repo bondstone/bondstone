@@ -1,0 +1,135 @@
+# bondstone: REQ-EXM-002
+# Scenario: Not UTF-8
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/create.py src/habits.py
+latin1 $WORK/message
+# git rewrites bytes that are not UTF-8 unless it is told another encoding.
+exec git -c i18n.commitEncoding=ISO-8859-1 commit -q -a --cleanup=verbatim -F $WORK/message
+rev C HEAD
+! exec bondstone check --base=main
+status 1
+stdout '^change: error exemption\.malformed: the trailer "Spec-Impact: none \(caf�\)" of commit '$C_SHORT' is not UTF-8 Hint: Write the trailer as "Spec-Impact: <reason>", or as "Spec-Impact: \[<ids>\] <reason>" with the ids of existing nodes, and reword the commit''s message, such as with git commit --amend for the last commit\.$'
+stdout '^docs/capabilities/CAP-habits\.md: error starter/living-specs-updated: CAP-habits is traced from code that changed in src/habits\.py, and did not change Hint: '
+! stdout 'Exempted'
+stdout '^2 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/adr/ADR-001-store-habits-locally-with-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We keep it simple.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+Doing nothing: users asked for it.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-001]
+---
+
+## Purpose
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit with a name.
+
+#### Scenario: New habit
+- WHEN the user creates "Read"
+- THEN the habit list shows "Read"
+
+### REQ-HAB-002: Log a completion
+
+The app SHALL let the user log that a habit was done today.
+
+#### Scenario: Done today
+- WHEN the user marks "Read" as done
+- THEN "Read" shows as done for today
+-- repo/src/habits.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    habit = {"name": name}
+    habits.append(habit)
+    return habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- change/create.py --
+"""Habits: what the user wants to do, and when they did it."""
+
+habits = []
+completions = []
+
+
+# bondstone: REQ-HAB-001
+def create_habit(name):
+    new_habit = {"name": name}
+    habits.append(new_habit)
+    return new_habit
+
+
+# bondstone: REQ-HAB-002
+def log_completion(habit, day):
+    completions.append((habit["name"], day))
+    habit["last"] = day
+
+
+def _normalise(name):
+    return name.strip()
+-- message --
+Rename
+
+Spec-Impact: none (café)

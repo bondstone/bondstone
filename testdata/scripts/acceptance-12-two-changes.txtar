@@ -310,7 +310,9 @@ Doing nothing: users asked for it.
       "fix": null,
       "node": "001-snooze-reminder",
       "detail": "ADR-002",
-      "files": null
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

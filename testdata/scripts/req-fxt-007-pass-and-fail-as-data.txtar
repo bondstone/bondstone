@@ -1,5 +1,5 @@
 # bondstone: REQ-FXT-007
-# Scenario: Pass, fail and skip as data
+# Scenario: Pass and fail as data
 
 exec git init -q
 ! exec bondstone pack test --format json
@@ -7,9 +7,9 @@ status 1
 stdout '"command": "pack test",\s+"outcome": "violations",\s+"diagnostics": \[\],'
 stdout '"component": \{\s+"kind": "pack",\s+"name": "notes",\s+"folder": "\.bondstone/packs/notes"\s+\},\s+"fixture": "a-passes",\s+"result": "pass",\s+"reason": null,\s+"missing": \[\],\s+"unexpected": \[\]'
 stdout '"fixture": "b-fails",\s+"result": "fail",\s+"reason": null,\s+"missing": \[\s+\{\s+"rule": "notes/signed",\s+"node": "NOTE-001",\s+"severity": "error"\s+\}\s+\],\s+"unexpected": \[\s+\{\s+"rule": "profile/code-noted",\s+"severity": "error",\s+"file": null,'
-stdout '"node": null,\s+"detail": null,\s+"files": \[\s+"src/a\.py"\s+\]\s+\}\s+\]'
-stdout '"fixture": "c-base",\s+"result": "skip",\s+"reason": "it needs exemptions, which this engine does not run yet",'
-stdout '"tested": \{\s+"passed": 1,\s+"failed": 1,\s+"skipped": 1\s+\}'
+stdout '"node": null,\s+"detail": null,\s+"files": \[\s+"src/a\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\]'
+stdout '"fixture": "c-base",\s+"result": "pass",\s+"reason": null,\s+"missing": \[\],\s+"unexpected": \[\]'
+stdout '"tested": \{\s+"passed": 2,\s+"failed": 1,\s+"skipped": 0\s+\}'
 
 -- .bondstone/packs/notes/pack.yaml --
 version: 1.0.0
@@ -99,17 +99,45 @@ Text.
 -- .bondstone/packs/notes/fixtures/b-fails/head/src/a.py --
 a = 2
 -- .bondstone/packs/notes/fixtures/c-base/fixture.yaml --
-description: A fixture.
+description: A trailer exempts the change.
 message: |
-  Reword a note
+  Change the code
 
   Spec-Impact: none
-expect: []
+expect:
+  - { rule: profile/specs-updated, severity: info, suppressed: exempted }
+-- .bondstone/packs/notes/fixtures/c-base/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+-- .bondstone/packs/notes/fixtures/c-base/base/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/c-base/base/src/a.py --
+a = 1
 -- .bondstone/packs/notes/fixtures/c-base/head/.bondstone/profile.yaml --
 engine: ^1.0
 target: main
 packs: [notes@^1.0]
 managed: [docs]
+code:
+  include: ["src/**"]
 rules:
   specs-updated:
     kind: diff
@@ -126,7 +154,5 @@ signer: kim
 ---
 
 Text.
--- .bondstone/packs/notes/fixtures/c-base/base/.bondstone/profile.yaml --
-engine: ^1.0
-target: main
-packs: [notes@^1.0]
+-- .bondstone/packs/notes/fixtures/c-base/head/src/a.py --
+a = 2

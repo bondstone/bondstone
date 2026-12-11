@@ -131,17 +131,37 @@ func WriteText(w io.Writer, r *Report) error {
 }
 
 // Line writes a diagnostic as one line for people, ending in LF: its place, severity, rule,
-// message and hint, and its fix after the hint when it has one.
+// message and hint, the trailers that exempt it between the message and the hint, and its fix
+// after the hint when it has one.
+// bondstone: REQ-OUT-001
 func Line(d Diagnostic) string {
 	var b strings.Builder
 	b.WriteString(place(d))
-	fmt.Fprintf(&b, ": %s %s: %s Hint: %s", d.Severity, d.Rule, d.Message, d.Hint)
+	fmt.Fprintf(&b, ": %s %s: %s%s Hint: %s", d.Severity, d.Rule, d.Message, exempted(d), d.Hint)
 	if len(d.Fix) > 0 {
 		b.WriteString(" Fix: ")
 		b.WriteString(QuoteFix(d.Fix))
 	}
 	b.WriteString("\n")
 	return b.String()
+}
+
+// exempted writes the trailers that exempt a violation, each with the first 12 digits of its
+// commit, or as that of the next commit; nothing for a diagnostic that none exempts.
+// bondstone: REQ-OUT-001
+func exempted(d Diagnostic) string {
+	if len(d.Exemptions) == 0 {
+		return ""
+	}
+	each := make([]string, len(d.Exemptions))
+	for i, e := range d.Exemptions {
+		from := "next commit"
+		if e.Commit != "" {
+			from = "commit " + e.Commit[:min(12, len(e.Commit))]
+		}
+		each[i] = fmt.Sprintf("%s (%s)", e.Trailer, from)
+	}
+	return " Exempted: " + strings.Join(each, "; ")
 }
 
 // place writes where a diagnostic lies: its file, with the line and column when a line is

@@ -372,9 +372,10 @@ Spec-Impact: none (pure move, no behaviour change)
 Spec-Impact: [REQ-REM-001, CAP-habits] rename of an internal helper
 ```
 
-- **Naming nodes.** The value may start with ids in square brackets, separated by commas. Such a trailer exempts violations on those nodes, for the whole change. Without brackets, the trailer exempts its own commit only.
+- **Naming nodes.** The value may start with ids in square brackets, separated by commas. Such a trailer exempts violations on those nodes, and on the items of a document it names, for the whole change. Without brackets, a trailer exempts what only commits that carry it changed, each compared with its parent.
 - **The reason** is the rest of the value, and must not be empty.
-- **Malformed.** These trailers are malformed: one with a missing `]`, with empty brackets, with an id that names no node, or with no reason.
+- **Malformed.** These trailers are malformed: one with a missing `]`, with empty brackets or an empty id in them, with an id that names no node, with no reason, or with a value that is not UTF-8. A malformed trailer exempts nothing and is the error `exemption.malformed`, which no waiver covers.
+- **The command line.** `check --base` takes `--trailer "<Key>: <value>"`, the trailer that the next commit will carry, for what is not committed yet, and `--no-exemptions`, which reads no trailer.
 - **Library key.** Every rule of the library that can be exempted uses `Spec-Impact`.
 - **Resetting known violations.** The deliberate reset of known violations uses `Known-Violations-Reset: <reason>`. No rule may opt in to that key.
 
@@ -400,7 +401,7 @@ fixtures/<name>/
 **How `pack test` runs a fixture:**
 
 1. It copies the fixture into a new git repository outside the working tree, byte for byte, with an author, a committer and settings of its own, so that the user's git configuration changes nothing, and removes it afterwards.
-2. With a base, it commits `base/`, then commits `head/` with `message`, and checks against the first commit. Without a base, it commits `head/` and checks without a base. A fixture with a base is skipped only when the last paragraph of its `message` holds a trailer whose key, compared without regard to case, is the `exempt` of a diff rule of its head configuration at a severity other than `ignore`, since exemptions do not run yet.
+2. With a base, it commits `base/`, then commits `head/` with `message`, and checks against the first commit. Without a base, it commits `head/` and checks without a base. No fixture is skipped: the trailers of `message` exempt the violations of the one commit as those of any commit do, and an exempted violation pairs only with an entry of `expect` with `severity: info` and `suppressed: exempted`.
 3. It compares the diagnostics of the check, whatever their severity, with `expect`, in any order, but with as many of each as listed. A check that cannot run in a fixture is a `config.invalid` error at its `head/.bondstone/profile.yaml`.
 
 The component under test, and the components in the same source, need no pin; the others come from the repository's own `.bondstone/` or the installed library, and need theirs. A fixture's folders hold a profile of their own, so the repository around them never reads them.

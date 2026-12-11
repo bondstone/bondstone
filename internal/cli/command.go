@@ -12,11 +12,12 @@ import (
 	"github.com/bondstone/bondstone/internal/diag"
 	"github.com/bondstone/bondstone/internal/library"
 	"github.com/bondstone/bondstone/internal/repo"
+	"github.com/bondstone/bondstone/internal/trailer"
 )
 
 // hints gives the hint of a command line that cannot be parsed, for each command.
 var hints = map[string]string{
-	checkName:        "check takes --base[=<rev>], --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
+	checkName:        "check takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	profileCheckName: "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
 	explainName:      "explain takes one name, --format text|json and -C <dir>.",
@@ -37,7 +38,10 @@ type options struct {
 	// means the target branch.
 	base       string
 	baseTarget bool
-	started    string // the path the engine was started as
+	// trailers are those of --trailer, in the order given; noExemptions is --no-exemptions.
+	trailers     []string
+	noExemptions bool
+	started      string // the path the engine was started as
 }
 
 // env is what a command runs on: the repository, the installed library and the options.
@@ -65,6 +69,13 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		date = fs.String("date", "", "")
 	case updateName:
 		fs.BoolVar(&o.restore, "restore", false, "")
+	}
+	if name == checkName {
+		fs.Func("trailer", "", func(s string) error {
+			o.trailers = append(o.trailers, s)
+			return nil
+		})
+		fs.BoolVar(&o.noExemptions, "no-exemptions", false, "")
 	}
 	rest := args
 	// spaced holds the places in rest of the arguments that directly follow --base alone.
@@ -94,6 +105,9 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	if o.format != "text" && o.format != "json" {
 		return commandLineError(stderr, name, fmt.Sprintf("unknown format %q for --format", o.format))
 	}
+	if msg := misusedExemptions(o); msg != "" {
+		return commandLineError(stderr, name, msg)
+	}
 	// Every command that judges waivers, update too, takes today in UTC unless --date is given.
 	// bondstone: REQ-CFG-038
 	o.date = time.Now().UTC().Format("2006-01-02")
@@ -122,6 +136,28 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		diag.WriteText(stdout, report)
 	}
 	return report.Outcome.ExitStatus()
+}
+
+// misusedExemptions says why --trailer and --no-exemptions cannot be taken as given: each needs
+// --base, they exclude each other, and a trailer is written <key>: <value>. It gives "" when
+// they can.
+// bondstone: REQ-EXM-006
+func misusedExemptions(o options) string {
+	based := o.base != "" || o.baseTarget
+	switch {
+	case len(o.trailers) > 0 && !based:
+		return `the option --trailer of "check" needs --base`
+	case o.noExemptions && !based:
+		return `the option --no-exemptions of "check" needs --base`
+	case len(o.trailers) > 0 && o.noExemptions:
+		return `the options --trailer and --no-exemptions of "check" exclude each other`
+	}
+	for _, s := range o.trailers {
+		if _, ok := trailer.Given(s); !ok {
+			return fmt.Sprintf("%q is no trailer for --trailer; write it as <key>: <value>", s)
+		}
+	}
+	return ""
 }
 
 // takeBase takes --base out of the arguments of check before the flag parser reads them, since

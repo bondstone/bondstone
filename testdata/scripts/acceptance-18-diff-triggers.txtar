@@ -212,7 +212,9 @@ None yet.
       "detail": null,
       "files": [
         "src/b.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/code-any",
@@ -228,7 +230,9 @@ None yet.
       "files": [
         "src/a.py",
         "src/b.py"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/list",
@@ -244,7 +248,9 @@ None yet.
       "files": [
         "data/new.csv",
         "docs/notes/NOTE-3.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/node-deleted",
@@ -259,7 +265,9 @@ None yet.
       "detail": null,
       "files": [
         "docs/tasks/TASK-1.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/nodes-any",
@@ -275,7 +283,9 @@ None yet.
       "files": [
         "docs/notes/NOTE-1.md",
         "docs/notes/NOTE-3.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/nodes-modified",
@@ -290,7 +300,9 @@ None yet.
       "detail": null,
       "files": [
         "docs/notes/NOTE-1.md"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/paths-any",
@@ -306,7 +318,9 @@ None yet.
       "files": [
         "data/new.csv",
         "data/old.csv"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     },
     {
       "rule": "profile/paths-deleted",
@@ -321,7 +335,9 @@ None yet.
       "detail": null,
       "files": [
         "data/old.csv"
-      ]
+      ],
+      "suppressed": null,
+      "exemptions": null
     }
   ],
   "summary": {

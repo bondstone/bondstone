@@ -40,6 +40,7 @@ code.uncovered                built-in  varies  default
 config.invalid                built-in  error   default      locked by the engine
 config.unconnected            built-in  warn    default
 document.placeholder          built-in  varies  default
+exemption.malformed           built-in  error   default
 history.deleted               built-in  warn    default
 history.immutable             built-in  error   default
 history.new-status            built-in  error   default
@@ -50,7 +51,7 @@ profile/dated                 node      warn    default
 section.missing               built-in  error   default
 starter/living-specs-updated  diff      error   default
 ...
-46 rules: 4 of components and the profile, 42 built-in checks
+47 rules: 4 of components and the profile, 43 built-in checks
 ```
 
 The columns are separated by at least two spaces and aligned; the `...` stands for the lines left out here.
