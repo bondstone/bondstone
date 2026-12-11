@@ -7,8 +7,12 @@
 | [CMD-check](CMD-check.md) | check | experimental | Checks the repository's documents, code tags and rules against its configuration, after checking the configuration itself, and, given a base, how the documents changed since it and what the change asks of them. |
 | [CMD-explain](CMD-explain.md) | explain | experimental | Explains what one rule, built-in check or type asks, why, and how to satisfy it, with the severity in force. |
 | [CMD-gen](CMD-gen.md) | gen | experimental | Writes the views that are missing or stale, and deletes the files of views that are gone. |
+| [CMD-new](CMD-new.md) | new | planned | Scaffolds a document with its id, place, status, owner and template. |
 | [CMD-pack-test](CMD-pack-test.md) | pack test | experimental | Runs the fixtures of packs, bridges, adapters and presets and says which produce exactly the violations they expect. |
 | [CMD-packs](CMD-packs.md) | packs | experimental | Lists the packs, bridges, adapters and presets that are available, in the repository and in the installed library, and which of them are in use. |
 | [CMD-profile-check](CMD-profile-check.md) | profile check | experimental | Checks the configuration alone, the profile and the presets, packs, bridges and adapters it takes, without reading documents or code. |
 | [CMD-rules](CMD-rules.md) | rules | experimental | Lists every rule and built-in check with its kind, its effective severity, the layer that set it and its lock. |
+| [CMD-status](CMD-status.md) | status | planned | Moves a document or an item one step along its lifecycle. |
+| [CMD-supersede](CMD-supersede.md) | supersede | planned | Replaces a document by a successor and moves the links that say what holds today. |
 | [CMD-update](CMD-update.md) | update | experimental | Pins the components that the repository takes from outside itself, or verifies that they are installed as pinned. |
+| [CMD-waive](CMD-waive.md) | waive | planned | Adds a waiver to the profile, with its reason and the date it expires. |
