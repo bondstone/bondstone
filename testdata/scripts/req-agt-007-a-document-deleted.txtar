@@ -1,8 +1,6 @@
 # bondstone: REQ-AGT-007
-# Scenario: The files of the change
+# Scenario: A document deleted
 
-# What the requirement says besides its scenarios: a document deleted in the change is listed
-# by the id it had at the base, with the file it had there.
 cd $WORK/repo
 exec git init -q
 exec git symbolic-ref HEAD refs/heads/main

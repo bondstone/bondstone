@@ -15,6 +15,11 @@ cp stderr $WORK/check.txt
 status 3
 ! stdout .
 cmp stderr $WORK/check.txt
+! exec bondstone context --base --format json
+status 3
+stdout '"outcome": "environment",'
+stdout '"error": \{\n    "message": '
+! stdout '"files":'
 exec git status --porcelain
 ! stdout .
 

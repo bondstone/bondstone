@@ -169,4 +169,4 @@ The context of the reminder code, with the first node and the rule shown:
 }
 ```
 
-When the command line cannot be parsed, nothing is written to standard output, and the message goes to standard error. With exit status `2`, `base`, `files`, `nodes` and `rules` are left out, and so they are when the command refused.
+When the command line cannot be parsed, nothing is written to standard output, and the message goes to standard error. With exit status `2` or `3`, `base`, `files`, `nodes` and `rules` are left out, and so they are when the command refused.

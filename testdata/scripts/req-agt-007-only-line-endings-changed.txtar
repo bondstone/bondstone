@@ -22,6 +22,12 @@ exec bondstone context --base=main --date 2027-01-01
 status 0
 expand $WORK/want.txt
 cmp stdout $WORK/want.txt
+# Named, the file is at hand, and its document did not change since the base.
+exec bondstone context docs/capabilities/CAP-habits.md --base=main --date 2027-01-01 --format json
+status 0
+stdout '"file": "docs/capabilities/CAP-habits\.md",\n      "change": "modified",'
+stdout '(?s)"id": "CAP-habits",(\n      [^\n]*)*?\n      "changed": false,'
+! stdout '"changed": true'
 exec git status --porcelain
 ! stdout .
 

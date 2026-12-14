@@ -26,6 +26,8 @@ exec bondstone new adr 'Snooze reminders with a delayed notification' --owner sa
 status 0
 stdout '"id": "ADR-004",'
 stdout '"file": "docs/adr/ADR-004-snooze-reminders-with-a-delayed-notification\.md",'
+# The agent keeps the frontmatter that new wrote, its place and status included.
+grep '\A---\r?\nid: ADR-004\r?\ntype: adr\r?\ntitle: Snooze reminders with a delayed notification\r?\nstatus: proposed\r?\nowner: sam\r?\ndate: 2027-01-01\r?\n---\r?\n' docs/adr/ADR-004-snooze-reminders-with-a-delayed-notification.md
 cp $WORK/agent/ADR-004.md docs/adr/ADR-004-snooze-reminders-with-a-delayed-notification.md
 
 # The requirement, with the heading that next gave and its first status, the link and the code.

@@ -202,8 +202,14 @@ A document deleted in the change is listed by the id it had at the base, with th
 #### Scenario: Only line endings changed
 
 - GIVEN a base commit with the example of this repository, and a change that writes `docs/capabilities/CAP-habits.md` with CRLF line endings and a byte-order mark and changes nothing else
-- WHEN `bondstone context --base=main --date 2027-01-01 --format json` runs
-- THEN `files` is empty; and in text the run says that the change touches no file
+- WHEN `bondstone context --base=main --date 2027-01-01 --format json` runs, and then `bondstone context docs/capabilities/CAP-habits.md --base=main --date 2027-01-01 --format json`
+- THEN the first has `files` empty, and in text says that the change touches no file; the second lists `CAP-habits` with `changed` `false`
+
+#### Scenario: A document deleted
+
+- GIVEN a base commit with the accepted decision `ADR-001` in `docs/adr/ADR-001-x.md`, and a change that deletes that file
+- WHEN `bondstone context --base=main --format json` runs, and then `bondstone context docs/adr/ADR-001-x.md --base=main`
+- THEN `files` holds `docs/adr/ADR-001-x.md` as `"deleted"`, with `document` `"ADR-001"`, and `nodes` lists `ADR-001` with that file and `changed` `true`; the text lists `ADR-001` among the files, immutable while accepted, as it was at the base
 
 #### Scenario: No base to compare with
 
