@@ -2,7 +2,7 @@
 id: ADR-065
 type: adr
 title: Write SARIF for code hosts, with a fingerprint of the rule, place and detail of a violation
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

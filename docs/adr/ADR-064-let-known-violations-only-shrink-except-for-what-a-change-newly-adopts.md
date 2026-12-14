@@ -2,7 +2,7 @@
 id: ADR-064
 type: adr
 title: Let known violations only shrink, except for what a change newly adopts
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

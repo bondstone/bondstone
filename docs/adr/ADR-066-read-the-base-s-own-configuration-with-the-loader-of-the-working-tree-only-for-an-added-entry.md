@@ -2,7 +2,7 @@
 id: ADR-066
 type: adr
 title: Read the base's own configuration with the loader of the working tree, only for an added entry
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

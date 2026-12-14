@@ -2,7 +2,7 @@
 id: ADR-067
 type: adr
 title: Pair a node that the base lacks with its version at the adoption commit
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---
