@@ -5,10 +5,10 @@ source library/packs/adr .bondstone/packs/adr
 exec git init -q
 exec bondstone explain profile/read-first
 status 0
-stdout '^Fix: bondstone context \{file\} \(not offered: this engine has no command context\)$'
+stdout '^Fix: bondstone graph \(not offered: this engine has no command graph\)$'
 exec bondstone explain profile/read-first --format json
 status 0
-stdout '"fix": "bondstone context \{file\}",\s+"fix-offered": false'
+stdout '"fix": "bondstone graph",\s+"fix-offered": false'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0
@@ -20,4 +20,4 @@ rules:
     description: A decision is read first.
     select: {type: adr}
     require: {field: date}
-    fix: bondstone context {file}
+    fix: bondstone graph

@@ -13,20 +13,20 @@
 | [REQ-ADP-007](CAP-adapters.md#req-adp-007-read-the-links-of-a-tools-file) | Read the links of a tool's file | active | [CAP-adapters](CAP-adapters.md) |
 | [REQ-ADP-008](CAP-adapters.md#req-adp-008-check-nothing-else-of-a-tools-file-and-change-none) | Check nothing else of a tool's file, and change none | active | [CAP-adapters](CAP-adapters.md) |
 | [REQ-ADP-009](CAP-adapters.md#req-adp-009-read-spec-kit-features-as-changes) | Read Spec Kit features as changes | active | [CAP-adapters](CAP-adapters.md) |
-| [REQ-AGT-001](CAP-agents.md#req-agt-001-list-what-to-read-before-editing-files) | List what to read before editing files | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-002](CAP-agents.md#req-agt-002-take-the-files-at-hand) | Take the files at hand | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-003](CAP-agents.md#req-agt-003-read-the-files-at-hand-as-the-check-reads-them) | Read the files at hand as the check reads them | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-004](CAP-agents.md#req-agt-004-warn-that-an-immutable-document-must-be-superseded) | Warn that an immutable document must be superseded | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-005](CAP-agents.md#req-agt-005-give-the-id-of-the-next-item) | Give the id of the next item | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-006](CAP-agents.md#req-agt-006-say-what-each-diff-rule-will-ask) | Say what each diff rule will ask | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-007](CAP-agents.md#req-agt-007-give-the-context-of-a-change-since-a-base) | Give the context of a change since a base | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-008](CAP-agents.md#req-agt-008-report-the-context-as-text) | Report the context as text | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-009](CAP-agents.md#req-agt-009-give-programs-the-context) | Give programs the context | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-010](CAP-agents.md#req-agt-010-only-read-and-stop-where-the-check-stops) | Only read, and stop where the check stops | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-011](CAP-agents.md#req-agt-011-ship-one-general-skill) | Ship one general skill | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-012](CAP-agents.md#req-agt-012-name-no-method-and-no-rule-of-a-repository-in-the-skill) | Name no method and no rule of a repository in the skill | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-013](CAP-agents.md#req-agt-013-let-the-sessions-of-this-repository-use-the-skill) | Let the sessions of this repository use the skill | planned | [CAP-agents](CAP-agents.md) |
-| [REQ-AGT-014](CAP-agents.md#req-agt-014-add-a-feature-to-the-example-as-an-agent) | Add a feature to the example as an agent | planned | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-001](CAP-agents.md#req-agt-001-list-what-to-read-before-editing-files) | List what to read before editing files | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-002](CAP-agents.md#req-agt-002-take-the-files-at-hand) | Take the files at hand | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-003](CAP-agents.md#req-agt-003-read-the-files-at-hand-as-the-check-reads-them) | Read the files at hand as the check reads them | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-004](CAP-agents.md#req-agt-004-warn-that-an-immutable-document-must-be-superseded) | Warn that an immutable document must be superseded | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-005](CAP-agents.md#req-agt-005-give-the-id-of-the-next-item) | Give the id of the next item | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-006](CAP-agents.md#req-agt-006-say-what-each-diff-rule-will-ask) | Say what each diff rule will ask | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-007](CAP-agents.md#req-agt-007-give-the-context-of-a-change-since-a-base) | Give the context of a change since a base | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-008](CAP-agents.md#req-agt-008-report-the-context-as-text) | Report the context as text | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-009](CAP-agents.md#req-agt-009-give-programs-the-context) | Give programs the context | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-010](CAP-agents.md#req-agt-010-only-read-and-stop-where-the-check-stops) | Only read, and stop where the check stops | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-011](CAP-agents.md#req-agt-011-ship-one-general-skill) | Ship one general skill | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-012](CAP-agents.md#req-agt-012-name-no-method-and-no-rule-of-a-repository-in-the-skill) | Name no method and no rule of a repository in the skill | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-013](CAP-agents.md#req-agt-013-let-the-sessions-of-this-repository-use-the-skill) | Let the sessions of this repository use the skill | active | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-014](CAP-agents.md#req-agt-014-add-a-feature-to-the-example-as-an-agent) | Add a feature to the example as an agent | active | [CAP-agents](CAP-agents.md) |
 | [REQ-CFG-001](CAP-configuration.md#req-cfg-001-find-the-profile) | Find the profile | active | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CFG-002](CAP-configuration.md#req-cfg-002-read-configuration-as-utf-8-text-with-any-line-ending) | Read configuration as UTF-8 text with any line ending | active | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CFG-003](CAP-configuration.md#req-cfg-003-see-configuration-files-as-git-does) | See configuration files as git does | active | [CAP-configuration](CAP-configuration.md) |
@@ -184,7 +184,7 @@
 | [REQ-RUL-032](CAP-rules.md#req-rul-032-require-that-the-nodes-a-changed-node-names-changed-too) | Require that the nodes a changed node names changed too | active | [CAP-rules](CAP-rules.md) |
 | [REQ-RUL-033](CAP-rules.md#req-rul-033-require-one-of-several-conditions-of-a-change) | Require one of several conditions of a change | active | [CAP-rules](CAP-rules.md) |
 | [REQ-RUL-034](CAP-rules.md#req-rul-034-pass-a-design-and-its-build-with-the-rules-of-starter-cli) | Pass a design and its build with the rules of starter-cli | active | [CAP-rules](CAP-rules.md) |
-| [REQ-RUL-035](CAP-rules.md#req-rul-035-say-how-a-node-of-a-type-is-written) | Say how a node of a type is written | planned | [CAP-rules](CAP-rules.md) |
+| [REQ-RUL-035](CAP-rules.md#req-rul-035-say-how-a-node-of-a-type-is-written) | Say how a node of a type is written | active | [CAP-rules](CAP-rules.md) |
 | [REQ-TAG-001](CAP-code.md#req-tag-001-find-the-code) | Find the code | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-002](CAP-code.md#req-tag-002-read-code-tags) | Read code tags | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-003](CAP-code.md#req-tag-003-read-code-in-any-encoding-that-writes-ascii-as-ascii-with-any-line-ending) | Read code in any encoding that writes ASCII as ASCII, with any line ending | active | [CAP-code](CAP-code.md) |

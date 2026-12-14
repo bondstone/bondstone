@@ -1,0 +1,19 @@
+# bondstone: REQ-AGT-001
+# Scenario: A document among the files
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context docs/capabilities/CAP-habits.md --date 2027-01-01 --format json
+status 0
+stdout -count=3 '"reasons": \['
+stdout '(?s)"nodes": \[\s*\{\s*"id": "CAP-habits",.*?"reason": "file",.*"id": "ADR-002",.*"id": "CAP-reminders",'
+stdout '(?s)"source": "CAP-reminders",\s*"link": "depends-on",\s*"target": "CAP-habits"'
+! stdout '"reason": "tagged"'
+exec git status --porcelain
+! stdout .

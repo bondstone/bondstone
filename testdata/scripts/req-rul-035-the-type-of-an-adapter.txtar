@@ -1,0 +1,19 @@
+# bondstone: REQ-RUL-035
+# Scenario: The type of an adapter
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain feature --format json
+status 0
+stdout '(?s)"path": "specs/\{id\}/spec\.md",\n    "written": \{\n      "by": "tool",\n      "set": null,\n      "keys": null,\n      "tool": "spec-kit"\n    \},\n    "fields": \['
+exec bondstone explain feature
+status 0
+stdout '^Place: specs/\{id\}/spec\.md, recognised by its place alone\nWritten: by spec-kit; bondstone reads its files and changes none of them\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]

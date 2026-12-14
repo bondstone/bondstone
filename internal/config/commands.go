@@ -13,7 +13,7 @@ type Command struct {
 // has it.
 var Commands = []Command{
 	{"check", true}, {"gen", true}, {"profile check", true}, {"init", false}, {"new", true},
-	{"status", true}, {"supersede", true}, {"context", false}, {"rules", true},
+	{"status", true}, {"supersede", true}, {"context", true}, {"rules", true},
 	{"explain", true}, {"graph", false}, {"packs", true}, {"pack test", true}, {"report", false},
 }
 

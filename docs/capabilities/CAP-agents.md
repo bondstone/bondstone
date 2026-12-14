@@ -2,7 +2,7 @@
 id: CAP-agents
 type: capability
 title: Agents
-status: draft
+status: active
 owner: Adam Dworzyński
 code: AGT
 depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-rules, CAP-history, CAP-output]
@@ -17,11 +17,11 @@ People and agents learn, before they edit, what concerns the files at hand: `bon
 
 ### REQ-AGT-001: List what to read before editing files
 
-status: planned
+status: active
 
 `bondstone context <file>...` SHALL list, each node once with every reason it is listed: each document among the files, for the reason `file`; each node that a code tag in the files names, for the reason `tagged`, with the file and the line of the tag; the document of each item listed so far, for the reason `document`, with those items; and each node one link away, in either direction, from a node listed for one of these three reasons, for the reason `link`, with the source, the name of the link and the target as written in the source. It SHALL list them in that order: the documents among the files in the order of their paths, the tagged nodes in the order of the files and of the lines of their tags, the documents of items in the order of their first item, and the nodes one link away in the natural order of their ids; and it SHALL say of each node its id, full type name, title, status, or none, its file and, for an item, the line of its heading.
 
-A file of another tool that an adapter reads is a document here as in the check, and its links count. A tag counts only in a file that the profile reads as code, and a generated file is no document.
+A file of another tool that an adapter reads is a document here as in the check, and its links count. A tag counts only in a file that the profile reads as code, and a generated file is no document. A document without an id, which the check reports, cannot be named and is not listed.
 
 #### Scenario: The reminder code of the example
 
@@ -49,11 +49,11 @@ A file of another tool that an adapter reads is a document here as in the check,
 
 ### REQ-AGT-002: Take the files at hand
 
-status: planned
+status: active
 
 `bondstone context` SHALL take each file given as a path relative to the folder it runs in, with `/` or, on Windows, `\` between folders, and name it in its output relative to the root of the repository with `/`, listing each file once, in the order of the paths; a file that does not exist yet SHALL count as added and every other as modified; it SHALL say of each file whether the profile reads it as code, which document it is, which view generates it, and the ids that each of its tags names, with its line. It SHALL refuse, with exit status 1, a path that lies outside the working tree or inside a folder `.git`, and a path that is a folder, and change nothing; without a file and without `--base`, it SHALL say that it needs files or a base, with exit status 3.
 
-A file that the check does not read, such as one that `.gitignore` ignores or a Markdown file outside every managed folder and place, is listed with nothing to read in it.
+A file that the check does not read, such as one that `.gitignore` ignores or a Markdown file outside every managed folder and place, is listed with nothing to read in it. A file that does not exist yet is code when the check will read it as code once it is written: the globs of `code` match it, it lies below no other repository and `.gitignore` does not ignore it.
 
 #### Scenario: A file that does not exist yet
 
@@ -81,7 +81,7 @@ A file that the check does not read, such as one that `.gitignore` ignores or a 
 
 ### REQ-AGT-003: Read the files at hand as the check reads them
 
-status: planned
+status: active
 
 `bondstone context` SHALL read documents, files of other tools, code and the configuration as `bondstone check` reads them (REQ-DOC-003, REQ-TAG-003, REQ-CFG-002), so that a file with CRLF line endings, a byte-order mark or without an LF at its end, and code in an encoding that writes ASCII as ASCII, such as Latin-1, give the same output as their copies in UTF-8 with LF line endings, the same lines included; and it SHALL change no file, write no view and need no network.
 
@@ -93,7 +93,7 @@ status: planned
 
 ### REQ-AGT-004: Warn that an immutable document must be superseded
 
-status: planned
+status: active
 
 `bondstone context` SHALL mark each listed document whose type is immutable in its status, judged as the check judges it (REQ-HIS-010): with a base, in its status at the base, so that a document that the base does not have is not immutable; without a base, in its status in the working tree; and it SHALL say which fields may still change and, when its type is supersedable, that it is replaced with `bondstone supersede <id> <title>`, and otherwise that it may no longer be edited.
 
@@ -111,7 +111,7 @@ status: planned
 
 ### REQ-AGT-005: Give the id of the next item
 
-status: planned
+status: active
 
 For each listed document that holds items, `bondstone context` SHALL give, for each item type of that document's type, the id of the next item: the item type's id pattern with `{document.<field>}` filled in from the document and `{n:K}` as the number after the highest one of the ids in use that agree with the pattern in every other part, written with at least K digits and more when it needs them, or 1 when there is none; the ids in use are those that `bondstone new` counts (REQ-EDT-007), and with a base also those of the nodes at the base. It SHALL give the item type, the section that holds the items and the heading with the id filled in and `{title}` left; when the pattern needs the item's own title or fields, the id SHALL be `null`, with the pattern as far as the document fills it in.
 
@@ -149,9 +149,9 @@ An id is never used again, so a removed item and an item that this change delete
 
 ### REQ-AGT-006: Say what each diff rule will ask
 
-status: planned
+status: active
 
-`bondstone context` SHALL judge each diff rule in use whose effective severity is not `ignore` on a change that touches exactly the files at hand, as ADR-062 says: each file changed as REQ-AGT-002 or, with a base, REQ-AGT-007 counts it, every tag of a code file at hand tracing the nodes it names as for an added or deleted file (REQ-RUL-029), each document at hand a changed node, and every other file unchanged, a `base` selector judging a node by its version at the base and, without a base, never matching, as for a node that the base does not have (REQ-RUL-027); and for each rule that this change sets off, it SHALL give its full name, its effective severity, the files that set it off, its requirement as written, and the nodes that it will ask to change: for `traced`, each traced document that its selector matches, and for `linked`, each node named under its link by a node at hand that its `select` matches, each with the rule's hint filled in for that node (REQ-RUL-018); for `changed`, `exists` and `any`, which name no node, `any` since it asks only one of several things, the hint as for a violation on the change as a whole. A node and a rule that a waiver would drop at the date of the run SHALL be left out; commit trailers SHALL NOT be read.
+`bondstone context` SHALL judge each diff rule in use whose effective severity is not `ignore` on a change that touches exactly the files at hand, as ADR-062 says: each file changed as REQ-AGT-002 or, with a base, REQ-AGT-007 counts it, every tag of a code file at hand tracing the nodes it names as for an added or deleted file (REQ-RUL-029), each document at hand a changed node, with its items, as an item changes whenever its document does (REQ-RUL-025), and every other file unchanged, a `base` selector judging a node by its version at the base and, without a base, never matching, as for a node that the base does not have (REQ-RUL-027); and for each rule that this change sets off, it SHALL give its full name, its effective severity, the files that set it off, its requirement as written, and the nodes that it will ask to change: for `traced`, each traced document that its selector matches, and for `linked`, each node named under its link by a node at hand that its `select` matches, each with the rule's hint filled in for that node (REQ-RUL-018); for `changed`, `exists` and `any`, which name no node, `any` since it asks only one of several things, the hint as for a violation on the change as a whole, which a `traced` with a `min` above the number of documents it matches gives too. A rule that then names no node and asks nothing of the change as a whole SHALL be left out, as SHALL a node, and what a rule asks of the change as a whole, that a waiver would drop at the date of the run; commit trailers SHALL NOT be read.
 
 What a trailer would exempt is for the user to agree to, so it is listed, and the hint says when a trailer may apply.
 
@@ -177,7 +177,7 @@ What a trailer would exempt is for the user to agree to, so it is listed, and th
 
 - GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, pins that `bondstone update` wrote, and a fixed bug `BUG-001` that delivers `REQ-HAB-002` of `CAP-habits`
 - WHEN `bondstone context docs/bugs/BUG-001-x.md --format json` runs
-- THEN the rule `bug-capability/scenario-added` names `CAP-habits`, and `starter-cli/change-recorded` is not listed, since no code is at hand
+- THEN the rule `bug-capability/scenario-added` names `REQ-HAB-002`, which the bug delivers, and `starter-cli/change-recorded` is not listed, since no code is at hand
 
 #### Scenario: A waiver
 
@@ -187,7 +187,7 @@ What a trailer would exempt is for the user to agree to, so it is listed, and th
 
 ### REQ-AGT-007: Give the context of a change since a base
 
-status: planned
+status: active
 
 With `--base[=<rev>]`, `bondstone context` SHALL find the base as `bondstone check --base` does (REQ-HIS-002, REQ-HIS-003) and read it as the check does, with the configuration of the working tree (REQ-HIS-004, REQ-HIS-005); without files, it SHALL take as the files at hand those that the change added, modified or deleted since the base, committed or not, a file moved unchanged counting as no change; a file at hand that the base does not have SHALL count as added, one that the working tree no longer has as deleted, and every other as modified; and it SHALL say of each listed node, and of each node that a diff rule names, whether it changed since the base, `null` standing for no base.
 
@@ -203,7 +203,7 @@ A document deleted in the change is listed by the id it had at the base, with th
 
 - GIVEN a base commit with the example of this repository, and a change that writes `docs/capabilities/CAP-habits.md` with CRLF line endings and a byte-order mark and changes nothing else
 - WHEN `bondstone context --base=main --date 2027-01-01 --format json` runs
-- THEN `files` is empty, and the run says that the change touches no file
+- THEN `files` is empty; and in text the run says that the change touches no file
 
 #### Scenario: No base to compare with
 
@@ -213,9 +213,9 @@ A document deleted in the change is listed by the id it had at the base, with th
 
 ### REQ-AGT-008: Report the context as text
 
-status: planned
+status: active
 
-`bondstone context` SHALL write in text, in this order: with a base, the line `Compared with <base> at <full id of the base commit>.`, as `bondstone check --base` names it; one line per file at hand, `<file>: <added|modified|deleted>`, followed by `, code`, `, document <id>`, `, view <name>` and `, tags <id> at line <n>` for each id of each tag, as they apply; one line per listed node, `<id> <title> (<type>, <status>) in <file>[:<line>]: <reasons>`, the reasons joined by `; ` and written `among the files`, `tagged in <file>:<line>`, `holds <ids>` and `<source> <link> <target>`, followed by indented lines `immutable while <status>: only <fields> may change; replace it with bondstone supersede <id> <title>`, or `; it may no longer be edited` for a type that is not supersedable, `next <item type>: <id> as "<heading>" in the section <section>` and, with a base, `changed since the base`, as they apply; one line per diff rule, `<rule> (<severity>): set off by <files>`, followed by an indented line per node it names, `<id> must change[, changed already]. Hint: <hint>`, or one line `Hint: <hint>`; and a summary line, `<n> nodes for <m> files; <k> diff rules ask about <j> nodes.`, a count of 1 taking the singular.
+`bondstone context` SHALL write in text, in this order: with a base, the line `Compared with <base> at <full id of the base commit>.`, as `bondstone check --base` names it; one line per file at hand, `<file>: <added|modified|deleted>`, followed by `, code`, `, document <id>`, `, view <name>` and `, tags <id> at line <n>` for each id of each tag, as they apply; one line per listed node, `<id> <title> (<type>, <status>) in <file>[:<line>]: <reasons>`, the reasons joined by `; ` and written `among the files`, `tagged in <file>:<line>`, `holds <ids>` and `<source> <link> <target>`, followed by indented lines `immutable while <status>: only <fields> may change; replace it with bondstone supersede <id> <title>`, or `; it may no longer be edited` for a type that is not supersedable, `next <item type>: <id> as "<heading>" in the section <section>` and, with a base, `changed since the base`, as they apply; one line per diff rule, `<rule> (<severity>): set off by <files>`, followed by an indented line per node it names, `<id> must change[, changed already]. Hint: <hint>`, or one line `Hint: <hint>`; and a summary line, `<n> nodes for <m> files; <k> diff rules ask about <j> nodes.`, a count of 1 taking the singular. The problems of the configuration SHALL come before the summary line, as `bondstone profile check` writes them. With a base and no file given, when the change touches none, the line `The change touches no file since the base.` SHALL follow the first line instead of everything else but those problems.
 
 #### Scenario: The reminder code as text
 
@@ -225,9 +225,9 @@ status: planned
 
 ### REQ-AGT-009: Give programs the context
 
-status: planned
+status: active
 
-With `--format json`, `bondstone context` SHALL write the shape of REQ-OUT-002 with `command` `"context"`, `diagnostics` the problems of the configuration, and: `base` (`null`, or the full id of the base commit under `commit`); `files`, in the order of the text, each with `file`, `change` (`"added"`, `"modified"` or `"deleted"`), `code` (a boolean), `document` (an id or `null`), `view` (a qualified name or `null`) and `tags` (a list of `{line, ids}`); `nodes`, in the order of the text, each with `id`, `type` (its full name), `title`, `status` (or `null`), `file`, `line` (of an item's heading, else `null`), `document` (the id of an item's document, else `null`), `reasons` (a list of `{reason, file, line, items, source, link, target}`, each key that does not apply `null`), `immutable` (`null`, or `status`, `fields` and `supersede`, a boolean), `changed` (a boolean with a base, else `null`) and `next` (a list of `{type, id, pattern, section, heading}`); and `rules`, in the order of the text, each with `rule`, `severity`, `files`, `require` as written, `hint` (for a rule that names no node, else `null`) and `nodes` (a list of `{id, changed, hint}`).
+With `--format json`, `bondstone context` SHALL write the shape of REQ-OUT-002 with `command` `"context"`, `diagnostics` the problems of the configuration, and: `base` (`null`, or the full id of the base commit under `commit`); `files`, in the order of the text, each with `file`, `change` (`"added"`, `"modified"` or `"deleted"`), `code` (a boolean), `document` (an id or `null`), `view` (a qualified name or `null`) and `tags` (a list of `{line, ids}`); `nodes`, in the order of the text, each with `id`, `type` (its full name), `title`, `status` (or `null`), `file`, `line` (of an item's heading, else `null`), `document` (the id of an item's document, else `null`), `reasons` (a list of `{reason, file, line, items, source, link, target}`, each key that does not apply `null`), `immutable` (`null`, or `status`, `fields` and `supersede`, a boolean), `changed` (a boolean with a base, else `null`) and `next` (a list of `{type, id, pattern, section, heading}`); and `rules`, in the order of the text, each with `rule`, `severity`, `files`, `require` as written, `hint` (what it asks of the change as a whole, or `null`) and `nodes` (a list of `{id, changed, hint}`).
 
 #### Scenario: The reminder code as data
 
@@ -237,7 +237,7 @@ With `--format json`, `bondstone context` SHALL write the shape of REQ-OUT-002 w
 
 ### REQ-AGT-010: Only read, and stop where the check stops
 
-status: planned
+status: active
 
 `bondstone context` SHALL first check the configuration as `bondstone profile check` does and, while it has an error, report only those problems, list nothing and end with exit status 2; it SHALL end with exit status 3 where `bondstone check` with the same options cannot run (REQ-OUT-004), and otherwise with 0, whatever the documents hold and whatever the diff rules will ask, since it judges no violation.
 
@@ -255,7 +255,7 @@ status: planned
 
 ### REQ-AGT-011: Ship one general skill
 
-status: planned
+status: active
 
 Bondstone SHALL ship one skill for agents, `skill/bondstone/SKILL.md`, in the Agent Skills format: a frontmatter with `name: bondstone` and a `description` that says when to use it, then a body that says, as steps: before editing code or documents, run `bondstone context` for those files; create a document with `bondstone new`, never by hand, and add an item by hand as a heading with the id that `bondstone context` gives; change a status with `bondstone status`, and replace a document that may no longer be edited with `bondstone supersede`; write links as ids, never as paths; tag the code that implements a node, and update that node's document when the code changes; after editing documents by hand, run `bondstone gen`, and never edit a generated file; before finishing, run `bondstone check --base` and fix every error, running the fix when one is offered and `bondstone explain` for a rule or a type that is unclear; never weaken the configuration by a severity or a waiver to make a check pass, but ask the user; never create or extend the list of known violations, though removing fixed ones is allowed; never move a pin; and never add an exemption to a commit unless the user asked for one.
 
@@ -275,7 +275,7 @@ How to set up a repository that has no profile comes with the command that does 
 
 ### REQ-AGT-012: Name no method and no rule of a repository in the skill
 
-status: planned
+status: active
 
 The skill SHALL name, in its code spans and code blocks, no component, type, link or rule of the library and no built-in check, and no id of a node, so that it fits every profile; what a type, a link or a rule asks is shown by `bondstone explain`, `bondstone new`, `bondstone context` and `bondstone check` from the configuration in use.
 
@@ -287,7 +287,7 @@ The skill SHALL name, in its code spans and code blocks, no component, type, lin
 
 ### REQ-AGT-013: Let the sessions of this repository use the skill
 
-status: planned
+status: active
 
 This repository SHALL hold the skill where its agent reads skills, `.claude/skills/bondstone/SKILL.md`, with the same text as `skill/bondstone/SKILL.md`, line endings and a byte-order mark not counting.
 
@@ -299,7 +299,7 @@ This repository SHALL hold the skill where its agent reads skills, `.claude/skil
 
 ### REQ-AGT-014: Add a feature to the example as an agent
 
-status: planned
+status: active
 
 On the example of this repository, an agent that reads only machine output, runs every fix that a check offers, never invents an id and writes by hand no place, status or view, but only the heading of a new requirement with the id that `bondstone context` gives and its first status, the text of documents and code, and links, SHALL be able to add the feature "snooze a reminder" in a change that passes `bondstone check` against its base.
 

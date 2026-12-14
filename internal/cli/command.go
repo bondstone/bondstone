@@ -22,6 +22,7 @@ var hints = map[string]string{
 	genName:          "gen takes --format text|json and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
 	explainName:      "explain takes one name, --format text|json and -C <dir>.",
+	contextName:      "context takes <file>..., --base[=<rev>], --format text|json, --date YYYY-MM-DD and -C <dir>.",
 	rulesName:        "rules takes --format text|json and -C <dir>.",
 	packsName:        "packs takes --format text|json and -C <dir>.",
 	updateName:       "update takes <name>..., --restore, --format text|json and -C <dir>.",
@@ -98,6 +99,8 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		date = fs.String("date", "", "")
 	case updateName:
 		fs.BoolVar(&o.restore, "restore", false, "")
+	case contextName:
+		date = fs.String("date", "", "")
 	}
 	if _, editing := arguments[name]; editing {
 		date = fs.String("date", "", "")
@@ -113,7 +116,7 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	rest := args
 	// spaced holds the places in rest of the arguments that directly follow --base alone.
 	var spaced map[int]bool
-	if name == checkName {
+	if name == checkName || name == contextName {
 		var empty string
 		if rest, spaced, empty = takeBase(args, &o); empty != "" {
 			return commandLineError(stderr, name, fmt.Sprintf("the option %q of %q needs a value", empty, name))
@@ -126,10 +129,10 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		if fs.NArg() == 0 {
 			break
 		}
-		if at := len(rest) - fs.NArg(); spaced[at] {
+		if at := len(rest) - fs.NArg(); spaced[at] && name == checkName {
 			return valueAfterSpace(stderr, name, fs.Arg(0))
 		}
-		if _, editing := arguments[name]; !editing && name != updateName && name != explainName && name != packTestName {
+		if _, editing := arguments[name]; !editing && name != updateName && name != explainName && name != packTestName && name != contextName {
 			return commandLineError(stderr, name, fmt.Sprintf("unexpected argument %q for %q", fs.Arg(0), name))
 		}
 		o.names = append(o.names, fs.Arg(0))
@@ -161,6 +164,11 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	if msg := misusedUntil(name, o); msg != "" {
 		return commandLineError(stderr, name, msg)
 	}
+	if name == contextName && len(o.names) == 0 && o.base == "" && !o.baseTarget {
+		diag.WriteEnvText(stderr, &diag.EnvError{Message: "context needs files or --base",
+			Hint: "Name the files at hand, or give --base to take those that the change touched since the base."})
+		return diag.Environment.ExitStatus()
+	}
 	if o.restore && len(o.names) > 0 {
 		return commandLineError(stderr, name, fmt.Sprintf("--restore takes no names, and was given %q", o.names[0]))
 	}
@@ -171,6 +179,8 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		diag.WriteEnvText(stderr, report.Error)
 	} else if report.Edit != nil {
 		diag.WriteEdit(stdout, stderr, report)
+	} else if report.Context != nil && report.Context.Refused != nil {
+		diag.WriteRefusal(stderr, name, report.Context.Refused)
 	} else if report.Update != nil && report.Update.Refused != nil {
 		diag.WriteEnvText(stderr, report.Update.Refused)
 	} else {

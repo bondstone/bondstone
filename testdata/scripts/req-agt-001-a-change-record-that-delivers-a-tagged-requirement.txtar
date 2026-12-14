@@ -1,0 +1,76 @@
+# bondstone: REQ-AGT-001
+# Scenario: A change record that delivers a tagged requirement
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/habits.py --format json
+status 0
+stdout '(?s)"id": "BUG-001",.*?"reason": "link",\s*"file": null,\s*"line": null,\s*"items": null,\s*"source": "BUG-001",\s*"link": "delivers",\s*"target": "REQ-HAB-001"'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Capability habits
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create.
+
+#### Scenario: Create a habit
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+-- repo/docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: Habits are lost
+status: fixed
+owner: sam
+date: 2026-11-02
+delivers: [REQ-HAB-001]
+---
+
+## Symptom
+
+A created habit is gone after a restart.
+
+## Reproduction
+
+Create a habit and restart.
+
+## Fix
+
+Store it.
+-- repo/src/habits.py --
+# bondstone: REQ-HAB-001
+def create():
+    pass

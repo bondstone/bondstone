@@ -1,0 +1,77 @@
+# bondstone: REQ-AGT-006
+# Scenario: A rule set off by a document
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context docs/bugs/BUG-001-x.md --format json
+status 0
+stdout '(?s)"rule": "bug-capability/scenario-added",\s*"severity": "\w+",\s*"files": \[\s*"docs/bugs/BUG-001-x\.md"\s*\],(\n      [^\n]*)*?\n      "nodes": \[\s*\{\s*"id": "REQ-HAB-002",'
+! stdout 'starter-cli/change-recorded'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Capability habits
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-HAB-002: Log a completion
+
+The app SHALL let the user create.
+
+#### Scenario: Log a completion
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+-- repo/docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: Completions are lost
+status: fixed
+owner: sam
+date: 2026-11-02
+delivers: [REQ-HAB-002]
+---
+
+## Symptom
+
+A completion is gone after a restart.
+
+## Reproduction
+
+Log a completion and restart.
+
+## Fix
+
+Store it.
+-- repo/src/habits.py --
+# bondstone: REQ-HAB-002
+def log():
+    pass

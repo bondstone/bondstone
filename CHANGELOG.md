@@ -14,5 +14,6 @@
   - [009-exemptions](specs/009-exemptions/spec.md): Exemptions (implemented)
   - [010-views](specs/010-views/spec.md): Views (implemented)
   - [011-editing](specs/011-editing/spec.md): Editing (implemented)
+  - [012-agents](specs/012-agents/spec.md): Agents (implemented)
   - [BUG-001](docs/bugs/BUG-001-a-second-gen-deletes-a-view-that-changed-in-case.md): A second gen deletes a view that changed in case (fixed)
   - [BUG-002](docs/bugs/BUG-002-a-check-against-a-base-takes-more-than-5-seconds-on-windows.md): A check against a base takes more than 5 seconds on Windows (fixed)

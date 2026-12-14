@@ -1,0 +1,17 @@
+# bondstone: REQ-AGT-006
+# Scenario: The reminder code asks for its capability
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/reminders.py --date 2027-01-01 --format json
+status 0
+stdout -count=1 '"require":'
+stdout '(?s)"rules": \[\n    \{\n      "rule": "profile/specs-updated",\n      "severity": "warn",\n      "files": \[\n        "src/reminders\.py"\n      \],\n      "require": \{\n        "traced": \{\n          "role": "living-spec"\n        \}\n      \},\n      "hint": null,\n      "nodes": \[\n        \{\n          "id": "CAP-reminders",\n          "changed": null,\n          "hint": "Code tagged for CAP-reminders changed. Update CAP-reminders in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer \\"Spec-Impact: <reason>\\"\."\n        \}\n      \]\n    \}\n  \]'
+exec git status --porcelain
+! stdout .

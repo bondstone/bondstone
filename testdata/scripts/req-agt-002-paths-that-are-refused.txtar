@@ -1,0 +1,55 @@
+# bondstone: REQ-AGT-002
+# Scenario: Paths that are refused
+
+cd $WORK/repo
+exec git init -q
+exec git add -A
+exec git commit -q -m base
+
+! exec bondstone context ../outside.py
+status 1
+! stdout .
+stderr '^bondstone context: \.\./outside\.py lies outside the working tree$'
+stderr '^Hint: Name files of this repository, relative to the current folder\.$'
+! exec bondstone context .git/config
+status 1
+! stdout .
+stderr '^bondstone context: \.git/config lies inside a folder \.git, which bondstone never reads$'
+stderr '^Hint: Name files of the working tree, relative to the current folder\.$'
+! exec bondstone context src
+status 1
+! stdout .
+stderr '^bondstone context: src is a folder$'
+stderr '^Hint: Name the files in it that are at hand, one by one\.$'
+! exec bondstone context ../outside.py --format json
+status 1
+cmp stdout $WORK/refused.json
+! exec bondstone context
+status 3
+! stdout .
+stderr '^bondstone: context needs files or --base$'
+stderr '^Hint: Name the files at hand, or give --base to take those that the change touched since the base\.$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+-- repo/src/a.py --
+pass
+-- refused.json --
+{
+  "version": 1,
+  "command": "context",
+  "outcome": "violations",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "refused": {
+    "message": "../outside.py lies outside the working tree",
+    "hint": "Name files of this repository, relative to the current folder."
+  }
+}

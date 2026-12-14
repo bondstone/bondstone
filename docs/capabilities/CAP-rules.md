@@ -1077,7 +1077,7 @@ The scenarios use a profile with `extends: [starter-cli@^1.0]`, `adapters: [spec
 
 ### REQ-RUL-035: Say how a node of a type is written
 
-status: planned
+status: active
 
 `bondstone explain <type>` SHALL say how a node of the type comes to be written: for a document type of a pack, that `bondstone new <type> <title>` scaffolds it, with each key that `new` must be given with `--set`, the required fields without a `default` and the links from the type with a `min` of 1 or more, in the order of their declaration, and that its fields and links are top-level keys of its frontmatter; for an item type, that it is added by hand as a heading of its `heading` pattern in its section of a document of its `item-of` type, with the id that `bondstone context` gives, and that the paragraph directly below the heading holds its status, fields and links as `key: value` lines, naming the keys it may hold, `status` first when it has a lifecycle, then its fields and the links from it in the order of their declaration, the statuses allowed for new ones and the status of an item that writes none; and for the type of an adapter, that the tool writes its files and bondstone changes none of them. In text this SHALL be the line `Written: <how>` after the place; with `--format json`, `explained` SHALL add `written`, with `by` (`"new"`, `"hand"` or `"tool"`), `set` (the keys `new` must be given, for `"new"`, else `null`), `keys` (the keys of an item's field block, for `"hand"`, else `null`) and `tool` (the tool's name, for `"tool"`, else `null`).
 
@@ -1103,7 +1103,7 @@ What a type asks is in the configuration, so an agent reads from the tool how to
 
 #### Scenario: A link that a new document needs
 
-- GIVEN a pack with a type `note` without required fields, and a link `about` from `note` to `adr` with `min: 1`
+- GIVEN the pack `adr`, a pack with a type `note` without required fields, and a bridge with a link `about` from `note` to `adr` with `min: 1`
 - WHEN `bondstone explain note --format json` runs
 - THEN `written.set` is `["about"]`
 

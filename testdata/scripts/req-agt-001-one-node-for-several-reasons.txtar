@@ -1,0 +1,98 @@
+# bondstone: REQ-AGT-001
+# Scenario: One node for several reasons
+
+cd $WORK/repo
+exec git init -q
+source library/packs/capability .bondstone/packs/capability
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/a.py docs/capabilities/CAP-a.md --format json
+status 0
+cp stdout $WORK/got.json
+stdout -count=4 '"reasons": \['
+stdout '(?s)"nodes": \[\s*\{\s*"id": "CAP-a",.*"id": "REQ-A-001",.*"id": "REQ-A-002",.*"id": "CAP-b",'
+stdout '(?s)"id": "CAP-a",[^\[]*"reasons": \[\s*\{\s*"reason": "file",[^}]*\},\s*\{\s*"reason": "document",\s*"file": null,\s*"line": null,\s*"items": \[\s*"REQ-A-001",\s*"REQ-A-002"\s*\],[^}]*\}\s*\]'
+stdout '(?s)"id": "REQ-A-001",[^\[]*"reasons": \[\s*\{\s*"reason": "tagged",\s*"file": "src/a\.py",\s*"line": 1,[^}]*\}\s*\]'
+stdout '(?s)"id": "REQ-A-002",[^\[]*"reasons": \[\s*\{\s*"reason": "tagged",\s*"file": "src/a\.py",\s*"line": 6,[^}]*\}\s*\]'
+stdout '(?s)"id": "CAP-b",[^\[]*"reasons": \[\s*\{\s*"reason": "link",\s*"file": null,\s*"line": null,\s*"items": null,\s*"source": "CAP-b",\s*"link": "depends-on",\s*"target": "CAP-a"\s*\}\s*\]'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-a.md --
+---
+id: CAP-a
+type: capability
+title: Capability a
+status: active
+owner: sam
+code: A
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-A-001: First
+
+The app SHALL let the user create.
+
+#### Scenario: First
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+
+### REQ-A-002: Second
+
+The app SHALL let the user create.
+
+#### Scenario: Second
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+-- repo/docs/capabilities/CAP-b.md --
+---
+id: CAP-b
+type: capability
+title: Capability b
+status: active
+owner: sam
+code: B
+depends-on: [CAP-a]
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-B-001: Third
+
+The app SHALL let the user create.
+
+#### Scenario: Third
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+-- repo/src/a.py --
+# bondstone: REQ-A-001
+def first():
+    pass
+
+
+# bondstone: REQ-A-002
+def second():
+    pass

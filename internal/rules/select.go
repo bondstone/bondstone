@@ -27,6 +27,9 @@ type evaluator struct {
 	ofBase            bool                   // this evaluator reads the base commit
 	before            *evaluator             // the evaluator of the base, made when first needed
 	codeNow, codeThen map[string]bool        // the code files of the working tree and of the base
+	// whole says that each modified code file counts as changed throughout, as context judges
+	// the files at hand before they are edited.
+	whole bool
 }
 
 // Match tells whether a selector holds for a node: every key of it, and an empty selector for

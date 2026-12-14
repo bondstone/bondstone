@@ -15,4 +15,4 @@
 | [009-exemptions](009-exemptions/spec.md) | Exemptions | implemented |
 | [010-views](010-views/spec.md) | Views | implemented |
 | [011-editing](011-editing/spec.md) | Editing | implemented |
-| [012-agents](012-agents/spec.md) | Agents | planned |
+| [012-agents](012-agents/spec.md) | Agents | implemented |

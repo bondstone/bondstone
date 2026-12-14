@@ -103,6 +103,14 @@ type ExplainPart struct {
 	Fields Object // the fields of explained after what and name
 }
 
+// Written says who writes a node of a type, and with which keys.
+type Written struct {
+	By   string   // new, hand or tool
+	Set  []string // the keys that new must be given; nil unless by new
+	Keys []string // the keys of an item's field block; nil unless by hand
+	Tool string   // the tool's name; "" unless by tool
+}
+
 // Refusal is a name that names nothing or more than one thing.
 type Refusal struct {
 	Message string

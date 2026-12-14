@@ -24,7 +24,7 @@ Functions:
 
 ## history
 
-- `AtHand(head *repo.Repo, headGraph *documents.Graph, files []FileChange, nodes []NodeChange, real *Change) *Change` (new file `athand.go`): the change of R6. With `real`, it takes `BaseRepo`, `BaseGraph` and the matching (`base`, `head`) from it; without, `BaseGraph` is an empty graph and `BaseRepo` nil. `kind` holds the kinds of `nodes` only.
+- `AtHand(head *repo.Repo, headGraph *documents.Graph, files []FileChange, nodes []NodeChange, real *Change) *Change` (new file `athand.go`): the change of R6. With `real`, it takes `BaseRepo`, `BaseGraph` and the matching (`base`, `head`) from it; without, `BaseGraph` is an empty graph and `BaseRepo` nil. `kind` holds the kinds of `nodes`, which are the documents at hand with their items, and `Deleted` for every node that the real change deleted, so that a tag traces it (REQ-RUL-029).
 
 No region tagged for CAP-history is edited.
 
@@ -44,8 +44,8 @@ No region tagged for CAP-history is edited.
 - `Report.Context *ContextPart`, only for `context` with exit status 0.
 - `ContextPart`: `Files []ContextFile`, `Nodes []ContextNode`, `Rules []ContextRule`, `NoChange bool` (a base and no file touched).
 - `ContextFile`, `ContextNode`, `ContextReason`, `ContextImmutable`, `ContextNext`, `ContextRule`, `ContextRuleNode`: the values of the JSON keys of REQ-AGT-009, already as text (`athand` and `rules` types are turned into them in `cli`, so `diag` depends on neither).
-- Text and JSON writers: `writeContextText`, and the `context` keys in the JSON writer, after `base`.
-- `ExplainPart` of a type gains `Written` (`By`, `Set`, `Keys`, `Tool`) and its line.
+- Text and JSON writers: `writeContextText` and `writeContextJSON` in `context.go`, a file of their own, so that no line of a region of another capability changes.
+- `Written` (`By`, `Set`, `Keys`, `Tool`) and `WrittenJSON`; `explain` puts its object among the fields of `ExplainPart`.
 
 ## cli
 

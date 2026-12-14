@@ -417,6 +417,9 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 		lines = append(lines, place)
 		fields = append(fields, diag.JSONField{Key: "path", Value: ty.Path.Glob.Text})
 	}
+	how, written := writtenOf(m, t)
+	lines = append(lines, how)
+	fields = append(fields, diag.JSONField{Key: "written", Value: diag.WrittenJSON(written)})
 	if ty.Adapted() {
 		lines = append(lines, adapterReading(ty)...)
 	}
@@ -516,6 +519,86 @@ func explainType(m *config.Model, t thing) *diag.ExplainPart {
 		fields = append(fields, adapterFields(ty)...)
 	}
 	return &diag.ExplainPart{Lines: lines, Fields: fields}
+}
+
+// writtenOf says how a node of a type comes to be written, as a line and as data: by new, with
+// the keys it must be given, by hand, as a heading with a field block, or by another tool.
+// bondstone: REQ-RUL-035
+func writtenOf(m *config.Model, t thing) (string, diag.Written) {
+	ty := t.typ
+	switch {
+	case ty.Adapted():
+		tool := toolName(ty)
+		return fmt.Sprintf("Written: by %s; bondstone reads its files and changes none of them.", tool),
+			diag.Written{By: "tool", Tool: tool}
+	case ty.Kind == config.ItemType:
+		return byHand(m, ty)
+	}
+	set := []string{}
+	for _, name := range ty.FieldOrder {
+		if f := ty.Fields[name]; f.Required && len(f.Default) == 0 {
+			set = append(set, name)
+		}
+	}
+	for _, lk := range m.LinksFrom(ty) {
+		if lk.Min != nil && *lk.Min >= 1 {
+			set = append(set, linkName(m, lk))
+		}
+	}
+	command := "bondstone new " + t.name + " <title>"
+	for _, key := range set {
+		command += " --set " + key + "=<value>"
+	}
+	return fmt.Sprintf("Written: with %s; its fields and links are top-level keys of its frontmatter.", command),
+		diag.Written{By: "new", Set: set}
+}
+
+// byHand says how an item is added by hand, and what the paragraph directly below its heading
+// holds: its status, when its type has a lifecycle, then its fields and the links from it.
+// bondstone: REQ-RUL-035
+func byHand(m *config.Model, ty *config.Type) (string, diag.Written) {
+	keys := append([]string(nil), ty.FieldOrder...)
+	for _, lk := range m.LinksFrom(ty) {
+		keys = append(keys, linkName(m, lk))
+	}
+	line := fmt.Sprintf("Written: by hand, as a heading %q in the section %s of a %s, with the id that bondstone context gives",
+		ty.Heading.Text, ty.Section, ty.ItemOf.Text)
+	named := "the keys " + andWords(keys) + ` as "key: value" lines`
+	if lc := ty.Traits.Lifecycle; lc != nil {
+		// A new one has one of the statuses under new, or else the first.
+		allowed := lc.New
+		if len(allowed) == 0 {
+			allowed = []string{ty.FirstStatus()}
+		}
+		var statuses []string
+		for _, s := range allowed {
+			statuses = append(statuses, `"status: `+s+`"`)
+		}
+		line += "; the paragraph directly below it holds " + orWords(statuses)
+		if len(keys) > 0 {
+			line += ", and may hold " + named
+		}
+		if lc.Default != "" {
+			line += ", and without it the status is " + lc.Default
+		} else {
+			line += "; an item without status is reported"
+		}
+		keys = append([]string{"status"}, keys...)
+	} else if len(keys) > 0 {
+		line += "; the paragraph directly below it may hold " + named
+	}
+	if keys == nil {
+		keys = []string{}
+	}
+	return line + ".", diag.Written{By: "hand", Keys: keys}
+}
+
+// linkName names a link as explain lists it: short, unless more than one component declares it.
+func linkName(m *config.Model, lk *config.Link) string {
+	if len(m.Index["link"][lk.Name]) > 1 {
+		return lk.QualifiedName()
+	}
+	return lk.Name
 }
 
 // toolName gives the name of the tool whose files a type of an adapter reads.

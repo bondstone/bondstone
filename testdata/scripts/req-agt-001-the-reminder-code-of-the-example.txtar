@@ -1,0 +1,25 @@
+# bondstone: REQ-AGT-001
+# Scenario: The reminder code of the example
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/reminders.py --date 2027-01-01 --format json
+status 0
+stdout -count=7 '"reasons": \['
+stdout '(?s)"nodes": \[\s*\{\s*"id": "REQ-REM-001",.*"id": "REQ-REM-002",.*"id": "CAP-reminders",.*"id": "ADR-002",.*"id": "ADR-003",.*"id": "CAP-habits",.*"id": "SOL-1",'
+stdout '(?s)"id": "REQ-REM-001",.*?"reason": "tagged",\s*"file": "src/reminders\.py",\s*"line": 13,.*"id": "REQ-REM-002",.*?"reason": "tagged",\s*"file": "src/reminders\.py",\s*"line": 25,'
+stdout '(?s)"reason": "document",\s*"file": null,\s*"line": null,\s*"items": \[\s*"REQ-REM-001",\s*"REQ-REM-002"\s*\],'
+stdout '(?s)"source": "CAP-reminders",\s*"link": "constrained-by",\s*"target": "ADR-002"'
+stdout '(?s)"source": "CAP-reminders",\s*"link": "constrained-by",\s*"target": "ADR-003"'
+stdout '(?s)"source": "CAP-reminders",\s*"link": "depends-on",\s*"target": "CAP-habits"'
+stdout '(?s)"source": "SOL-1",\s*"link": "realised-by",\s*"target": "CAP-reminders"'
+! stdout '"id": "REQ-HAB-00[12]",'
+! stdout '"id": "ADR-001",'
+exec git status --porcelain
+! stdout .

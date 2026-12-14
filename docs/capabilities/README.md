@@ -5,7 +5,7 @@
 | Id | Title | Status | Owner | Depends on | Depended on by |
 | --- | --- | --- | --- | --- | --- |
 | [CAP-adapters](CAP-adapters.md) | Files of other tools | active | Adam Dworzyński | [CAP-configuration](CAP-configuration.md), [CAP-documents](CAP-documents.md) |  |
-| [CAP-agents](CAP-agents.md) | Agents | draft | Adam Dworzyński | [CAP-code](CAP-code.md), [CAP-configuration](CAP-configuration.md), [CAP-documents](CAP-documents.md), [CAP-history](CAP-history.md), [CAP-output](CAP-output.md), [CAP-rules](CAP-rules.md) |  |
+| [CAP-agents](CAP-agents.md) | Agents | active | Adam Dworzyński | [CAP-code](CAP-code.md), [CAP-configuration](CAP-configuration.md), [CAP-documents](CAP-documents.md), [CAP-history](CAP-history.md), [CAP-output](CAP-output.md), [CAP-rules](CAP-rules.md) |  |
 | [CAP-code](CAP-code.md) | Code traceability | active | Adam Dworzyński | [CAP-configuration](CAP-configuration.md), [CAP-documents](CAP-documents.md), [CAP-output](CAP-output.md) | [CAP-agents](CAP-agents.md), [CAP-rules](CAP-rules.md) |
 | [CAP-components](CAP-components.md) | Components from outside the repository | active | Adam Dworzyński | [CAP-configuration](CAP-configuration.md), [CAP-output](CAP-output.md) | [CAP-fixtures](CAP-fixtures.md) |
 | [CAP-configuration](CAP-configuration.md) | Configuration | active | Adam Dworzyński | [CAP-output](CAP-output.md) | [CAP-adapters](CAP-adapters.md), [CAP-agents](CAP-agents.md), [CAP-code](CAP-code.md), [CAP-components](CAP-components.md), [CAP-documents](CAP-documents.md), [CAP-editing](CAP-editing.md), [CAP-exemptions](CAP-exemptions.md), [CAP-history](CAP-history.md), [CAP-rules](CAP-rules.md), [CAP-views](CAP-views.md) |

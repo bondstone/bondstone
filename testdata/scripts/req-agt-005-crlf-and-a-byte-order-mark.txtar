@@ -1,0 +1,17 @@
+# bondstone: REQ-AGT-005
+# Scenario: CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+crlf docs/capabilities/CAP-reminders.md
+bom docs/capabilities/CAP-reminders.md
+exec git init -q
+exec git add -A
+exec git commit -q -m base
+exec bondstone context docs/capabilities/CAP-reminders.md --date 2027-01-01 --format json
+status 0
+stdout '"id": "REQ-REM-003",'
+exec git status --porcelain
+! stdout .

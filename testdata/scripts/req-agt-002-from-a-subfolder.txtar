@@ -1,0 +1,20 @@
+# bondstone: REQ-AGT-002
+# Scenario: From a subfolder
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context reminders.py ./reminders.py -C src --date 2027-01-01 --format json
+status 0
+stdout -count=1 '"change":'
+stdout '"file": "src/reminders\.py",\n      "change": "modified"'
+[windows] exec bondstone context 'src\reminders.py' --date 2027-01-01 --format json
+[windows] stdout -count=1 '"change":'
+[windows] stdout '"file": "src/reminders\.py",\n      "change": "modified"'
+exec git status --porcelain
+! stdout .

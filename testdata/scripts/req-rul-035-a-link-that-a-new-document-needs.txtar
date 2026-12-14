@@ -1,0 +1,41 @@
+# bondstone: REQ-RUL-035
+# Scenario: A link that a new document needs
+
+exec git init -q
+source library/packs/adr .bondstone/packs/adr
+exec bondstone explain note --format json
+status 0
+stdout '(?s)"written": \{\n      "by": "new",\n      "set": \[\n        "about"\n      \],\n      "keys": null,\n      "tool": null\n    \}'
+exec bondstone explain note
+status 0
+stdout '^Written: with bondstone new note <title> --set about=<value>; its fields and links are top-level keys of its frontmatter\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, notes@^1.0]
+bridges: [notes-adr@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes about decisions.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n:3}
+    path: notes/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+Text.
+-- .bondstone/bridges/notes-adr/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes are about decisions.
+requires:
+  packs: [adr@^1.0, notes@^1.0]
+links:
+  about:
+    description: The decision it is about.
+    from: note
+    to: adr
+    min: 1
+    inverse: noted-by

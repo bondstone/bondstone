@@ -1,0 +1,18 @@
+# bondstone: REQ-AGT-005
+# Scenario: The next requirement
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/reminders.py --date 2027-01-01 --format json
+status 0
+stdout '(?s)"id": "CAP-reminders",(\n      [^\n]*)*?\n      "next": \[\n        \{\n          "type": "capability/requirement",\n          "id": "REQ-REM-003",\n          "pattern": "REQ-REM-\{n:3\}",\n          "section": "Requirements",\n          "heading": "### REQ-REM-003: \{title\}"\n        \}\n      \]'
+stdout '"id": "REQ-HAB-003",'
+stdout '(?s)"id": "ADR-002",(\n      [^\n]*)*?\n      "next": \[\]'
+exec git status --porcelain
+! stdout .
