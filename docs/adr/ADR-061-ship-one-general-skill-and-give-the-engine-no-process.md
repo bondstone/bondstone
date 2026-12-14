@@ -2,7 +2,7 @@
 id: ADR-061
 type: adr
 title: Ship one general skill and give the engine no process
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

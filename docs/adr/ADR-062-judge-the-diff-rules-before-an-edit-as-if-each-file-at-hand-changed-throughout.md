@@ -2,7 +2,7 @@
 id: ADR-062
 type: adr
 title: Judge the diff rules before an edit as if each file at hand changed throughout
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

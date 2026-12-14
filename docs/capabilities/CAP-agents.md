@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: AGT
 depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-rules, CAP-history, CAP-output]
-constrained-by: [ADR-024, ADR-025, ADR-030, ADR-035, ADR-041, ADR-042, ADR-044, ADR-047, ADR-061, ADR-062]
+constrained-by: [ADR-024, ADR-025, ADR-030, ADR-035, ADR-041, ADR-042, ADR-044, ADR-047, ADR-061, ADR-062, ADR-063]
 ---
 
 ## Purpose
@@ -151,7 +151,7 @@ An id is never used again, so a removed item and an item that this change delete
 
 status: planned
 
-`bondstone context` SHALL judge each diff rule in use whose effective severity is not `ignore` on a change that touches exactly the files at hand, as ADR-062 says: each file changed as REQ-AGT-002 or, with a base, REQ-AGT-007 counts it, every tag of a code file at hand tracing the nodes it names as for an added or deleted file (REQ-RUL-029), each document at hand a changed node, and every other file unchanged, a `base` selector judging a node by its version at the base and, without a base, never matching, as for a node that the base does not have (REQ-RUL-027); and for each rule that this change sets off, it SHALL give its full name, its effective severity, the files that set it off, its requirement as written, and the nodes that it will ask to change: for `traced`, each traced document that its selector matches, and for `linked`, each node named under its link by a node at hand that its `select` matches, each with the rule's hint filled in for that node (REQ-RUL-018); for `changed` and `exists`, which name no node, the hint as for a violation on the change as a whole. A node and a rule that a waiver would drop at the date of the run SHALL be left out; commit trailers SHALL NOT be read.
+`bondstone context` SHALL judge each diff rule in use whose effective severity is not `ignore` on a change that touches exactly the files at hand, as ADR-062 says: each file changed as REQ-AGT-002 or, with a base, REQ-AGT-007 counts it, every tag of a code file at hand tracing the nodes it names as for an added or deleted file (REQ-RUL-029), each document at hand a changed node, and every other file unchanged, a `base` selector judging a node by its version at the base and, without a base, never matching, as for a node that the base does not have (REQ-RUL-027); and for each rule that this change sets off, it SHALL give its full name, its effective severity, the files that set it off, its requirement as written, and the nodes that it will ask to change: for `traced`, each traced document that its selector matches, and for `linked`, each node named under its link by a node at hand that its `select` matches, each with the rule's hint filled in for that node (REQ-RUL-018); for `changed`, `exists` and `any`, which name no node, `any` since it asks only one of several things, the hint as for a violation on the change as a whole. A node and a rule that a waiver would drop at the date of the run SHALL be left out; commit trailers SHALL NOT be read.
 
 What a trailer would exempt is for the user to agree to, so it is listed, and the hint says when a trailer may apply.
 

@@ -2,7 +2,7 @@
 modifies: [CAP-agents, CAP-rules, CAP-output, CAP-configuration]
 delivers: [REQ-AGT-001, REQ-AGT-002, REQ-AGT-003, REQ-AGT-004, REQ-AGT-005, REQ-AGT-006, REQ-AGT-007, REQ-AGT-008, REQ-AGT-009, REQ-AGT-010, REQ-AGT-011, REQ-AGT-012, REQ-AGT-013, REQ-AGT-014, REQ-RUL-035, REQ-RUL-018, REQ-RUL-020, REQ-CFG-022, REQ-OUT-005]
 delivers-commands: [CMD-context, CMD-explain]
-decided-by: [ADR-024, ADR-025, ADR-030, ADR-035, ADR-041, ADR-042, ADR-044, ADR-047, ADR-061, ADR-062]
+decided-by: [ADR-024, ADR-025, ADR-030, ADR-035, ADR-041, ADR-042, ADR-044, ADR-047, ADR-061, ADR-062, ADR-063]
 ---
 
 # Feature Specification: Agents
