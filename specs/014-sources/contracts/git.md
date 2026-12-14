@@ -45,6 +45,7 @@ No other command reaches a URL; `profile check`, `check`, `gen`, `packs`, `rules
 | `SSH_ASKPASS` | removed |
 | `SSH_ASKPASS_REQUIRE` | `never` |
 | `GIT_ALLOW_PROTOCOL` | `https:http:ssh:git:file` |
+| `GCM_INTERACTIVE` | `never`, so that Git Credential Manager opens no window |
 | `LC_ALL` | `C` |
 
 Standard input is empty; on Unix the process starts a session of its own (no controlling terminal). Everything else of the user's environment and git configuration, credential helpers, `url.<base>.insteadOf`, proxies and the ssh agent included, applies.
@@ -61,3 +62,5 @@ Standard input is empty; on Unix the process starts a session of its own (no con
 6. `refs/remotes/<ref>/HEAD`
 
 None: the ref names nothing. The commit is that of `FETCH_HEAD`, peeled, so an annotated tag gives its commit.
+
+A pinned commit that the branches and tags do not hold, such as that of `refs/pull/1/head`, is looked for by fetching the source's ref too.

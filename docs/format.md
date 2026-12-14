@@ -178,7 +178,7 @@ Adapters have no fields, sections, links or rules; the links and rules on a tool
 | --- | --- |
 | `version`, `engine`, `description` | [Section 2](#2-where-things-are). |
 | `extends` | Presets as references, in the order in which they are applied. |
-| `sources` | Git sources: `{git: <url>, ref: <tag, branch or commit>, path: <folder>}`. |
+| `sources` | Git sources, each `{git: <url>, ref: <ref>, path: <folder>}`; `path` is optional. `git` is a URL of `https`, `http`, `ssh`, `git` or `file`, or `[<user>@]<host>:<path>` with a host of two characters or more. `ref` is the full id of a commit (40 or 64 lowercase hexadecimal digits) or the name of a tag or branch that git allows, `refs/` included. `path` is relative, with `/` between folders and no `.` or `..`. No value starts with `-`, no other key is allowed, and a list holds each source once: two entries are the same source when their URLs without user name and password, their refs and their paths are equal. |
 | `packs`, `bridges`, `adapters` | References. |
 | `rules` | As in packs. Named `<preset>/<rule>`. |
 | `severities` | Map from a full rule name or a built-in check, other than `config.invalid`, to `error`, `warn`, `info` or `ignore`. |
@@ -315,7 +315,7 @@ Every view has the generated line, a blank line, `# <title>` and a blank line wh
 
 `pins.yaml` and `known.yaml` are written by bondstone, never by hand:
 
-- **`pins.yaml`** is a file that holds only `pins`, a list with one entry for each component that the repository takes from the installed library. Each entry has exactly `kind` (`pack`, `bridge` or `preset`), `name`, `version`, `source` (`library`) and `fingerprint` (`sha256:` and 64 lowercase hexadecimal digits). The file starts with a line that says that bondstone update writes it, and is sorted by kind and then by name. Git sources, and the ref and commit that they pin, come with the build that reads them.
+- **`pins.yaml`** is a file that holds `pins`, `sources` or both, and nothing else. `pins` has one entry for each component that the repository takes from a git source or the installed library, with exactly `kind` (`pack`, `bridge`, `adapter` or `preset`), `name`, `version`, `source` (`library` or `git`) and `fingerprint` (`sha256:` and 64 lowercase hexadecimal digits), and, with `source: git`, also `git`, `ref` and, when its source has one, `path`. `sources` has one entry for each git source, with exactly `git`, `ref`, `commit` (the full id of a commit) and, when the source has one, `path`; every component pinned from git names one of them. No URL holds a user name or password. The file starts with a line that says that bondstone update writes it; `pins` is sorted by kind and then by name, `sources` by `git`, `ref` and `path`, byte by byte.
 - **`known.yaml`** is a file that holds only `known`, a list of entries with `rule`, exactly one of `node` and `file`, and optionally `detail`, each text. `file` is relative to the root of the repository, with `/` between folders. An entry has no line numbers, so it matches every violation of its rule with its detail on its node, or in its file when the violation lies on no node. `bondstone baseline` writes it, sorted by rule, then by node or file, then by detail, and `bondstone baseline --prune` removes the entries that match nothing. No violation of a diff rule, of a check on the configuration, history, exemptions, views, waivers or the list itself, or of a rule that is declared or locked with `known: false`, is recorded.
 
 ## 10. Documents
@@ -418,7 +418,7 @@ fixtures/<name>/
 
 The component under test, and the components in the same source, need no pin; the others come from the repository's own `.bondstone/` or the installed library, and need theirs. A fixture's folders hold a profile of their own, so the repository around them never reads them.
 
-What a fixture cannot hold is left to the engine's own tests: several commits in one change, merge commits, uncommitted work and the trailer given for the next commit, the target branch's remote copy, an adoption commit (its id is not known when the fixture is written), git sources and pins.
+What a fixture cannot hold is left to the engine's own tests: several commits in one change, merge commits, uncommitted work and the trailer given for the next commit, the target branch's remote copy, an adoption commit (its id is not known when the fixture is written), git sources and pins. A fixture cannot take components from a git source: it never fetches, so a head profile that lists a source makes its check one that cannot run.
 
 ## 14. Built-in checks
 

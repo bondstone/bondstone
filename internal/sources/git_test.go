@@ -14,7 +14,8 @@ func TestReachingEnvironment(t *testing.T) {
 	env := map[string]string{}
 	for _, v := range cmd.Env {
 		name, value, _ := strings.Cut(v, "=")
-		if _, twice := env[name]; twice {
+		// Windows holds variables without a name, such as =C:.
+		if _, twice := env[name]; twice && name != "" {
 			t.Errorf("%s is set twice", name)
 		}
 		env[name] = value

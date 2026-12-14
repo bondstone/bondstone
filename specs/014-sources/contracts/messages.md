@@ -28,9 +28,9 @@ The texts that the requirements and the references leave open. `<source>` is a s
 | a component of a source at another version | `the <kind> <name> of <source> is pinned at <v> and found at <v>` | as above |
 | a component of a source with other content | `the <kind> <name> <v> of <source> differs from its pin` | as above |
 | several of these | `the git sources do not match the pins: ` and each, joined by `; ` | as above |
-| `update`: a fetch that fails | `<source> could not be fetched: <git's last line, without user info>` | Check that the URL reaches the repository with git ls-remote, with the credentials that git already has, and run bondstone update again. |
+| `update`: a fetch that fails | `<source> could not be fetched: <git's lines without its closing advice, joined by spaces, without user info>` | Check that the URL reaches the repository with git ls-remote, with the credentials that git already has, and run bondstone update again. |
 | `update`: a ref that names nothing | `<source>: the source has no tag, branch or commit <ref>` | Name a tag, a branch or a commit that the source has. |
-| `update --restore`: a pinned commit it cannot fetch | `the commit <12> of <source> that is pinned cannot be fetched` | Only the user can agree to move the pin, with bondstone update. |
+| `update --restore`: a pinned commit it cannot fetch | `the commit <12> of <source> that is pinned cannot be fetched`, followed by `: ` and what git reported when a fetch failed | Only the user can agree to move the pin, with bondstone update. |
 | `update`: the store cannot be written | `the folder of fetched sources cannot be written: <error>` | Make the git folder of the repository writable and run bondstone update again. |
 | `pack test`: a fixture with a source | `the check of the fixture <name> cannot run: source <source> is not fetched, and a fixture never fetches` (a `config.invalid` at `head/.bondstone/profile.yaml`) | Take the components of a fixture from the repository or the installed library. |
 
