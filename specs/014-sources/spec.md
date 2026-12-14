@@ -2,7 +2,7 @@
 modifies: [CAP-components, CAP-configuration, CAP-fixtures]
 delivers: [REQ-CMP-014, REQ-CMP-015, REQ-CMP-016, REQ-CMP-017, REQ-CMP-002, REQ-CMP-005, REQ-CMP-006, REQ-CMP-007, REQ-CMP-008, REQ-CMP-009, REQ-CMP-010, REQ-CMP-011, REQ-CMP-012, REQ-CMP-013, REQ-CFG-006, REQ-CFG-009, REQ-CFG-031, REQ-FXT-002]
 delivers-commands: [CMD-update, CMD-packs, CMD-profile-check, CMD-check, CMD-gen, CMD-context, CMD-new, CMD-status, CMD-supersede, CMD-waive, CMD-baseline, CMD-report, CMD-rules, CMD-explain, CMD-pack-test]
-decided-by: [ADR-010, ADR-012, ADR-033, ADR-068, ADR-069, ADR-070]
+decided-by: [ADR-010, ADR-012, ADR-033, ADR-068, ADR-069, ADR-070, ADR-071]
 ---
 
 # Feature Specification: Sources
@@ -103,7 +103,7 @@ Today a repository takes components only from its own folders and from the libra
 
 - Every requirement under `delivers` is active and tagged in code, or removed, and its capability says what was built.
 - Every command under `delivers-commands` is experimental or later, and its reference matches the code, the examples of `update`, `packs` and `profile check` included.
-- Every decision under `decided-by` is accepted; ADR-068 to ADR-070 only with the user's agreement.
+- Every decision under `decided-by` is accepted; ADR-068 to ADR-071 only with the user's agreement.
 - An acceptance test holds scenario 9 of section 17: with pinned git sources, every command but an update works without network, and content that differs from its pin is detected, in a git source and in an installed library.
 - Sources are tested only with `file://` repositories that the test writes, never the network; with a ref that is a tag, a branch and a commit, a tag and a branch of the same name, a source listed in a preset, and two worktrees that pin different commits.
 - The profile, presets, `pins.yaml` and the content of a source are tested with CRLF line endings and a byte-order mark, and a source's content with `core.autocrlf` and a `.gitattributes` that would convert it in a checkout; paths with `\` are tested on Windows; CI runs the tests on Linux, macOS and Windows, and on Linux with git 2.25, fetching and reading sources with git commands that git 2.25 has.

@@ -6,7 +6,7 @@ status: active
 owner: Adam Dworzyński
 code: CMP
 depends-on: [CAP-configuration, CAP-output]
-constrained-by: [ADR-010, ADR-012, ADR-029, ADR-033, ADR-034, ADR-068, ADR-069, ADR-070]
+constrained-by: [ADR-010, ADR-012, ADR-029, ADR-033, ADR-034, ADR-068, ADR-069, ADR-070, ADR-071]
 ---
 
 ## Purpose
