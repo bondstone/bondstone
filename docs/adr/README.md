@@ -69,3 +69,5 @@
 | [ADR-063](ADR-063-ask-the-diff-rules-what-they-name-through-the-evaluator-of-the-check.md) | Ask the diff rules what they name through the evaluator of the check | accepted | 2026-12-14 | Adam Dworzyński |  |  |
 | [ADR-064](ADR-064-let-known-violations-only-shrink-except-for-what-a-change-newly-adopts.md) | Let known violations only shrink, except for what a change newly adopts | proposed | 2026-12-14 | Adam Dworzyński |  |  |
 | [ADR-065](ADR-065-write-sarif-for-code-hosts-with-a-fingerprint-of-the-rule-place-and-detail-of-a-violation.md) | Write SARIF for code hosts, with a fingerprint of the rule, place and detail of a violation | proposed | 2026-12-14 | Adam Dworzyński |  |  |
+| [ADR-066](ADR-066-read-the-base-s-own-configuration-with-the-loader-of-the-working-tree-only-for-an-added-entry.md) | Read the base's own configuration with the loader of the working tree, only for an added entry | proposed | 2026-12-14 | Adam Dworzyński |  |  |
+| [ADR-067](ADR-067-pair-a-node-that-the-base-lacks-with-its-version-at-the-adoption-commit.md) | Pair a node that the base lacks with its version at the adoption commit | proposed | 2026-12-14 | Adam Dworzyński |  |  |

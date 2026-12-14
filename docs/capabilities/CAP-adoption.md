@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: ADO
 depends-on: [CAP-configuration, CAP-documents, CAP-history, CAP-exemptions, CAP-rules, CAP-output]
-constrained-by: [ADR-064, ADR-041, ADR-049, ADR-017, ADR-028, ADR-044]
+constrained-by: [ADR-064, ADR-041, ADR-049, ADR-017, ADR-028, ADR-044, ADR-066, ADR-067]
 ---
 ## Purpose
 

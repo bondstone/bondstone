@@ -2,7 +2,7 @@
 modifies: [CAP-adoption, CAP-report, CAP-output, CAP-configuration, CAP-rules, CAP-history, CAP-exemptions, CAP-editing, CAP-fixtures, CAP-agents]
 delivers: [REQ-ADO-001, REQ-ADO-002, REQ-ADO-003, REQ-ADO-004, REQ-ADO-005, REQ-ADO-006, REQ-ADO-007, REQ-ADO-008, REQ-ADO-009, REQ-ADO-010, REQ-ADO-011, REQ-ADO-012, REQ-ADO-013, REQ-ADO-014, REQ-ADO-015, REQ-FXT-009, REQ-OUT-007, REQ-REP-001, REQ-REP-002, REQ-REP-003, REQ-REP-004, REQ-REP-005, REQ-OUT-001, REQ-OUT-002, REQ-OUT-005, REQ-CFG-006, REQ-CFG-022, REQ-CFG-035, REQ-EDT-017, REQ-EXM-001, REQ-HIS-001, REQ-RUL-019, REQ-RUL-020, REQ-RUL-022, REQ-AGT-011]
 delivers-commands: [CMD-baseline, CMD-report, CMD-check, CMD-profile-check, CMD-rules, CMD-explain, CMD-waive, CMD-pack-test]
-decided-by: [ADR-017, ADR-025, ADR-028, ADR-041, ADR-044, ADR-049, ADR-064, ADR-065]
+decided-by: [ADR-017, ADR-025, ADR-028, ADR-041, ADR-044, ADR-049, ADR-064, ADR-065, ADR-066, ADR-067]
 ---
 
 # Feature Specification: Adoption
