@@ -18,7 +18,7 @@ rev C HEAD
 exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
-stdout '"rule": "starter-cli/change-recorded",\s+"severity": "info",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\],\s+"suppressed": "exempted",\s+"exemptions": \[\s+\{\s+"commit": "'$C'",\s+"trailer": "Spec-Impact: none \(rename\)"'
+stdout '"rule": "starter-cli/change-recorded",\s+"severity": "info",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "[^\n]*",\s+"hint": "[^\n]*",\s+"fix": null,\s+"node": null,\s+"detail": null,\s+"files": \[\s+"src/habits\.py"\s+\],\s+"suppressed": "exempted",\s+"known": null,\s+"exemptions": \[\s+\{\s+"commit": "'$C'",\s+"trailer": "Spec-Impact: none \(rename\)"'
 stdout '"errors": 0,\s+"warnings": 0,\s+"infos": 1'
 
 cd $WORK/two
@@ -39,7 +39,7 @@ exec git commit -q -a -m 'Streaks'
 exec bondstone check --base=main --format json
 status 0
 stdout '"rule": "starter-cli/change-recorded",\s+"severity": "warn",'
-stdout '"files": \[\s+"src/habits\.py",\s+"src/streaks\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null'
+stdout '"files": \[\s+"src/habits\.py",\s+"src/streaks\.py"\s+\],\s+"suppressed": null,\s+"known": null,\s+"exemptions": null'
 stdout '"errors": 0,\s+"warnings": 1,\s+"infos": 0'
 
 -- one/.bondstone/profile.yaml --

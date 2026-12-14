@@ -144,6 +144,7 @@ Text of the alternatives.
       "detail": "adr/decision-log",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

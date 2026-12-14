@@ -51,14 +51,14 @@ func bondstoneMain() {
 	os.Exit(code)
 }
 
-// checkHints runs check, gen, context, profile check, update, packs, rules, explain or pack test
-// again with --format json, and records every diagnostic whose hint is empty, those that a fixture does
+// checkHints runs check, gen, context, profile check, update, packs, rules, explain, report or
+// pack test again with --format json, and records every diagnostic whose hint is empty, those that a fixture does
 // not expect included. A second gen or update changes nothing, since the first one wrote the
-// views or moved the pins, and context, update --restore, packs, rules, explain and pack test
-// never write.
+// views or moved the pins, and context, update --restore, packs, rules, explain, report and pack
+// test never write.
 func checkHints(args []string, file string) {
 	checks := len(args) >= 2 && (args[1] == "check" || args[1] == "gen" || args[1] == "update" || args[1] == "packs" ||
-		args[1] == "rules" || args[1] == "explain" || args[1] == "context") || len(args) >= 3 && args[1] == "pack" && args[2] == "test"
+		args[1] == "rules" || args[1] == "explain" || args[1] == "context" || args[1] == "report") || len(args) >= 3 && args[1] == "pack" && args[2] == "test"
 	profileChecks := len(args) >= 3 && args[1] == "profile" && args[2] == "check"
 	if !checks && !profileChecks {
 		return
@@ -112,14 +112,14 @@ func appendFile(path, s string) {
 
 // hintedScripts are the prefixes of the scripts whose diagnostics must each have a hint: those of the
 // configuration, of the documents, of the components, of the code tags, of the rules, of the
-// fixtures, of history, of the exemptions, of the views, of editing, of agents and of the
-// acceptance scenarios.
+// fixtures, of history, of the exemptions, of the views, of editing, of agents, of adoption, of
+// the report and of the acceptance scenarios.
 var hintedScripts = []string{"req-cfg-", "req-doc-", "req-cmp-", "req-tag-", "req-rul-", "req-fxt-", "req-his-", "req-exm-",
-	"req-vew-", "req-edt-", "req-agt-", "acceptance-"}
+	"req-vew-", "req-edt-", "req-agt-", "req-ado-", "req-rep-", "acceptance-"}
 
 // TestScripts runs every scenario script. It holds Every diagnostic has a hint too, in the same
 // run: in a script that hintedScripts names, after each check, gen, context, profile check, update,
-// packs, rules, explain or pack test, the command runs again as JSON, with --base or --base=<rev> as the script
+// packs, rules, explain, report or pack test, the command runs again as JSON, with --base or --base=<rev> as the script
 // gave it, and records any diagnostic whose hint is empty, those of a fixture that it does not
 // expect included, and the script fails on one. An editing command does not run again, since it
 // would edit again; the check that its script runs after it does.

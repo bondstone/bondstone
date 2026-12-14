@@ -48,6 +48,7 @@ type RuleLine struct {
 	Default     *Severity // nil for a check whose default depends on the node
 	SetBy       SetBy
 	Locked      *Lock
+	Known       bool // its violations may be recorded as known violations
 }
 
 // RulesPart is what bondstone rules lists.
@@ -172,7 +173,7 @@ type FixturesPart struct {
 // bondstone: REQ-RUL-019
 func writeRules(b *strings.Builder, p *RulesPart) {
 	rows := make([][]string, len(p.Lines))
-	widths := make([]int, 4)
+	widths := make([]int, 5)
 	rules := 0
 	for i, l := range p.Lines {
 		sev := "varies"
@@ -183,10 +184,11 @@ func writeRules(b *strings.Builder, p *RulesPart) {
 		if l.Locked != nil {
 			rows[i] = append(rows[i], l.Locked.Words())
 		}
+		rows[i] = neverKnown(rows[i], l)
 		if l.Kind != "built-in" {
 			rules++
 		}
-		for j := 0; j < 4; j++ {
+		for j := range rows[i][:min(len(rows[i]), len(widths))] {
 			widths[j] = max(widths[j], utf8.RuneCountInString(rows[i][j]))
 		}
 	}
@@ -201,6 +203,19 @@ func writeRules(b *strings.Builder, p *RulesPart) {
 	}
 	checks := len(p.Lines) - rules
 	fmt.Fprintf(b, "%s: %d of components and the profile, %s\n", count(len(p.Lines), "rule"), rules, count(checks, "built-in check"))
+}
+
+// neverKnown adds the column never known, after that of the lock, which is then empty for a line
+// without one.
+// bondstone: REQ-RUL-019
+func neverKnown(row []string, l RuleLine) []string {
+	if l.Known {
+		return row
+	}
+	if l.Locked == nil {
+		row = append(row, "")
+	}
+	return append(row, "never known")
 }
 
 // writeFixtures writes one line per fixture, and under a failed one what differed, then the
@@ -234,10 +249,15 @@ func rulesJSON(p *RulesPart) []Object {
 		out = append(out, Object{
 			{"name", l.Name}, {"kind", l.Kind}, {"component", l.Component}, {"description", l.Description},
 			{"severity", l.Severity}, {"default", l.Default}, {"set-by", SetByJSON(l.SetBy)}, {"locked", LockJSON(l.Locked)},
+			knownField(l.Known),
 		})
 	}
 	return out
 }
+
+// knownField is the key known of rules: whether violations may be recorded as known.
+// bondstone: REQ-RUL-019
+func knownField(known bool) JSONField { return JSONField{"known", known} }
 
 // SetByJSON gives the layer as the machine output writes it.
 func SetByJSON(s SetBy) Object {

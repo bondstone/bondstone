@@ -1,0 +1,72 @@
+# bondstone: REQ-ADO-013
+# Scenario: A rule raised
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/profile.yaml .bondstone/profile.yaml
+exec bondstone baseline
+status 0
+stdout '^Recorded 2 known violations, 2 of them new; '
+exec bondstone check --base=main
+status 0
+! stdout 'known\.added'
+stdout -count=2 ': info adr/alternatives: '
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {adr/alternatives: info}
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]

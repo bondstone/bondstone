@@ -1,0 +1,40 @@
+# bondstone: REQ-OUT-002
+# Scenario: A known violation as data
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+exec bondstone check --format json
+status 0
+stdout '"rule": "section\.missing",\s+"severity": "info",'
+stdout '"suppressed": "known",\s+"known": 3,\s+"exemptions": null'
+stdout '"summary": \{\s+"errors": 0,\s+"warnings": 0,\s+"infos": 1\s+\}'
+stdout -count=1 '"known": '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- .bondstone/known.yaml --
+# The list.
+known:
+  - rule: section.missing
+    node: ADR-001
+    detail: Consequences

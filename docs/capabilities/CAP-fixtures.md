@@ -5,7 +5,7 @@ title: Fixtures
 status: active
 owner: Adam Dworzyński
 code: FXT
-depends-on: [CAP-rules, CAP-components, CAP-history, CAP-exemptions, CAP-views, CAP-output]
+depends-on: [CAP-rules, CAP-components, CAP-history, CAP-exemptions, CAP-views, CAP-adoption, CAP-output]
 constrained-by: [ADR-018, ADR-030, ADR-033]
 ---
 
@@ -270,3 +270,29 @@ Every fixture of each pack, bridge, adapter and preset in this repository's `lib
 - GIVEN this repository's `library/`
 - WHEN `bondstone pack test` runs on every folder of `library/packs/`, `library/bridges/`, `library/adapters/` and `library/presets/`
 - THEN every fixture passes, among them the fixtures `exempted` of the bridge `bug-capability` and of the presets `starter` and `starter-cli`, whose messages hold the trailer `Spec-Impact`, none is skipped, and the exit status is 0
+
+### REQ-FXT-009: Test known violations in a fixture
+
+status: active
+
+`bondstone pack test` SHALL check a fixture whose `head/` holds `.bondstone/known.yaml` with that list of known violations, and one whose `base/` holds one with that list at the base, as a check of a repository reads them (REQ-ADO-007 to REQ-ADO-012); a known violation SHALL pair only with an entry of `expect` with `severity: info` and `suppressed: known`, and such an entry only with a known violation. Since `base/` holds a profile, the change of a fixture never adopts bondstone.
+
+So a component can show that a rule accepts known violations, or that it refuses them with `known: false`.
+
+#### Scenario: A known violation
+
+- GIVEN a fixture of the pack `adr` whose `head/` holds the decision `ADR-001` without its section Consequences and a list with the entry `{rule: section.missing, node: ADR-001, detail: Consequences}`, and which expects `{rule: section.missing, node: ADR-001, severity: info, suppressed: known, detail: Consequences}`
+- WHEN `bondstone pack test` runs
+- THEN the fixture passes; with `severity: error` and no `suppressed` in its entry it fails, listing the entry and the diagnostic
+
+#### Scenario: An entry added since the base
+
+- GIVEN a fixture with `base/`, whose `head/` adds the decision `ADR-002` without its section Consequences and its entry to the list, and which expects `known.added` on `ADR-002` as an error and `section.missing` on `ADR-002` as a known info
+- WHEN `bondstone pack test` runs
+- THEN the fixture passes
+
+#### Scenario: A rule that refuses known violations
+
+- GIVEN a fixture of a pack whose rule `signed` has `known: false`, whose `head/` breaks it on `NOTE-1` and lists the entry `{rule: notes/signed, node: NOTE-1}`, and which expects `notes/signed` on `NOTE-1` as an error and `known.unmatched` at `.bondstone/known.yaml` as a warning
+- WHEN `bondstone pack test` runs
+- THEN the fixture passes

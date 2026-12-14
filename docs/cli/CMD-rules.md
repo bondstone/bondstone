@@ -13,7 +13,7 @@ implements: [CAP-rules, CAP-configuration, CAP-components, CAP-output]
 bondstone rules [--format text|json] [-C <dir>]
 ```
 
-First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise lists every rule of the packs, bridges and presets in use and of the profile, and every built-in check, one line each, sorted by full name: its kind (`node`, `exists`, `diff` or `built-in`), its effective severity, the layer that set it (`default`, `preset <name>` or `profile`), and, when it is locked, who locked it and at which severity. A built-in check whose default severity depends on the node, such as `document.placeholder`, shows `varies` until a preset or the profile sets it.
+First checks the configuration as `bondstone profile check` does, and stops there when it is wrong. Otherwise lists every rule of the packs, bridges and presets in use and of the profile, and every built-in check, one line each, sorted by full name: its kind (`node`, `exists`, `diff` or `built-in`), its effective severity, the layer that set it (`default`, `preset <name>` or `profile`), when it is locked, who locked it and at which severity, and `never known` when its violations may never be recorded as known violations: a diff rule, a check on the configuration, history, exemptions, views, waivers or the list itself, or a rule declared or locked with `known: false`. A built-in check whose default severity depends on the node, such as `document.placeholder`, shows `varies` until a preset or the profile sets it.
 
 It is for finding out how strict a repository is and why, before changing a severity or asking for a waiver. It reads no document and no code, compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without.
 
@@ -37,22 +37,24 @@ $ bondstone rules
 adr/alternatives              node      error   preset team
 code.empty-region             built-in  warn    default
 code.uncovered                built-in  varies  default
-config.invalid                built-in  error   default      locked by the engine
+config.invalid                built-in  error   default      locked by the engine  never known
 config.unconnected            built-in  warn    default
 document.placeholder          built-in  varies  default
-exemption.malformed           built-in  error   default
-history.deleted               built-in  warn    default
-history.immutable             built-in  error   default
-history.new-status            built-in  error   default
-history.step                  built-in  error   default
-history.unreadable-base       built-in  info    default
+exemption.malformed           built-in  error   default                            never known
+history.deleted               built-in  warn    default                            never known
+history.immutable             built-in  error   default                            never known
+history.new-status            built-in  error   default                            never known
+history.step                  built-in  error   default                            never known
+history.unreadable-base       built-in  info    default                            never known
+known.added                   built-in  error   default                            never known
+known.unmatched               built-in  warn    default                            never known
 link.broken                   built-in  error   default      locked by team at error
 profile/dated                 node      warn    default
 section.missing               built-in  error   default
-starter/living-specs-updated  diff      error   default
-view.stale                    built-in  error   default
+starter/living-specs-updated  diff      error   default                            never known
+view.stale                    built-in  error   default                            never known
 ...
-51 rules: 4 of components and the profile, 47 built-in checks
+54 rules: 4 of components and the profile, 50 built-in checks
 ```
 
 The columns are separated by at least two spaces and aligned; the `...` stands for the lines left out here.
@@ -61,7 +63,7 @@ A wrong configuration lists nothing:
 
 ```text
 $ bondstone rules
-.bondstone/profile.yaml:9:1: error config.invalid: unknown key "rule" in the profile; expected one of engine, target, extends, packs, bridges, managed, not-documents, code, roles, rules, views, severities, waivers Hint: Correct the key to one of those expected, or remove it.
+.bondstone/profile.yaml:9:1: error config.invalid: unknown key "rule" in the profile; expected one of engine, target, extends, packs, bridges, managed, not-documents, code, roles, rules, views, severities, waivers, adopted Hint: Correct the key to one of those expected, or remove it.
 1 error, 0 warnings
 ```
 
@@ -76,7 +78,7 @@ $ bondstone rules
 | `outcome` | `"ok"`, `"configuration"` or `"environment"`, matching the exit statuses 0, 2 and 3. |
 | `diagnostics` | The problems of the configuration, as `profile check` gives them; an empty list when it is valid. |
 | `summary` | The counts `errors`, `warnings` and `infos` of `diagnostics`. |
-| `rules` | Only when the configuration is valid: a list in the order of the text output. Each has `name` (the full name), `kind` (`"node"`, `"exists"`, `"diff"` or `"built-in"`), `component` (the component that declares it, `"profile"`, or `null` for a built-in check), `description` (for a built-in check, when it fires), `severity` (the effective severity, or `null` for `varies`), `default` (the default severity, or `null` when it depends on the node), `set-by` (`{"layer": "default"}`, `{"layer": "preset", "preset": "<name>"}` or `{"layer": "profile"}`) and `locked` (`null`, or `{"by": "<preset>", "severity": "<severity>"}`, with `"by"` `"declaration"` for a rule locked where it is declared and `"engine"` for `config.invalid`). |
+| `rules` | Only when the configuration is valid: a list in the order of the text output. Each has `name` (the full name), `kind` (`"node"`, `"exists"`, `"diff"` or `"built-in"`), `component` (the component that declares it, `"profile"`, or `null` for a built-in check), `description` (for a built-in check, when it fires), `severity` (the effective severity, or `null` for `varies`), `default` (the default severity, or `null` when it depends on the node), `set-by` (`{"layer": "default"}`, `{"layer": "preset", "preset": "<name>"}` or `{"layer": "profile"}`) `locked` (`null`, or `{"by": "<preset>", "severity": "<severity>"}`, with `"by"` `"declaration"` for a rule locked where it is declared and `"engine"` for `config.invalid`) and `known` (`true` when its violations may be recorded as known violations, `false` when they may never be). |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
 
 ```json
@@ -102,7 +104,8 @@ $ bondstone rules
         "layer": "preset",
         "preset": "team"
       },
-      "locked": null
+      "locked": null,
+      "known": true
     }
   ]
 }

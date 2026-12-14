@@ -25,6 +25,8 @@ type jsonReport struct {
 	*jsonExplain
 	*jsonFixtures
 	*jsonEdit
+	*jsonBaseline
+	*jsonTally
 	// Refusal is a *jsonRefused of explain, which leaves the key out when it did not refuse, or
 	// a *jsonError of an editing command, which writes null then; update has its own, one level
 	// down.
@@ -116,8 +118,9 @@ type jsonDiagnostic struct {
 	Node     *string  `json:"node"`
 	Detail   *string  `json:"detail"`
 	Files    []string `json:"files"`
-	// null unless a trailer exempts the violation
+	// null unless a trailer exempts the violation or it is known
 	Suppressed *string         `json:"suppressed"`
+	Known      *int            `json:"known"`
 	Exemptions []jsonExemption `json:"exemptions"`
 }
 
@@ -155,9 +158,7 @@ func toJSON(d Diagnostic) jsonDiagnostic {
 		line, column := d.Place.Line, d.Place.Column
 		jd.Line, jd.Column = &line, &column
 	}
-	if d.Suppressed != "" {
-		jd.Suppressed = &d.Suppressed
-	}
+	knownJSON(&jd, d)
 	for _, e := range d.Exemptions {
 		je := jsonExemption{Trailer: e.Trailer, Nodes: e.Nodes, Reason: e.Reason}
 		if e.Commit != "" {
@@ -171,11 +172,23 @@ func toJSON(d Diagnostic) jsonDiagnostic {
 	return jd
 }
 
+// knownJSON writes what suppresses a diagnostic, and for a known violation the line where its
+// entry starts.
+// bondstone: REQ-OUT-002
+func knownJSON(jd *jsonDiagnostic, d Diagnostic) {
+	if d.Suppressed != "" {
+		jd.Suppressed = &d.Suppressed
+	}
+	if d.Known != 0 {
+		jd.Known = &d.Known
+	}
+}
+
 // baseJSON gives the base of a run of check as the machine output writes it: base, null in a
 // run without one, whenever the documents were checked, and no key for another command.
 // bondstone: REQ-HIS-001
 func baseJSON(r *Report) *jsonBase {
-	if r.Command != "check" || r.Checked == nil {
+	if (r.Command != "check" || r.Checked == nil) && (r.Command != "report" || r.Tally == nil) {
 		return nil
 	}
 	return &jsonBase{Base: r.Base}
@@ -206,6 +219,9 @@ func WriteJSON(w io.Writer, r *Report) error {
 	}
 	if r.Edit != nil {
 		editJSON(&out, r)
+	}
+	if r.Baseline != nil {
+		baselineJSON(&out, r.Baseline)
 	}
 	if r.Context != nil {
 		return writeContextJSON(w, r, out)
@@ -290,6 +306,7 @@ func WriteJSON(w io.Writer, r *Report) error {
 	if r.Gen != nil {
 		out.jsonChanges, out.jsonGen = genJSON(r.Gen)
 	}
+	tallyJSON(&out, r)
 	if r.Error != nil {
 		out.Error = &jsonError{Message: r.Error.Message, Hint: r.Error.Hint}
 	}

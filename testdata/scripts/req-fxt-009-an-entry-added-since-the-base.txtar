@@ -1,0 +1,89 @@
+# bondstone: REQ-FXT-009
+# Scenario: An entry added since the base
+source library/packs/adr packs/adr
+exec git init -q
+exec bondstone pack test packs/adr
+status 0
+stdout '^pass  pack adr  added$'
+
+-- packs/adr/fixtures/added/fixture.yaml --
+description: Known violations.
+date: 2027-01-01
+expect:
+  - {rule: known.added, node: ADR-002, severity: error, detail: "section.missing on ADR-002: Consequences"}
+  - {rule: section.missing, node: ADR-002, severity: info, suppressed: known, detail: Consequences}
+-- packs/adr/fixtures/added/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- packs/adr/fixtures/added/base/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- packs/adr/fixtures/added/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- packs/adr/fixtures/added/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- packs/adr/fixtures/added/head/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- packs/adr/fixtures/added/head/.bondstone/known.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: section.missing
+    node: ADR-002
+    detail: Consequences

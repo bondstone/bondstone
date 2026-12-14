@@ -192,6 +192,7 @@ Nothing yet.
         "specs/004-snooze/spec.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -209,6 +210,7 @@ Nothing yet.
         "src/snooze.go"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -229,6 +231,7 @@ Nothing yet.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -246,6 +249,7 @@ Nothing yet.
         "src/snooze.go"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -261,6 +265,7 @@ Nothing yet.
       "detail": "included-in",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -276,6 +281,7 @@ Nothing yet.
       "detail": "ADR-002",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -291,6 +297,7 @@ Nothing yet.
       "detail": "REQ-REM-003",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -306,6 +313,7 @@ Nothing yet.
       "detail": "CMD-snooze",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

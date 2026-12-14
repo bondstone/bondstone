@@ -1,0 +1,52 @@
+# bondstone: REQ-FXT-009
+# Scenario: A known violation
+source library/packs/adr packs/adr
+exec git init -q
+exec bondstone pack test packs/adr
+status 0
+stdout '^pass  pack adr  known$'
+cp wrong.yaml packs/adr/fixtures/known/fixture.yaml
+! exec bondstone pack test packs/adr
+status 1
+stdout '^fail  pack adr  known$'
+stdout '^  expected, not reported: \{rule: section\.missing, node: ADR-001, severity: error, detail: Consequences\}$'
+stdout '^  reported, not expected: docs/adr/ADR-001-x\.md: info section\.missing: .* Known: \.bondstone/known\.yaml:3 Hint: '
+
+-- packs/adr/fixtures/known/fixture.yaml --
+description: Known violations.
+date: 2027-01-01
+expect:
+  - {rule: section.missing, node: ADR-001, severity: info, suppressed: known, detail: Consequences}
+-- packs/adr/fixtures/known/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- packs/adr/fixtures/known/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- packs/adr/fixtures/known/head/.bondstone/known.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: section.missing
+    node: ADR-001
+    detail: Consequences
+-- wrong.yaml --
+description: Known violations.
+date: 2027-01-01
+expect:
+  - {rule: section.missing, node: ADR-001, severity: error, detail: Consequences}

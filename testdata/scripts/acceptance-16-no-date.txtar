@@ -192,6 +192,7 @@ What is new.
       "detail": "date",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

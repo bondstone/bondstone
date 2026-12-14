@@ -180,6 +180,7 @@ def snooze(habit: Habit, now: datetime) -> datetime:
       "detail": "capability/requirements",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

@@ -1,0 +1,50 @@
+# bondstone: REQ-FXT-009
+# Scenario: A rule that refuses known violations
+exec git init -q
+exec bondstone pack test packs/notes
+status 0
+stdout '^pass  pack notes  refused$'
+stdout '^1 fixture: 1 passed, 0 failed, 0 skipped$'
+
+-- packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+rules:
+  signed:
+    description: A note is signed.
+    severity: error
+    known: false
+    select: {type: note}
+    require: {section: Signature}
+-- packs/notes/templates/note.md --
+A note.
+-- packs/notes/fixtures/refused/fixture.yaml --
+description: Known violations.
+date: 2027-01-01
+expect:
+  - {rule: notes/signed, node: NOTE-1, severity: error}
+  - {rule: known.unmatched, file: .bondstone/known.yaml, severity: warn}
+-- packs/notes/fixtures/refused/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- packs/notes/fixtures/refused/head/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- packs/notes/fixtures/refused/head/.bondstone/known.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: notes/signed
+    node: NOTE-1

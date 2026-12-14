@@ -1,0 +1,15 @@
+# bondstone: REQ-REP-003
+# Scenario: Days that are no number
+exec git init -q
+! exec bondstone report --days soon
+status 3
+stderr '^bondstone: --days takes a number of days, and was given "soon"$'
+stderr '^Hint: report takes --base\[=<rev>\], --trailer <key>: <value> and --no-exemptions with --base, --days <n>, --date YYYY-MM-DD, --format text\|json and -C <dir>\.$'
+! stdout .
+! exec bondstone report --days=-1
+status 3
+stderr 'was given "-1"'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main

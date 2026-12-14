@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
@@ -30,6 +31,9 @@ type Profile struct {
 	Managed      []PathGlob
 	NotDocuments []PathGlob
 	Code         Code
+	// Adopted is the full id of the adoption commit, or "", and AdoptedPlace the place of its value.
+	Adopted      string
+	AdoptedPlace text.Place
 	Roles        []RoleAssignment
 	Rules        map[string]*Rule // named profile/<name>
 	Views        map[string]*View // named profile/<name>
@@ -58,7 +62,7 @@ type RoleAssignment struct {
 
 // profileKeys are the keys of the profile that this engine reads.
 // bondstone: REQ-CFG-006
-var profileKeys = []string{"engine", "target", "extends", "packs", "bridges", "adapters", "managed", "not-documents", "code", "roles", "rules", "views", "severities", "waivers"}
+var profileKeys = []string{"engine", "target", "extends", "packs", "bridges", "adapters", "managed", "not-documents", "code", "roles", "rules", "views", "severities", "waivers", "adopted"}
 
 // readProfile reads the profile, its engine range first. It gives an environment error when
 // that range does not accept this engine, and reads nothing else then.
@@ -150,6 +154,27 @@ func (l *loader) profileKeys(root *yamlx.Node) {
 	if n := m.Get("waivers"); n != nil {
 		p.Waivers = l.waivers(n, p.Doc)
 	}
+	if n := m.Get("adopted"); n != nil {
+		l.adopted(n)
+	}
+}
+
+var commitID = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
+
+// adopted reads adopted, the full id of the commit at which the repository adopted bondstone.
+// bondstone: REQ-CFG-006
+func (l *loader) adopted(n *yamlx.Node) {
+	where := yamlx.In("adopted", "the profile")
+	s, ok := l.r.Text(n, where)
+	if !ok {
+		return
+	}
+	if !commitID.MatchString(s) {
+		l.sink.Invalid(n.Place, diag.ProblemWrongValue,
+			"%s is %q; adopted takes the full id of a commit, 40 or 64 lowercase hexadecimal digits", where, s)
+		return
+	}
+	l.m.Profile.Adopted, l.m.Profile.AdoptedPlace = s, n.Place
 }
 
 // profileCode reads code: include, exclude, and comments, whose entries each have files and

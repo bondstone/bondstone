@@ -263,7 +263,7 @@ status: active
 
 status: active
 
-Bondstone SHALL ship one skill for agents, `skill/bondstone/SKILL.md`, in the Agent Skills format: a frontmatter with `name: bondstone` and a `description` that says when to use it, then a body that says, as steps: before editing code or documents, run `bondstone context` for those files; create a document with `bondstone new`, never by hand, and add an item by hand as a heading with the id that `bondstone context` gives; change a status with `bondstone status`, and replace a document that may no longer be edited with `bondstone supersede`; write links as ids, never as paths; tag the code that implements a node, and update that node's document when the code changes; after editing documents by hand, run `bondstone gen`, and never edit a generated file; before finishing, run `bondstone check --base` and fix every error, running the fix when one is offered and `bondstone explain` for a rule or a type that is unclear; never weaken the configuration by a severity or a waiver to make a check pass, but ask the user; never create or extend the list of known violations, though removing fixed ones is allowed; never move a pin; and never add an exemption to a commit unless the user asked for one.
+Bondstone SHALL ship one skill for agents, `skill/bondstone/SKILL.md`, in the Agent Skills format: a frontmatter with `name: bondstone` and a `description` that says when to use it, then a body that says, as steps: before editing code or documents, run `bondstone context` for those files; create a document with `bondstone new`, never by hand, and add an item by hand as a heading with the id that `bondstone context` gives; change a status with `bondstone status`, and replace a document that may no longer be edited with `bondstone supersede`; write links as ids, never as paths; tag the code that implements a node, and update that node's document when the code changes; after editing documents by hand, run `bondstone gen`, and never edit a generated file; before finishing, run `bondstone check --base` and fix every error, running the fix when one is offered and `bondstone explain` for a rule or a type that is unclear; never weaken the configuration by a severity or a waiver to make a check pass, but ask the user; never create or extend the list of known violations, though removing fixed ones with `bondstone baseline --prune` is allowed; never move a pin; and never add an exemption to a commit unless the user asked for one.
 
 How to set up a repository that has no profile comes with the command that does it.
 
@@ -277,7 +277,7 @@ How to set up a repository that has no profile comes with the command that does 
 
 - GIVEN the skill of this repository
 - WHEN a test reads every `bondstone <command>` in it
-- THEN each is a command in the engine's own list of commands, and the skill names no command that only comes later, such as `init` or `baseline`
+- THEN each is a command in the engine's own list of commands, and the skill names no command that only comes later, such as `init` or `graph`
 
 ### REQ-AGT-012: Name no method and no rule of a repository in the skill
 

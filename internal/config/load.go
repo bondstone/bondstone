@@ -20,6 +20,7 @@ type Model struct {
 	Adapters    map[string]*Component
 	Library     *library.Library
 	Pins        []pins.Pin
+	Known       []KnownEntry                   // the list of known violations, in the order of its file
 	PinsRead    bool                           // .bondstone/pins.yaml was read and holds no problem
 	Index       map[string]map[string][]string // kind (type, link, rule, view) → short name → components
 	RoleHolders map[string][]*Type
@@ -87,6 +88,7 @@ func Load(r *repo.Repo, lib, source *library.Library) (*Model, []diag.Diagnostic
 	l.sink.Merge(profileSink)
 
 	l.readPins()
+	l.m.Known = l.readKnown()
 	l.loadAll()
 	l.resolve()
 	l.indexLinks()

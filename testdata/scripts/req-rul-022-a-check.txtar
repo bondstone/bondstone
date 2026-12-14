@@ -12,6 +12,7 @@ stdout '^Fires: A link names an id that no node has\.$'
 stdout '^Why: '
 stdout '^Fix it: '
 stdout '^Severity: warn, by profile; default error$'
+stdout '^Known violations: may be recorded by bondstone baseline$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

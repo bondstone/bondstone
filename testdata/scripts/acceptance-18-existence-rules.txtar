@@ -146,6 +146,7 @@ m
       "detail": "lib/README.md",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -165,6 +166,7 @@ m
       "detail": "docs/memos/MEMO-1.md",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -180,6 +182,7 @@ m
       "detail": "docs/DOC-2.md",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

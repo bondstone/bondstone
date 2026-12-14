@@ -6,7 +6,7 @@ status: active
 owner: Adam Dworzyński
 code: HIS
 depends-on: [CAP-configuration, CAP-documents, CAP-output]
-constrained-by: [ADR-009, ADR-025, ADR-030, ADR-041, ADR-042, ADR-043, ADR-044]
+constrained-by: [ADR-009, ADR-025, ADR-030, ADR-041, ADR-042, ADR-043, ADR-044, ADR-067]
 ---
 
 ## Purpose
@@ -19,7 +19,7 @@ A document is not only right or wrong as it stands: how it got there counts too.
 
 status: active
 
-`bondstone check --base[=<rev>]` SHALL, besides everything that `bondstone check` reports without a base, compare the repository with its base commit, the commit where the work left the profile's target branch (REQ-HIS-002) or the revision given (REQ-HIS-003): the files of the working tree as `bondstone check` reads them, committed or not, with the files of that commit, so that every addition, modification and deletion since that commit counts and nothing that the base branch got after it does; it SHALL report what the checks of history find (REQ-HIS-007 to REQ-HIS-012), and name the base: in text, the line `Compared with <ref> at <commit>.` before the `Checked` line, where `<ref>` is the branch it took, such as `main` or `origin/main`, or the revision as given, and `<commit>` the full id of the base commit; with `--format json`, `base`, an object with `ref` and `commit`, which is `null` in a run without a base.
+`bondstone check --base[=<rev>]` SHALL, besides everything that `bondstone check` reports without a base, compare the repository with its base commit, the commit where the work left the profile's target branch (REQ-HIS-002) or the revision given (REQ-HIS-003): the files of the working tree as `bondstone check` reads them, committed or not, with the files of that commit, so that every addition, modification and deletion since that commit counts and nothing that the base branch got after it does; it SHALL report what the checks of history find (REQ-HIS-007 to REQ-HIS-012), as the adoption of bondstone lets them (REQ-ADO-002 to REQ-ADO-004), and name the base: in text, the line `Compared with <ref> at <commit>.` before the `Checked` line, where `<ref>` is the branch it took, such as `main` or `origin/main`, or the revision as given, and `<commit>` the full id of the base commit; with `--format json`, `base`, an object with `ref` and `commit`, which is `null` in a run without a base.
 
 `--base` takes a value only as `--base=<rev>`: `bondstone check --base main` is a command line that cannot be parsed, since `check` takes no argument, and the hint says to write `--base=main`. Without `--base`, `bondstone check` compares nothing with a base. Only git history is read, and no git setting or replace ref changes which commit is the base. Bondstone asks for no network; only in a partial clone does git fetch the files of the base that the clone lacks from the clone's remote, and keep them, as it does for any command that reads them.
 

@@ -11,7 +11,7 @@ stdout '^adr/alternatives\s\s+node\s\s+error\s\s+preset team$'
 stdout '^link\.broken\s\s+built-in\s\s+error\s\s+default\s\s+locked by team at error$'
 stdout '^profile/dated\s\s+node\s\s+warn\s\s+default$'
 stdout '^document\.placeholder\s\s+built-in\s\s+varies\s\s+default$'
-stdout '^config\.invalid\s\s+built-in\s\s+error\s\s+default\s\s+locked by the engine$'
+stdout '^config\.invalid\s\s+built-in\s\s+error\s\s+default\s\s+locked by the engine\s\s+never known$'
 ! stdout ' $'
 stdout '^\d+ rules: 2 of components and the profile, \d+ built-in checks$'
 

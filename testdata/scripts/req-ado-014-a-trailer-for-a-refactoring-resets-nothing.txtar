@@ -1,0 +1,89 @@
+# bondstone: REQ-ADO-014
+# Scenario: A trailer for a refactoring resets nothing
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/ADR-005-e.md docs/adr/ADR-005-e.md
+exec bondstone gen
+exec bondstone baseline
+status 0
+exec git add -A
+exec git commit -q -m 'Add ADR-005' -m 'Spec-Impact: none (rename)'
+! exec bondstone check --base=main
+status 1
+stdout ': error known\.added: the list of known violations holds section\.missing on ADR-005: Consequences,'
+! stdout 'Exempted:'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-001]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.
+-- repo/change/ADR-005-e.md --
+---
+id: ADR-005
+type: adr
+title: Decision 5
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.

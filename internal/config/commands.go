@@ -14,7 +14,7 @@ type Command struct {
 var Commands = []Command{
 	{"check", true}, {"gen", true}, {"profile check", true}, {"init", false}, {"new", true},
 	{"status", true}, {"supersede", true}, {"context", true}, {"rules", true},
-	{"explain", true}, {"graph", false}, {"packs", true}, {"pack test", true}, {"report", false},
+	{"explain", true}, {"graph", false}, {"packs", true}, {"pack test", true}, {"report", true},
 }
 
 // CommandOf gives the command that a fix names, of one or two words, or "" when it names none

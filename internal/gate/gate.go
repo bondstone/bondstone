@@ -18,13 +18,31 @@ type Run struct {
 	Files func(string) bool
 }
 
+// Result is what the gate made of the diagnostics of a run.
+type Result struct {
+	Kept    []diag.Diagnostic // what a command reports
+	Dropped []diag.Diagnostic // what a valid waiver dropped, in the order found
+	Waivers []Judged          // every waiver of the profile, in its order
+}
+
+// Judged is a waiver once judged.
+type Judged struct {
+	Waiver  config.Waiver
+	State   State
+	Dropped int // how many diagnostics it dropped
+}
+
 // Apply gives the diagnostics that a command reports.
 func Apply(m *config.Model, diags []diag.Diagnostic, run Run) []diag.Diagnostic {
+	return Judge(m, diags, run).Kept
+}
+
+// Judge gives what Apply gives, and what the waivers dropped and how each of them stands.
+func Judge(m *config.Model, diags []diag.Diagnostic, run Run) Result {
 	if m == nil {
-		return diags
+		return Result{Kept: diags}
 	}
-	out := applySeverities(m, diags)
-	return applyWaivers(m, out, run)
+	return applyWaivers(m, applySeverities(m, diags), run)
 }
 
 // applySeverities gives each diagnostic but config.invalid the effective severity of its
@@ -46,28 +64,28 @@ func applySeverities(m *config.Model, diags []diag.Diagnostic) []diag.Diagnostic
 	return out
 }
 
-// state of a waiver once judged.
-type state int
+// State is how a waiver stands on the date of a run.
+type State int
 
 const (
-	invalid state = iota
-	expired
-	inForce
+	Invalid State = iota
+	Expired
+	InForce
 )
 
 type judged struct {
 	w       config.Waiver
-	state   state
+	state   State
 	reasons []string
 	dropped int
 }
 
 // applyWaivers judges each waiver, drops the diagnostics of each valid one that is in force,
 // and, when the run knows the graph, reports the waivers that are invalid, expired or unused.
-func applyWaivers(m *config.Model, diags []diag.Diagnostic, run Run) []diag.Diagnostic {
+func applyWaivers(m *config.Model, diags []diag.Diagnostic, run Run) Result {
 	ws := m.Profile.Waivers
 	if len(ws) == 0 {
-		return diags
+		return Result{Kept: diags}
 	}
 	var js []*judged
 	seen := map[string]bool{}
@@ -76,31 +94,38 @@ func applyWaivers(m *config.Model, diags []diag.Diagnostic, run Run) []diag.Diag
 		j.reasons = judge(m, w, run, seen)
 		switch {
 		case len(j.reasons) > 0 || w.Broken:
-			j.state = invalid
+			j.state = Invalid
 		case w.Until < run.Date:
-			j.state = expired
+			j.state = Expired
 		default:
-			j.state = inForce
+			j.state = InForce
 		}
 		js = append(js, j)
 	}
 	// bondstone: REQ-CFG-036
-	var out []diag.Diagnostic
+	var out, gone []diag.Diagnostic
 	for _, d := range diags {
 		dropped := false
 		for _, j := range js {
-			if j.state != inForce || j.w.Rule != d.Rule || !covers(j.w, d) {
+			if j.state != InForce || j.w.Rule != d.Rule || !covers(j.w, d) {
 				continue
 			}
 			j.dropped++
 			dropped = true
 		}
-		if !dropped {
+		if dropped {
+			gone = append(gone, d)
+		} else {
 			out = append(out, d)
 		}
 	}
+	result := Result{Dropped: gone}
+	for _, j := range js {
+		result.Waivers = append(result.Waivers, Judged{Waiver: j.w, State: j.state, Dropped: j.dropped})
+	}
 	if run.Nodes == nil {
-		return out
+		result.Kept = out
+		return result
 	}
 	// bondstone: REQ-CFG-037
 	for _, j := range js {
@@ -108,9 +133,9 @@ func applyWaivers(m *config.Model, diags []diag.Diagnostic, run Run) []diag.Diag
 			continue // reported as a configuration error already
 		}
 		switch {
-		case j.state == invalid:
+		case j.state == Invalid:
 			out = report(m, out, diag.WaiverInvalid, j, "the waiver is invalid: "+strings.Join(j.reasons, "; "))
-		case j.state == expired:
+		case j.state == Expired:
 			out = report(m, out, diag.WaiverExpired, j, fmt.Sprintf("the waiver of %s %s expired on %s", j.w.Rule, targetWords(j.w), j.w.Until))
 		// A diff rule is not set off by most changes, and a check of history runs only
 		// against a base, so a waiver of either may rightly drop nothing.
@@ -118,7 +143,8 @@ func applyWaivers(m *config.Model, diags []diag.Diagnostic, run Run) []diag.Diag
 			out = report(m, out, diag.WaiverUnused, j, fmt.Sprintf("the waiver of %s %s drops no violation", j.w.Rule, targetWords(j.w)))
 		}
 	}
-	return out
+	result.Kept = out
+	return result
 }
 
 // covers tells whether a waiver's target holds the diagnostic.
@@ -163,6 +189,8 @@ func judge(m *config.Model, w config.Waiver, run Run, seen map[string]bool) []st
 	if w.Rule != "" {
 		_, isCheck := diag.LookupCheck(w.Rule)
 		switch {
+		case knownCheck(w.Rule) != "":
+			why = append(why, knownCheck(w.Rule))
 		case w.Rule == diag.ConfigInvalid || strings.HasPrefix(w.Rule, "waiver."):
 			why = append(why, fmt.Sprintf("%s is a check that no waiver covers", w.Rule))
 		case w.Rule == diag.ExemptionMalformed:
@@ -193,6 +221,16 @@ func judge(m *config.Model, w config.Waiver, run Run, seen map[string]bool) []st
 		seen[k] = true
 	}
 	return why
+}
+
+// knownCheck says why no waiver covers a check on known violations, or gives "" for every
+// other rule.
+// bondstone: REQ-CFG-035
+func knownCheck(rule string) string {
+	if rule != diag.KnownUnmatched && rule != diag.KnownAdded {
+		return ""
+	}
+	return rule + " is a check on known violations, which no waiver covers, since a waiver would let the list grow or keep entries that match nothing"
 }
 
 // shortOf gives the full name of the rule in use that a short name stands for, or "".

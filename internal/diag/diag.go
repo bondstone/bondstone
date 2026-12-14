@@ -30,9 +30,23 @@ type Diagnostic struct {
 	Node     *string  // the id of the node the problem lies on, or nil
 	Detail   *string  // what tells it apart from others of its rule on the same node, or nil
 	Files    []string // every file that caused a violation of a diff rule, sorted, or nil
-	// Suppressed says why a violation that is listed fails nothing: "exempted", or "".
+	// Suppressed says why a violation that is listed fails nothing: "exempted", "known", or "".
 	Suppressed string
+	Known      int         // the line where the entry of a known violation starts; else 0
 	Exemptions []Exemption // every trailer that exempts it; nil unless it is exempted
+}
+
+// Identity gives the text that says which violation one is: its rule, then the node it lies on,
+// or its file when it lies on no node, or the change as a whole, each apart by NUL bytes. A
+// detail, when there is one, follows.
+func Identity(rule, node, file string) string {
+	switch {
+	case node != "":
+		return rule + "\x00node:" + node + "\x00"
+	case file != "":
+		return rule + "\x00file:" + file + "\x00"
+	}
+	return rule + "\x00change\x00"
 }
 
 // Exemption is one trailer that exempts a violation.
@@ -166,7 +180,114 @@ type Report struct {
 	Fixtures    *FixturesPart // only for pack test
 	Gen         *GenPart      // only for gen
 	Edit        *EditPart     // only for new, status, supersede and waive
+	Baseline    *BaselinePart // only for baseline
+	Tally       *TallyPart    // only for report, and only when the configuration is valid
+	SARIF       *SARIFPart    // only for check --format sarif
 	Error       *EnvError
+}
+
+// BaselinePart is what bondstone baseline did.
+type BaselinePart struct {
+	Changes []EditChange
+	Known   *BaselineCounts // nil with --adopted, and while the configuration is wrong
+	Pruned  bool            // Known says what --prune did
+	Adopted string          // the recorded adoption commit, or ""
+	Refused *EnvError       // why --adopted was refused, or nil
+}
+
+// BaselineCounts counts the entries of the list once baseline has run, and what it could not
+// record.
+type BaselineCounts struct {
+	Written    int `json:"written"`
+	New        int `json:"new"`
+	Removed    int `json:"removed"`
+	Unrecorded struct {
+		Errors   int `json:"errors"`
+		Warnings int `json:"warnings"`
+	} `json:"unrecorded"`
+}
+
+// TallyPart is what bondstone report counts.
+type TallyPart struct {
+	Nodes      []TypeCount     `json:"nodes"`
+	Coverage   []CoverageCount `json:"coverage"`
+	Waivers    WaiverCounts    `json:"waivers"`
+	Known      KnownCounts     `json:"known"`
+	Exemptions []KeyCount      `json:"exemptions"` // nil without a base
+	Violations int             `json:"-"`          // how many violations are exempted
+}
+
+// TypeCount counts the nodes of one type.
+type TypeCount struct {
+	Type     string        `json:"type"`
+	Count    int           `json:"count"`
+	Statuses []StatusCount `json:"statuses"` // nil for a type without a lifecycle
+}
+
+// StatusCount counts the nodes of one type in one status.
+type StatusCount struct {
+	Status string `json:"status"`
+	Count  int    `json:"count"`
+}
+
+// CoverageCount counts the nodes of one code-traceable type that need code, and those tagged.
+type CoverageCount struct {
+	Type      string `json:"type"`
+	NeedsCode int    `json:"needs-code"`
+	Tagged    int    `json:"tagged"`
+	Percent   *int   `json:"percent"` // nil when no node needs code
+}
+
+// WaiverCounts counts the waivers of the profile by state.
+type WaiverCounts struct {
+	Holding  int              `json:"holding"`
+	Unused   int              `json:"unused"`
+	Expiring []ExpiringWaiver `json:"expiring"`
+	Days     int              `json:"days"`
+	Expired  int              `json:"expired"`
+	Invalid  int              `json:"invalid"`
+}
+
+// ExpiringWaiver is a waiver that expires within the days of the run.
+type ExpiringWaiver struct {
+	Rule  string  `json:"rule"`
+	Node  *string `json:"node"`
+	File  *string `json:"file"`
+	All   *bool   `json:"all"`
+	Until string  `json:"until"`
+}
+
+// KnownCounts counts the entries of the list of known violations.
+type KnownCounts struct {
+	Entries   int         `json:"entries"`
+	Matched   int         `json:"matched"`
+	Unmatched int         `json:"unmatched"`
+	Rules     []RuleCount `json:"rules"`
+}
+
+// RuleCount counts the matched entries of one rule.
+type RuleCount struct {
+	Rule  string `json:"rule"`
+	Count int    `json:"count"`
+}
+
+// KeyCount counts the violations that the trailers of one key exempt, and names the commits that
+// carry them: nil for the next commit.
+type KeyCount struct {
+	Key     string    `json:"key"`
+	Count   int       `json:"count"`
+	Commits []*string `json:"commits"`
+}
+
+// SARIFPart is what a SARIF log says of each rule or check that has a result.
+type SARIFPart struct {
+	Rules map[string]SARIFRule
+}
+
+// SARIFRule is the description and the effective severity of a rule or a check.
+type SARIFRule struct {
+	Description string
+	Severity    Severity
 }
 
 // ContextPart is what bondstone context lists, every value as text.

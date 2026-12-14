@@ -1,0 +1,12 @@
+# bondstone: REQ-OUT-007
+# Scenario: Only check writes SARIF
+exec git init -q
+! exec bondstone profile check --format sarif
+status 3
+stderr '^bondstone profile check: unknown format "sarif" for --format$'
+stderr '^Hint: profile check takes --format text\|json, --strict, --date YYYY-MM-DD and -C <dir>\.$'
+! stdout .
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main

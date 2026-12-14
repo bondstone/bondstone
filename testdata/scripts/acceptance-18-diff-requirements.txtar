@@ -240,6 +240,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -257,6 +258,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -274,6 +276,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -291,6 +294,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -308,6 +312,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -325,6 +330,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -342,6 +348,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -359,6 +366,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -376,6 +384,7 @@ Do it well.
         "docs/tasks/TASK-1.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -393,6 +402,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -410,6 +420,7 @@ Do it well.
         "src/a.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -427,6 +438,7 @@ Do it well.
         "docs/notes/NOTE-3.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

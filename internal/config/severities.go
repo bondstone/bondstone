@@ -121,6 +121,7 @@ type state struct {
 	lockedAt diag.Severity
 	lockedBy string // a preset, or "" where the rule is declared
 	setBy    string // "preset <name>" or "profile" once a layer set it
+	unknown  string // the first preset that locks it with {known: false}, or ""
 }
 
 // severityLayers holds the effective severity of every rule and check.
@@ -205,7 +206,8 @@ func (m *Model) IsDiffRule(name string) bool {
 }
 
 // ExemptKeys gives the trailer keys that the diff rules in use at a severity other than ignore
-// name under exempt, sorted, each once.
+// name under exempt, and the key that resets the list of known violations while known.added is
+// not at ignore, sorted, each once.
 // bondstone: REQ-EXM-001, REQ-FXT-005
 func (m *Model) ExemptKeys() []string {
 	if m == nil || m.sev == nil {
@@ -216,6 +218,9 @@ func (m *Model) ExemptKeys() []string {
 		if r.Kind == "diff" && r.Exempt != "" && m.sev.byName[name].sev != diag.Ignore {
 			keys = append(keys, r.Exempt)
 		}
+	}
+	if st := m.sev.byName[diag.KnownAdded]; st != nil && st.sev != diag.Ignore {
+		keys = append(keys, ResetKey)
 	}
 	slices.Sort(keys)
 	return slices.Compact(keys)
@@ -300,6 +305,7 @@ func (l *loader) applySeverities() {
 				continue
 			}
 			st := sl.byName[e.Name]
+			refuseKnown(st, e, p.Name)
 			if !st.locked || severityRank(st.sev) > severityRank(st.lockedAt) {
 				st.locked, st.lockedAt, st.lockedBy = true, st.sev, p.Name
 			}
@@ -309,6 +315,15 @@ func (l *loader) applySeverities() {
 		if valid(e, e.KeyPlace, e.Name) && e.Severity != "" {
 			apply(e, "profile")
 		}
+	}
+}
+
+// refuseKnown notes that a preset locks a rule or a check with {known: false}, so that its
+// violations are never known.
+// bondstone: REQ-ADO-009
+func refuseKnown(st *state, e LockEntry, preset string) {
+	if e.Known != nil && !*e.Known && st.unknown == "" {
+		st.unknown = preset
 	}
 }
 

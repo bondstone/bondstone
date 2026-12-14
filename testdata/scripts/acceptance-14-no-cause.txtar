@@ -231,6 +231,7 @@ includes: [BUG-001]
       "detail": "cause",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

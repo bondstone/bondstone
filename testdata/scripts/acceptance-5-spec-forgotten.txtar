@@ -67,6 +67,7 @@ def skip_reminder(store: Store, habit: Habit, day: date) -> bool:
         "src/reminders.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

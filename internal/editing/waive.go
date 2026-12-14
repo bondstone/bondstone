@@ -53,6 +53,9 @@ func waivable(m *config.Model, rule string) *Refusal {
 	if rule == diag.ConfigInvalid || strings.HasPrefix(rule, "waiver.") || rule == diag.ExemptionMalformed {
 		return refuse("Fix what it reports.", "no waiver covers %s", rule)
 	}
+	if no := knownCheck(rule); no != nil {
+		return no
+	}
 	by, _, locked := m.LockedBy(rule)
 	if !locked {
 		return nil
@@ -63,6 +66,16 @@ func waivable(m *config.Model, rule string) *Refusal {
 		who = "the declaration of " + owner
 	}
 	return refuse("Fix what it reports, or ask whoever owns "+owner+".", "%s is locked by %s, so no waiver covers it", rule, who)
+}
+
+// knownCheck refuses a waiver of a check on known violations.
+// bondstone: REQ-EDT-017
+func knownCheck(rule string) *Refusal {
+	if rule != diag.KnownUnmatched && rule != diag.KnownAdded {
+		return nil
+	}
+	return refuse("Fix what it reports.",
+		"%s is a check on known violations, which no waiver covers, since a waiver would let the list grow or keep entries that match nothing", rule)
 }
 
 // waiverOf reads the waiver that the command line gives, and refuses one that would be invalid:

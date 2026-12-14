@@ -72,6 +72,7 @@ Text.
       "detail": "Consequences",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

@@ -1,0 +1,38 @@
+# bondstone: REQ-OUT-001
+# Scenario: A known violation
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+exec bondstone check
+status 0
+stdout '^docs/adr/ADR-001-x\.md: info section\.missing: ADR-001 has no section "Consequences" Known: \.bondstone/known\.yaml:3 Hint: Add a level-2 heading "## Consequences" to ADR-001, followed by its text\.$'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- .bondstone/known.yaml --
+# The list.
+known:
+  - rule: section.missing
+    node: ADR-001
+    detail: Consequences

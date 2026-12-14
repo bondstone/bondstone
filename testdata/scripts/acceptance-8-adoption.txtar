@@ -1,0 +1,203 @@
+# Acceptance: 8. Adoption
+# A newly adopted rule recorded once, then a new violation and its entry: adoption
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/profile.yaml .bondstone/profile.yaml
+exec bondstone baseline
+status 0
+stdout '^Recorded 3 known violations, 3 of them new; 0 errors and 0 warnings could not be recorded\.$'
+exec bondstone check
+status 0
+rev BASE main
+expand want.json
+exec bondstone check --base=main --format json
+status 0
+cmp stdout want.json
+exec git diff --quiet main -- docs
+exec git add -A
+exec git commit -q -m adopt
+exec git checkout -q main
+exec git merge -q --no-ff -m merge work
+exec git checkout -q -b next
+cp change/ADR-004-w.md docs/adr/ADR-004-w.md
+exec bondstone gen
+! exec bondstone check --base=main
+status 1
+stdout '^docs/adr/ADR-004-w\.md: error adr/alternatives: ADR-004 '
+stdout '^1 error, 0 warnings$'
+exec bondstone baseline
+status 0
+! exec bondstone check --base=main
+status 1
+stdout 'error known\.added: the list of known violations holds adr/alternatives on ADR-004: Alternatives,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {adr/alternatives: ignore}
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-003-z.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {adr/alternatives: error}
+-- change/ADR-004-w.md --
+---
+id: ADR-004
+type: adr
+title: Decision 4
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [
+    {
+      "rule": "adr/alternatives",
+      "severity": "info",
+      "file": "docs/adr/ADR-001-x.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-001 is accepted and has no section \"Alternatives\"",
+      "hint": "Add a section \"## Alternatives\" to ADR-001 that names each option that was not taken and why, in the change that accepts it. If ADR-001 was accepted before this change, it can no longer be edited: leave the warning, or replace the decision with bondstone supersede.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": "Alternatives",
+      "files": null,
+      "suppressed": "known",
+      "known": 3,
+      "exemptions": null
+    },
+    {
+      "rule": "adr/alternatives",
+      "severity": "info",
+      "file": "docs/adr/ADR-002-y.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-002 is accepted and has no section \"Alternatives\"",
+      "hint": "Add a section \"## Alternatives\" to ADR-002 that names each option that was not taken and why, in the change that accepts it. If ADR-002 was accepted before this change, it can no longer be edited: leave the warning, or replace the decision with bondstone supersede.",
+      "fix": null,
+      "node": "ADR-002",
+      "detail": "Alternatives",
+      "files": null,
+      "suppressed": "known",
+      "known": 6,
+      "exemptions": null
+    },
+    {
+      "rule": "adr/alternatives",
+      "severity": "info",
+      "file": "docs/adr/ADR-003-z.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-003 is accepted and has no section \"Alternatives\"",
+      "hint": "Add a section \"## Alternatives\" to ADR-003 that names each option that was not taken and why, in the change that accepts it. If ADR-003 was accepted before this change, it can no longer be edited: leave the warning, or replace the decision with bondstone supersede.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": "Alternatives",
+      "files": null,
+      "suppressed": "known",
+      "known": 9,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 3
+  },
+  "checked": {
+    "documents": 3,
+    "items": 0
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

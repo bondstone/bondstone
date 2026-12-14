@@ -226,6 +226,35 @@ func severityWords(line diag.RuleLine) string {
 	return out
 }
 
+// areaWords names the areas of the checks whose violations are never known.
+var areaWords = map[string]string{"config": "the configuration", "history": "history", "exemption": "exemptions",
+	"view": "views", "waiver": "waivers", "known": "the list of known violations"}
+
+// knownWords says whether the violations of a rule or a check may be recorded as known, and
+// when not, what says so.
+// bondstone: REQ-RUL-020, REQ-RUL-022
+func knownWords(m *config.Model, name string) string {
+	why := m.NeverKnown(name)
+	switch {
+	case why == "":
+		return "Known violations: may be recorded by bondstone baseline"
+	case why == "declaration":
+		return "Known violations: never, since its declaration says known: false"
+	case strings.HasPrefix(why, "preset "):
+		return "Known violations: never, since the " + why + " locks it so"
+	case m.IsDiffRule(name):
+		return "Known violations: never, since a diff rule concerns a change"
+	}
+	area, _, _ := strings.Cut(name, ".")
+	return "Known violations: never, since a check on " + areaWords[area] + " must always be seen"
+}
+
+// knownValue is the key known of explain.
+// bondstone: REQ-RUL-020, REQ-RUL-022
+func knownValue(m *config.Model, name string) diag.JSONField {
+	return diag.JSONField{Key: "known", Value: m.NeverKnown(name) == ""}
+}
+
 // kindOf names the kind of component that declares a rule.
 func kindOf(m *config.Model, owner string) string {
 	switch {
@@ -284,10 +313,11 @@ func explainRule(m *config.Model, t thing) *diag.ExplainPart {
 	case r.Kind == "diff":
 		lines = append(lines, "Exempted by no trailer")
 	}
-	lines = append(lines, severityWords(line))
+	lines = append(lines, severityWords(line), knownWords(m, t.name))
 	fields = append(fields, diag.JSONField{Key: "require", Value: flowJSON(r.RequireWritten)},
 		diag.JSONField{Key: "severity", Value: line.Severity}, diag.JSONField{Key: "default", Value: line.Default},
-		diag.JSONField{Key: "set-by", Value: diag.SetByJSON(line.SetBy)}, diag.JSONField{Key: "locked", Value: diag.LockJSON(line.Locked)})
+		diag.JSONField{Key: "set-by", Value: diag.SetByJSON(line.SetBy)}, diag.JSONField{Key: "locked", Value: diag.LockJSON(line.Locked)},
+		knownValue(m, t.name))
 	var hint, fix any
 	if r.Hint != "" {
 		lines = append(lines, "Hint: "+r.Hint)
@@ -376,10 +406,11 @@ func explainCheck(m *config.Model, t thing) *diag.ExplainPart {
 		}
 		lines = append(lines, s)
 	}
+	lines = append(lines, knownWords(m, c.ID))
 	fields := diag.Object{{Key: "what", Value: "check"}, {Key: "name", Value: c.ID}, {Key: "fires", Value: c.Fires},
 		{Key: "why", Value: c.Why}, {Key: "how", Value: c.Fix}, {Key: "severity", Value: line.Severity},
 		{Key: "default", Value: line.Default}, {Key: "set-by", Value: diag.SetByJSON(line.SetBy)},
-		{Key: "locked", Value: diag.LockJSON(line.Locked)}}
+		{Key: "locked", Value: diag.LockJSON(line.Locked)}, knownValue(m, c.ID)}
 	return &diag.ExplainPart{Lines: lines, Fields: fields}
 }
 

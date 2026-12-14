@@ -200,6 +200,7 @@ The app SHALL let the user log that a habit was done today.
         "src/habits.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

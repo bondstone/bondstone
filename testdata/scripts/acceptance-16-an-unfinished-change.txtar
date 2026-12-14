@@ -213,6 +213,7 @@ How it is built.
       "detail": "004-export",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

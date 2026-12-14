@@ -1,0 +1,54 @@
+# bondstone: REQ-RUL-019
+# Scenario: Rules that are never known
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone rules
+status 0
+stdout -count=21 'never known$'
+stdout '^adr/alternatives\s+node\s+warn\s+default\s+locked by team at warn\s+never known$'
+stdout '^profile/signed\s+node\s+warn\s+default\s+never known$'
+stdout '^profile/touched\s+diff\s+error\s+default\s+never known$'
+stdout '^config\.invalid\s+built-in\s.*\snever known$'
+stdout '^config\.unconnected\s+built-in\s.*\snever known$'
+stdout '^exemption\.malformed\s+built-in\s.*\snever known$'
+stdout '^history\.adoption-commit\s+built-in\s.*\snever known$'
+stdout '^history\.deleted\s+built-in\s.*\snever known$'
+stdout '^history\.immutable\s+built-in\s.*\snever known$'
+stdout '^history\.new-status\s+built-in\s.*\snever known$'
+stdout '^history\.step\s+built-in\s.*\snever known$'
+stdout '^history\.unreadable-base\s+built-in\s.*\snever known$'
+stdout '^known\.added\s+built-in\s.*\snever known$'
+stdout '^known\.unmatched\s+built-in\s.*\snever known$'
+stdout '^view\.blocked\s+built-in\s.*\snever known$'
+stdout '^view\.missing\s+built-in\s.*\snever known$'
+stdout '^view\.orphan\s+built-in\s.*\snever known$'
+stdout '^view\.stale\s+built-in\s.*\snever known$'
+stdout '^waiver\.expired\s+built-in\s.*\snever known$'
+stdout '^waiver\.invalid\s+built-in\s.*\snever known$'
+stdout '^waiver\.unused\s+built-in\s.*\snever known$'
+stdout '^section\.missing\s+built-in\s+error\s+default$'
+! stdout ' $'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+managed: [docs]
+rules:
+  signed:
+    description: A decision is signed.
+    severity: warn
+    known: false
+    select: {type: adr}
+    require: {section: Signature}
+  touched:
+    kind: diff
+    description: A change to code changes a decision.
+    on: {code: true}
+    require: {changed: {type: adr}}
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.0]
+locks: {adr/alternatives: {known: false}}

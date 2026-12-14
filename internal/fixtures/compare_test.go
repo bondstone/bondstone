@@ -22,6 +22,11 @@ func exempted(d diag.Diagnostic) diag.Diagnostic {
 	return d
 }
 
+func knownViolation(d diag.Diagnostic) diag.Diagnostic {
+	d.Suppressed, d.Known = "known", 3
+	return d
+}
+
 // Compare: the entries of expect and the diagnostics of a check pair one to one, in any order.
 func TestCompare(t *testing.T) {
 	for _, c := range []struct {
@@ -60,8 +65,12 @@ func TestCompare(t *testing.T) {
 			[]diag.Diagnostic{found("r", diag.Info, str("A"), nil, nil)}, 1, 1},
 		{"an exempted violation does not pair with an entry that expects none", []Entry{{Rule: "r", Node: str("A"), Severity: "info"}},
 			[]diag.Diagnostic{exempted(found("r", diag.Info, str("A"), nil, nil))}, 1, 1},
-		{"known pairs with nothing", []Entry{{Rule: "r", Node: str("A"), Severity: "info", Suppressed: "known"}, {Rule: "r", Node: str("B"), Severity: "info", Suppressed: "known"}},
+		{"a known violation pairs with an entry that expects it known", []Entry{{Rule: "r", Node: str("A"), Severity: "info", Suppressed: "known"}},
+			[]diag.Diagnostic{knownViolation(found("r", diag.Info, str("A"), nil, nil))}, 0, 0},
+		{"known pairs with no other", []Entry{{Rule: "r", Node: str("A"), Severity: "info", Suppressed: "known"}, {Rule: "r", Node: str("B"), Severity: "info", Suppressed: "known"}},
 			[]diag.Diagnostic{found("r", diag.Info, str("A"), nil, nil), exempted(found("r", diag.Info, str("B"), nil, nil))}, 2, 2},
+		{"a known violation pairs with no other entry", []Entry{{Rule: "r", Node: str("A"), Severity: "info"}, {Rule: "r", Node: str("B"), Severity: "info", Suppressed: "exempted"}},
+			[]diag.Diagnostic{knownViolation(found("r", diag.Info, str("A"), nil, nil)), knownViolation(found("r", diag.Info, str("B"), nil, nil))}, 2, 2},
 	} {
 		missing, unexpected := Compare(c.expect, c.diags)
 		if len(missing) != c.wantMissing || len(unexpected) != c.wantUn {

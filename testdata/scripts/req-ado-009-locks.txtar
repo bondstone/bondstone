@@ -1,0 +1,65 @@
+# bondstone: REQ-ADO-009
+# Scenario: Locks
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+exec bondstone baseline
+status 0
+cmp .bondstone/known.yaml want.yaml
+stdout -count=2 ': warn adr/alternatives: '
+stdout '^Recorded 2 known violations, 2 of them new; 0 errors and 2 warnings could not be recorded\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+managed: [docs]
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.0]
+locks: {adr/alternatives: {known: false}, section.missing: {}}
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- want.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: section.missing
+    node: ADR-001
+    detail: Consequences
+  - rule: section.missing
+    node: ADR-002
+    detail: Consequences

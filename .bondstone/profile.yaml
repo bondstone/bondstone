@@ -11,6 +11,11 @@
 # the change: a trailer Spec-Impact that the user agreed to exempts the diff rules that name
 # it, which are then listed as info.
 #
+# A violation that .bondstone/known.yaml records would be listed as info, marked as known; this
+# repository has no such list. Only bondstone baseline --prune, which removes the entries that
+# match nothing, may change a list without the user. bondstone report counts what is put off,
+# and bondstone check --format sarif writes the check for code hosts.
+#
 # bondstone context says, before an edit, what the files at hand concern and what the diff
 # rules of this profile will ask, reading this configuration as bondstone check does and
 # changing nothing.

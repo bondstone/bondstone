@@ -457,7 +457,7 @@ With `--format json`, `bondstone supersede` SHALL add `document`, the successor 
 
 status: active
 
-`bondstone waive <rule> (--node <id> | --file <path> | --all) --until <YYYY-MM-DD> --reason <text>` SHALL add to the profile's `waivers` an entry with `rule`, the rule's full name, `node`, `file` or `all: true`, `until` and `reason`, in that order: in a block list, as a block entry indented as its entries are, after its last entry; in a flow list, as a flow mapping before its `]`; and without `waivers`, as the key `waivers` with a block list of the entry, indented by two spaces, at the end of the profile. It SHALL take a rule by its full name, or by a short name that only one rule has, as `bondstone explain` does, and refuse, name what is wrong and change nothing when the rule names no rule and no built-in check, naming the closest ones, or more than one; when the rule is locked, or is `config.invalid`, a check on waivers or `exemption.malformed`, which no waiver covers; when not exactly one of `--node`, `--file` and `--all` is given; when the node is no node of the graph, or the file no file of the repository; when the reason is missing or empty; when `--until` is not a date `YYYY-MM-DD` or is before the date of the run; and when the profile has a waiver with the same rule and the same node, file or `all`, expired or not.
+`bondstone waive <rule> (--node <id> | --file <path> | --all) --until <YYYY-MM-DD> --reason <text>` SHALL add to the profile's `waivers` an entry with `rule`, the rule's full name, `node`, `file` or `all: true`, `until` and `reason`, in that order: in a block list, as a block entry indented as its entries are, after its last entry; in a flow list, as a flow mapping before its `]`; and without `waivers`, as the key `waivers` with a block list of the entry, indented by two spaces, at the end of the profile. It SHALL take a rule by its full name, or by a short name that only one rule has, as `bondstone explain` does, and refuse, name what is wrong and change nothing when the rule names no rule and no built-in check, naming the closest ones, or more than one; when the rule is locked, or is `config.invalid`, a check on waivers, `exemption.malformed` or a check on known violations, which no waiver covers; when not exactly one of `--node`, `--file` and `--all` is given; when the node is no node of the graph, or the file no file of the repository; when the reason is missing or empty; when `--until` is not a date `YYYY-MM-DD` or is before the date of the run; and when the profile has a waiver with the same rule and the same node, file or `all`, expired or not.
 
 A waiver that drops nothing is added, and the warning `waiver.unused` that it adds is listed. It changes no view.
 
@@ -484,6 +484,12 @@ A waiver that drops nothing is added, and the warning `waiver.unused` that it ad
 - GIVEN a profile that extends a preset with `locks: {link.broken: {}}`, a waiver of `section.missing` on `ADR-001` until 2026-12-31, and the decision `ADR-001`
 - WHEN `bondstone waive` runs with `--date 2027-01-01` and, in turn, the rule `adr/colour`, the locked `link.broken`, `waiver.unused`, `exemption.malformed`, `section.missing` with `--node ADR-099`, `section.missing` with `--file docs/none.md`, `section.missing` with `--node ADR-001` and `--all`, `section.missing` without `--reason`, `field.missing` on `ADR-001` until 2026-12-31, and `section.missing` on `ADR-001` until 2027-06-30, each with the other options it needs
 - THEN each refuses with exit status 1 and the profile keeps its bytes: an unknown rule, a locked rule, a check on waivers, the check on malformed trailers, an unknown node, an unknown file, two targets, no reason, a date before 2027-01-01, and a waiver that exists already, naming its entry
+
+#### Scenario: The checks on known violations are refused
+
+- GIVEN any valid repository
+- WHEN `bondstone waive known.unmatched --all --until 2027-06-30 --reason Later --date 2027-01-01` runs, and then the same with `known.added`
+- THEN each refuses with exit status 1, saying that no waiver covers a check on known violations, and the profile keeps its bytes
 
 #### Scenario: CRLF and a byte-order mark
 

@@ -9,6 +9,7 @@ exec bondstone explain config.invalid
 status 0
 stdout '^config\.invalid: a built-in check$'
 stdout '^Severity: error; it cannot be changed or waived$'
+stdout '^Known violations: never, since a check on the configuration must always be seen$'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

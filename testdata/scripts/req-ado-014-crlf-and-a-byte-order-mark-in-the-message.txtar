@@ -1,0 +1,328 @@
+# bondstone: REQ-ADO-014
+# Scenario: CRLF and a byte-order mark in the message
+cd $WORK/a
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec bondstone gen
+exec bondstone baseline
+status 0
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/ADR-005-e.md docs/adr/ADR-005-e.md
+exec bondstone gen
+exec bondstone baseline
+status 0
+exec git add -A
+exec git commit -q -m 'Add ADR-005' -m 'Known-Violations-Reset: ADR-005 is rewritten next quarter'
+rev C HEAD
+rev BASE main
+cp $WORK/want.json want.json
+expand want.json
+exec bondstone check --base=main --format json
+status 0
+cmp stdout want.json
+cd $WORK
+crlf msg.txt
+bom msg.txt
+cd $WORK/b
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec bondstone gen
+exec bondstone baseline
+status 0
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/ADR-005-e.md docs/adr/ADR-005-e.md
+exec bondstone gen
+exec bondstone baseline
+status 0
+exec git add -A
+exec git commit -q --cleanup=verbatim -F $WORK/msg.txt
+rev C HEAD
+rev BASE main
+cp $WORK/want.json want.json
+expand want.json
+exec bondstone check --base=main --format json
+status 0
+cmp stdout want.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- a/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- a/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- a/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-002, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.
+-- a/change/ADR-005-e.md --
+---
+id: ADR-005
+type: adr
+title: Decision 5
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- b/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- b/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- b/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-002, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.
+-- b/change/ADR-005-e.md --
+---
+id: ADR-005
+type: adr
+title: Decision 5
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- msg.txt --
+Add ADR-005
+
+Known-Violations-Reset: ADR-005 is rewritten next quarter
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [
+    {
+      "rule": "known.added",
+      "severity": "info",
+      "file": ".bondstone/known.yaml",
+      "line": 12,
+      "column": 3,
+      "message": "the list of known violations holds section.missing on ADR-005: Consequences, which it did not hold at the base",
+      "hint": "Fix the violation that the entry records and run bondstone baseline --prune. If the list must grow, ask the user whether the commit may carry the trailer \"Known-Violations-Reset: <reason>\".",
+      "fix": null,
+      "node": "ADR-005",
+      "detail": "section.missing on ADR-005: Consequences",
+      "files": null,
+      "suppressed": "exempted",
+      "known": null,
+      "exemptions": [
+        {
+          "commit": "$C",
+          "trailer": "Known-Violations-Reset: ADR-005 is rewritten next quarter",
+          "nodes": [],
+          "reason": "ADR-005 is rewritten next quarter"
+        }
+      ]
+    },
+    {
+      "rule": "section.missing",
+      "severity": "info",
+      "file": "docs/adr/ADR-001-x.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-001 has no section \"Consequences\"",
+      "hint": "Add a level-2 heading \"## Consequences\" to ADR-001, followed by its text.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": "Consequences",
+      "files": null,
+      "suppressed": "known",
+      "known": 9,
+      "exemptions": null
+    },
+    {
+      "rule": "adr/alternatives",
+      "severity": "info",
+      "file": "docs/adr/ADR-002-y.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-002 is accepted and has no section \"Alternatives\"",
+      "hint": "Add a section \"## Alternatives\" to ADR-002 that names each option that was not taken and why, in the change that accepts it. If ADR-002 was accepted before this change, it can no longer be edited: leave the warning, or replace the decision with bondstone supersede.",
+      "fix": null,
+      "node": "ADR-002",
+      "detail": "Alternatives",
+      "files": null,
+      "suppressed": "known",
+      "known": 3,
+      "exemptions": null
+    },
+    {
+      "rule": "section.missing",
+      "severity": "info",
+      "file": "docs/adr/ADR-005-e.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-005 has no section \"Consequences\"",
+      "hint": "Add a level-2 heading \"## Consequences\" to ADR-005, followed by its text.",
+      "fix": null,
+      "node": "ADR-005",
+      "detail": "Consequences",
+      "files": null,
+      "suppressed": "known",
+      "known": 12,
+      "exemptions": null
+    },
+    {
+      "rule": "link.broken",
+      "severity": "info",
+      "file": "docs/capabilities/CAP-habits.md",
+      "line": 9,
+      "column": 27,
+      "message": "constrained-by of CAP-habits names ADR-009, which is no node",
+      "hint": "Write the id of an existing adr under constrained-by, or remove ADR-009.",
+      "fix": null,
+      "node": "CAP-habits",
+      "detail": "ADR-009",
+      "files": null,
+      "suppressed": "known",
+      "known": 6,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 5
+  },
+  "checked": {
+    "documents": 4,
+    "items": 0
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

@@ -7,7 +7,7 @@ exec git init -q
 exec bondstone update
 exec bondstone rules
 status 0
-stdout '^starter/living-specs-updated\s\s+diff\s\s+error\s\s+default$'
+stdout '^starter/living-specs-updated\s\s+diff\s\s+error\s\s+default\s\s+never known$'
 stdout '^starter-cli/change-recorded\s\s+diff\s\s+'
 stdout '^starter-cli/references-updated\s\s+diff\s\s+'
 

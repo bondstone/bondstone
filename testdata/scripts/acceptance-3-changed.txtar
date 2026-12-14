@@ -113,6 +113,7 @@ Push notifications from a server: needs a server and an account, which ADR-002 a
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -130,6 +131,7 @@ Push notifications from a server: needs a server and an account, which ADR-002 a
         "src/reminders.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -148,6 +150,7 @@ Push notifications from a server: needs a server and an account, which ADR-002 a
       "detail": "discovery/tree",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -163,6 +166,7 @@ Push notifications from a server: needs a server and an account, which ADR-002 a
       "detail": "OPP-9",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -178,6 +182,7 @@ Push notifications from a server: needs a server and an account, which ADR-002 a
       "detail": "REQ-REM-009",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

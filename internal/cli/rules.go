@@ -40,6 +40,7 @@ func ruleLines(m *config.Model) []diag.RuleLine {
 		line := diag.RuleLine{Name: name, Kind: rule.Kind, Component: &owner, Description: rule.Description,
 			Severity: &sev, Default: &def}
 		fillLayer(m, &line)
+		fillKnown(m, &line)
 		lines = append(lines, line)
 	}
 	for _, c := range diag.Checks {
@@ -54,6 +55,7 @@ func ruleLines(m *config.Model) []diag.RuleLine {
 			line.Default = &def
 		}
 		fillLayer(m, &line)
+		fillKnown(m, &line)
 		lines = append(lines, line)
 	}
 	sort.Slice(lines, func(i, j int) bool { return lines[i].Name < lines[j].Name })
@@ -66,6 +68,12 @@ func fillLayer(m *config.Model, line *diag.RuleLine) {
 	if by, sev, ok := m.LockedBy(line.Name); ok {
 		line.Locked = &diag.Lock{By: by, Severity: sev}
 	}
+}
+
+// fillKnown says whether the violations of a line's rule or check may be recorded as known.
+// bondstone: REQ-RUL-019
+func fillKnown(m *config.Model, line *diag.RuleLine) {
+	line.Known = m.NeverKnown(line.Name) == ""
 }
 
 // layerOf reads the layer that Model.SetBy gives.

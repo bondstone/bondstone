@@ -175,6 +175,7 @@ def _normalise(name):
         "src/habits.py"
       ],
       "suppressed": "exempted",
+      "known": null,
       "exemptions": [
         {
           "commit": "$FIRST",

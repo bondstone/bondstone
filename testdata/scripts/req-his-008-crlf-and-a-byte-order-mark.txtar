@@ -140,6 +140,7 @@ Firebase: needs a network and an account.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -155,6 +156,7 @@ Firebase: needs a network and an account.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],
@@ -271,6 +273,7 @@ Firebase: needs a network and an account.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -286,6 +289,7 @@ Firebase: needs a network and an account.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],
