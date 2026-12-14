@@ -15,7 +15,7 @@ The approach, as simple as the requirements allow (see [research.md](research.md
 - **The loader collects sources as it finds presets and asks a policy for their commits**: offline from the pins for every command and for the base of a check, fetching for `update`, never fetched for fixtures (R3, R11).
 - **The pins file holds two lists**, read, planned and written by the code that does it for the library today (R7); `VerifyPins` learns sources and places (R8).
 - **`update` is one load without names, two at most with names**, and `--restore` fetches only missing pinned commits before verifying (R9). `packs` lists the sources and their copies (R10).
-- **One point needs the user's choice** (R12): REQ-ADO-013 needs two lines of code tagged for CAP-adoption, which the feature does not modify.
+- **Two edits reach capabilities outside `modifies`**, which the user decided on (*Decided by the user*): REQ-ADO-013 needs two lines of code tagged for CAP-adoption (R12), and the JSON and hints of sources lie in regions tagged for CAP-output.
 
 ## Technical Context
 
@@ -70,7 +70,7 @@ The approach, as simple as the requirements allow (see [research.md](research.md
 
 **Result**: PASS. Complexity Tracking is empty.
 
-**Re-check after Phase 1**: PASS. The design adds one package of plain types and git calls (`sources`), a reader and a constructor in `library`, a twin of `AtCommit` in `repo`, a second list in `pins`, a policy and a list of sources in the loader, and lines in `diag` and `cli`. R12 is the only edit that reaches a region tagged for a capability outside `modifies`, and it waits for the user.
+**Re-check after Phase 1**: PASS. The design adds one package of plain types and git calls (`sources`), a reader and a constructor in `library`, a twin of `AtCommit` in `repo`, a second list in `pins`, a policy and a list of sources in the loader, and lines in `diag` and `cli`. R12 and the JSON and hints in `internal/diag/` are the only edits that reach regions tagged for a capability outside `modifies`, as the user decided.
 
 ## Project Structure
 
@@ -134,9 +134,12 @@ AGENTS.md                    # the git commands of sources; the store; gitserve
 
 **Structure Decision**: One new package. `sources` holds everything that touches git for a source and every rule about its identity and user info, so that the one place that reaches the network, and the one place that removes credentials, are each in one file. Everything else is a seam in a package that already does the job: the library learns another reader, the loader another list of places and a policy, the pins file another list, and the reports a few lines.
 
-## Open point for the user
+## Decided by the user
 
-R12: holding REQ-ADO-013 for components of git sources changes two lines of `known/adopts.go`, tagged for CAP-adoption, which `modifies` does not list, so `living-specs-updated` asks for CAP-adoption to change. Recommended: design a scenario of REQ-ADO-013 with a component of a git source first, and add CAP-adoption to `modifies`. Otherwise a `Spec-Impact` trailer, with the user's agreement, or leaving those two lines out against REQ-ADO-013.
+Both on 2026-12-14, when the tasks were generated:
+
+- **R12**: holding REQ-ADO-013 for components of git sources changes two lines of `known/adopts.go`, tagged for CAP-adoption. A scenario of REQ-ADO-013 with a component of a git source is designed first, CAP-adoption joins `modifies` and REQ-ADO-013 joins `delivers`.
+- **CAP-output**: the JSON keys of `packs` and `update` are written inside `WriteJSON` in `internal/diag/json.go`, and the hints of the new problems go in the map `hints` of `internal/diag/checks.go`, both regions tagged for CAP-output (REQ-OUT-002, REQ-OUT-005), which `modifies` does not list. The keys are those of CMD-packs and CMD-update and the hints those of [contracts/messages.md](contracts/messages.md), so CAP-output says nothing new: the user agreed to the trailer `Spec-Impact: [CAP-output] the JSON of packs and update gains the keys that CMD-packs and CMD-update give, and the new problems of git sources get their hints`.
 
 ## Complexity Tracking
 
