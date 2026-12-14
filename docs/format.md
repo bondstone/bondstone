@@ -311,12 +311,12 @@ Every view has the generated line, a blank line, `# <title>` and a blank line wh
 | `rules`, `views` | As in packs. They are named `profile/<name>`. |
 | `severities` | As in presets. |
 | `waivers` | A list of `{rule, node \| file \| all: true, until: <date>, reason}`. A waiver holds up to and including `until`. |
-| `adopted` | The full id of the commit at which the repository adopted bondstone. |
+| `adopted` | The full id of the commit at which the repository adopted bondstone: 40 or 64 lowercase hexadecimal digits. `bondstone baseline --adopted=<rev>` writes it. A check against a base that is older than that commit compares a node that the base lacks with its version there. |
 
 `pins.yaml` and `known.yaml` are written by bondstone, never by hand:
 
 - **`pins.yaml`** is a file that holds only `pins`, a list with one entry for each component that the repository takes from the installed library. Each entry has exactly `kind` (`pack`, `bridge` or `preset`), `name`, `version`, `source` (`library`) and `fingerprint` (`sha256:` and 64 lowercase hexadecimal digits). The file starts with a line that says that bondstone update writes it, and is sorted by kind and then by name. Git sources, and the ref and commit that they pin, come with the build that reads them.
-- **`known.yaml`** is a list of `{rule, node | file, detail}`. An entry has no line numbers.
+- **`known.yaml`** is a file that holds only `known`, a list of entries with `rule`, exactly one of `node` and `file`, and optionally `detail`, each text. `file` is relative to the root of the repository, with `/` between folders. An entry has no line numbers, so it matches every violation of its rule with its detail on its node, or in its file when the violation lies on no node. `bondstone baseline` writes it, sorted by rule, then by node or file, then by detail, and `bondstone baseline --prune` removes the entries that match nothing. No violation of a diff rule, of a check on the configuration, history, exemptions, views, waivers or the list itself, or of a rule that is declared or locked with `known: false`, is recorded.
 
 ## 10. Documents
 
@@ -435,7 +435,7 @@ These are errors unless the table says otherwise. All can be overridden except `
 | History | `history.new-status`, `history.step`, `history.immutable` (an edit or a deletion), `history.deleted` (warn), `history.adoption-commit`, `history.unreadable-base` (info) |
 | Exemptions | `exemption.malformed`. A used exemption is listed under the rule it exempts, as info, with `suppressed: exempted`. |
 | Waivers | `waiver.invalid`, `waiver.expired`, `waiver.unused` (warn) |
-| Known violations | `known.unmatched` (warn), `known.added` |
+| Known violations | `known.unmatched` (warn), `known.added`. No waiver covers either. |
 
 ## 15. Alternatives that were not taken
 

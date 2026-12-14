@@ -7,7 +7,7 @@ What each package gains. Behaviour is in the requirements; the choices are in [r
 | Name | What it holds |
 | --- | --- |
 | `Profile.Adopted`, `Profile.AdoptedPlace` | The full id of the adoption commit, 40 or 64 lowercase hexadecimal digits, and the place of its value; `""` without one. `adopted` joins `profileKeys` (REQ-CFG-006). |
-| `KnownEntry` | One entry of `.bondstone/known.yaml`: `Rule`, `Node` or `File` (exactly one not empty), `Detail *string` (nil without one), `Place` (where the entry starts: the line and column of its first key). |
+| `KnownEntry` | One entry of `.bondstone/known.yaml`: `Rule`, `Node` or `File` (exactly one not empty), `Detail *string` (nil without one), `Place` (where the entry starts: the `-` of a block list, else its first character). |
 | `Model.Known []KnownEntry` | The list of the working tree, in the order of the file; empty when the file is missing. |
 | `ReadKnown(r *repo.Repo) ([]KnownEntry, []diag.Diagnostic)` | Reads the list of any repository, the working tree or a commit, with the configuration's reader (REQ-ADO-007). |
 | `(*Model).NeverKnown(name) string` | `""` when the violations of a rule or check may be known; else `"declaration"`, `"preset <name>"` or `"kind"` (REQ-ADO-009). |
