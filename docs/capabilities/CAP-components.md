@@ -273,7 +273,7 @@ Every git source that the profile or a preset it takes lists SHALL have a pin in
 
 #### Scenario: Pinned from another place
 
-- GIVEN a profile with `packs: [adr@^1.0]`, the library of this repository installed, and the pins that `bondstone update` wrote, after which the profile got `sources: [{git: "file://<tmp>/team.git", ref: main}]`, a git repository whose branch `main` holds the pack `adr` at version 1.0.0, and the pin of that source alone was added to `.bondstone/pins.yaml`
+- GIVEN a profile with `packs: [adr@^1.0]`, the library of this repository installed, and the pins that `bondstone update` wrote, after which the profile got `sources: [{git: "file://<tmp>/team.git", ref: main}]`, a git repository whose branch `main` holds the pack `adr` at version 1.0.0, `bondstone update` had fetched it, and then the pin of that source alone was added to the pins of before
 - WHEN `bondstone profile check` runs
 - THEN it reports `config.invalid` at the entry `adr@^1.0`, saying that `adr` is pinned from the library and taken from `file://<tmp>/team.git@main`, and naming `bondstone update`; and the exit status is 2
 
@@ -527,7 +527,7 @@ status: active
 
 `bondstone packs` SHALL list every pack, bridge, adapter and preset that it finds in the repository's own folders, in each git source at the commit that pins it, and in the installed library, one line per copy, with its kind, its name, its version, where it lies (`repository`, the source named as REQ-CMP-008 says, or `library`), and its state: in use, available, or pinned but not installed; for a copy in use from the library or a git source also whether it is pinned, not pinned, or differs from its pin. It SHALL first say which library it read, or that none is installed and where it looked, and then, for each git source that the configuration lists, in the order in which REQ-CMP-002 searches them, and then for each that only the pins name, whether it is pinned at a commit, pinned but not fetched, or not pinned; a source that is not pinned or not fetched lists no components. It uses no network, changes no file, reports no problem of the configuration, and ends with exit status 0 unless it cannot run.
 
-A copy is in use when the profile or a preset it extends names it and it is the copy that is taken, as far as the profile and the presets can be read.
+A copy is in use when the profile or a preset it extends names it and it is the copy that is taken, as far as the profile and the presets can be read. A component that is pinned from a listed source that cannot be read, such as one that is not fetched, is taken from that source, so no copy of it in the library or another source is listed as in use.
 
 #### Scenario: In use and available
 
@@ -621,7 +621,7 @@ status: planned
 
 `bondstone update` SHALL fetch the ref of every git source that the profile or a preset it takes lists, with git, into one bare git repository for each URL without user info in the folder `bondstone/sources/` of the repository's common git folder, the one that every worktree of the clone shares, and take the commit that the ref names, or the commit itself when the ref is a commit id, as the commit of the source, which it pins (REQ-CMP-008); it SHALL fetch a source that a preset lists once that preset is found. No other command SHALL use the network, start a fetch or reach the URL of a source, and `bondstone update --restore` only to fetch a pinned commit that is not fetched yet (REQ-CMP-010). When a fetch fails, or a ref names no tag, branch or commit of its source, `bondstone update` SHALL stop with an environment error that names the source and says what git reported, change no pin and no file of the working tree, and end with exit status 3.
 
-What is fetched lies in the git folder, so git never lists it as a file of the repository and it goes away with the clone; a branch or worktree that pins another commit finds it there without the network. Nothing is removed from the folder.
+A commit that is the ref is found among those that the branches and tags of its source hold, which is all that git can fetch from any server. What is fetched lies in the git folder, so git never lists it as a file of the repository and it goes away with the clone; a branch or worktree that pins another commit finds it there without the network. Nothing is removed from the folder.
 
 #### Scenario: Fetched outside the working tree
 
@@ -643,7 +643,7 @@ What is fetched lies in the git folder, so git never lists it as a file of the r
 
 #### Scenario: A commit as the ref
 
-- GIVEN the repository of *The first pins from a git source* of REQ-CMP-008, with `ref` the full id of a commit of `team.git` that is the tip of no branch and no tag, and holds the preset `team` and the pack `notes`
+- GIVEN the repository of *The first pins from a git source* of REQ-CMP-008, with `ref` the full id of a commit that a branch of `team.git` holds, that is the tip of no branch and no tag, and holds the preset `team` and the pack `notes`
 - WHEN `bondstone update` runs
 - THEN `.bondstone/pins.yaml` pins the source at that commit, and the exit status is 0
 

@@ -63,7 +63,7 @@ A wrong configuration lists nothing:
 
 ```text
 $ bondstone rules
-.bondstone/profile.yaml:9:1: error config.invalid: unknown key "rule" in the profile; expected one of engine, target, extends, packs, bridges, managed, not-documents, code, roles, rules, views, severities, waivers, adopted Hint: Correct the key to one of those expected, or remove it.
+.bondstone/profile.yaml:9:1: error config.invalid: unknown key "rule" in the profile; expected one of engine, target, extends, packs, bridges, adapters, sources, managed, not-documents, code, roles, rules, views, severities, waivers, adopted Hint: Correct the key to one of those expected, or remove it.
 1 error, 0 warnings
 ```
 

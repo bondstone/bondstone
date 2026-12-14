@@ -326,25 +326,25 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 The implementing tasks above tagged the code of every requirement. Statuses move with `bondstone status <id> <status>`, from a binary built and installed into a scratch prefix as AGENTS.md says, with `-C` at the root of this repository: `planned` to `active` for REQ-CMP-014 to REQ-CMP-017, whose capability CAP-components is active already. Every command under `delivers-commands` is `experimental` already and stays so. `bondstone status` writes the views each step makes stale; run `bondstone gen` only where the check offers it. Where `bondstone status` refuses, it lists the errors the step would add: fix those, or reopen the task that implements the node, never edit the status by hand to get past it. After each activation, `bondstone check --base=bondstone-v01` reports no `code.uncovered` and no `history.step` for the node; if it reports `code.uncovered`, its code is not tagged, and the task that implements it is reopened. The capabilities and references say what they promise in their own words, citing no section, principle or decision number of `docs/design.md` or `docs/format.md`.
 
-- [ ] T082 Update CAP-components in `docs/capabilities/CAP-components.md` so that it says what was built: correct in place every requirement and scenario of REQ-CMP-002, REQ-CMP-005 to REQ-CMP-017 whose wording the implementation showed to be wrong or unclear, such as a line of `update` or `packs`, a message of a source, the count of `--restore`, or the steps of a history
-- [ ] T083 Update CAP-configuration in `docs/capabilities/CAP-configuration.md` so that it says what was built: REQ-CFG-006 with `sources` among the keys read and *A key this engine does not read* as its script runs; REQ-CFG-009 with a git source among the places a component is loaded from; REQ-CFG-031 with `sources` in a preset
-- [ ] T084 Update CAP-fixtures in `docs/capabilities/CAP-fixtures.md` so that it says what was built: REQ-FXT-002 and *A git source in a fixture* as its script runs, with the message `pack test` gives
-- [ ] T085 Update CAP-adoption in `docs/capabilities/CAP-adoption.md` so that it says what was built: REQ-ADO-013 and the scenario of T038 as its script runs, with what counts as the same pin of a component from outside the repository
-- [ ] T086 Update the reference `docs/cli/CMD-update.md` to match the code: fetching, the three modes, the lines of sources and `fetched`, the counts, the exit statuses of a fetch that fails and a ref that names nothing, the JSON with its keys in order, and its examples as `update` writes them. CMD-update is `experimental` and stays so
-- [ ] T087 Update the reference `docs/cli/CMD-packs.md` to match the code: the lines `Source:`, a copy from a source, `sources` and `git`, `ref` and `path` in JSON, and its examples as `packs` writes them. Experimental, stays so
-- [ ] T088 Update the reference `docs/cli/CMD-profile-check.md` to match the code: sources read and checked, a source not pinned or not fetched, and its examples as `profile check` writes them. Experimental, stays so
-- [ ] T089 Update the reference `docs/cli/CMD-check.md` to match the code: sources read offline at their pins, a source not fetched as an environment error before anything else. Experimental, stays so
-- [ ] T090 Update the reference `docs/cli/CMD-pack-test.md` to match the code: a fixture with a git source cannot run, and why. Experimental, stays so
-- [ ] T091 Update the reference `docs/cli/CMD-gen.md` to match the code: sources read offline at their pins, never fetched. Experimental, stays so
-- [ ] T092 Update the reference `docs/cli/CMD-context.md` to match the code, as T091 says for `gen`. Experimental, stays so
-- [ ] T093 Update the reference `docs/cli/CMD-new.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T094 Update the reference `docs/cli/CMD-status.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T095 Update the reference `docs/cli/CMD-supersede.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T096 Update the reference `docs/cli/CMD-waive.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T097 Update the reference `docs/cli/CMD-baseline.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T098 Update the reference `docs/cli/CMD-report.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T099 Update the reference `docs/cli/CMD-rules.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T100 Update the reference `docs/cli/CMD-explain.md` to match the code, as T091 says. Experimental, stays so
+- [X] T082 Update CAP-components in `docs/capabilities/CAP-components.md` so that it says what was built: correct in place every requirement and scenario of REQ-CMP-002, REQ-CMP-005 to REQ-CMP-017 whose wording the implementation showed to be wrong or unclear, such as a line of `update` or `packs`, a message of a source, the count of `--restore`, or the steps of a history
+- [X] T083 Update CAP-configuration in `docs/capabilities/CAP-configuration.md` so that it says what was built: REQ-CFG-006 with `sources` among the keys read and *A key this engine does not read* as its script runs; REQ-CFG-009 with a git source among the places a component is loaded from; REQ-CFG-031 with `sources` in a preset
+- [X] T084 Update CAP-fixtures in `docs/capabilities/CAP-fixtures.md` so that it says what was built: REQ-FXT-002 and *A git source in a fixture* as its script runs, with the message `pack test` gives
+- [X] T085 Update CAP-adoption in `docs/capabilities/CAP-adoption.md` so that it says what was built: REQ-ADO-013 and the scenario of T038 as its script runs, with what counts as the same pin of a component from outside the repository
+- [X] T086 Update the reference `docs/cli/CMD-update.md` to match the code: fetching, the three modes, the lines of sources and `fetched`, the counts, the exit statuses of a fetch that fails and a ref that names nothing, the JSON with its keys in order, and its examples as `update` writes them. CMD-update is `experimental` and stays so
+- [X] T087 Update the reference `docs/cli/CMD-packs.md` to match the code: the lines `Source:`, a copy from a source, `sources` and `git`, `ref` and `path` in JSON, and its examples as `packs` writes them. Experimental, stays so
+- [X] T088 Update the reference `docs/cli/CMD-profile-check.md` to match the code: sources read and checked, a source not pinned or not fetched, and its examples as `profile check` writes them. Experimental, stays so
+- [X] T089 Update the reference `docs/cli/CMD-check.md` to match the code: sources read offline at their pins, a source not fetched as an environment error before anything else. Experimental, stays so
+- [X] T090 Update the reference `docs/cli/CMD-pack-test.md` to match the code: a fixture with a git source cannot run, and why. Experimental, stays so
+- [X] T091 Update the reference `docs/cli/CMD-gen.md` to match the code: sources read offline at their pins, never fetched. Experimental, stays so
+- [X] T092 Update the reference `docs/cli/CMD-context.md` to match the code, as T091 says for `gen`. Experimental, stays so
+- [X] T093 Update the reference `docs/cli/CMD-new.md` to match the code, as T091 says. Experimental, stays so
+- [X] T094 Update the reference `docs/cli/CMD-status.md` to match the code, as T091 says. Experimental, stays so
+- [X] T095 Update the reference `docs/cli/CMD-supersede.md` to match the code, as T091 says. Experimental, stays so
+- [X] T096 Update the reference `docs/cli/CMD-waive.md` to match the code, as T091 says. Experimental, stays so
+- [X] T097 Update the reference `docs/cli/CMD-baseline.md` to match the code, as T091 says. Experimental, stays so
+- [X] T098 Update the reference `docs/cli/CMD-report.md` to match the code, as T091 says. Experimental, stays so
+- [X] T099 Update the reference `docs/cli/CMD-rules.md` to match the code, as T091 says. Experimental, stays so
+- [X] T100 Update the reference `docs/cli/CMD-explain.md` to match the code, as T091 says. Experimental, stays so
 - [ ] T101 Activate REQ-CMP-014 in `docs/capabilities/CAP-components.md` with `bondstone status REQ-CMP-014 active`; T009, T029 and T030 tagged its code
 - [ ] T102 Activate REQ-CMP-015 with `bondstone status REQ-CMP-015 active`; T014 and T032 tagged its code
 - [ ] T103 Activate REQ-CMP-016 with `bondstone status REQ-CMP-016 active`; T009, T015 and T040 tagged its code
