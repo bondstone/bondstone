@@ -1,0 +1,54 @@
+# bondstone: REQ-CMP-002
+# Scenario: The repository comes before a git source
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+rev MAIN main
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+mkdir .bondstone/packs/adr/templates
+cp $WORK/own/pack.yaml .bondstone/packs/adr/pack.yaml
+cp $WORK/own/adr.md .bondstone/packs/adr/templates/adr.md
+exec bondstone update
+status 0
+exec bondstone packs
+status 0
+stdout '^pack +adr +1\.0\.0 +repository +in use$'
+stdout '^pack +adr +1\.1\.0 +'$WORKURL'/team\.git@main +available$'
+stdout '^pack +adr +1\.0\.0 +library +available$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+packs: [adr@^1.0]
+-- team.git/packs/adr/pack.yaml --
+version: 1.1.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- team.git/packs/adr/templates/adr.md --
+The body of a new adr.
+-- own/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- own/adr.md --
+The body of a new adr.

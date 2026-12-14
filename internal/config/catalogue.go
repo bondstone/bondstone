@@ -12,13 +12,13 @@ import (
 
 var repoManifestRe = regexp.MustCompile(`^\.bondstone/(packs|bridges|adapters|presets)/([^/]+)/(pack|bridge|adapter|preset)\.yaml$`)
 
-// Catalogue lists every copy of every component that the repository's own folders and the
-// installed library hold, one line each: whether it is the copy in use and how its pin
+// Catalogue lists every copy of every component that the repository's own folders, the git
+// sources that can be read and the installed library hold, one line each: whether it is the copy in use and how its pin
 // stands, and what names the component. It reads the version and description of each copy
-// quietly, and then adds a line for each pin that the library does not hold.
+// quietly, and then adds a line for each pin of a component that is held nowhere.
 // bondstone: REQ-CMP-013
 func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLine {
-	l := &loader{repo: r, lib: lib, peeked: map[string]*peek{}, copies: map[key][]*Copy{}, m: m, sink: &diag.Sink{}}
+	l := &loader{repo: r, lib: lib, peeked: map[string]*peek{}, copies: map[key][]*Copy{}, m: m, gits: m.Sources, sink: &diag.Sink{}}
 	l.r.Sink = l.sink
 	names := map[key]bool{}
 	for path := range r.Files {
@@ -28,6 +28,16 @@ func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLin
 	}
 	if lib.Installed() {
 		for kind, list := range lib.Components {
+			for _, name := range list {
+				names[key{Kind(kind), name}] = true
+			}
+		}
+	}
+	for _, g := range m.Sources {
+		if g.Lib == nil {
+			continue
+		}
+		for kind, list := range g.Lib.Components {
 			for _, name := range list {
 				names[key{Kind(kind), name}] = true
 			}
@@ -50,12 +60,15 @@ func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLin
 				d := cp.Description
 				line.Description = &d
 			}
+			if g := cp.Git; g != nil {
+				line.Git, line.Ref, line.Path = g.Source.URL, g.Source.Ref, g.Source.Path
+			}
 			if c != nil && c.Dir == cp.Dir {
 				line.Used = true
 				for _, n := range c.NamedBy {
 					line.NamedBy = append(line.NamedBy, n.By)
 				}
-				if cp.Source == FromLibrary {
+				if cp.Source == FromLibrary || cp.Source == FromGit {
 					s := m.PinState(c)
 					line.Pin = &s
 				}
@@ -69,7 +82,15 @@ func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLin
 			continue
 		}
 		v, s := p.Version.String(), "not installed"
-		out = append(out, diag.ComponentLine{Kind: p.Kind, Name: p.Name, Version: &v, Source: FromLibrary, Pin: &s, NamedBy: []string{}})
+		line := diag.ComponentLine{Kind: p.Kind, Name: p.Name, Version: &v, Source: p.Source, Pin: &s, NamedBy: []string{}}
+		if p.Source == pins.Git {
+			// A source that is not read says nothing about what it holds.
+			if g := m.listed(&p); g != nil && (g.Lib == nil || g.Lib.Has(p.Kind, p.Name)) {
+				continue
+			}
+			line.Git, line.Ref, line.Path = p.URL, p.Ref, p.Path
+		}
+		out = append(out, line)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		a, b := out[i], out[j]
@@ -78,6 +99,32 @@ func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLin
 		}
 		return a.Source == FromRepository && b.Source != FromRepository
 	})
+	return out
+}
+
+// SourceLines lists the git sources: those that the configuration lists, in the order they are
+// searched, and then those that only the pins name, each with the commit that pins it and whether
+// that commit is fetched.
+// bondstone: REQ-CMP-013
+func (m *Model) SourceLines() []diag.SourceLine {
+	var out []diag.SourceLine
+	listed := map[string]bool{}
+	line := func(url, ref, path string, pin *pins.SourcePin) {
+		l := diag.SourceLine{Git: url, Ref: ref, Path: path}
+		if pin != nil {
+			l.Commit, l.Fetched = pin.Commit, m.store.Has(url, pin.Commit)
+		}
+		out = append(out, l)
+	}
+	for _, g := range m.Sources {
+		listed[g.Source.ID()] = true
+		line(g.Source.URL, g.Source.Ref, g.Source.Path, g.Pin)
+	}
+	for i, p := range m.SourcePins {
+		if !listed[p.ID()] {
+			line(p.URL, p.Ref, p.Path, &m.SourcePins[i])
+		}
+	}
 	return out
 }
 

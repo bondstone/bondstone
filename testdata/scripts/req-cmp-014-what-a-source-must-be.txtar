@@ -1,0 +1,28 @@
+# bondstone: REQ-CMP-014
+# Scenario: What a source must be
+
+exec git init -q
+env GIT_TRACE=$WORK/.home/trace
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:4:5: error config\.invalid: the source has no ref; '
+stdout '^\.bondstone/profile\.yaml:5:49: error config\.invalid: unknown key "branch" in an entry of "sources" in the profile; '
+stdout '^\.bondstone/profile\.yaml:6:11: error config\.invalid: \.\./team is no URL of a git source; '
+stdout '^\.bondstone/profile\.yaml:7:11: error config\.invalid: ext::sh -c touch% x is no URL of a git source; '
+stdout '^\.bondstone/profile\.yaml:8:45: error config\.invalid: ref starts with -, which git could read as an option '
+stdout '^\.bondstone/profile\.yaml:9:55: error config\.invalid: \.\./x is no folder of the source; '
+stdout '^6 errors, 0 warnings$'
+exists $WORK/.home/trace
+! grep 'built-in: git (ls-remote|fetch)' $WORK/.home/trace
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources:
+  - {git: "https://example.com/team.git"}
+  - {git: "https://example.com/a.git", ref: v1, branch: main}
+  - {git: ../team, ref: v1}
+  - {git: "ext::sh -c touch% x", ref: v1}
+  - {git: "https://example.com/b.git", ref: "--upload-pack=x"}
+  - {git: "https://example.com/c.git", ref: v1, path: ../x}
+

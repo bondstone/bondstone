@@ -1,0 +1,64 @@
+# bondstone: REQ-CMP-016
+# Scenario: CRLF, a byte-order mark and git's conversions count for nothing
+
+engine $WORK/.home/p
+crlf crlf.git/packs/notes/pack.yaml crlf.git/packs/notes/templates/note.md
+bom crlf.git/packs/notes/pack.yaml crlf.git/packs/notes/templates/note.md
+cd $WORK/crlf.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/first
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+grep '^    fingerprint: sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c$' .bondstone/pins.yaml
+exec git config --global core.autocrlf true
+cd $WORK/lf.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/second
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+grep '^    fingerprint: sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c$' .bondstone/pins.yaml
+
+-- first/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/crlf.git", ref: main}]
+packs: [notes@^1.0]
+-- second/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/lf.git", ref: main}]
+packs: [notes@^1.0]
+-- crlf.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- crlf.git/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- lf.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- lf.git/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- lf.git/.gitattributes --
+* text eol=crlf

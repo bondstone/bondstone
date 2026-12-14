@@ -609,6 +609,13 @@ const (
 	ProblemAdapterLink
 	ProblemViewFit
 	ProblemViewPlace
+	ProblemSourceURL
+	ProblemSourceEntry
+	ProblemSourceTwice
+	ProblemSourcePath
+	ProblemPinnedElsewhere
+	ProblemSubmodule
+	ProblemSourceNotPinned
 )
 
 // hints gives the hint for each kind of problem.
@@ -729,6 +736,13 @@ var hints = map[Problem]string{
 		"the types that have them; otherwise the view is always empty there.",
 	ProblemViewPlace: "Give the view another file in its configuration, outside .bondstone/, which holds " +
 		"configuration only, and outside every folder .git, which git never tracks.",
+	ProblemSourceURL:       "Name the repository by one of these URLs; a local folder is named as file:// and its absolute path.",
+	ProblemSourceEntry:     "Write the value as the message says.",
+	ProblemSourceTwice:     "Remove one of the two entries.",
+	ProblemSourcePath:      "Name a folder that the source holds at its ref, or run bondstone update once it holds one.",
+	ProblemPinnedElsewhere: "Run bondstone update, if the user agrees to take the component from there.",
+	ProblemSubmodule:       "Keep the component's files in the source's own repository.",
+	ProblemSourceNotPinned: "Run bondstone update to pin it, if the user agrees to take what that git source holds; bondstone never moves a pin by itself.",
 }
 
 // HintFor gives the hint for a kind of problem. It is never empty.

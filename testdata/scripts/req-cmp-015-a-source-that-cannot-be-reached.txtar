@@ -1,0 +1,14 @@
+# bondstone: REQ-CMP-015
+# Scenario: A source that cannot be reached
+
+expand .bondstone/profile.yaml
+exec git init -q
+! exec bondstone update
+status 3
+stderr '^bondstone: '$WORKURL'/missing\.git@v1 could not be fetched: .*missing\.git'
+! exists .bondstone/pins.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/missing.git", ref: v1}]

@@ -1,0 +1,34 @@
+# bondstone: REQ-CMP-014
+# Scenario: A source in the profile
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+exec bondstone profile check
+status 0
+! stdout 'config\.invalid'
+stdout '^0 errors, 0 warnings$'
+
+# The same with -C and \ between folders.
+[windows] exec bondstone update -C $WORK\repo
+[windows] exec bondstone profile check -C $WORK\repo
+[windows] stdout '^0 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1, path: bondstone}]
+extends: [team@^1.0]
+-- team.git/bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.

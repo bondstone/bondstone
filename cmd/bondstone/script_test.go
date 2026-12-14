@@ -5,6 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
+	"net/http/cgi"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -147,6 +150,46 @@ func TestScripts(t *testing.T) {
 	testscript.Run(t, p)
 }
 
+// fileURL gives the file:// URL of a folder, with / between folders, file:///C:/… on Windows.
+func fileURL(dir string) string {
+	p := filepath.ToSlash(dir)
+	if !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	return "file://" + p
+}
+
+// cmdGitServe serves the git repositories of a folder over HTTP on 127.0.0.1 with git
+// http-backend, to requests that carry the credentials alone, sets $NAME to its port, and stops
+// when the script ends: gitserve NAME DIR USER:PASSWORD. The server asks for a password, so
+// that a test sees what git does when it is asked.
+func cmdGitServe(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 3 {
+		ts.Fatalf("usage: gitserve NAME DIR USER:PASSWORD")
+	}
+	execPath, err := exec.Command("git", "--exec-path").Output()
+	ts.Check(err)
+	user, password, _ := strings.Cut(args[2], ":")
+	backend := &cgi.Handler{
+		Path: filepath.Join(strings.TrimSpace(string(execPath)), "git-http-backend"+exeSuffix()),
+		Env: []string{
+			"GIT_PROJECT_ROOT=" + ts.MkAbs(args[1]), "GIT_HTTP_EXPORT_ALL=1",
+			"HOME=" + ts.Getenv("HOME"), "GIT_CONFIG_NOSYSTEM=1",
+		},
+		InheritEnv: []string{"PATH", "SystemRoot"},
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if u, p, ok := r.BasicAuth(); !ok || u != user || p != password {
+			w.Header().Set("WWW-Authenticate", `Basic realm="git"`)
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		backend.ServeHTTP(w, r)
+	}))
+	ts.Defer(server.Close)
+	ts.Setenv(args[0], server.URL[strings.LastIndexByte(server.URL, ':')+1:])
+}
+
 // scriptParams gives the harness of the scenario scripts.
 func scriptParams(dir string) testscript.Params {
 	return testscript.Params{
@@ -174,12 +217,16 @@ func scriptParams(dir string) testscript.Params {
 			"sametime": cmdSameTime,
 			"rev":      cmdRev,
 			"envfile":  cmdEnvFile,
+			"gitserve": cmdGitServe,
+			"append":   cmdAppend,
 		},
 	}
 }
 
 // setup gives each script a home of its own, a git that reads no system or user
-// configuration but the script's own, and the engine's version as $ENGINE.
+// configuration but the script's own, the engine's version as $ENGINE, and the file:// URL of
+// the work folder as $WORKURL, by which a script names the git repositories that it writes as
+// sources; no script reaches the network.
 func setup(env *testscript.Env) error {
 	home := filepath.Join(env.WorkDir, ".home")
 	if err := os.MkdirAll(filepath.Join(home, ".config"), 0o755); err != nil {
@@ -196,6 +243,7 @@ func setup(env *testscript.Env) error {
 	env.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	env.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(env.WorkDir))
 	env.Setenv("ENGINE", version.Engine)
+	env.Setenv("WORKURL", fileURL(env.WorkDir))
 	now := time.Now().UTC()
 	env.Setenv("TODAY", now.Format("2006-01-02"))
 	env.Setenv("YESTERDAY", now.AddDate(0, 0, -1).Format("2006-01-02"))
@@ -465,6 +513,18 @@ func cmdExpand(ts *testscript.TestScript, neg bool, args []string) {
 		})
 		ts.Check(os.WriteFile(path, []byte(out), 0o644))
 	}
+}
+
+// cmdAppend appends what one file holds to another: append FILE FROM.
+func cmdAppend(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 2 {
+		ts.Fatalf("usage: append FILE FROM")
+	}
+	b, err := os.ReadFile(ts.MkAbs(args[0]))
+	ts.Check(err)
+	more, err := os.ReadFile(ts.MkAbs(args[1]))
+	ts.Check(err)
+	ts.Check(os.WriteFile(ts.MkAbs(args[0]), append(b, more...), 0o644))
 }
 
 // the time that settime gives a file, for scripts that check that a file is not written.

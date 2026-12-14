@@ -8,6 +8,7 @@ import (
 	"github.com/bondstone/bondstone/internal/library"
 	"github.com/bondstone/bondstone/internal/pins"
 	"github.com/bondstone/bondstone/internal/repo"
+	"github.com/bondstone/bondstone/internal/sources"
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
@@ -19,7 +20,9 @@ type Model struct {
 	Bridges     map[string]*Component
 	Adapters    map[string]*Component
 	Library     *library.Library
+	Sources     []*GitSource // the git sources that are listed, in the order they are searched
 	Pins        []pins.Pin
+	SourcePins  []pins.SourcePin               // the pins of sources, in the order of the file
 	Known       []KnownEntry                   // the list of known violations, in the order of its file
 	PinsRead    bool                           // .bondstone/pins.yaml was read and holds no problem
 	Index       map[string]map[string][]string // kind (type, link, rule, view) → short name → components
@@ -30,13 +33,18 @@ type Model struct {
 	sev                *severityLayers
 	// read gives the bytes of a file of the repository or of the installed library, as Load read
 	// the configuration.
-	read func(path string) ([]byte, error)
+	read  func(path string) ([]byte, error)
+	store *sources.Store
 }
 
 type loader struct {
 	repo      *repo.Repo
 	lib       *library.Library
 	srcLib    *library.Library
+	gits      []*GitSource
+	store     *sources.Store
+	policy    Policy
+	env       *diag.EnvError // why a source cannot be read at all
 	peeked    map[string]*peek
 	copies    map[key][]*Copy
 	sink      *diag.Sink
@@ -53,16 +61,30 @@ type loader struct {
 // Load reads the configuration of a repository in two passes: it loads the profile, the
 // presets it extends and each component they name, every file on its own, and then resolves
 // what they name across components, so that the result does not depend on the order of the
-// lists. A component is taken from the repository or from the installed library, whichever
-// copy fits first. It gives the diagnostics it found, or an environment error that ends the
-// run. lib is the installed library, or nil. source is the folder of a component under test, as
-// a second library whose copies need no pin, or nil.
+// lists. A component is taken from the repository, from a git source or from the installed
+// library, whichever copy fits first. It gives the diagnostics it found, or an environment error
+// that ends the run. lib is the installed library, or nil. source is the folder of a component
+// under test, as a second library whose copies need no pin, or nil. A git source is read at the
+// commit that pins it, and nothing is fetched.
 func Load(r *repo.Repo, lib, source *library.Library) (*Model, []diag.Diagnostic, *diag.EnvError) {
+	return LoadWith(r, lib, source, nil, nil)
+}
+
+// LoadWith reads the configuration as Load does, with the git sources read at the commits that
+// policy gives, from store; nil stands for the folder of the repository and for Offline.
+func LoadWith(r *repo.Repo, lib, source *library.Library, store *sources.Store, policy Policy) (*Model, []diag.Diagnostic, *diag.EnvError) {
+	if store == nil {
+		store = sources.OpenStore(r.Root)
+	}
+	if policy == nil {
+		policy = Offline(store)
+	}
 	l := &loader{
+		store: store, policy: policy,
 		repo: r, lib: lib, srcLib: source, peeked: map[string]*peek{}, copies: map[key][]*Copy{},
 		m: &Model{Packs: map[string]*Component{}, Bridges: map[string]*Component{}, Adapters: map[string]*Component{}, Library: lib},
 	}
-	l.m.read = l.read
+	l.m.read, l.m.store = l.read, store
 	// The profile is read into a sink of its own: when its engine range does not accept this
 	// engine, nothing else is reported.
 	l.setSink(&diag.Sink{})
@@ -90,6 +112,11 @@ func Load(r *repo.Repo, lib, source *library.Library) (*Model, []diag.Diagnostic
 	l.readPins()
 	l.m.Known = l.readKnown()
 	l.loadAll()
+	if l.env != nil {
+		return nil, nil, l.env
+	}
+	l.m.Sources = l.gits
+	l.reportSources()
 	l.resolve()
 	l.indexLinks()
 	l.count()

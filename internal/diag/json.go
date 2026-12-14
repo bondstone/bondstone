@@ -68,6 +68,7 @@ type jsonFixture struct {
 type jsonPacks struct {
 	Library    *string         `json:"library"`
 	LookedIn   []string        `json:"looked-in"`
+	Sources    []jsonSource    `json:"sources"`
 	Components []jsonComponent `json:"components"`
 }
 
@@ -80,6 +81,17 @@ type jsonComponent struct {
 	Used        bool     `json:"used"`
 	Pin         *string  `json:"pin"`
 	NamedBy     []string `json:"named-by"`
+	Git         *string  `json:"git"`
+	Ref         *string  `json:"ref"`
+	Path        *string  `json:"path"`
+}
+
+type jsonSource struct {
+	Git     string  `json:"git"`
+	Ref     string  `json:"ref"`
+	Path    *string `json:"path"`
+	Commit  *string `json:"commit"`
+	Fetched bool    `json:"fetched"`
 }
 
 // jsonChanges is the key changes of update and of gen, which each fill with changes of their
@@ -89,8 +101,27 @@ type jsonChanges struct {
 }
 
 type jsonUpdate struct {
-	Pins    PinCounts  `json:"pins"`
-	Refused *jsonError `json:"refused,omitempty"`
+	Pins          PinCounts          `json:"pins"`
+	SourceChanges []jsonSourceChange `json:"source-changes"`
+	Sources       PinCounts          `json:"sources"`
+	Fetched       []jsonFetched      `json:"fetched"`
+	Refused       *jsonError         `json:"refused,omitempty"`
+}
+
+type jsonSourceChange struct {
+	Action   string  `json:"action"`
+	Git      string  `json:"git"`
+	Ref      string  `json:"ref"`
+	Path     *string `json:"path"`
+	Commit   *string `json:"commit"`
+	Previous *string `json:"previous"`
+}
+
+type jsonFetched struct {
+	Git    string  `json:"git"`
+	Ref    string  `json:"ref"`
+	Path   *string `json:"path"`
+	Commit string  `json:"commit"`
 }
 
 type jsonGen struct {
@@ -104,6 +135,11 @@ type jsonChange struct {
 	Version     string  `json:"version"`
 	Previous    *string `json:"previous"`
 	Fingerprint *string `json:"fingerprint"`
+	Source      string  `json:"source"`
+	Git         *string `json:"git"`
+	Ref         *string `json:"ref"`
+	Path        *string `json:"path"`
+	MovedFrom   *string `json:"moved-from"`
 }
 
 type jsonDiagnostic struct {
@@ -274,6 +310,10 @@ func WriteJSON(w io.Writer, r *Report) error {
 		if jp.LookedIn == nil {
 			jp.LookedIn = []string{}
 		}
+		jp.Sources = []jsonSource{}
+		for _, s := range p.Sources {
+			jp.Sources = append(jp.Sources, jsonSource{Git: s.Git, Ref: s.Ref, Path: orNull(s.Path), Commit: orNull(s.Commit), Fetched: s.Fetched})
+		}
 		for _, c := range p.Components {
 			named := c.NamedBy
 			if named == nil {
@@ -282,15 +322,23 @@ func WriteJSON(w io.Writer, r *Report) error {
 			jp.Components = append(jp.Components, jsonComponent{
 				Kind: c.Kind, Name: c.Name, Version: c.Version, Source: c.Source,
 				Description: c.Description, Used: c.Used, Pin: c.Pin, NamedBy: named,
+				Git: orNull(c.Git), Ref: orNull(c.Ref), Path: orNull(c.Path),
 			})
 		}
 		out.jsonPacks = jp
 	}
 	if u := r.Update; u != nil {
-		ju := &jsonUpdate{Pins: u.Pins}
+		ju := &jsonUpdate{Pins: u.Pins, SourceChanges: []jsonSourceChange{}, Sources: u.Sources, Fetched: []jsonFetched{}}
+		for _, c := range u.SourceChanges {
+			ju.SourceChanges = append(ju.SourceChanges, jsonSourceChange{Action: c.Action, Git: c.URL, Ref: c.Ref, Path: orNull(c.Path), Commit: orNull(c.Commit), Previous: orNull(c.Previous)})
+		}
+		for _, f := range u.Fetched {
+			ju.Fetched = append(ju.Fetched, jsonFetched{Git: f.Git, Ref: f.Ref, Path: orNull(f.Path), Commit: f.Commit})
+		}
 		changes := []jsonChange{}
 		for _, c := range u.Changes {
-			jc := jsonChange{Action: c.Action, Kind: c.Kind, Name: c.Name, Version: c.Version.String(), Fingerprint: c.Fingerprint}
+			jc := jsonChange{Action: c.Action, Kind: c.Kind, Name: c.Name, Version: c.Version.String(), Fingerprint: c.Fingerprint,
+				Source: c.Source, Git: orNull(c.URL), Ref: orNull(c.Ref), Path: orNull(c.Path), MovedFrom: c.MovedFrom}
 			if c.Previous != nil {
 				prev := c.Previous.String()
 				jc.Previous = &prev
