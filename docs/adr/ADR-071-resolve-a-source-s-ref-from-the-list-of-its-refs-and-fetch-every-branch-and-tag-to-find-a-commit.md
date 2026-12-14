@@ -2,7 +2,7 @@
 id: ADR-071
 type: adr
 title: Resolve a source's ref from the list of its refs, and fetch every branch and tag to find a commit
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

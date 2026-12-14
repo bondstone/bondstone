@@ -2,7 +2,7 @@
 id: ADR-068
 type: adr
 title: Keep fetched git sources as bare repositories in the git folder and read them from objects
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

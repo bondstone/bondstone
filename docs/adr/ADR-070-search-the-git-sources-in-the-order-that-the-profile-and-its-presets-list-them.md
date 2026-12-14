@@ -2,7 +2,7 @@
 id: ADR-070
 type: adr
 title: Search the git sources in the order that the profile and its presets list them
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---

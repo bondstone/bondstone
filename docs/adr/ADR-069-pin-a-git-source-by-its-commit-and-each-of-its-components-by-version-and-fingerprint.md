@@ -2,7 +2,7 @@
 id: ADR-069
 type: adr
 title: Pin a git source by its commit and each of its components by version and fingerprint
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-14
 ---
