@@ -67,3 +67,5 @@
 | [ADR-061](ADR-061-ship-one-general-skill-and-give-the-engine-no-process.md) | Ship one general skill and give the engine no process | accepted | 2026-12-14 | Adam Dworzyński |  |  |
 | [ADR-062](ADR-062-judge-the-diff-rules-before-an-edit-as-if-each-file-at-hand-changed-throughout.md) | Judge the diff rules before an edit as if each file at hand changed throughout | accepted | 2026-12-14 | Adam Dworzyński |  |  |
 | [ADR-063](ADR-063-ask-the-diff-rules-what-they-name-through-the-evaluator-of-the-check.md) | Ask the diff rules what they name through the evaluator of the check | accepted | 2026-12-14 | Adam Dworzyński |  |  |
+| [ADR-064](ADR-064-let-known-violations-only-shrink-except-for-what-a-change-newly-adopts.md) | Let known violations only shrink, except for what a change newly adopts | proposed | 2026-12-14 | Adam Dworzyński |  |  |
+| [ADR-065](ADR-065-write-sarif-for-code-hosts-with-a-fingerprint-of-the-rule-place-and-detail-of-a-violation.md) | Write SARIF for code hosts, with a fingerprint of the rule, place and detail of a violation | proposed | 2026-12-14 | Adam Dworzyński |  |  |

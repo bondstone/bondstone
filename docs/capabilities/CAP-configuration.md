@@ -227,7 +227,7 @@ Bondstone SHALL read each configuration file as one YAML 1.2 document and take e
 
 status: active
 
-The profile SHALL have `engine`, a range of engine versions, and `target`, the name of the target branch, and MAY have `extends` (references to presets, in the order they are applied), `packs`, `bridges` and `adapters` (references to components), `managed` (folders), `not-documents` (globs), `code` with `include` and `exclude` (globs) and `comments` (a list of entries with `files`, a glob, and `marks`, a list of comment marks that are not empty), `roles` (a map from a role to types), `rules`, `views`, `severities` (REQ-CFG-033) and `waivers` (REQ-CFG-035); any other key is a configuration error.
+The profile SHALL have `engine`, a range of engine versions, and `target`, the name of the target branch, and MAY have `extends` (references to presets, in the order they are applied), `packs`, `bridges` and `adapters` (references to components), `managed` (folders), `not-documents` (globs), `code` with `include` and `exclude` (globs) and `comments` (a list of entries with `files`, a glob, and `marks`, a list of comment marks that are not empty), `roles` (a map from a role to types), `rules`, `views`, `severities` (REQ-CFG-033), `waivers` (REQ-CFG-035) and `adopted`, the full id of a commit, 40 or 64 lowercase hexadecimal digits (REQ-ADO-001); any other key is a configuration error.
 
 The profile's own rules and views are named `profile/<name>`.
 
@@ -260,6 +260,12 @@ The profile's own rules and views are named `profile/<name>`.
 - GIVEN a profile whose `code.comments` holds `{files: "**/*.sql", marks: ["--"]}`, an entry without `marks`, and an entry with `marks: [""]`
 - WHEN `bondstone profile check` runs
 - THEN it reports the second and the third entry only
+
+#### Scenario: The adoption commit
+
+- GIVEN a profile with `adopted: 3f9c2d4e7a1b0c5d6e8f9a0b1c2d3e4f5a6b7c8d`, and a copy with `adopted: 3f9c2d4`
+- WHEN `bondstone profile check` runs in each
+- THEN the first reports nothing; the second reports `config.invalid` at `3f9c2d4`, saying that `adopted` takes the full id of a commit, and the exit status is 2
 
 ### REQ-CFG-007: Run only on an engine that the profile accepts
 
@@ -771,7 +777,7 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, â
 
 #### Scenario: Fixes for commands that come later
 
-- GIVEN rules with `fix: bondstone graph`, `fix: bondstone init` and `fix: bondstone report`, run by an engine that has none of these commands
+- GIVEN rules with `fix: bondstone graph` and `fix: bondstone init`, run by an engine that has neither of these commands
 - WHEN `bondstone profile check` runs
 - THEN it reports nothing about them
 
@@ -1168,7 +1174,7 @@ A lock lets a standard hold where a repository cannot quietly loosen it; no waiv
 
 status: active
 
-The profile's `waivers` SHALL be a list of entries with no keys but `rule`, the full name of a rule or a built-in check; one of `node`, an id, `file`, a path, and `all`, `true`; `until`, a date; and `reason`, text; and `bondstone check` SHALL report a `waiver.invalid` error at each waiver that lacks a `rule`, an `until` or a `reason` that is not empty; that names not exactly one of a node, a file and `all: true`; whose rule is no rule in use and no built-in check; whose rule is locked; whose rule is `config.invalid`, a check on waivers or `exemption.malformed`; whose node is no node of the graph, or whose file is no file of the repository; or that has the same rule and the same node, file or `all` as a waiver before it. An invalid waiver drops nothing.
+The profile's `waivers` SHALL be a list of entries with no keys but `rule`, the full name of a rule or a built-in check; one of `node`, an id, `file`, a path, and `all`, `true`; `until`, a date; and `reason`, text; and `bondstone check` SHALL report a `waiver.invalid` error at each waiver that lacks a `rule`, an `until` or a `reason` that is not empty; that names not exactly one of a node, a file and `all: true`; whose rule is no rule in use and no built-in check; whose rule is locked; whose rule is `config.invalid`, a check on waivers, `exemption.malformed`, or a check on known violations, `known.unmatched` or `known.added`; whose node is no node of the graph, or whose file is no file of the repository; or that has the same rule and the same node, file or `all` as a waiver before it. An invalid waiver drops nothing.
 
 A key that a waiver does not have, or a value of the wrong kind, such as an `until` that is not a date `YYYY-MM-DD`, is a configuration error, as everywhere in the configuration. Each check on a waiver is reported at the waiver's entry in the profile, on no node, with the waiver's rule as its detail. `bondstone profile check` reports no check on waivers, since it knows no nodes, and applies only the waivers that are valid.
 
@@ -1183,6 +1189,12 @@ A key that a waiver does not have, or a value of the wrong kind, such as an `unt
 - GIVEN the pack `adr` in use, a profile that extends a preset with `locks: {link.broken: {}}`, and waivers for `adr/colour`, `alternatives`, `link.broken`, `waiver.unused` and `exemption.malformed`, each with `all: true`, an `until` and a `reason`
 - WHEN `bondstone check` runs
 - THEN it reports five `waiver.invalid` errors: an unknown rule, a rule that needs its full name `adr/alternatives`, a locked rule, a check on waivers, and the check on malformed trailers, which a waiver would let exempt a change by a typo
+
+#### Scenario: The checks on known violations
+
+- GIVEN waivers for `known.unmatched` and `known.added`, each with `all: true`, an `until` and a `reason`
+- WHEN `bondstone check` runs
+- THEN it reports two `waiver.invalid` errors, each saying that no waiver covers a check on known violations, which would let the list grow or keep entries that match nothing
 
 #### Scenario: Nothing to cover
 

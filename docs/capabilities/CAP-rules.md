@@ -525,7 +525,7 @@ The hint of a rule's violation SHALL be the rule's `hint` with each placeholder 
 
 status: active
 
-`bondstone rules` SHALL list every rule of the packs, bridges and presets in use and of the profile, and every built-in check, one line each, sorted by full name, with its full name, its kind (`node`, `exists`, `diff` or `built-in`), its effective severity, the layer that set it (`default`, `preset <name>` or `profile`) and, when it is locked, where and at which severity; it SHALL first check the configuration as `bondstone profile check` does, and list nothing while it has an error. A built-in check whose default severity depends on the node, and that no layer sets, shows `varies` as its severity.
+`bondstone rules` SHALL list every rule of the packs, bridges and presets in use and of the profile, and every built-in check, one line each, sorted by full name, with its full name, its kind (`node`, `exists`, `diff` or `built-in`), its effective severity, the layer that set it (`default`, `preset <name>` or `profile`), when it is locked, where and at which severity, and, when its violations may never be known (REQ-ADO-009), `never known`; it SHALL first check the configuration as `bondstone profile check` does, and list nothing while it has an error. A built-in check whose default severity depends on the node, and that no layer sets, shows `varies` as its severity.
 
 #### Scenario: Rules and checks
 
@@ -537,7 +537,7 @@ status: active
 
 - GIVEN the same repository
 - WHEN `bondstone rules --format json` runs
-- THEN `rules` holds one entry per line of the text output, in the same order, each with `name`, `kind`, `component`, `description`, `severity`, `default`, `set-by` and `locked`
+- THEN `rules` holds one entry per line of the text output, in the same order, each with `name`, `kind`, `component`, `description`, `severity`, `default`, `set-by`, `locked` and `known`, `true` when its violations may be known and else `false`
 
 #### Scenario: A wrong configuration
 
@@ -551,11 +551,17 @@ status: active
 - WHEN `bondstone rules` runs
 - THEN it lists `starter/living-specs-updated`, `starter-cli/change-recorded` and `starter-cli/references-updated` as `diff`
 
+#### Scenario: Rules that are never known
+
+- GIVEN the pack `adr`, a preset `team` with `locks: {adr/alternatives: {known: false}}` that the profile extends, and a profile rule `signed` with `known: false`
+- WHEN `bondstone rules` runs
+- THEN it marks `adr/alternatives`, `profile/signed`, every diff rule and the built-in checks of the areas `config`, `history`, `exemption`, `view`, `waiver` and `known` as `never known`, and no other rule or check
+
 ### REQ-RUL-020: Explain a rule
 
 status: active
 
-`bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects, which files it takes, or, for a diff rule, what sets it off; what it requires; for a diff rule, the trailer key that it names under `exempt`, or that it names none; its effective severity and the layer that set it, and its lock; its hint, as written; and its fix, saying when the running engine does not offer it because it has no such command.
+`bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects, which files it takes, or, for a diff rule, what sets it off; what it requires; for a diff rule, the trailer key that it names under `exempt`, or that it names none; its effective severity and the layer that set it, and its lock; whether its violations may be known, and, when not, whether its declaration, a preset's lock or its kind says so; its hint, as written; and its fix, saying when the running engine does not offer it because it has no such command.
 
 #### Scenario: A rule of the library
 
@@ -580,6 +586,12 @@ status: active
 - GIVEN the pack `adr` in use, whose rule `alternatives` no other component has
 - WHEN `bondstone explain alternatives` runs
 - THEN it explains `adr/alternatives`
+
+#### Scenario: Never known
+
+- GIVEN the repository of *Rules that are never known* of REQ-RUL-019
+- WHEN `bondstone explain adr/alternatives` runs, and then `bondstone explain profile/signed --format json`
+- THEN the first says that its violations may never be known, since the preset `team` locks it so; the JSON of the second has `known` `false`, and that of a rule that accepts them `true`
 
 #### Scenario: As data
 
@@ -627,7 +639,7 @@ status: active
 
 status: active
 
-`bondstone explain <check>` SHALL say, for a built-in check named by its id: when it fires, why it exists and how to fix it, its default severity, its effective severity and the layer that set it, and whether it is locked; the text is the one the engine holds for the check (REQ-OUT-005).
+`bondstone explain <check>` SHALL say, for a built-in check named by its id: when it fires, why it exists and how to fix it, its default severity, its effective severity and the layer that set it, whether it is locked, and whether its violations may be known; the text is the one the engine holds for the check (REQ-OUT-005).
 
 #### Scenario: A check
 

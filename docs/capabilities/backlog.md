@@ -4,3 +4,25 @@
 
 | Id | Title | Document |
 | --- | --- | --- |
+| [REQ-ADO-001](CAP-adoption.md#req-ado-001-record-the-adoption-commit) | Record the adoption commit | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-002](CAP-adoption.md#req-ado-002-check-the-change-that-adopts-bondstone) | Check the change that adopts bondstone | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-003](CAP-adoption.md#req-ado-003-compare-with-the-adoption-commit-what-the-base-does-not-hold) | Compare with the adoption commit what the base does not hold | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-004](CAP-adoption.md#req-ado-004-report-an-adoption-commit-that-is-not-available) | Report an adoption commit that is not available | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-005](CAP-adoption.md#req-ado-005-record-known-violations) | Record known violations | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-006](CAP-adoption.md#req-ado-006-identify-a-known-violation-without-lines) | Identify a known violation without lines | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-007](CAP-adoption.md#req-ado-007-read-the-list-of-known-violations) | Read the list of known violations | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-008](CAP-adoption.md#req-ado-008-list-a-known-violation-as-info) | List a known violation as info | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-009](CAP-adoption.md#req-ado-009-never-know-what-must-always-be-seen) | Never know what must always be seen | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-010](CAP-adoption.md#req-ado-010-report-an-entry-that-matches-nothing) | Report an entry that matches nothing | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-011](CAP-adoption.md#req-ado-011-prune-the-entries-that-match-nothing) | Prune the entries that match nothing | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-012](CAP-adoption.md#req-ado-012-let-the-list-not-grow-since-the-base) | Let the list not grow since the base | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-013](CAP-adoption.md#req-ado-013-tell-what-a-change-newly-adopts-by-the-configuration-of-the-base) | Tell what a change newly adopts by the configuration of the base | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-014](CAP-adoption.md#req-ado-014-reset-the-list-with-a-trailer) | Reset the list with a trailer | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-015](CAP-adoption.md#req-ado-015-adopt-a-rule-with-known-violations-without-editing-a-document) | Adopt a rule with known violations, without editing a document | [CAP-adoption](CAP-adoption.md) |
+| [REQ-FXT-009](CAP-fixtures.md#req-fxt-009-test-known-violations-in-a-fixture) | Test known violations in a fixture | [CAP-fixtures](CAP-fixtures.md) |
+| [REQ-OUT-007](CAP-output.md#req-out-007-write-the-result-of-a-check-in-sarif-for-code-hosts) | Write the result of a check in SARIF for code hosts | [CAP-output](CAP-output.md) |
+| [REQ-REP-001](CAP-report.md#req-rep-001-count-nodes-by-type-and-status) | Count nodes by type and status | [CAP-report](CAP-report.md) |
+| [REQ-REP-002](CAP-report.md#req-rep-002-count-code-coverage) | Count code coverage | [CAP-report](CAP-report.md) |
+| [REQ-REP-003](CAP-report.md#req-rep-003-count-waivers-by-state) | Count waivers by state | [CAP-report](CAP-report.md) |
+| [REQ-REP-004](CAP-report.md#req-rep-004-count-known-violations-and-used-exemptions) | Count known violations and used exemptions | [CAP-report](CAP-report.md) |
+| [REQ-REP-005](CAP-report.md#req-rep-005-never-fail-because-of-what-is-counted) | Never fail because of what is counted | [CAP-report](CAP-report.md) |

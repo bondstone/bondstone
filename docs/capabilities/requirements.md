@@ -4,6 +4,21 @@
 
 | Id | Title | Status | Document |
 | --- | --- | --- | --- |
+| [REQ-ADO-001](CAP-adoption.md#req-ado-001-record-the-adoption-commit) | Record the adoption commit | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-002](CAP-adoption.md#req-ado-002-check-the-change-that-adopts-bondstone) | Check the change that adopts bondstone | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-003](CAP-adoption.md#req-ado-003-compare-with-the-adoption-commit-what-the-base-does-not-hold) | Compare with the adoption commit what the base does not hold | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-004](CAP-adoption.md#req-ado-004-report-an-adoption-commit-that-is-not-available) | Report an adoption commit that is not available | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-005](CAP-adoption.md#req-ado-005-record-known-violations) | Record known violations | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-006](CAP-adoption.md#req-ado-006-identify-a-known-violation-without-lines) | Identify a known violation without lines | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-007](CAP-adoption.md#req-ado-007-read-the-list-of-known-violations) | Read the list of known violations | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-008](CAP-adoption.md#req-ado-008-list-a-known-violation-as-info) | List a known violation as info | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-009](CAP-adoption.md#req-ado-009-never-know-what-must-always-be-seen) | Never know what must always be seen | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-010](CAP-adoption.md#req-ado-010-report-an-entry-that-matches-nothing) | Report an entry that matches nothing | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-011](CAP-adoption.md#req-ado-011-prune-the-entries-that-match-nothing) | Prune the entries that match nothing | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-012](CAP-adoption.md#req-ado-012-let-the-list-not-grow-since-the-base) | Let the list not grow since the base | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-013](CAP-adoption.md#req-ado-013-tell-what-a-change-newly-adopts-by-the-configuration-of-the-base) | Tell what a change newly adopts by the configuration of the base | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-014](CAP-adoption.md#req-ado-014-reset-the-list-with-a-trailer) | Reset the list with a trailer | planned | [CAP-adoption](CAP-adoption.md) |
+| [REQ-ADO-015](CAP-adoption.md#req-ado-015-adopt-a-rule-with-known-violations-without-editing-a-document) | Adopt a rule with known violations, without editing a document | planned | [CAP-adoption](CAP-adoption.md) |
 | [REQ-ADP-001](CAP-adapters.md#req-adp-001-read-adapters) | Read adapters | active | [CAP-adapters](CAP-adapters.md) |
 | [REQ-ADP-002](CAP-adapters.md#req-adp-002-read-the-types-of-an-adapter) | Read the types of an adapter | active | [CAP-adapters](CAP-adapters.md) |
 | [REQ-ADP-003](CAP-adapters.md#req-adp-003-find-the-files-of-a-tool-by-their-place-alone) | Find the files of a tool by their place alone | active | [CAP-adapters](CAP-adapters.md) |
@@ -131,6 +146,7 @@
 | [REQ-FXT-006](CAP-fixtures.md#req-fxt-006-run-fixtures-apart-from-the-repository-and-the-users-git-settings) | Run fixtures apart from the repository and the user's git settings | active | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-FXT-007](CAP-fixtures.md#req-fxt-007-give-programs-the-result-of-the-fixtures) | Give programs the result of the fixtures | active | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-FXT-008](CAP-fixtures.md#req-fxt-008-pass-the-fixtures-of-the-library) | Pass the fixtures of the library | active | [CAP-fixtures](CAP-fixtures.md) |
+| [REQ-FXT-009](CAP-fixtures.md#req-fxt-009-test-known-violations-in-a-fixture) | Test known violations in a fixture | planned | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-HIS-001](CAP-history.md#req-his-001-compare-with-a-base) | Compare with a base | active | [CAP-history](CAP-history.md) |
 | [REQ-HIS-002](CAP-history.md#req-his-002-take-the-target-branch-as-the-base) | Take the target branch as the base | active | [CAP-history](CAP-history.md) |
 | [REQ-HIS-003](CAP-history.md#req-his-003-name-a-base) | Name a base | active | [CAP-history](CAP-history.md) |
@@ -150,6 +166,12 @@
 | [REQ-OUT-004](CAP-output.md#req-out-004-tell-four-outcomes-apart-by-exit-status) | Tell four outcomes apart by exit status | active | [CAP-output](CAP-output.md) |
 | [REQ-OUT-005](CAP-output.md#req-out-005-explain-every-built-in-check-from-the-tool) | Explain every built-in check from the tool | active | [CAP-output](CAP-output.md) |
 | [REQ-OUT-006](CAP-output.md#req-out-006-fail-on-warnings-when-asked) | Fail on warnings when asked | active | [CAP-output](CAP-output.md) |
+| [REQ-OUT-007](CAP-output.md#req-out-007-write-the-result-of-a-check-in-sarif-for-code-hosts) | Write the result of a check in SARIF for code hosts | planned | [CAP-output](CAP-output.md) |
+| [REQ-REP-001](CAP-report.md#req-rep-001-count-nodes-by-type-and-status) | Count nodes by type and status | planned | [CAP-report](CAP-report.md) |
+| [REQ-REP-002](CAP-report.md#req-rep-002-count-code-coverage) | Count code coverage | planned | [CAP-report](CAP-report.md) |
+| [REQ-REP-003](CAP-report.md#req-rep-003-count-waivers-by-state) | Count waivers by state | planned | [CAP-report](CAP-report.md) |
+| [REQ-REP-004](CAP-report.md#req-rep-004-count-known-violations-and-used-exemptions) | Count known violations and used exemptions | planned | [CAP-report](CAP-report.md) |
+| [REQ-REP-005](CAP-report.md#req-rep-005-never-fail-because-of-what-is-counted) | Never fail because of what is counted | planned | [CAP-report](CAP-report.md) |
 | [REQ-RUL-001](CAP-rules.md#req-rul-001-run-node-and-existence-rules-in-every-check) | Run node and existence rules in every check | active | [CAP-rules](CAP-rules.md) |
 | [REQ-RUL-002](CAP-rules.md#req-rul-002-select-nodes-by-type-role-and-trait) | Select nodes by type, role and trait | active | [CAP-rules](CAP-rules.md) |
 | [REQ-RUL-003](CAP-rules.md#req-rul-003-select-nodes-by-status-and-whether-they-are-finished) | Select nodes by status and whether they are finished | active | [CAP-rules](CAP-rules.md) |
