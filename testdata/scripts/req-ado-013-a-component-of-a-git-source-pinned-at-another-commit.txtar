@@ -1,0 +1,146 @@
+# bondstone: REQ-ADO-013
+# Scenario: A component of a git source pinned at another commit
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+status 0
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+# The same version declares the rule at a later commit of the source.
+cp $WORK/later.yaml $WORK/team.git/packs/adr/pack.yaml
+cd $WORK/team.git
+exec git commit -q -a -m two
+cd $WORK/repo
+exec bondstone update
+status 0
+exec bondstone baseline
+status 0
+stdout '^Recorded 1 known violation'
+exec bondstone check --base=main
+status 0
+! stdout 'known\.added'
+stdout ': info adr/alternatives: '
+stdout '^0 errors, 0 warnings$'
+
+# Where the source stays at its pinned commit, the pack is in use at the base as it is now.
+cd $WORK/stays.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/stays
+expand .bondstone/profile.yaml
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+status 0
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/without.md docs/adr/ADR-001-x.md
+exec bondstone baseline
+status 0
+! exec bondstone check --base=main
+status 1
+stdout ': error known\.added: '
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.
+-- team.git/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context]
+-- team.git/packs/adr/templates/adr.md --
+The body.
+-- later.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context]
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    select: {type: adr}
+    require: {section: Alternatives}
+-- stays/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/stays.git", ref: main}]
+packs: [adr@^1.0]
+managed: [docs]
+-- stays/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.
+
+## Alternatives
+
+Text.
+-- without.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+---
+
+## Context
+
+Text.
+-- stays.git/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context]
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    select: {type: adr}
+    require: {section: Alternatives}
+-- stays.git/packs/adr/templates/adr.md --
+The body.
