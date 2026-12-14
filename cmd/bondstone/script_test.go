@@ -219,6 +219,7 @@ func scriptParams(dir string) testscript.Params {
 			"envfile":  cmdEnvFile,
 			"gitserve": cmdGitServe,
 			"append":   cmdAppend,
+			"replace":  cmdReplace,
 		},
 	}
 }
@@ -525,6 +526,19 @@ func cmdAppend(ts *testscript.TestScript, neg bool, args []string) {
 	more, err := os.ReadFile(ts.MkAbs(args[1]))
 	ts.Check(err)
 	ts.Check(os.WriteFile(ts.MkAbs(args[0]), append(b, more...), 0o644))
+}
+
+// cmdReplace replaces a text that a file holds once: replace FILE OLD NEW.
+func cmdReplace(ts *testscript.TestScript, neg bool, args []string) {
+	if neg || len(args) != 3 {
+		ts.Fatalf("usage: replace FILE OLD NEW")
+	}
+	b, err := os.ReadFile(ts.MkAbs(args[0]))
+	ts.Check(err)
+	if n := strings.Count(string(b), args[1]); n != 1 {
+		ts.Fatalf("%s holds %q %d times", args[0], args[1], n)
+	}
+	ts.Check(os.WriteFile(ts.MkAbs(args[0]), []byte(strings.Replace(string(b), args[1], args[2], 1)), 0o644))
 }
 
 // the time that settime gives a file, for scripts that check that a file is not written.

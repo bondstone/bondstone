@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"github.com/bondstone/bondstone/internal/config"
 	"github.com/bondstone/bondstone/internal/diag"
 	"github.com/bondstone/bondstone/internal/fixtures"
 	"github.com/bondstone/bondstone/internal/library"
@@ -22,9 +23,9 @@ func runPackTest(e *env) *diag.Report {
 	if envErr != nil {
 		return diag.NewEnvReport(packTestName, envErr)
 	}
-	// The base of a fixture is checked against as --base=<id> does.
+	// The base of a fixture is checked against as --base=<id> does. A fixture never fetches.
 	check := func(r *repo.Repo, lib, source *library.Library, date, base string) ([]diag.Diagnostic, *diag.EnvError) {
-		result, env := checkRepo(r, lib, source, date, baseArg{rev: base})
+		result, env := checkRepoWith(r, lib, source, config.NeverFetched, date, baseArg{rev: base})
 		return result.diags, env
 	}
 	// The views of a state are written as bondstone gen writes them. A repository whose
@@ -34,7 +35,7 @@ func runPackTest(e *env) *diag.Report {
 		if env != nil {
 			return env
 		}
-		if _, _, env := loadRepo(r, lib, source); env != nil {
+		if _, _, env := loadRepoWith(r, lib, source, config.NeverFetched); env != nil {
 			return nil
 		}
 		_, _, env = genRepo(r, lib, source, date)

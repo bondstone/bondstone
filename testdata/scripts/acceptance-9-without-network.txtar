@@ -1,0 +1,169 @@
+# Acceptance: 9. Offline
+# Every command but an update, with the git source out of reach: without-network
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+status 0
+exec bondstone gen
+status 0
+exec git add -A
+exec git commit -q -m base
+mkdir $WORK/out
+exec bondstone check --format json
+status 0
+cp stdout $WORK/out/0
+exec bondstone check --base=HEAD
+status 0
+cp stdout $WORK/out/1
+exec bondstone gen
+status 0
+cp stdout $WORK/out/2
+exec bondstone profile check
+status 0
+cp stdout $WORK/out/3
+exec bondstone packs
+status 0
+cp stdout $WORK/out/4
+exec bondstone rules
+status 0
+cp stdout $WORK/out/5
+exec bondstone explain note
+status 0
+cp stdout $WORK/out/6
+exec bondstone context notes/NOTE-1.md
+status 0
+cp stdout $WORK/out/7
+exec bondstone report
+status 0
+cp stdout $WORK/out/8
+exec bondstone update --restore
+status 0
+cp stdout $WORK/out/9
+mv $WORK/team.git $WORK/gone.git
+exec bondstone check --format json
+status 0
+cmp stdout $WORK/out/0
+exec bondstone check --base=HEAD
+status 0
+cmp stdout $WORK/out/1
+exec bondstone gen
+status 0
+cmp stdout $WORK/out/2
+exec bondstone profile check
+status 0
+cmp stdout $WORK/out/3
+exec bondstone packs
+status 0
+cmp stdout $WORK/out/4
+exec bondstone rules
+status 0
+cmp stdout $WORK/out/5
+exec bondstone explain note
+status 0
+cmp stdout $WORK/out/6
+exec bondstone context notes/NOTE-1.md
+status 0
+cmp stdout $WORK/out/7
+exec bondstone report
+status 0
+cmp stdout $WORK/out/8
+exec bondstone update --restore
+status 0
+cmp stdout $WORK/out/9
+exec bondstone check --format json
+cmp stdout $WORK/want.json
+cp .bondstone/pins.yaml $WORK/pins.yaml
+! exec bondstone update
+status 3
+cmp .bondstone/pins.yaml $WORK/pins.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+packs: [adr@^1.0]
+-- repo/docs/adr/ADR-001-keep-reminders-offline.md --
+---
+id: ADR-001
+type: adr
+title: Keep reminders offline
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+bridges: [decision-notes@^1.0]
+-- team.git/bridges/decision-notes/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Decisions and notes.
+requires:
+  packs: [adr@^1.0, notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 2,
+    "items": 0
+  },
+  "base": null
+}

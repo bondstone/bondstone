@@ -1,0 +1,19 @@
+# bondstone: REQ-CMP-017
+# Scenario: The user info stays hidden
+
+exec git init -q
+! exec bondstone update
+status 3
+stderr '^bondstone: https://127\.0\.0\.1:1/team\.git@v1 could not be fetched: '
+! stdout 'sam|s3cret'
+! stderr 'sam|s3cret'
+! exec bondstone update --format json
+status 3
+stdout '"message": "https://127\.0\.0\.1:1/team\.git@v1 could not be fetched: '
+! stdout 'sam|s3cret'
+! stderr 'sam|s3cret'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "https://sam:s3cret@127.0.0.1:1/team.git", ref: v1}]

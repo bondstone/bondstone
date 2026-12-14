@@ -55,6 +55,16 @@ func Offline(store *sources.Store) Policy {
 	}
 }
 
+// NeverFetched reads no source: the policy of a fixture, whose new repository has fetched none
+// and which may fetch none. A fixture that lists a source, pinned or not, cannot run.
+// bondstone: REQ-FXT-002
+func NeverFetched(src sources.Source, _ *pins.SourcePin) (string, SourceState, *diag.EnvError) {
+	return "", SourceNotFetched, &diag.EnvError{
+		Message: "source " + src.Name() + " is not fetched, and a fixture never fetches",
+		Hint:    "Take the components of a fixture from the repository or the installed library.",
+	}
+}
+
 var sourceKeys = []string{"git", "ref", "path"}
 
 // sourceEntries reads a list of git sources, of the profile or of a preset: each a map with git,
