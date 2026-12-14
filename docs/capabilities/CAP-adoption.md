@@ -418,6 +418,12 @@ So a change that raises a rule, adopts a pack or a newer version of a component 
 - WHEN `bondstone check --base=main` runs
 - THEN it reports no `known.added`, as in *A rule raised*
 
+#### Scenario: A component of a git source pinned at another commit
+
+- GIVEN a git repository `<tmp>/team.git` whose branch `main` holds the pack `adr` at version 1.0.0, and a base commit on `main` of a repository that takes that pack from it as a source at `main`, with the pins that `bondstone update` wrote and accepted decisions without the section Alternatives; then a commit on the branch `main` of `team.git` that adds to the pack, at the same version, a rule that asks a decision for that section, and a change that runs `bondstone update` and `bondstone baseline`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports no `known.added`, and the exit status is 0
+
 ### REQ-ADO-014: Reset the list with a trailer
 
 status: active

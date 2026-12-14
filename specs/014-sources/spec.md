@@ -1,6 +1,6 @@
 ---
-modifies: [CAP-components, CAP-configuration, CAP-fixtures]
-delivers: [REQ-CMP-014, REQ-CMP-015, REQ-CMP-016, REQ-CMP-017, REQ-CMP-002, REQ-CMP-005, REQ-CMP-006, REQ-CMP-007, REQ-CMP-008, REQ-CMP-009, REQ-CMP-010, REQ-CMP-011, REQ-CMP-012, REQ-CMP-013, REQ-CFG-006, REQ-CFG-009, REQ-CFG-031, REQ-FXT-002]
+modifies: [CAP-components, CAP-configuration, CAP-fixtures, CAP-adoption]
+delivers: [REQ-CMP-014, REQ-CMP-015, REQ-CMP-016, REQ-CMP-017, REQ-CMP-002, REQ-CMP-005, REQ-CMP-006, REQ-CMP-007, REQ-CMP-008, REQ-CMP-009, REQ-CMP-010, REQ-CMP-011, REQ-CMP-012, REQ-CMP-013, REQ-CFG-006, REQ-CFG-009, REQ-CFG-031, REQ-FXT-002, REQ-ADO-013]
 delivers-commands: [CMD-update, CMD-packs, CMD-profile-check, CMD-check, CMD-gen, CMD-context, CMD-new, CMD-status, CMD-supersede, CMD-waive, CMD-baseline, CMD-report, CMD-rules, CMD-explain, CMD-pack-test]
 decided-by: [ADR-010, ADR-012, ADR-033, ADR-068, ADR-069, ADR-070, ADR-071]
 ---
@@ -31,7 +31,7 @@ Today a repository takes components only from its own folders and from the libra
 
 ### User Story 2 - Take components from a source at its pinned commit (Priority: P2)
 
-**Delivers**: REQ-CMP-016, REQ-CMP-002 (CAP-components); REQ-CFG-009 (CAP-configuration)
+**Delivers**: REQ-CMP-016, REQ-CMP-002 (CAP-components); REQ-CFG-009 (CAP-configuration); REQ-ADO-013 (CAP-adoption)
 
 **Why this priority**: Makes a source useful: every command finds a component in the repository first, then in the git sources in the order of the profile and its presets, then in the library, and reads a source's component from the objects of its pinned commit, never from a checkout, below its `path` only, with the same fingerprint as the same files in the library, and names its files in output by the source's URL without user info and its ref.
 
