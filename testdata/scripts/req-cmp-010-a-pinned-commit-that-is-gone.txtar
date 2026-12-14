@@ -1,0 +1,54 @@
+# bondstone: REQ-CMP-010
+# Scenario: A pinned commit that is gone
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git commit -q --allow-empty -m zero
+exec git add -A
+exec git commit -q -m one
+rev OLD main
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+exec git add -A
+exec git commit -q -m repo
+exec git clone -q . $WORK/clone
+# The pinned commit goes: main is reset to the commit before it, and it is pruned.
+cd $WORK/team.git
+exec git reset -q --hard HEAD~1
+exec git reflog expire --expire=now --all
+exec git gc -q --prune=now
+! exec git cat-file -e $OLD
+cd $WORK/clone
+cp .bondstone/pins.yaml $WORK/pins.yaml
+! exec bondstone update --restore
+status 3
+stderr '^bondstone: the commit '$OLD_SHORT' of '$WORKURL'/team\.git@main that is pinned cannot be fetched'
+stderr '^Hint: Only the user can agree to move the pin, with bondstone update\.$'
+cmp .bondstone/pins.yaml $WORK/pins.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+extends: [team@^1.0]
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

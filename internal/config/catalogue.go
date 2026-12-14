@@ -50,6 +50,9 @@ func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLin
 	}
 	for k := range names {
 		c := taken[k]
+		if c != nil && m.fromUnread(c) {
+			c = nil
+		}
 		for _, cp := range l.copiesOf(k) {
 			line := diag.ComponentLine{Kind: string(k.kind), Name: k.name, Source: cp.Source, NamedBy: []string{}}
 			if cp.HasVersion {
@@ -100,6 +103,22 @@ func Catalogue(r *repo.Repo, lib *library.Library, m *Model) []diag.ComponentLin
 		return a.Source == FromRepository && b.Source != FromRepository
 	})
 	return out
+}
+
+// fromUnread tells whether a component is pinned from a listed source that cannot be read, so
+// that it is taken from there, and no copy from another place outside the repository is the one
+// taken.
+// bondstone: REQ-CMP-013
+func (m *Model) fromUnread(c *Component) bool {
+	if c.Source == FromRepository {
+		return false
+	}
+	p := m.PinOf(c.Kind, c.Name)
+	if p == nil {
+		return false
+	}
+	g := m.listed(p)
+	return g != nil && g.Lib == nil
 }
 
 // SourceLines lists the git sources: those that the configuration lists, in the order they are
