@@ -214,6 +214,7 @@ None yet.
         "src/b.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -232,6 +233,7 @@ None yet.
         "src/b.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -250,6 +252,7 @@ None yet.
         "docs/notes/NOTE-3.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -267,6 +270,7 @@ None yet.
         "docs/tasks/TASK-1.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -285,6 +289,7 @@ None yet.
         "docs/notes/NOTE-3.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -302,6 +307,7 @@ None yet.
         "docs/notes/NOTE-1.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -320,6 +326,7 @@ None yet.
         "data/old.csv"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -337,6 +344,7 @@ None yet.
         "data/old.csv"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

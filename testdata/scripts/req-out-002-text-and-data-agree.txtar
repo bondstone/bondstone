@@ -80,6 +80,7 @@ links:
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -95,6 +96,7 @@ links:
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -110,6 +112,7 @@ links:
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -125,6 +128,7 @@ links:
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

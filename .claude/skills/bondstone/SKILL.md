@@ -22,6 +22,6 @@ The configuration under `.bondstone/` says which documents the repository has, h
 A check that fails is fixed in the documents or the code. Ask the user before you do any of these, and do not do it to make a check pass:
 
 - **Weaken the configuration**, by lowering a severity or adding a waiver.
-- **Create or extend the list of known violations.** Removing violations that are fixed from it is fine.
+- **Create or extend the list of known violations.** Removing the fixed ones from it with `bondstone baseline --prune`, the fix that a check offers, is allowed.
 - **Move a pin** of a component, which changes the rules that the repository is checked with.
 - **Add an exemption to a commit**, unless the user asked for one.

@@ -1,0 +1,302 @@
+# bondstone: REQ-ADO-015
+# Scenario: CRLF and a byte-order mark
+cd $WORK/a
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/profile.yaml .bondstone/profile.yaml
+exec bondstone baseline
+status 0
+stdout '^Recorded 3 known violations, 3 of them new; 0 errors and 0 warnings could not be recorded\.$'
+exec bondstone check --base=main --format json
+status 0
+rev BASE main
+cp $WORK/want.json want.json
+expand want.json
+cmp stdout want.json
+cd $WORK/b
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+crlf docs/adr/ADR-001-x.md docs/adr/ADR-002-y.md docs/adr/ADR-003-z.md
+bom docs/adr/ADR-001-x.md docs/adr/ADR-002-y.md docs/adr/ADR-003-z.md
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/profile.yaml .bondstone/profile.yaml
+exec bondstone baseline
+status 0
+stdout '^Recorded 3 known violations, 3 of them new; 0 errors and 0 warnings could not be recorded\.$'
+exec bondstone check --base=main --format json
+status 0
+rev BASE main
+cp $WORK/want.json want.json
+expand want.json
+cmp stdout want.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {adr/alternatives: ignore}
+-- a/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- a/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- a/docs/adr/ADR-003-z.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- a/change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {adr/alternatives: error}
+-- a/change/ADR-004-w.md --
+---
+id: ADR-004
+type: adr
+title: Decision 4
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {adr/alternatives: ignore}
+-- b/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- b/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- b/docs/adr/ADR-003-z.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- b/change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+severities: {adr/alternatives: error}
+-- b/change/ADR-004-w.md --
+---
+id: ADR-004
+type: adr
+title: Decision 4
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [
+    {
+      "rule": "adr/alternatives",
+      "severity": "info",
+      "file": "docs/adr/ADR-001-x.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-001 is accepted and has no section \"Alternatives\"",
+      "hint": "Add a section \"## Alternatives\" to ADR-001 that names each option that was not taken and why, in the change that accepts it. If ADR-001 was accepted before this change, it can no longer be edited: leave the warning, or replace the decision with bondstone supersede.",
+      "fix": null,
+      "node": "ADR-001",
+      "detail": "Alternatives",
+      "files": null,
+      "suppressed": "known",
+      "known": 3,
+      "exemptions": null
+    },
+    {
+      "rule": "adr/alternatives",
+      "severity": "info",
+      "file": "docs/adr/ADR-002-y.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-002 is accepted and has no section \"Alternatives\"",
+      "hint": "Add a section \"## Alternatives\" to ADR-002 that names each option that was not taken and why, in the change that accepts it. If ADR-002 was accepted before this change, it can no longer be edited: leave the warning, or replace the decision with bondstone supersede.",
+      "fix": null,
+      "node": "ADR-002",
+      "detail": "Alternatives",
+      "files": null,
+      "suppressed": "known",
+      "known": 6,
+      "exemptions": null
+    },
+    {
+      "rule": "adr/alternatives",
+      "severity": "info",
+      "file": "docs/adr/ADR-003-z.md",
+      "line": null,
+      "column": null,
+      "message": "ADR-003 is accepted and has no section \"Alternatives\"",
+      "hint": "Add a section \"## Alternatives\" to ADR-003 that names each option that was not taken and why, in the change that accepts it. If ADR-003 was accepted before this change, it can no longer be edited: leave the warning, or replace the decision with bondstone supersede.",
+      "fix": null,
+      "node": "ADR-003",
+      "detail": "Alternatives",
+      "files": null,
+      "suppressed": "known",
+      "known": 9,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 3
+  },
+  "checked": {
+    "documents": 3,
+    "items": 0
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

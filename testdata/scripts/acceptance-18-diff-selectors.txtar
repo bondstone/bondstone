@@ -236,6 +236,7 @@ def f():
         "docs/notes/NOTE-2.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -253,6 +254,7 @@ def f():
         "docs/notes/NOTE-2.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -270,6 +272,7 @@ def f():
         "docs/notes/NOTE-2.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -288,6 +291,7 @@ def f():
         "docs/notes/NOTE-4.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -305,6 +309,7 @@ def f():
         "docs/notes/NOTE-1.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -322,6 +327,7 @@ def f():
         "docs/notes/NOTE-1.md"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

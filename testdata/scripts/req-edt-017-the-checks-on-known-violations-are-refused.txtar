@@ -1,0 +1,45 @@
+# bondstone: REQ-EDT-017
+# Scenario: The checks on known violations are refused
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+cp .bondstone/profile.yaml before.yaml
+! exec bondstone waive known.unmatched --all --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: known\.unmatched is a check on known violations, which no waiver covers, since a waiver would let the list grow or keep entries that match nothing$'
+cmp .bondstone/profile.yaml before.yaml
+! exec bondstone waive known.added --all --until 2027-06-30 --reason Later --date 2027-01-01
+status 1
+stderr '^bondstone waive: known\.added is a check on known violations, which no waiver covers, since a waiver would let the list grow or keep entries that match nothing$'
+cmp .bondstone/profile.yaml before.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

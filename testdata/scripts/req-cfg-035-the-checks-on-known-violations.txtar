@@ -1,0 +1,44 @@
+# bondstone: REQ-CFG-035
+# Scenario: The checks on known violations
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+! exec bondstone check --date 2027-01-01
+status 1
+stdout -count=2 ': error waiver\.invalid: '
+stdout 'the waiver is invalid: known\.unmatched is a check on known violations, which no waiver covers, since a waiver would let the list grow or keep entries that match nothing Hint: '
+stdout 'the waiver is invalid: known\.added is a check on known violations, which no waiver covers, since a waiver would let the list grow or keep entries that match nothing Hint: '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - {rule: known.unmatched, all: true, until: 2027-06-30, reason: Later}
+  - {rule: known.added, all: true, until: 2027-06-30, reason: Later}
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

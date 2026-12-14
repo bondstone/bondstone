@@ -33,6 +33,7 @@ const (
 	FieldInvalid          = "field.invalid"
 	FieldMissing          = "field.missing"
 	FieldUnknown          = "field.unknown"
+	HistoryAdoptionCommit = "history.adoption-commit"
 	HistoryDeleted        = "history.deleted"
 	HistoryImmutable      = "history.immutable"
 	HistoryNewStatus      = "history.new-status"
@@ -42,6 +43,8 @@ const (
 	IDFormat              = "id.format"
 	IDMissing             = "id.missing"
 	IDPlace               = "id.place"
+	KnownAdded            = "known.added"
+	KnownUnmatched        = "known.unmatched"
 	LinkAmbiguous         = "link.ambiguous"
 	LinkBroken            = "link.broken"
 	LinkCount             = "link.count"
@@ -252,6 +255,15 @@ var Checks = []Check{
 		Fix: "Correct the key to a field or link of the type, or remove it.",
 	},
 	{
+		ID:      HistoryAdoptionCommit,
+		Default: Error,
+		Fires: "In a check against a base, when the profile's adopted names a commit that the repository does not have. " +
+			"The change is then checked as if the profile recorded no adoption commit.",
+		Why: "Older branches are compared with what the adoption commit held, which needs that commit.",
+		Fix: "Fetch the history of the target branch, such as with git fetch --unshallow, or record the adoption commit " +
+			"again with bondstone baseline --adopted=<rev>.",
+	},
+	{
 		ID:      HistoryDeleted,
 		Default: Warn,
 		Fires: "In a check against a base, when a node is deleted whose lifecycle has steps and whose status at the base " +
@@ -319,6 +331,24 @@ var Checks = []Check{
 		Fires:   "The path of a document does not fit its type's path with its id filled in.",
 		Why:     "A file that is named after an id must be named after its own.",
 		Fix:     "Rename the file after its id, or correct the id.",
+	},
+	{
+		ID:      KnownAdded,
+		Default: Error,
+		Fires: "In a check against a base, when the list of known violations holds an entry that the list at the base did not " +
+			"hold, unless the change adopts bondstone, newly adopts the rule of the entry, or a commit resets the list. " +
+			"It runs only in a check against a base.",
+		Why: "The list may only shrink, except for what a change newly adopts, so that a new problem is never recorded away.",
+		Fix: "Fix the violation that the entry records and run bondstone baseline --prune. If the list must grow, a trailer " +
+			"Known-Violations-Reset that the user agreed to exempts it.",
+	},
+	{
+		ID:      KnownUnmatched,
+		Default: Warn,
+		Fires: "An entry of .bondstone/known.yaml matches no violation: no such violation is reported any more, a waiver drops " +
+			"it, its rule is no rule in use and no built-in check or may never be known, or it repeats an earlier entry.",
+		Why: "An entry that stays after its problem is fixed would let the problem come back unnoticed.",
+		Fix: "Run bondstone baseline --prune, which resolves it by removing the entries that match nothing.",
 	},
 	{
 		ID:      LinkAmbiguous,

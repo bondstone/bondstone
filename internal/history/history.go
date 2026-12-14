@@ -15,10 +15,11 @@ import (
 	"github.com/bondstone/bondstone/internal/yamlx"
 )
 
-// pair is a node and its version at the base.
+// pair is a node and its version at the base, or at the adoption commit.
 type pair struct {
 	head, base *documents.Node
-	unreadable string // why the base version cannot be read, or ""
+	unreadable string     // why the base version cannot be read, or ""
+	from       *repo.Repo // the adoption commit that base comes from, or nil for the base
 }
 
 // matching says which node of the base each node of the head is.
@@ -30,18 +31,52 @@ type matching struct {
 	skipped map[*documents.Document]bool
 }
 
+// Version is a commit as the checks of history read it: its files, its nodes, and what reading it
+// found, which is never reported itself.
+type Version struct {
+	Repo  *repo.Repo
+	Graph *documents.Graph
+	Diags []diag.Diagnostic
+}
+
 // Check gives what the checks of history find: head is the graph of the working tree, base the
 // graph of the base commit, both read with the model m, and baseDiags what reading the base
-// found, which is never reported itself.
-func Check(m *config.Model, head, base *documents.Graph, baseDiags []diag.Diagnostic, headRepo, baseRepo *repo.Repo) []diag.Diagnostic {
+// found, which is never reported itself. adoption is the adoption commit when the base is older
+// than it, or nil.
+func Check(m *config.Model, head, base *documents.Graph, baseDiags []diag.Diagnostic, headRepo, baseRepo *repo.Repo, adoption *Version) []diag.Diagnostic {
 	matched := match(head, base)
+	readDiags := baseDiags
+	if adoption != nil {
+		pairAdopted(&matched, adoption)
+		readDiags = append(slices.Clone(baseDiags), adoption.Diags...)
+	}
 	// What cannot be read at the base is taken out first, so that no other check compares it.
-	out := unreadable(m, &matched, base, baseDiags)
+	out := unreadable(m, &matched, base, readDiags)
 	out = append(out, newStatus(m, matched)...)
 	out = append(out, steps(matched)...)
 	out = append(out, deletions(matched)...)
 	out = append(out, immutable(m, matched, headRepo, baseRepo)...)
 	return out
+}
+
+// pairAdopted pairs each node that the base does not have, and that the adoption commit has by
+// its id, with its version there, so that it is not new and the checks compare it with that
+// version. Nodes of the adoption commit that are gone are no deletion.
+// bondstone: REQ-ADO-003
+func pairAdopted(m *matching, adoption *Version) {
+	taken := map[*documents.Node]bool{}
+	var added []*documents.Node
+	for _, n := range m.added {
+		at := slices.IndexFunc(adoption.Graph.ByID[n.ID], func(a *documents.Node) bool { return a.Item == n.Item && !taken[a] })
+		if n.ID == "" || at < 0 {
+			added = append(added, n)
+			continue
+		}
+		was := adoption.Graph.ByID[n.ID][at]
+		taken[was] = true
+		m.pairs = append(m.pairs, pair{head: n, base: was, from: adoption.Repo})
+	}
+	m.added = added
 }
 
 // match says which node of the base each node of the head is. Nodes with the same id are the

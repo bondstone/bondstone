@@ -1,0 +1,120 @@
+# bondstone: REQ-OUT-007
+# Scenario: The fingerprint stays when lines move
+cd $WORK/a
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec git init -q
+exec bondstone gen
+! exec bondstone check --format sarif
+status 1
+stdout '"partialFingerprints": \{\s+"bondstone/v1": "cd65148df8190829f7d6601d9f69974b14b219cc6ef55c1956cc6b19234b1284"\s+\}'
+stdout '"partialFingerprints": \{\s+"bondstone/v1": "0854090193f5b51625af3a987c0dfc2cfb7fab90bb5811e9780a5cdf1408b05e"\s+\}'
+stdout '"startLine": 9,'
+cd $WORK/b
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec git init -q
+exec bondstone gen
+! exec bondstone check --format sarif
+status 1
+stdout '"partialFingerprints": \{\s+"bondstone/v1": "cd65148df8190829f7d6601d9f69974b14b219cc6ef55c1956cc6b19234b1284"\s+\}'
+stdout '"partialFingerprints": \{\s+"bondstone/v1": "0854090193f5b51625af3a987c0dfc2cfb7fab90bb5811e9780a5cdf1408b05e"\s+\}'
+stdout '"startLine": 19,'
+stdout '"uri": "docs/adr/ADR-001-y\.md"'
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- a/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- a/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-001, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- b/docs/adr/ADR-001-y.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- b/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+# One more line.
+# One more line.
+# One more line.
+# One more line.
+# One more line.
+# One more line.
+# One more line.
+# One more line.
+# One more line.
+# One more line.
+constrained-by: [ADR-001, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.

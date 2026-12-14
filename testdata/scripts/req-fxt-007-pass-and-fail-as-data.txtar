@@ -7,7 +7,7 @@ status 1
 stdout '"command": "pack test",\s+"outcome": "violations",\s+"diagnostics": \[\],'
 stdout '"component": \{\s+"kind": "pack",\s+"name": "notes",\s+"folder": "\.bondstone/packs/notes"\s+\},\s+"fixture": "a-passes",\s+"result": "pass",\s+"reason": null,\s+"missing": \[\],\s+"unexpected": \[\]'
 stdout '"fixture": "b-fails",\s+"result": "fail",\s+"reason": null,\s+"missing": \[\s+\{\s+"rule": "notes/signed",\s+"node": "NOTE-001",\s+"severity": "error"\s+\}\s+\],\s+"unexpected": \[\s+\{\s+"rule": "profile/code-noted",\s+"severity": "error",\s+"file": null,'
-stdout '"node": null,\s+"detail": null,\s+"files": \[\s+"src/a\.py"\s+\],\s+"suppressed": null,\s+"exemptions": null\s+\}\s+\]'
+stdout '"node": null,\s+"detail": null,\s+"files": \[\s+"src/a\.py"\s+\],\s+"suppressed": null,\s+"known": null,\s+"exemptions": null\s+\}\s+\]'
 stdout '"fixture": "c-base",\s+"result": "pass",\s+"reason": null,\s+"missing": \[\],\s+"unexpected": \[\]'
 stdout '"tested": \{\s+"passed": 2,\s+"failed": 1,\s+"skipped": 0\s+\}'
 

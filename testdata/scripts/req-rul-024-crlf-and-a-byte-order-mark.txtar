@@ -424,6 +424,7 @@ def _normalise(name):
         "src/habits.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

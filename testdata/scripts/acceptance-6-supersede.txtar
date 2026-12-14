@@ -39,6 +39,7 @@ cmp stdout $WORK/want.json
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -54,6 +55,7 @@ cmp stdout $WORK/want.json
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -69,6 +71,7 @@ cmp stdout $WORK/want.json
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -84,6 +87,7 @@ cmp stdout $WORK/want.json
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

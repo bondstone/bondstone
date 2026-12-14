@@ -1,0 +1,117 @@
+# bondstone: REQ-ADO-008
+# Scenario: Another violation on the same node
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec git init -q
+exec bondstone gen
+exec bondstone baseline
+status 0
+cp change/ADR-001-x.md docs/adr/ADR-001-x.md
+cp change/CAP-habits.md docs/capabilities/CAP-habits.md
+exec bondstone gen
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-001-x\.md: error section\.missing: ADR-001 has no section "Context" '
+stdout '^docs/capabilities/CAP-habits\.md:\d+:\d+: error link\.broken: constrained-by of CAP-habits names ADR-010, '
+stdout -count=3 ': info .* Known: \.bondstone/known\.yaml:'
+stdout '^2 errors, 0 warnings$'
+! exec bondstone check --format json
+stdout '"node": "ADR-001",\s+"detail": "Context",'
+stdout '"node": "CAP-habits",\s+"detail": "ADR-010",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-002, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.
+-- change/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Decision
+
+Text.
+-- change/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-002, ADR-009, ADR-010]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.

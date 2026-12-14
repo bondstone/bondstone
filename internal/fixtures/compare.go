@@ -63,8 +63,13 @@ func pairs(e Entry, d diag.Diagnostic) bool {
 
 // suppressedAlike tells whether an entry and a diagnostic agree on an exemption: an exempted
 // violation pairs only with an entry that says suppressed: exempted, and such an entry only with
-// it. No violation is known yet, so an entry with suppressed: known pairs with nothing.
+// it.
 // bondstone: REQ-FXT-005
 func suppressedAlike(e Entry, d diag.Diagnostic) bool {
-	return e.Suppressed != "known" && e.Suppressed == d.Suppressed
+	return sameSuppression(e.Suppressed, d.Suppressed)
 }
+
+// sameSuppression pairs suppressed: known only with a known violation, as suppressed: exempted
+// only with an exempted one.
+// bondstone: REQ-FXT-009
+func sameSuppression(expected, reported string) bool { return expected == reported }

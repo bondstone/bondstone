@@ -258,6 +258,7 @@ Spec-Impact: none (rename of a local variable)
         "src/habits.py"
       ],
       "suppressed": "exempted",
+      "known": null,
       "exemptions": [
         {
           "commit": "$PLAIN",
@@ -303,6 +304,7 @@ Spec-Impact: none (rename of a local variable)
         "src/habits.py"
       ],
       "suppressed": "exempted",
+      "known": null,
       "exemptions": [
         {
           "commit": "$CRLF",

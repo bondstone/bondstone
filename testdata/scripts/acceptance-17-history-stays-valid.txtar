@@ -213,6 +213,7 @@ The app SHALL work.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -228,6 +229,7 @@ The app SHALL work.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -243,6 +245,7 @@ The app SHALL work.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -258,6 +261,7 @@ The app SHALL work.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -273,6 +277,7 @@ The app SHALL work.
       "detail": "REQ-HAB-001",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

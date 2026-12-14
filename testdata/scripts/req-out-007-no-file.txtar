@@ -1,0 +1,57 @@
+# bondstone: REQ-OUT-007
+# Scenario: No file
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/value.py src/a.py
+exec git commit -q -a -m Change -m 'Spec-Impact: [] rename'
+exec bondstone gen
+! exec bondstone check --base=main --format sarif
+status 1
+stdout '"ruleId": "exemption\.malformed",\s+"ruleIndex": 0,\s+"level": "error",\s+"message": \{\s+"text": "[^\n]*"\s+\},\s+"locations": \[\s+\{\s+"physicalLocation": \{\s+"artifactLocation": \{\s+"uri": "\.bondstone/profile\.yaml",\s+"uriBaseId": "%SRCROOT%"\s+\}\s+\}\s+\}\s+\],'
+stdout '"ruleId": "starter-cli/change-recorded",\s+"ruleIndex": 1,\s+"level": "warning",\s+"message": \{\s+"text": "[^\n]*"\s+\},\s+"locations": \[\s+\{\s+"physicalLocation": \{\s+"artifactLocation": \{\s+"uri": "src/a\.py",\s+"uriBaseId": "%SRCROOT%"\s+\}\s+\}\s+\}\s+\],\s+"partialFingerprints": \{\s+"bondstone/v1": "e63f511857985f51acfd56f8c89a7783fbe68fee74c1fdcb1751e62198f9a43c"\s+\}'
+! stdout '"region"'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/src/a.py --
+value = 1
+-- repo/src/b.py --
+value = 1
+-- repo/src/c.py --
+value = 1
+-- repo/src/d.py --
+value = 1
+-- repo/src/e.py --
+value = 1
+-- change/value.py --
+value = 2
+-- change/adr.md --
+---
+id: ADR-001
+type: adr
+title: X
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Why.
+
+## Decision
+
+What.

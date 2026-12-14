@@ -46,7 +46,11 @@ func immutable(model *config.Model, m matching, headRepo, baseRepo *repo.Repo) [
 		head, base := n.Document, was.Document
 		first := documentChange(model, head, base, allowed)
 		if first == nil {
-			first = companions(head, base, headRepo, baseRepo)
+			at := baseRepo
+			if p.from != nil {
+				at = p.from
+			}
+			first = companions(head, base, headRepo, at)
 		}
 		if first == nil {
 			continue

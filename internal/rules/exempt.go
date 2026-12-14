@@ -113,17 +113,58 @@ func (x *Exemptions) Apply(diags []diag.Diagnostic) ([]diag.Diagnostic, *diag.En
 	defer x.close()
 	out := slices.Clone(diags)
 	for i := range out {
-		rule := x.m.RuleNamed(out[i].Rule)
-		if rule == nil || rule.Kind != "diff" || rule.Exempt == "" {
+		key := ExemptKey(x.m, out[i])
+		if key == "" {
 			continue
 		}
-		exempting, env := x.byCommits(rule, out[i])
+		exempting, env := x.byCommits(key, out[i])
 		if env != nil {
 			return nil, env
 		}
-		maps.Copy(exempting, x.byName(rule, out[i]))
+		maps.Copy(exempting, x.byName(key, out[i]))
 		if list := x.listed(exempting); len(list) > 0 {
 			out[i].Severity, out[i].Suppressed, out[i].Exemptions = diag.Info, "exempted", list
+		}
+	}
+	return out, nil
+}
+
+// ExemptKey gives the trailer key that exempts a violation: the key that its diff rule names
+// under exempt, the key that resets the list of known violations for an added entry, and none
+// for any other.
+// bondstone: REQ-ADO-014
+func ExemptKey(m *config.Model, d diag.Diagnostic) string {
+	if d.Rule == diag.KnownAdded {
+		return config.ResetKey
+	}
+	if rule := m.RuleNamed(d.Rule); rule != nil && rule.Kind == "diff" {
+		return rule.Exempt
+	}
+	return ""
+}
+
+// Commits gives the commits of the change in the order that exemptions list them.
+func (x *Exemptions) Commits() []string {
+	var out []string
+	for _, s := range x.steps {
+		if s.commit != "" {
+			out = append(out, s.commit)
+		}
+	}
+	return out
+}
+
+// listChanges gives the steps that changed the list of known violations, which cause each of its
+// added entries: work not committed counts as the next commit.
+// bondstone: REQ-ADO-014
+func (x *Exemptions) listChanges() ([]*step, *diag.EnvError) {
+	var out []*step
+	for _, s := range x.steps {
+		if env := x.compare(s); env != nil {
+			return nil, env
+		}
+		if slices.ContainsFunc(s.files(), func(f history.FileChange) bool { return f.Path == config.KnownPath }) {
+			out = append(out, s)
 		}
 	}
 	return out, nil
@@ -151,7 +192,7 @@ func (x *Exemptions) listed(exempting map[*trailer.Trailer]bool) []diag.Exemptio
 // of its item, whichever commit carries them. A violation on the change as a whole lies on no
 // node, so no name exempts it.
 // bondstone: REQ-EXM-003
-func (x *Exemptions) byName(rule *config.Rule, d diag.Diagnostic) map[*trailer.Trailer]bool {
+func (x *Exemptions) byName(key string, d diag.Diagnostic) map[*trailer.Trailer]bool {
 	out := map[*trailer.Trailer]bool{}
 	if d.Node == nil {
 		return out
@@ -165,7 +206,7 @@ func (x *Exemptions) byName(rule *config.Rule, d diag.Diagnostic) map[*trailer.T
 	for _, s := range x.steps {
 		for i := range s.trailers {
 			t := &s.trailers[i]
-			if strings.EqualFold(t.Key, rule.Exempt) &&
+			if strings.EqualFold(t.Key, key) &&
 				slices.ContainsFunc(t.Nodes, func(id string) bool { return slices.Contains(covering, id) }) {
 				out[t] = true
 			}
@@ -190,17 +231,23 @@ func (s *step) unnamed(key string) []*trailer.Trailer {
 // at least one, carries a trailer of the rule's key that names no node; or none. The commits are
 // compared only when one of them has such a trailer.
 // bondstone: REQ-EXM-004
-func (x *Exemptions) byCommits(rule *config.Rule, d diag.Diagnostic) (map[*trailer.Trailer]bool, *diag.EnvError) {
+func (x *Exemptions) byCommits(key string, d diag.Diagnostic) (map[*trailer.Trailer]bool, *diag.EnvError) {
 	out := map[*trailer.Trailer]bool{}
-	if !slices.ContainsFunc(x.steps, func(s *step) bool { return len(s.unnamed(rule.Exempt)) > 0 }) {
+	if !slices.ContainsFunc(x.steps, func(s *step) bool { return len(s.unnamed(key)) > 0 }) {
 		return out, nil
 	}
-	causes, env := x.causes(rule, d)
+	var causes []*step
+	var env *diag.EnvError
+	if d.Rule == diag.KnownAdded {
+		causes, env = x.listChanges()
+	} else {
+		causes, env = x.causes(x.m.RuleNamed(d.Rule), d)
+	}
 	if env != nil {
 		return nil, env
 	}
 	for _, s := range causes {
-		carried := s.unnamed(rule.Exempt)
+		carried := s.unnamed(key)
 		if len(carried) == 0 {
 			return map[*trailer.Trailer]bool{}, nil
 		}

@@ -143,3 +143,35 @@ func TestFindBaseRefusesARevisionThatIsAnOption(t *testing.T) {
 		}
 	}
 }
+
+// A commit is one of the target branch when its local copy or its remote copy reaches it.
+func TestCommitOfIsAncestorAndOnTarget(t *testing.T) {
+	origin, clone, first := cloned(t)
+	remote := commit(t, origin, "on origin")
+	gitIn(t, clone, "fetch", "-q")
+	local := commit(t, clone, "on the local main")
+	gitIn(t, clone, "checkout", "-q", "-b", "side", first)
+	side := commit(t, clone, "side")
+
+	if id, ok := CommitOf(clone, "main"); !ok || id != local {
+		t.Errorf("main: %s %v", id, ok)
+	}
+	if _, ok := CommitOf(clone, "nosuch"); ok {
+		t.Error("nosuch names a commit")
+	}
+	if !IsAncestor(clone, first, local) || IsAncestor(clone, local, first) || !IsAncestor(clone, first, first) {
+		t.Error("IsAncestor")
+	}
+	for name, c := range map[string]struct {
+		commit string
+		on     bool
+	}{"both": {first, true}, "the local branch only": {local, true}, "origin only": {remote, true}, "neither": {side, false}} {
+		if got := OnTarget(clone, "main", c.commit); got != c.on {
+			t.Errorf("%s: %v, want %v", name, got, c.on)
+		}
+	}
+	gitIn(t, clone, "branch", "-q", "-D", "main")
+	if !OnTarget(clone, "main", remote) || OnTarget(clone, "main", local) {
+		t.Error("without a local copy, origin counts")
+	}
+}

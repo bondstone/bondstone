@@ -9,17 +9,30 @@ import (
 )
 
 func TestCommandLineThatCannotBeRun(t *testing.T) {
+	const baselineHint = "baseline takes --prune or --adopted=<rev>, --date YYYY-MM-DD, --format text|json and -C <dir>."
+	const reportHint = "report takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --days <n>, --date YYYY-MM-DD, --format text|json and -C <dir>."
 	for _, c := range []struct {
 		args       []string
 		says, hint string
 	}{
-		{[]string{"check", "--frmat", "json"}, `"--frmat"`, "check takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --format text|json, --strict, --date YYYY-MM-DD and -C <dir>."},
+		{[]string{"check", "--frmat", "json"}, `"--frmat"`, "check takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --format text|json|sarif, --strict, --date YYYY-MM-DD and -C <dir>."},
 		{[]string{"profile", "check", "--frmat", "json"}, `"--frmat"`, "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>."},
 		{[]string{"packs", "--frmat", "json"}, `"--frmat"`, "packs takes --format text|json and -C <dir>."},
 		{[]string{"update", "--frmat", "json"}, `"--frmat"`, "update takes <name>..., --restore, --format text|json and -C <dir>."},
 		{[]string{"packs", "adr"}, `"adr"`, "packs takes --format text|json and -C <dir>."},
-		{nil, "no command given", "The commands are: check, profile check, gen, context, new, status, supersede, waive, rules, explain, pack test, packs, update."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, context, new, status, supersede, waive, rules, explain, pack test, packs, update."},
+		{[]string{"baseline", "--prune", "--adopted=HEAD"}, "exclude each other", baselineHint},
+		{[]string{"baseline", "--adopted"}, `"--adopted"`, baselineHint},
+		{[]string{"baseline", "--adopted="}, `"--adopted"`, baselineHint},
+		{[]string{"baseline", "--adopted", "HEAD"}, `"--adopted"`, baselineHint},
+		{[]string{"baseline", "extra"}, `"extra"`, baselineHint},
+		{[]string{"baseline", "--strict"}, `"--strict"`, baselineHint},
+		{[]string{"report", "--trailer", "Spec-Impact: x"}, `--trailer of "report" needs --base`, reportHint},
+		{[]string{"report", "--no-exemptions"}, `--no-exemptions of "report" needs --base`, reportHint},
+		{[]string{"report", "--base", "main"}, "write --base=main", "Write the value of --base after =, as --base=main."},
+		{[]string{"report", "--days", "1.5"}, `was given "1.5"`, reportHint},
+		{[]string{"report", "--days="}, `was given ""`, reportHint},
+		{nil, "no command given", "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, pack test, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, pack test, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)

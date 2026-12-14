@@ -18,7 +18,7 @@ stdout '"rule": "starter/living-specs-updated",\s+"severity": "error",'
 exec bondstone check --base=HEAD --format json --trailer 'Spec-Impact: none (rename)'
 status 0
 stdout '"rule": "starter/living-specs-updated",\s+"severity": "info",'
-stdout '"suppressed": "exempted",\s+"exemptions": \[\s+\{\s+"commit": null,\s+"trailer": "Spec-Impact: none \(rename\)",\s+"nodes": \[\],\s+"reason": "none \(rename\)"\s+\}\s+\]'
+stdout '"suppressed": "exempted",\s+"known": null,\s+"exemptions": \[\s+\{\s+"commit": null,\s+"trailer": "Spec-Impact: none \(rename\)",\s+"nodes": \[\],\s+"reason": "none \(rename\)"\s+\}\s+\]'
 stdout '"errors": 0,\s+"warnings": 0,\s+"infos": 1'
 
 -- repo/.bondstone/profile.yaml --

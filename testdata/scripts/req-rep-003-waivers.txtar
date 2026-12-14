@@ -1,0 +1,67 @@
+# bondstone: REQ-REP-003
+# Scenario: Waivers
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone report --date 2027-01-01
+status 0
+stdout '^Waivers: 2 holding, 1 of them dropping nothing, 1 expiring within 30 days; 1 expired; 1 invalid\n  section\.missing on node ADR-002 until 2027-01-10\nKnown violations:'
+exec bondstone report --date 2027-01-01 --days 90
+status 0
+stdout '^Waivers: 2 holding, 1 of them dropping nothing, 2 expiring within 90 days; 1 expired; 1 invalid\n  section\.missing on node ADR-002 until 2027-01-10\n  adr/alternatives on node ADR-001 until 2027-03-01\n'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - {rule: adr/alternatives, node: ADR-001, until: 2027-03-01, reason: B}
+  - {rule: section.missing, node: ADR-002, until: 2027-01-10, reason: A}
+  - {rule: link.broken, all: true, until: 2026-12-01, reason: C}
+  - {rule: adr/colour, all: true, until: 2027-06-30, reason: D}
+-- docs/adr/ADR-001-a.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-002-b.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

@@ -7,8 +7,8 @@ import (
 )
 
 // Every built-in check is explained, the default severity of the two that depend on the node is
-// marked as varying, and each check of history, and that on malformed trailers, says that only a
-// check against a base runs it.
+// marked as varying, and each check of history, that on malformed trailers and that on added
+// entries of the list of known violations say that only a check against a base runs them.
 func TestEveryCheckIsExplained(t *testing.T) {
 	want := map[string]Severity{
 		ConfigInvalid: Error, ConfigUnconnected: Warn, "supersession.dangling": Warn,
@@ -17,8 +17,9 @@ func TestEveryCheckIsExplained(t *testing.T) {
 		"code.retired": Warn, "code.empty-region": Warn, "code.uncovered": Warn,
 		"history.new-status": Error, "history.step": Error, "history.immutable": Error,
 		"history.deleted": Warn, "history.unreadable-base": Info,
-		"exemption.malformed": Error,
-		"view.missing":        Error, "view.stale": Error, "view.orphan": Error, "view.blocked": Error,
+		"exemption.malformed":     Error,
+		"history.adoption-commit": Error, "known.added": Error, "known.unmatched": Warn,
+		"view.missing": Error, "view.stale": Error, "view.orphan": Error, "view.blocked": Error,
 	}
 	for _, id := range []string{
 		"document.unreadable", "document.no-frontmatter", "document.no-type", "document.unknown-type",
@@ -59,8 +60,18 @@ func TestEveryCheckIsExplained(t *testing.T) {
 			t.Errorf("%s does not say that it runs only in a check against a base: %q", c.ID, c.Fires)
 		}
 	}
-	if history != 5 {
-		t.Errorf("%d checks of history, want 5", history)
+	if history != 6 {
+		t.Errorf("%d checks of history, want 6", history)
+	}
+	if c, _ := LookupCheck(KnownAdded); !strings.HasPrefix(c.Fires, "In a check against a base, ") ||
+		!strings.Contains(c.Fires, "It runs only in a check against a base") {
+		t.Errorf("known.added does not say that it runs only in a check against a base: %q", c.Fires)
+	}
+	if c, _ := LookupCheck(KnownAdded); !strings.Contains(c.Fix, "Known-Violations-Reset that the user agreed to exempts it") {
+		t.Errorf("known.added does not say that a trailer the user agreed to exempts it: %q", c.Fix)
+	}
+	if c, _ := LookupCheck(KnownUnmatched); !strings.Contains(c.Fix, "bondstone baseline --prune, which resolves it") {
+		t.Errorf("known.unmatched does not say that bondstone baseline --prune resolves it: %q", c.Fix)
 	}
 	if c, _ := LookupCheck("exemption.malformed"); !strings.HasPrefix(c.Fires, "In a check against a base, ") ||
 		!strings.Contains(c.Fires, "It runs only in a check against a base") {

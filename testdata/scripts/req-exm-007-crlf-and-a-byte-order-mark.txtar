@@ -328,6 +328,7 @@ Spec-Impact: none (the scenario Done today already covers it)
         "src/habits.py"
       ],
       "suppressed": "exempted",
+      "known": null,
       "exemptions": [
         {
           "commit": "$COMMIT",
@@ -352,6 +353,7 @@ Spec-Impact: none (the scenario Done today already covers it)
         "docs/bugs/BUG-001-after-midnight.md"
       ],
       "suppressed": "exempted",
+      "known": null,
       "exemptions": [
         {
           "commit": "$COMMIT",

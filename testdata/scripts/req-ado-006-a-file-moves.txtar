@@ -1,0 +1,54 @@
+# bondstone: REQ-ADO-006
+# Scenario: A file moves
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+exec bondstone baseline
+status 0
+mv src/a.go src/b.go
+! exec bondstone check
+status 1
+stdout -count=2 '^src/b\.go:\d+:\d+: error code\.unknown-node: '
+stdout '^\.bondstone/known\.yaml:3:3: warn known\.unmatched: the known violation code\.unknown-node in src/a\.go: REQ-X-9 matches nothing, '
+[windows] exec bondstone baseline -C .\src
+[windows] grep 'file: src/b\.go' .bondstone/known.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- docs/adr/ADR-004-x.md --
+---
+id: ADR-004
+type: adr
+title: Decision 4
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+{{ one }}
+
+## Decision
+
+{{ two }}
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- src/a.go --
+package a
+
+// bondstone: REQ-X-9
+func f() {}
+
+// bondstone: REQ-X-9
+func g() {}

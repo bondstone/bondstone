@@ -22,11 +22,6 @@ rules:
     select: {type: note}
     require: {field: date}
     fix: bondstone init
-  third:
-    description: The third.
-    select: {type: note}
-    require: {field: date}
-    fix: bondstone report
 -- .bondstone/packs/note/pack.yaml --
 version: 1.0.0
 engine: ^1.0

@@ -228,6 +228,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -243,6 +244,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -258,6 +260,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -273,6 +276,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -288,6 +292,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -303,6 +308,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -318,6 +324,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -333,6 +340,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -348,6 +356,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -363,6 +372,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -378,6 +388,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -393,6 +404,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -408,6 +420,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -423,6 +436,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -438,6 +452,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -453,6 +468,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -468,6 +484,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -483,6 +500,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -498,6 +516,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -513,6 +532,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -528,6 +548,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -543,6 +564,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -558,6 +580,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -573,6 +596,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -588,6 +612,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -603,6 +628,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -618,6 +644,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -633,6 +660,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -648,6 +676,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -663,6 +692,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -678,6 +708,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

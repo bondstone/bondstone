@@ -1,0 +1,52 @@
+# bondstone: REQ-ADO-005
+# Scenario: Nothing to record
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec bondstone baseline
+status 0
+! exists .bondstone/known.yaml
+stdout '^deleted \.bondstone/known\.yaml$'
+stdout '^Recorded no known violation; 0 errors and 0 warnings could not be recorded\.$'
+# The deletion is not staged yet, and the list is read as gone.
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- .bondstone/known.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: section.missing
+    node: ADR-001
+    detail: Consequences

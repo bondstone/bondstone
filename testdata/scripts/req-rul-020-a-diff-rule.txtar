@@ -51,4 +51,5 @@ Set off by: {code: true}
 Requires: {traced: {role: living-spec}}
 Exempted by the trailer: Spec-Impact
 Severity: error, by default
+Known violations: never, since a diff rule concerns a change
 Hint: Code tagged for {node} changed. Update {node} in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer "Spec-Impact: <reason>".

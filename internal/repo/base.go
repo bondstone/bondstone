@@ -120,6 +120,30 @@ func targetCopy(root, target string) (ref, commit string, env *diag.EnvError) {
 	return remoteName, remote, nil
 }
 
+// CommitOf gives the id of the commit that a revision names, and whether it names one.
+func CommitOf(root, rev string) (string, bool) { return commitOf(root, rev) }
+
+// IsAncestor tells whether a commit is an ancestor of another, or that commit itself.
+func IsAncestor(root, ancestor, of string) bool { return isAncestor(root, ancestor, of) }
+
+// OnTarget tells whether the local copy of the target branch, or its remote copy, the branch that
+// the local one tracks or else that of origin, reaches a commit.
+func OnTarget(root, target, commit string) bool {
+	if local, ok := commitOf(root, "refs/heads/"+target); ok {
+		if isAncestor(root, commit, local) {
+			return true
+		}
+		out, err := git(root, "for-each-ref", "--format=%(upstream)", "refs/heads/"+target)
+		if upstream := strings.TrimSpace(string(out)); err == nil && strings.HasPrefix(upstream, "refs/remotes/") {
+			if remote, ok := commitOf(root, upstream); ok {
+				return isAncestor(root, commit, remote)
+			}
+		}
+	}
+	remote, ok := commitOf(root, "refs/remotes/origin/"+target)
+	return ok && isAncestor(root, commit, remote)
+}
+
 // commitOf gives the id of the commit that a revision names. A revision that starts with a dash
 // names none, so that git never takes it as an option.
 func commitOf(root, rev string) (string, bool) {

@@ -1,0 +1,110 @@
+# bondstone: REQ-OUT-007
+# Scenario: CRLF and a byte-order mark
+cd $WORK/a
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec git init -q
+exec bondstone gen
+! exec bondstone check --format sarif
+status 1
+cp stdout $WORK/a.sarif
+cd $WORK/b
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec git init -q
+exec bondstone gen
+crlf .bondstone/profile.yaml docs/adr/ADR-001-x.md docs/capabilities/CAP-habits.md
+bom .bondstone/profile.yaml docs/adr/ADR-001-x.md docs/capabilities/CAP-habits.md
+! exec bondstone check --format sarif
+status 1
+cp stdout $WORK/b.sarif
+cd $WORK
+cmp a.sarif b.sarif
+grep '"startLine": 9' a.sarif
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- a/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- a/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-001, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- b/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- b/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-001, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.

@@ -93,6 +93,16 @@ func WriteText(w io.Writer, r *Report) error {
 		_, err := io.WriteString(w, b.String())
 		return err
 	}
+	if r.Baseline != nil {
+		writeBaseline(&b, r)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
+	if r.Tally != nil {
+		writeTally(&b, r)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
 	if r.Gen != nil {
 		writeGen(&b, r)
 		_, err := io.WriteString(w, b.String())
@@ -173,13 +183,28 @@ func writeGen(b *strings.Builder, r *Report) {
 func Line(d Diagnostic) string {
 	var b strings.Builder
 	b.WriteString(place(d))
-	fmt.Fprintf(&b, ": %s %s: %s%s Hint: %s", d.Severity, d.Rule, d.Message, exempted(d), d.Hint)
-	if len(d.Fix) > 0 {
-		b.WriteString(" Fix: ")
-		b.WriteString(QuoteFix(d.Fix))
-	}
-	b.WriteString("\n")
+	fmt.Fprintf(&b, ": %s %s: %s\n", d.Severity, d.Rule, said(d))
 	return b.String()
+}
+
+// said writes what a diagnostic says after its rule: its message, how it is known or exempted,
+// its hint and its fix.
+// bondstone: REQ-OUT-001
+func said(d Diagnostic) string {
+	out := d.Message + knownAt(d) + exempted(d) + " Hint: " + d.Hint
+	if len(d.Fix) > 0 {
+		out += " Fix: " + QuoteFix(d.Fix)
+	}
+	return out
+}
+
+// knownAt writes where the entry of a known violation starts; nothing for any other diagnostic.
+// bondstone: REQ-OUT-001
+func knownAt(d Diagnostic) string {
+	if d.Known == 0 {
+		return ""
+	}
+	return fmt.Sprintf(" Known: .bondstone/known.yaml:%d", d.Known)
 }
 
 // exempted writes the trailers that exempt a violation, each with the first 12 digits of its

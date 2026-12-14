@@ -1,0 +1,98 @@
+# bondstone: REQ-REP-004
+# Scenario: Known violations
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec git init -q
+exec bondstone gen
+exec bondstone baseline
+status 0
+cp fixed.md docs/adr/ADR-001-x.md
+exec bondstone report
+status 0
+stdout '^Known violations: 3 entries, 2 matched, 1 matching nothing\n  adr/alternatives: 1\n  link\.broken: 1\nExemptions: '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+# The decisions.
+constrained-by: [ADR-002, ADR-009]
+---
+
+## Purpose
+
+Users keep track of habits.
+
+## Requirements
+
+None yet.
+-- fixed.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

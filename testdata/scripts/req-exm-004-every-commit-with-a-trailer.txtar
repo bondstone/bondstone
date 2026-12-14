@@ -21,7 +21,7 @@ exec bondstone gen
 exec bondstone check --base=main --format json
 status 0
 stdout '"rule": "starter/living-specs-updated",\s+"severity": "info",'
-stdout '"suppressed": "exempted",\s+"exemptions": \[\s+\{\s+"commit": "'$FIRST'",\s+"trailer": "Spec-Impact: none \(rename\)",\s+"nodes": \[\],\s+"reason": "none \(rename\)"\s+\},\s+\{\s+"commit": "'$SECOND'",\s+"trailer": "Spec-Impact: none \(reformat\)",\s+"nodes": \[\],\s+"reason": "none \(reformat\)"\s+\}\s+\]'
+stdout '"suppressed": "exempted",\s+"known": null,\s+"exemptions": \[\s+\{\s+"commit": "'$FIRST'",\s+"trailer": "Spec-Impact: none \(rename\)",\s+"nodes": \[\],\s+"reason": "none \(rename\)"\s+\},\s+\{\s+"commit": "'$SECOND'",\s+"trailer": "Spec-Impact: none \(reformat\)",\s+"nodes": \[\],\s+"reason": "none \(reformat\)"\s+\}\s+\]'
 stdout '"errors": 0,\s+"warnings": 0,\s+"infos": 1'
 
 -- repo/.bondstone/profile.yaml --

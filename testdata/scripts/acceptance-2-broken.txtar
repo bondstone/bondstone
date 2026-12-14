@@ -87,6 +87,7 @@ def snooze(habit: Habit) -> None:
       "detail": "discovery/tree",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -102,6 +103,7 @@ def snooze(habit: Habit) -> None:
       "detail": "OPP-9",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -117,6 +119,7 @@ def snooze(habit: Habit) -> None:
       "detail": "REQ-REM-009",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

@@ -1,0 +1,33 @@
+# bondstone: REQ-ADO-005
+# Scenario: A wrong configuration
+exec git init -q
+cp .bondstone/known.yaml before.yaml
+! exec bondstone baseline
+status 2
+stdout '^\.bondstone/packs/adr/pack\.yaml:9:5: error config\.invalid: unknown key "descripton"'
+! stdout '^Recorded'
+cmp .bondstone/known.yaml before.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    descripton: x
+-- .bondstone/packs/adr/templates/adr.md --
+A decision.
+-- .bondstone/known.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: section.missing
+    node: ADR-001
+    detail: Consequences

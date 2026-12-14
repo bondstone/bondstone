@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -17,7 +19,9 @@ import (
 
 // hints gives the hint of a command line that cannot be parsed, for each command.
 var hints = map[string]string{
-	checkName:        "check takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
+	checkName:        "check takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --format text|json|sarif, --strict, --date YYYY-MM-DD and -C <dir>.",
+	baselineName:     "baseline takes --prune or --adopted=<rev>, --date YYYY-MM-DD, --format text|json and -C <dir>.",
+	reportName:       "report takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --days <n>, --date YYYY-MM-DD, --format text|json and -C <dir>.",
 	profileCheckName: "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	genName:          "gen takes --format text|json and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
@@ -72,6 +76,11 @@ type options struct {
 	all    bool
 	until  string
 	reason *string
+	// The options of baseline: prune is --prune and adopted the revision of --adopted=<rev>.
+	prune   bool
+	adopted string
+	// days is --days of report.
+	days int
 }
 
 // env is what a command runs on: the repository, the installed library and the options.
@@ -101,12 +110,21 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		fs.BoolVar(&o.restore, "restore", false, "")
 	case contextName:
 		date = fs.String("date", "", "")
+	case baselineName:
+		fs.BoolVar(&o.prune, "prune", false, "")
+		date = fs.String("date", "", "")
+	case reportName:
+		date = fs.String("date", "", "")
+	}
+	var days *string
+	if name == reportName {
+		days = fs.String("days", "30", "")
 	}
 	if _, editing := arguments[name]; editing {
 		date = fs.String("date", "", "")
 		editOptions(fs, name, &o)
 	}
-	if name == checkName {
+	if name == checkName || name == reportName {
 		fs.Func("trailer", "", func(s string) error {
 			o.trailers = append(o.trailers, s)
 			return nil
@@ -116,7 +134,13 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	rest := args
 	// spaced holds the places in rest of the arguments that directly follow --base alone.
 	var spaced map[int]bool
-	if name == checkName || name == contextName {
+	if name == baselineName {
+		var without string
+		if rest, without = takeAdopted(args, &o); without != "" {
+			return commandLineError(stderr, name, fmt.Sprintf("the option %q of %q needs a value after =", without, name))
+		}
+	}
+	if name == checkName || name == contextName || name == reportName {
 		var empty string
 		if rest, spaced, empty = takeBase(args, &o); empty != "" {
 			return commandLineError(stderr, name, fmt.Sprintf("the option %q of %q needs a value", empty, name))
@@ -129,7 +153,7 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		if fs.NArg() == 0 {
 			break
 		}
-		if at := len(rest) - fs.NArg(); spaced[at] && name == checkName {
+		if at := len(rest) - fs.NArg(); spaced[at] && (name == checkName || name == reportName) {
 			return valueAfterSpace(stderr, name, fs.Arg(0))
 		}
 		if _, editing := arguments[name]; !editing && name != updateName && name != explainName && name != packTestName && name != contextName {
@@ -138,11 +162,26 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		o.names = append(o.names, fs.Arg(0))
 		rest = fs.Args()[1:]
 	}
-	if o.format != "text" && o.format != "json" {
-		return commandLineError(stderr, name, fmt.Sprintf("unknown format %q for --format", o.format))
+	if !writesFormat(name, o.format) {
+		msg := fmt.Sprintf("unknown format %q for --format", o.format)
+		// The command is named, since another one takes the format.
+		if o.format == "sarif" {
+			diag.WriteRefusal(stderr, name, &diag.EnvError{Message: msg, Hint: hints[name]})
+			return diag.Environment.ExitStatus()
+		}
+		return commandLineError(stderr, name, msg)
 	}
 	if msg := misusedExemptions(o); msg != "" {
-		return commandLineError(stderr, name, msg)
+		return commandLineError(stderr, name, strings.Replace(msg, `"check"`, fmt.Sprintf("%q", name), 1))
+	}
+	if o.prune && o.adopted != "" {
+		return commandLineError(stderr, name, "the options --prune and --adopted of \"baseline\" exclude each other")
+	}
+	if days != nil {
+		var msg string
+		if o.days, msg = daysOf(*days); msg != "" {
+			return commandLineError(stderr, name, msg)
+		}
 	}
 	// Every command that judges waivers, update too, takes today in UTC unless --date is given.
 	// bondstone: REQ-CFG-038
@@ -175,10 +214,15 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	report := open(name, o, run)
 	if o.format == "json" {
 		diag.WriteJSON(stdout, report)
+	} else if o.format == "sarif" {
+		diag.WriteSARIF(stdout, report)
 	} else if report.Error != nil {
 		diag.WriteEnvText(stderr, report.Error)
 	} else if report.Edit != nil {
 		diag.WriteEdit(stdout, stderr, report)
+	} else if report.Baseline != nil && report.Baseline.Refused != nil {
+		diag.WriteText(stdout, report)
+		diag.WriteRefusal(stderr, name, report.Baseline.Refused)
 	} else if report.Context != nil && report.Context.Refused != nil {
 		diag.WriteRefusal(stderr, name, report.Context.Refused)
 	} else if report.Update != nil && report.Update.Refused != nil {
@@ -187,6 +231,44 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		diag.WriteText(stdout, report)
 	}
 	return report.Outcome.ExitStatus()
+}
+
+// writesFormat tells whether a command writes its result in a format: every one in text and
+// JSON, and only check in SARIF, since what the others report is no result of a check.
+// bondstone: REQ-OUT-007
+func writesFormat(name, format string) bool {
+	return format == "text" || format == "json" || format == "sarif" && name == checkName
+}
+
+// takeAdopted takes --adopted=<rev> out of the arguments of baseline, whose value goes after =
+// only. It gives the other arguments, and the option as typed when it has no value.
+func takeAdopted(args []string, o *options) (rest []string, without string) {
+	for i, a := range args {
+		if a == "--" {
+			return append(rest, args[i:]...), ""
+		}
+		option, value, _ := strings.Cut(a, "=")
+		if option != "--adopted" && option != "-adopted" {
+			rest = append(rest, a)
+			continue
+		}
+		if value == "" {
+			return nil, option
+		}
+		o.adopted = value
+	}
+	return rest, ""
+}
+
+var wholeNumber = regexp.MustCompile(`^[0-9]+$`)
+
+// daysOf reads --days, a whole number from 0, whose default is 30, or says why it is none.
+// bondstone: REQ-REP-003
+func daysOf(given string) (int, string) {
+	if days, err := strconv.Atoi(given); err == nil && wholeNumber.MatchString(given) {
+		return days, ""
+	}
+	return 0, fmt.Sprintf("--days takes a number of days, and was given %q", given)
 }
 
 // editOptions declares the options of an editing command besides --date, --format and -C.

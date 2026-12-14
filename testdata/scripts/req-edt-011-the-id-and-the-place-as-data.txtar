@@ -86,6 +86,7 @@ Text.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -101,6 +102,7 @@ Text.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -116,6 +118,7 @@ Text.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -131,6 +134,7 @@ Text.
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

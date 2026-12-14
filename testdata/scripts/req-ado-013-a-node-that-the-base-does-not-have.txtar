@@ -1,0 +1,61 @@
+# bondstone: REQ-ADO-013
+# Scenario: A node that the base does not have
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/profile.yaml .bondstone/profile.yaml
+source library/packs/adr .bondstone/packs/adr
+cp change/ADR-002-y.md docs/adr/ADR-002-y.md
+exec bondstone gen
+exec bondstone baseline
+status 0
+! exec bondstone check --base=main
+status 1
+stdout -count=1 'error known\.added: '
+stdout 'error known\.added: the list of known violations holds section\.missing on ADR-002: Consequences,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- change/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.

@@ -77,6 +77,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -92,6 +93,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -107,6 +109,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -122,6 +125,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -137,6 +141,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -152,6 +157,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -167,6 +173,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -182,6 +189,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -197,6 +205,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -212,6 +221,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -227,6 +237,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -242,6 +253,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -257,6 +269,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -272,6 +285,7 @@ func REQHAB001() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

@@ -274,6 +274,7 @@ func One() {}
       "detail": "docs/package.json",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -289,6 +290,7 @@ func One() {}
       "detail": "refs",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -304,6 +306,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -319,6 +322,7 @@ func One() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -334,6 +338,7 @@ func One() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -349,6 +354,7 @@ func One() {}
       "detail": "DOC-2",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -364,6 +370,7 @@ func One() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -379,6 +386,7 @@ func One() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -394,6 +402,7 @@ func One() {}
       "detail": "priority",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -409,6 +418,7 @@ func One() {}
       "detail": "docs/package.json",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -424,6 +434,7 @@ func One() {}
       "detail": "docs/versions.toml",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -439,6 +450,7 @@ func One() {}
       "detail": "docs/DOC-2.yaml",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -454,6 +466,7 @@ func One() {}
       "detail": "item",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -469,6 +482,7 @@ func One() {}
       "detail": "refs",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -484,6 +498,7 @@ func One() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -499,6 +514,7 @@ func One() {}
       "detail": "area",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -514,6 +530,7 @@ func One() {}
       "detail": "DOC-4",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -529,6 +546,7 @@ func One() {}
       "detail": "Decision",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -544,6 +562,7 @@ func One() {}
       "detail": "area",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -559,6 +578,7 @@ func One() {}
       "detail": "Notes",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -574,6 +594,7 @@ func One() {}
       "detail": null,
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -589,6 +610,7 @@ func One() {}
       "detail": "area",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -604,6 +626,7 @@ func One() {}
       "detail": "docs/nothing.json",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -623,6 +646,7 @@ func One() {}
       "detail": "area",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -638,6 +662,7 @@ func One() {}
       "detail": "referenced-by",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -653,6 +678,7 @@ func One() {}
       "detail": "refs",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -668,6 +694,7 @@ func One() {}
       "detail": "Decision",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

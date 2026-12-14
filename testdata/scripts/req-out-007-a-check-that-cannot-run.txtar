@@ -1,0 +1,37 @@
+# bondstone: REQ-OUT-007
+# Scenario: A check that cannot run
+mkdir none bad
+cd $WORK/none
+exec git init -q
+! exec bondstone check --format sarif
+status 3
+stdout '"rules": \[\]'
+stdout '"results": \[\]'
+stdout '"executionSuccessful": false,\s+"exitCode": 3,\s+"toolExecutionNotifications": \[\s+\{\s+"level": "error",\s+"message": \{\s+"text": "missing \.bondstone/profile\.yaml at the root of the repository Hint: Create [^\n]*"'
+! stderr .
+cd $WORK/bad
+mv $WORK/conf .bondstone
+exec git init -q
+! exec bondstone check --format sarif
+status 2
+stdout '"executionSuccessful": false,\s+"exitCode": 2\s+\}'
+stdout '"ruleId": "config\.invalid",\s+"ruleIndex": 0,\s+"level": "error",'
+stdout '"locations": \[\s+\{\s+"physicalLocation": \{\s+"artifactLocation": \{\s+"uri": "\.bondstone/packs/adr/pack\.yaml",\s+"uriBaseId": "%SRCROOT%"\s+\},\s+"region": \{\s+"startLine": 9,\s+"startColumn": 5\s+\}\s+\}\s+\}\s+\]'
+
+-- conf/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- conf/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    descripton: x
+-- conf/packs/adr/templates/adr.md --
+A decision.

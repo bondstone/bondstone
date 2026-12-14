@@ -1,0 +1,38 @@
+# bondstone: REQ-ADO-001
+# Scenario: Refused
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add readme.txt
+exec git commit -q -m first
+rev FIRST HEAD
+exec git add .bondstone
+exec git commit -q -m adopt
+rev A HEAD
+exec git checkout -q -b side
+exec git commit -q --allow-empty -m side
+rev B HEAD
+exec git checkout -q main
+rev P HEAD~1
+cp .bondstone/profile.yaml before.yaml
+! exec bondstone baseline --adopted=nosuch
+status 1
+stderr '^bondstone baseline: nosuch names no commit of this repository$'
+stdout '^0 errors, 0 warnings$'
+cmp .bondstone/profile.yaml before.yaml
+! exec bondstone baseline --adopted=side
+status 1
+stderr '^bondstone baseline: '$B_SHORT' is no commit of the target branch main$'
+stdout '^0 errors, 0 warnings$'
+cmp .bondstone/profile.yaml before.yaml
+! exec bondstone baseline --adopted=HEAD~1
+status 1
+stderr '^bondstone baseline: '$P_SHORT' holds no \.bondstone/profile\.yaml$'
+stdout '^0 errors, 0 warnings$'
+cmp .bondstone/profile.yaml before.yaml
+stderr '^Hint: Record the commit that added the profile to main, or a later one\.$'
+
+-- readme.txt --
+x
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main

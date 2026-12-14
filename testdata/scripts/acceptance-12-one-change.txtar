@@ -285,6 +285,7 @@ Doing nothing: users asked for it.
       "detail": "ADR-002",
       "files": null,
       "suppressed": null,
+      "known": null,
       "exemptions": null
     }
   ],

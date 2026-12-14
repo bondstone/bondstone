@@ -15,7 +15,7 @@ exec git commit -q -a -m 'Rename a variable' -m 'Spec-Impact: [] rename'
 rev C HEAD
 ! exec bondstone check --base=main --format json
 status 1
-stdout '\{\s+"rule": "exemption\.malformed",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "the trailer \\"Spec-Impact: \[\] rename\\" of commit '$C_SHORT' names no node in its brackets",\s+"hint": "Write the trailer as \\"Spec-Impact: <reason>\\", or as \\"Spec-Impact: \[<ids>\] <reason>\\" with the ids of existing nodes, and reword the commit''s message, such as with git commit --amend for the last commit\.",\s+"fix": null,\s+"node": null,\s+"detail": "Spec-Impact: \[\] rename",\s+"files": null,\s+"suppressed": null,\s+"exemptions": null\s+\}'
+stdout '\{\s+"rule": "exemption\.malformed",\s+"severity": "error",\s+"file": null,\s+"line": null,\s+"column": null,\s+"message": "the trailer \\"Spec-Impact: \[\] rename\\" of commit '$C_SHORT' names no node in its brackets",\s+"hint": "Write the trailer as \\"Spec-Impact: <reason>\\", or as \\"Spec-Impact: \[<ids>\] <reason>\\" with the ids of existing nodes, and reword the commit''s message, such as with git commit --amend for the last commit\.",\s+"fix": null,\s+"node": null,\s+"detail": "Spec-Impact: \[\] rename",\s+"files": null,\s+"suppressed": null,\s+"known": null,\s+"exemptions": null\s+\}'
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0

@@ -8,11 +8,11 @@ exec bondstone update
 exec bondstone rules --format json
 status 0
 stdout '"command": "rules",\s+"outcome": "ok",\s+"diagnostics": \[\],'
-stdout '"name": "adr/alternatives",\s+"kind": "node",\s+"component": "adr",\s+"description": "[^"]*",\s+"severity": "error",\s+"default": "warn",\s+"set-by": \{\s+"layer": "preset",\s+"preset": "team"\s+\},\s+"locked": null'
-stdout '"name": "link\.broken",\s+"kind": "built-in",\s+"component": null,\s+"description": "[^"]*",\s+"severity": "error",\s+"default": "error",\s+"set-by": \{\s+"layer": "default"\s+\},\s+"locked": \{\s+"by": "team",\s+"severity": "error"\s+\}'
+stdout '"name": "adr/alternatives",\s+"kind": "node",\s+"component": "adr",\s+"description": "[^"]*",\s+"severity": "error",\s+"default": "warn",\s+"set-by": \{\s+"layer": "preset",\s+"preset": "team"\s+\},\s+"locked": null,\s+"known": true\s+\}'
+stdout '"name": "link\.broken",\s+"kind": "built-in",\s+"component": null,\s+"description": "[^"]*",\s+"severity": "error",\s+"default": "error",\s+"set-by": \{\s+"layer": "default"\s+\},\s+"locked": \{\s+"by": "team",\s+"severity": "error"\s+\},\s+"known": true\s+\}'
 stdout '"name": "document\.placeholder",\s+"kind": "built-in",\s+"component": null,\s+"description": "[^"]*",\s+"severity": null,\s+"default": null,'
 stdout '"name": "profile/dated",\s+"kind": "node",\s+"component": "profile",'
-stdout '"name": "config\.invalid",.*\s.*\s.*\s.*\s.*\s.*\s.*\s.*\s.*\s+"locked": \{\s+"by": "engine",'
+stdout '"name": "config\.invalid",.*\s.*\s.*\s.*\s.*\s.*\s.*\s.*\s.*\s+"locked": \{\s+"by": "engine",\s+"severity": "error"\s+\},\s+"known": false\s+\}'
 exec bondstone rules
 cp stdout text.out
 exec bondstone rules --format json

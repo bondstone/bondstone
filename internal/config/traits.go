@@ -215,6 +215,16 @@ func (l *loader) codeTraceable(t *Type, n *yamlx.Node) {
 	t.Traits.CodeTraceable = ct
 }
 
+// Needs tells whether a node in a status needs code, as code.uncovered judges it: one listed
+// under needs-code or, when the trait lists none, one not under retired.
+// bondstone: REQ-REP-002
+func (c *CodeTraceable) Needs(status string) bool {
+	if len(c.NeedsCode) > 0 {
+		return contains(c.NeedsCode, status)
+	}
+	return !contains(c.Retired, status)
+}
+
 // oneOf reads text that must be one of some values.
 func (l *loader) oneOf(n *yamlx.Node, subject string, values []string) (string, bool) {
 	s, ok := l.r.Text(n, subject)

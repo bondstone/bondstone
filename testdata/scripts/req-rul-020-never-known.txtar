@@ -1,0 +1,38 @@
+# bondstone: REQ-RUL-020
+# Scenario: Never known
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone explain adr/alternatives
+status 0
+stdout '^Known violations: never, since the preset team locks it so$'
+exec bondstone explain profile/signed
+status 0
+stdout '^Known violations: never, since its declaration says known: false$'
+exec bondstone explain profile/signed --format json
+stdout '"locked": null,\s+"known": false,'
+exec bondstone explain section.missing --format json
+stdout '"locked": null,?\s+"known": true'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+managed: [docs]
+rules:
+  signed:
+    description: A decision is signed.
+    severity: warn
+    known: false
+    select: {type: adr}
+    require: {section: Signature}
+  touched:
+    kind: diff
+    description: A change to code changes a decision.
+    on: {code: true}
+    require: {changed: {type: adr}}
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.0]
+locks: {adr/alternatives: {known: false}}

@@ -10,7 +10,7 @@ import (
 )
 
 // Commands names every command of bondstone, in the order that the usage hint lists them.
-var Commands = []string{checkName, profileCheckName, genName, contextName, newName, statusName, supersedeName,
+var Commands = []string{checkName, profileCheckName, genName, contextName, baselineName, reportName, newName, statusName, supersedeName,
 	waiveName, rulesName, explainName, packTestName, packsName, updateName}
 
 // Main runs bondstone with its arguments, the program's name first, and gives its exit
@@ -26,7 +26,7 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	case len(args) == 0:
 		return usage(stderr, "no command given")
 	case args[0] == checkName:
-		return command(checkName, runCheck, args[1:], started, stdout, stderr)
+		return command(checkName, checkForHosts, args[1:], started, stdout, stderr)
 	case args[0] == genName:
 		return command(genName, runGen, args[1:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "pack" && args[1] == "test":
@@ -35,6 +35,10 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return command(profileCheckName, profileCheck, args[2:], started, stdout, stderr)
 	case args[0] == contextName:
 		return command(contextName, runContext, args[1:], started, stdout, stderr)
+	case args[0] == baselineName:
+		return command(baselineName, runBaseline, args[1:], started, stdout, stderr)
+	case args[0] == reportName:
+		return command(reportName, runReport, args[1:], started, stdout, stderr)
 	case args[0] == explainName:
 		return command(explainName, runExplain, args[1:], started, stdout, stderr)
 	case args[0] == rulesName:

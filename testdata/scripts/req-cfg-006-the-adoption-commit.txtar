@@ -1,0 +1,19 @@
+# bondstone: REQ-CFG-006
+# Scenario: The adoption commit
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^0 errors, 0 warnings$'
+cp short.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:3:10: error config\.invalid: "adopted" in the profile is "3f9c2d4"; adopted takes the full id of a commit, '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adopted: 3f9c2d4e7a1b0c5d6e8f9a0b1c2d3e4f5a6b7c8d
+-- short.yaml --
+engine: ^1.0
+target: main
+adopted: 3f9c2d4

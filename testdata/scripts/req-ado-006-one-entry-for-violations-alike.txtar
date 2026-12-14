@@ -1,0 +1,62 @@
+# bondstone: REQ-ADO-006
+# Scenario: One entry for violations alike
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone gen
+exec bondstone baseline
+status 0
+stdout '^Recorded 2 known violations, 2 of them new; '
+cmp .bondstone/known.yaml want.yaml
+exec bondstone check
+status 0
+stdout -count=2 '^src/a\.go:\d+:\d+: info code\.unknown-node: .* Known: \.bondstone/known\.yaml:3 Hint: '
+stdout -count=2 '^docs/adr/ADR-004-x\.md:\d+:\d+: info document\.placeholder: .* Known: \.bondstone/known\.yaml:6 Hint: '
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- docs/adr/ADR-004-x.md --
+---
+id: ADR-004
+type: adr
+title: Decision 4
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+{{ one }}
+
+## Decision
+
+{{ two }}
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- src/a.go --
+package a
+
+// bondstone: REQ-X-9
+func f() {}
+
+// bondstone: REQ-X-9
+func g() {}
+-- want.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: code.unknown-node
+    file: src/a.go
+    detail: REQ-X-9
+  - rule: document.placeholder
+    node: ADR-004

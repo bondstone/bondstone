@@ -9,6 +9,7 @@ import (
 	"github.com/bondstone/bondstone/internal/documents"
 	"github.com/bondstone/bondstone/internal/gate"
 	"github.com/bondstone/bondstone/internal/history"
+	"github.com/bondstone/bondstone/internal/known"
 	"github.com/bondstone/bondstone/internal/library"
 	"github.com/bondstone/bondstone/internal/repo"
 	"github.com/bondstone/bondstone/internal/rules"
@@ -60,6 +61,13 @@ type checkResult struct {
 	graph  *documents.Graph
 	tagged map[string]bool
 	wrong  bool
+	// violations are the diagnostics that severities and waivers let through, before the list of
+	// known violations; waivers say how each waiver stands; matched is what matching the list
+	// gave, and commits are those of the change, in the order that exemptions list them.
+	violations []diag.Diagnostic
+	waivers    []gate.Judged
+	matched    known.Matched
+	commits    []string
 }
 
 // baseRead is the base commit as read.
@@ -107,7 +115,7 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 	}
 	// While the configuration has an error, no document is read.
 	if wrong {
-		return checkResult{diags: gated, model: m, wrong: true}, nil
+		return checkResult{diags: gated, violations: gated, model: m, wrong: true}, nil
 	}
 	found, checked, g := documents.Check(r, m)
 	run.Nodes = g.IDs()
@@ -128,7 +136,11 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 			return checkResult{}, envErr
 		}
 		defer before.repo.Close()
-		found = append(found, history.Check(m, g, before.graph, before.diags, r, before.repo)...)
+		past, envErr := sinceBase(r, m, g, from.Commit, before, lib, source)
+		if envErr != nil {
+			return checkResult{}, envErr
+		}
+		found = append(found, past...)
 		change := history.Changes(m, r, before.repo, g, before.graph)
 		found = append(found, rules.Diff(r, m, g, tagged, change)...)
 		if !base.noExemptions {
@@ -139,14 +151,44 @@ func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base bas
 			exemptions, found = read, append(found, malformed...)
 		}
 	}
-	result.diags = gate.Apply(m, append(diags, found...), run)
-	// Severities and waivers come first, so that a trailer exempts only what is left.
+	// Severities and waivers come first, then the list of known violations, so that a waived
+	// violation is never known, and a trailer exempts only what is left.
+	judged := gate.Judge(m, append(diags, found...), run)
+	result.violations, result.waivers = judged.Kept, judged.Waivers
+	result.matched = known.Apply(m, judged.Kept, judged.Dropped)
+	result.diags = result.matched.Diags
 	if exemptions != nil {
+		result.commits = exemptions.Commits()
 		if result.diags, envErr = exemptions.Apply(result.diags); envErr != nil {
 			return checkResult{}, envErr
 		}
 	}
 	return result, nil
+}
+
+// sinceBase gives what a check against a base finds in the history of the documents and in the
+// list of known violations, as the adoption of bondstone lets it: neither in the change that
+// adopts it, and both with the adoption commit when the base is older than that.
+// bondstone: REQ-ADO-002
+func sinceBase(r *repo.Repo, m *config.Model, g *documents.Graph, base string, before baseRead, lib, source *library.Library) ([]diag.Diagnostic, *diag.EnvError) {
+	_, profiled := before.repo.Lookup(config.ProfilePath)
+	at, adopting, found := history.Adoption(m, r.Root, base, profiled)
+	if adopting {
+		return found, nil
+	}
+	var version *history.Version
+	var adopted *known.Version
+	if at != "" {
+		read, envErr := readBase(r.Root, at, m)
+		if envErr != nil {
+			return nil, envErr
+		}
+		defer read.repo.Close()
+		version = &history.Version{Repo: read.repo, Graph: read.graph, Diags: read.diags}
+		adopted = known.ReadVersion(read.repo, read.graph)
+	}
+	found = append(found, history.Check(m, g, before.graph, before.diags, r, before.repo, version)...)
+	return append(found, known.Added(m, known.ReadVersion(before.repo, before.graph), adopted, lib, source)...), nil
 }
 
 // runCheck runs bondstone check: it checks the configuration, then reads the documents and

@@ -201,6 +201,7 @@ includes: [BUG-001]
         "src/habits.py"
       ],
       "suppressed": null,
+      "known": null,
       "exemptions": null
     },
     {
@@ -218,6 +219,7 @@ includes: [BUG-001]
         "docs/bugs/BUG-001-after-midnight.md"
       ],
       "suppressed": "exempted",
+      "known": null,
       "exemptions": [
         {
           "commit": "$COMMIT",
