@@ -34,7 +34,7 @@ Each passes; `TestScripts` also holds *Every diagnostic has a hint* for `req-ado
 5. Restore the decision, `bondstone check`: `known.unmatched`, ` Fix: bondstone baseline --prune`; run it: only that entry goes, every other byte stays.
 6. `bondstone check --format sarif | jq '.runs[0].results[] | {ruleId, level, suppressions}'`: known violations carry one suppression `external`, `accepted`.
 7. `bondstone report --date 2027-01-01`: nodes, coverage, waivers, known violations and `Exemptions: none counted without --base`, exit status 0.
-8. On `main` after merging, `bondstone baseline --adopted=HEAD`: the profile ends with `adopted: <id>`; `--adopted=work` is refused, the profile unchanged.
+8. On `main` after merging, `bondstone baseline --adopted=HEAD`: the profile ends with `adopted: <id>`; `--adopted=work`, once `work` has a commit that `main` does not reach, is refused, the profile unchanged.
 
 ## The repository
 
