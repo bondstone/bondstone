@@ -4,7 +4,7 @@
 
 | Id | Title | Status | Summary |
 | --- | --- | --- | --- |
-| [CMD-baseline](CMD-baseline.md) | baseline | planned | Records the known violations of the repository, prunes those that match nothing, or records the commit at which the repository adopted bondstone. |
+| [CMD-baseline](CMD-baseline.md) | baseline | experimental | Records the known violations of the repository, prunes those that match nothing, or records the commit at which the repository adopted bondstone. |
 | [CMD-check](CMD-check.md) | check | experimental | Checks the repository's documents, code tags and rules against its configuration, after checking the configuration itself, and, given a base, how the documents changed since it and what the change asks of them. |
 | [CMD-context](CMD-context.md) | context | experimental | Says what to read before editing given files, or the files of a change since a base, and what each diff rule will ask of the change. |
 | [CMD-explain](CMD-explain.md) | explain | experimental | Explains what one rule, built-in check or type asks, why, and how to satisfy it, with the severity in force. |
@@ -13,7 +13,7 @@
 | [CMD-pack-test](CMD-pack-test.md) | pack test | experimental | Runs the fixtures of packs, bridges, adapters and presets and says which produce exactly the violations they expect. |
 | [CMD-packs](CMD-packs.md) | packs | experimental | Lists the packs, bridges, adapters and presets that are available, in the repository and in the installed library, and which of them are in use. |
 | [CMD-profile-check](CMD-profile-check.md) | profile check | experimental | Checks the configuration alone, the profile and the presets, packs, bridges and adapters it takes, without reading documents or code. |
-| [CMD-report](CMD-report.md) | report | planned | Counts nodes by type and status, code coverage, waivers by state, known violations and used exemptions, and never fails because of what it counts. |
+| [CMD-report](CMD-report.md) | report | experimental | Counts nodes by type and status, code coverage, waivers by state, known violations and used exemptions, and never fails because of what it counts. |
 | [CMD-rules](CMD-rules.md) | rules | experimental | Lists every rule and built-in check with its kind, its effective severity, the layer that set it and its lock. |
 | [CMD-status](CMD-status.md) | status | experimental | Moves a document or an item one step along its lifecycle. |
 | [CMD-supersede](CMD-supersede.md) | supersede | experimental | Replaces a document by a successor and moves the links that say what holds today. |

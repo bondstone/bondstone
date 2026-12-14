@@ -2,7 +2,7 @@
 id: CMD-report
 type: command
 title: report
-status: planned
+status: experimental
 summary: Counts nodes by type and status, code coverage, waivers by state, known violations and used exemptions, and never fails because of what it counts.
 implements: [CAP-report, CAP-output]
 ---

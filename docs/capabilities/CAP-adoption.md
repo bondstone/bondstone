@@ -2,7 +2,7 @@
 id: CAP-adoption
 type: capability
 title: Adoption
-status: draft
+status: active
 owner: Adam Dworzyński
 code: ADO
 depends-on: [CAP-configuration, CAP-documents, CAP-history, CAP-exemptions, CAP-rules, CAP-output]
@@ -16,7 +16,7 @@ A repository that has lived without bondstone adopts it in one change, without f
 
 ### REQ-ADO-001: Record the adoption commit
 
-status: planned
+status: active
 
 `bondstone baseline --adopted=<rev>` SHALL write the full id of the commit that `<rev>` names as the value of the profile's `adopted`, in place of the value it has, or as a line `adopted: <id>` at the end of the profile when it has none, changing no other byte of the profile and ending the new line as the profile's first line ends, as the editing commands do (REQ-EDT-001); and it SHALL refuse, name what is wrong and change nothing when `<rev>` names no commit, when neither the local nor the remote copy of the profile's target branch, as REQ-HIS-002 names them, reaches that commit, or when that commit holds no `.bondstone/profile.yaml`.
 
@@ -48,7 +48,7 @@ The adoption commit is recorded after the change that adopts bondstone was merge
 
 ### REQ-ADO-002: Check the change that adopts bondstone
 
-status: planned
+status: active
 
 In a check against a base whose commit holds no `.bondstone/profile.yaml`, the change that adopts bondstone, bondstone SHALL report no `history.new-status`, `history.step`, `history.immutable`, `history.deleted` and `history.unreadable-base` and no `known.added`, and SHALL run every other check, those without a base and the diff rules included; unless the profile records an adoption commit that the base is older than, when REQ-ADO-003 holds instead.
 
@@ -74,7 +74,7 @@ Old documents look new or edited when they are compared with a base that had no 
 
 ### REQ-ADO-003: Compare with the adoption commit what the base does not hold
 
-status: planned
+status: active
 
 When the profile's `adopted` names a commit that the base commit is older than, being one of its ancestors and not the commit itself, a check against a base SHALL compare each node of the working tree that the base does not have by its id, and that the adoption commit has, with its version at the adoption commit, read as REQ-HIS-005 reads the base, with the current configuration, and checked as REQ-HIS-006 to REQ-HIS-012 check a node against its base version; such a node is not new, and the change is not the one that adopts bondstone, even when its base has no profile. An entry of the list of known violations that the list at the adoption commit holds SHALL count as held at the base (REQ-ADO-012). Otherwise the adoption commit SHALL NOT be read.
 
@@ -106,7 +106,7 @@ A branch that left the target branch before it adopted bondstone compares its do
 
 ### REQ-ADO-004: Report an adoption commit that is not available
 
-status: planned
+status: active
 
 In a check against a base, when the profile's `adopted` names a commit that the repository does not have, bondstone SHALL report `history.adoption-commit`, an error, at the value of `adopted` in the profile, on no node, with the id as its detail, saying that the commit is not available, and SHALL then check the change as if the profile recorded no adoption commit. A check without a base SHALL NOT report it.
 
@@ -120,7 +120,7 @@ The hint says to fetch the history of the target branch, as a shallow clone lack
 
 ### REQ-ADO-005: Record known violations
 
-status: planned
+status: active
 
 `bondstone baseline` SHALL check the repository as `bondstone check` does without a base, and write to `.bondstone/known.yaml` one entry, as REQ-ADO-006 identifies it, for each error and warning that may be known (REQ-ADO-009) and that no waiver drops, and no other entry, so that the list holds exactly the violations of that run; it SHALL say how many entries it wrote, how many of them the list did not hold before, and how many errors and warnings could not be recorded, list those as `bondstone check` lists them, and end with exit status 1 when one of them is an error. The file SHALL start with the line `# Written by bondstone baseline. Do not edit: run bondstone baseline.`, hold only `known`, a block list of the entries, sorted by rule, then by node or file, then by detail, an entry without detail first, in the byte order of their text, each with `rule`, then `node` or `file`, then `detail` when it has one, each value written so that it reads back as given (REQ-EDT-002); over an existing file it SHALL end every line with CRLF when the first line of that file ends with CRLF, and with LF otherwise, and start with a byte-order mark when that file started with one; a new file has LF line endings and no byte-order mark. When no entry is left, it SHALL write no file and delete the one that exists. While the configuration has an error, it SHALL report it, as `bondstone check` does, and change nothing.
 
@@ -170,7 +170,7 @@ The list is a file of the configuration, reviewed like the rest of it; whether a
 
 ### REQ-ADO-006: Identify a known violation without lines
 
-status: planned
+status: active
 
 An entry of the list of known violations SHALL name a violation by its rule, by its full name; by the id of the node it lies on, or, when it lies on no node, by its file, relative to the root of the repository with `/` between folders; and by its detail, the `detail` of its diagnostic (REQ-OUT-002), when it has one; it SHALL hold no line, column or count, so violations that these do not tell apart are one entry. A violation SHALL match an entry when its rule is the entry's, it lies on the entry's node or, lying on no node, in the entry's file, and its detail is the entry's or both have none.
 
@@ -208,7 +208,7 @@ So an edit elsewhere in a document leaves its known violations known, and a docu
 
 ### REQ-ADO-007: Read the list of known violations
 
-status: planned
+status: active
 
 Bondstone SHALL read `.bondstone/known.yaml`, when it exists, as it reads the rest of the configuration (REQ-CFG-002, REQ-CFG-005): a file that holds only `known`, a list of entries with `rule`, text that is not empty, exactly one of `node` and `file`, text that is not empty, and optionally `detail`, text; and SHALL report any other key, a missing `rule`, both or neither of `node` and `file`, and a value that is not text, as a `config.invalid` error at its place, as `bondstone profile check` and every command that checks the configuration do. A missing file holds no entry. An entry whose rule names no rule in use and no built-in check, or that repeats an entry above it, is no error of the configuration but matches nothing (REQ-ADO-010).
 
@@ -240,7 +240,7 @@ The file is written by `bondstone baseline` alone, but read as a person or a mer
 
 ### REQ-ADO-008: List a known violation as info
 
-status: planned
+status: active
 
 Bondstone SHALL apply a violation's effective severity first, then waivers, then the list of known violations: a violation that an entry matches SHALL be listed with the severity `info`, whatever its effective severity, marked as known with the place of its entry, as REQ-OUT-001 and REQ-OUT-002 write it, and SHALL fail nothing, also with `--strict`; every other violation keeps its severity, also on a node that has known ones.
 
@@ -260,7 +260,7 @@ So a known violation is never hidden: every run lists it, and says where it is r
 
 ### REQ-ADO-009: Never know what must always be seen
 
-status: planned
+status: active
 
 A violation SHALL be one that may be known unless it is a violation of a diff rule; of a built-in check of the areas `config`, `history`, `exemption`, `view`, `waiver` and `known`; or of a rule declared with `known: false`, or that a preset in use locks with `{known: false}`. `bondstone baseline` SHALL record no such violation, and an entry that names its rule SHALL match nothing. A rule that a preset locks with `{}` accepts known violations.
 
@@ -286,7 +286,7 @@ What concerns a change, the configuration, views, waivers, exemptions and the li
 
 ### REQ-ADO-010: Report an entry that matches nothing
 
-status: planned
+status: active
 
 `bondstone check` SHALL report `known.unmatched`, a warning, for each entry of the list that matches no violation of the run, at the place where the entry starts in `.bondstone/known.yaml`, on no node, with the entry as its detail, written `<rule> on <node>` or `<rule> in <file>`, followed by `: <detail>` when it has one, saying why it matches nothing: no such violation is reported any more, a waiver drops it, its rule is no rule in use and no built-in check, its rule may never be known, or it repeats the entry on an earlier line; and SHALL offer the fix `bondstone baseline --prune`.
 
@@ -306,7 +306,7 @@ So the list shrinks as problems are fixed: a fixed problem is reported until its
 
 ### REQ-ADO-011: Prune the entries that match nothing
 
-status: planned
+status: active
 
 `bondstone baseline --prune` SHALL remove from `.bondstone/known.yaml` every entry that `known.unmatched` reports, with its lines, add none, and change no other byte of the file; it SHALL delete the file when no entry is left, say how many entries it removed and how many are left, and change nothing while the configuration has an error.
 
@@ -338,7 +338,7 @@ Pruning only shrinks the list, so it is the fix of `known.unmatched` that an age
 
 ### REQ-ADO-012: Let the list not grow since the base
 
-status: planned
+status: active
 
 In a check against a base, bondstone SHALL report `known.added`, an error, for each entry of the list of the working tree that the list at the base commit does not hold, compared by what identifies an entry (REQ-ADO-006), at the place where the entry starts, on the entry's node, or on no node for an entry of a file, with the entry as its detail written as for `known.unmatched` (REQ-ADO-010); unless the change adopts bondstone (REQ-ADO-002), the list at the adoption commit holds the entry (REQ-ADO-003), or the entry's node, or else its file, is at the base and the change newly adopts its rule there (REQ-ADO-013). A list at the base that cannot be read counts as holding no entry. A reset may exempt `known.added` (REQ-ADO-014).
 
@@ -364,7 +364,7 @@ The violation that an added entry records is still listed as known; what fails i
 
 ### REQ-ADO-013: Tell what a change newly adopts by the configuration of the base
 
-status: planned
+status: active
 
 To judge an added entry, and for nothing else, bondstone SHALL read the configuration of the base commit as git stores it: its profile and the presets, packs, bridges and adapters of the repository's own that it names, and its pins, taking a component from outside the repository as the one in use now when its pin at the base is the pin now, and as not in use at the base, without reading it, otherwise; a profile or a component at the base that cannot be read SHALL count as not in use there. A change SHALL newly adopt an entry's rule when that rule is no built-in check and the base does not use it, because the component that declares it now is not in use at the base in the version in use now, or does not declare it there; when the rule's effective severity at the base is `info` or `ignore` and is `warn` or `error` now; or when the entry lies on a node whose type a component declares that is not in use at the base in the version in use now.
 
@@ -414,7 +414,7 @@ So a change that raises a rule, adopts a pack or a newer version of a component 
 
 ### REQ-ADO-014: Reset the list with a trailer
 
-status: planned
+status: active
 
 In a check against a base, bondstone SHALL read trailers whose key is `Known-Violations-Reset`, in any case, from the commits of the change and from `--trailer`, as REQ-EXM-001 and REQ-EXM-006 read the keys of diff rules, while `known.added` is not at `ignore`, and report a malformed one as REQ-EXM-002 does; such a trailer SHALL exempt `known.added` as a trailer exempts a diff rule (REQ-EXM-003 to REQ-EXM-005): one that names nodes, the entries on those nodes for the whole change; one that names none, an entry when every commit of the change that changed `.bondstone/known.yaml`, each compared with its parent, carries one, work that is not committed counting as the next commit. No other key exempts `known.added`, and `--no-exemptions` reads none.
 
@@ -452,7 +452,7 @@ A deliberate reset records the list again in a commit whose trailer says why, wh
 
 ### REQ-ADO-015: Adopt a rule with known violations, without editing a document
 
-status: planned
+status: active
 
 A repository whose documents break a rule that a change adopts SHALL pass `bondstone check`, with and without a base, after `bondstone baseline` ran once in that change, without an edit of a document; a new violation SHALL then fail, and so SHALL adding its entry to the list.
 

@@ -273,7 +273,7 @@ Every fixture of each pack, bridge, adapter and preset in this repository's `lib
 
 ### REQ-FXT-009: Test known violations in a fixture
 
-status: planned
+status: active
 
 `bondstone pack test` SHALL check a fixture whose `head/` holds `.bondstone/known.yaml` with that list of known violations, and one whose `base/` holds one with that list at the base, as a check of a repository reads them (REQ-ADO-007 to REQ-ADO-012); a known violation SHALL pair only with an entry of `expect` with `severity: info` and `suppressed: known`, and such an entry only with a known violation. Since `base/` holds a profile, the change of a fixture never adopts bondstone.
 

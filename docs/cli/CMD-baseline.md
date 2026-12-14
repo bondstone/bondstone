@@ -2,7 +2,7 @@
 id: CMD-baseline
 type: command
 title: baseline
-status: planned
+status: experimental
 summary: Records the known violations of the repository, prunes those that match nothing, or records the commit at which the repository adopted bondstone.
 implements: [CAP-adoption, CAP-output]
 ---

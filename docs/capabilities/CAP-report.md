@@ -2,7 +2,7 @@
 id: CAP-report
 type: capability
 title: Report
-status: draft
+status: active
 owner: Adam Dworzyński
 code: REP
 depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-history, CAP-exemptions, CAP-adoption, CAP-output]
@@ -16,7 +16,7 @@ constrained-by: [ADR-025]
 
 ### REQ-REP-001: Count nodes by type and status
 
-status: planned
+status: active
 
 `bondstone report` SHALL check the configuration as `bondstone profile check` does, and list nothing else while it has an error; otherwise it SHALL read the documents and code tags as `bondstone check` does, and count the nodes of each type in use that has nodes, by the type's full name, in the order of those names, and, for a type with a lifecycle, the nodes in each of its statuses, in the order of its lifecycle, a status without nodes included.
 
@@ -40,7 +40,7 @@ status: planned
 
 ### REQ-REP-002: Count code coverage
 
-status: planned
+status: active
 
 For each type in use with the trait `code-traceable`, `bondstone report` SHALL count the nodes whose status needs code, how many of them a tag that covers code names, as `code.uncovered` judges it, and that number in percent of the first, rounded down, or none when no node needs code.
 
@@ -58,7 +58,7 @@ For each type in use with the trait `code-traceable`, `bondstone report` SHALL c
 
 ### REQ-REP-003: Count waivers by state
 
-status: planned
+status: active
 
 `bondstone report` SHALL count the profile's waivers that are invalid, those that expired before the date of the run, and those that hold on it, and among the latter those that drop nothing and those whose `until` is no more than 30 days after that date, or as many days as `--days` gives; and list each one that expires within those days, with its rule, its node, file or `all`, and its `until`, in the order of their `until`, then of their place in the profile.
 
@@ -78,7 +78,7 @@ So whoever owns the rules sees what comes due before a check fails on it.
 
 ### REQ-REP-004: Count known violations and used exemptions
 
-status: planned
+status: active
 
 `bondstone report` SHALL count the entries of the list of known violations, those that a violation matches and those that match nothing, and the matched ones by rule, in the order of their names; with `--base[=<rev>]`, `--trailer` and `--no-exemptions`, as `bondstone check` takes them, it SHALL also count the violations that commit trailers exempt, by the key of the trailer and by commit, and without `--base` say that it counts no exemption.
 
@@ -96,7 +96,7 @@ status: planned
 
 ### REQ-REP-005: Never fail because of what is counted
 
-status: planned
+status: active
 
 `bondstone report` SHALL end with exit status 0 whatever it counts, violations, expired waivers and entries that match nothing included, 2 when the configuration is wrong and 3 when the environment is, as REQ-OUT-004 says; it SHALL write its counts in text, one section per kind of count, and with `--format json` as one object (REQ-OUT-002) whose `report` holds `nodes`, `coverage`, `waivers`, `known` and `exemptions`; and it SHALL change no file and use no network.
 
