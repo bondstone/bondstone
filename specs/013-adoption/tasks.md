@@ -395,7 +395,7 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 - [X] T094 Run `bondstone gen` at the root and on a copy of the example after T089–T093, since documents changed, and copy back and commit what it writes (depends on T091, T093)
 - [X] T095 [P] Check that `.github/workflows/ci.yml` runs `go test ./...` on Linux, macOS and Windows and on Linux with git 2.25, so that the scripts of CRLF, byte-order marks and UTF-16, the reset trailer in a message with both, the histories with merges and the adoption commit, and the lines under `[windows]` run on each, as the Done When of spec.md asks; change nothing if it does, and say what is missing otherwise
 - [X] T096 Run `bondstone update --restore`, `bondstone check --base=bondstone-v01` and `bondstone check` at the root, and the check of the example as `scripts/verify.sh` runs it, with the engine and the library installed into a scratch prefix as AGENTS.md says. Fix what they report in the documents, in `docs/`, `specs/*/spec.md` or `example/docs/`, by an offered fix, or by running `bondstone gen`, until both report no error and no warning, every feature of `specs/` included, but what the Documents phase and finish resolve: requirements of this build that are planned while their code is tagged, CAP-adoption and CAP-report drafts, CMD-baseline and CMD-report planned, ADR-064 to ADR-067 proposed, and this feature, implemented and in no release. A `starter/living-specs-updated` or `starter-cli/references-updated` on a capability or a command that this build does not modify means a region tagged for it was edited: undo that edit, or bring it to the user. Never add a severity, `ignore`, a waiver, a known violation, a trailer the user has not agreed to or a `not-documents` entry, and never run `bondstone update` or `bondstone baseline`, to make the check pass: ask the user instead (depends on T089, T090, T094)
-- [ ] T097 Run the tests, the commands and the expectations of `specs/013-adoption/quickstart.md`, the steps by hand on a scratch copy of the example included, then `scripts/verify.sh bondstone-v01` and `scripts/verify.sh` without an argument. Both pass, but for what T096 leaves to the Documents phase and finish; the working tree holds no file that the runs wrote (depends on T089–T096)
+- [X] T097 Run the tests, the commands and the expectations of `specs/013-adoption/quickstart.md`, the steps by hand on a scratch copy of the example included, then `scripts/verify.sh bondstone-v01` and `scripts/verify.sh` without an argument. Both pass, but for what T096 leaves to the Documents phase and finish; the working tree holds no file that the runs wrote (depends on T089–T096)
 
 ---
 
@@ -405,57 +405,57 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 The implementing tasks above tagged the code of every requirement; T068 tagged REQ-ADO-015 with REQ-ADO-012. Statuses move with `bondstone status <id> <status>`, from a binary built and installed into a scratch prefix as AGENTS.md says, with `-C` at the root of this repository: `draft` to `active` for CAP-adoption and CAP-report first, since an active requirement belongs to an active capability, then `planned` to `active` for each requirement, and `planned` to `experimental` for CMD-baseline and CMD-report. It writes the views each step makes stale; run `bondstone gen` only where the check offers it. Where `bondstone status` refuses, it lists the errors the step would add: fix those, or reopen the task that implements the node, never edit the status by hand to get past it. After each activation, `bondstone check --base=bondstone-v01` reports no `code.uncovered` and no `history.step` for the node; if it reports `code.uncovered`, its code is not tagged, and the task that implements it is reopened. The capabilities and references say what they promise in their own words, citing no section, principle or decision number of `docs/design.md` or `docs/format.md`.
 
-- [ ] T098 Update CAP-adoption in `docs/capabilities/CAP-adoption.md` so that it says what was built: correct in place every requirement and scenario of REQ-ADO-001 to REQ-ADO-015 whose wording the implementation showed to be wrong or unclear, such as a line, a count, a reason of `known.unmatched` or a step of a history
-- [ ] T099 Update CAP-report in `docs/capabilities/CAP-report.md` so that it says what was built: REQ-REP-001 to REQ-REP-005 and their scenarios as their scripts run, with the lines and keys that `report` writes
-- [ ] T100 Update CAP-output in `docs/capabilities/CAP-output.md` so that it says what was built: REQ-OUT-001 and REQ-OUT-002 with ` Known:` and `known`; REQ-OUT-005 with the three new checks and CAP-adoption and CAP-report in *Every diagnostic has a hint*, `report` among the commands run again as JSON; REQ-OUT-007 and its scenarios as their scripts run
-- [ ] T101 Update CAP-configuration in `docs/capabilities/CAP-configuration.md` so that it says what was built: REQ-CFG-006 with `adopted`, REQ-CFG-022 and *Fixes for commands that come later* as its script now runs, REQ-CFG-035 with the checks on known violations
-- [ ] T102 Update CAP-rules in `docs/capabilities/CAP-rules.md` so that it says what was built: REQ-RUL-019 with the column `never known` and `known` in JSON, REQ-RUL-020 and REQ-RUL-022 with the line `Known violations:`, and the scenarios of REQ-RUL-022 with the line their scripts now assert
-- [ ] T103 Update CAP-history in `docs/capabilities/CAP-history.md` so that it says what was built: REQ-HIS-001 as the adoption of bondstone lets the checks of history run, in the words of what `check --base` now does
-- [ ] T104 Update CAP-exemptions in `docs/capabilities/CAP-exemptions.md` so that it says what was built: REQ-EXM-001 with `Known-Violations-Reset` among the keys read while `known.added` is not at `ignore`
-- [ ] T105 Update CAP-editing in `docs/capabilities/CAP-editing.md` so that it says what was built: REQ-EDT-017 and *The checks on known violations are refused* as its script runs, with the reason `waive` gives
-- [ ] T106 Update CAP-fixtures in `docs/capabilities/CAP-fixtures.md` so that it says what was built: REQ-FXT-009 and its scenarios as their scripts run
-- [ ] T107 Update CAP-agents in `docs/capabilities/CAP-agents.md` so that it says what was built: REQ-AGT-011 with `bondstone baseline --prune` as the skill now says it, and *Only commands that exist* as `TestSkill` holds it
-- [ ] T108 Update the reference `docs/cli/CMD-baseline.md` to match the code: its synopsis, options, exit statuses, the three modes, the refusals of `--adopted`, the hint of a command line that cannot be parsed, the text and JSON output with their lines and keys in order, and its examples as `baseline` writes them; move CMD-baseline from `planned` to `experimental` with `bondstone status CMD-baseline experimental`
-- [ ] T109 Update the reference `docs/cli/CMD-report.md` to match the code: its synopsis, options with `--days`, exit statuses, the sections of the text, the JSON with its keys in order, and its examples as `report` writes them; move CMD-report from `planned` to `experimental` with `bondstone status CMD-report experimental`
-- [ ] T110 Update the reference `docs/cli/CMD-check.md` to match the code: known violations in text and JSON, `known.added`, `known.unmatched` and `history.adoption-commit`, `Known-Violations-Reset`, the adoption of bondstone against a base, and `--format sarif` with the log, its fingerprint and an example as `check` writes it. CMD-check is `experimental` already and stays so
-- [ ] T111 Update the references `docs/cli/CMD-profile-check.md` (the list of known violations read and reported, `adopted`, `--format sarif` refused), `docs/cli/CMD-rules.md` (the column `never known`, `known` in JSON, its examples), `docs/cli/CMD-explain.md` (the line `Known violations:`, `known` in JSON, its examples), `docs/cli/CMD-waive.md` (the refusal of a check on known violations) and `docs/cli/CMD-pack-test.md` (a list at a fixture's head and base, `suppressed: known`) to match the code. Each is `experimental` already and stays so
-- [ ] T112 Activate CAP-adoption in `docs/capabilities/CAP-adoption.md`, from `draft` to `active`, with `bondstone status CAP-adoption active`, before its requirements (depends on T098)
-- [ ] T113 Activate CAP-report in `docs/capabilities/CAP-report.md`, from `draft` to `active`, with `bondstone status CAP-report active`, before its requirements (depends on T099)
-- [ ] T114 Activate REQ-ADO-001 with `bondstone status REQ-ADO-001 active`; T061 tagged its code (depends on T112)
-- [ ] T115 Activate REQ-ADO-002; T062 and T064 tagged its code
-- [ ] T116 Activate REQ-ADO-003; T063 tagged its code
-- [ ] T117 Activate REQ-ADO-004; T062 tagged its code
-- [ ] T118 Activate REQ-ADO-005; T022 and T023 tagged its code
-- [ ] T119 Activate REQ-ADO-006; T018 tagged its code
-- [ ] T120 Activate REQ-ADO-007; T017 tagged its code
-- [ ] T121 Activate REQ-ADO-008; T019 tagged its code
-- [ ] T122 Activate REQ-ADO-009; T005 tagged its code
-- [ ] T123 Activate REQ-ADO-010; T038 tagged its code
-- [ ] T124 Activate REQ-ADO-011; T039 tagged its code
-- [ ] T125 Activate REQ-ADO-012; T048 tagged its code
-- [ ] T126 Activate REQ-ADO-013; T049 tagged its code
-- [ ] T127 Activate REQ-ADO-014; T050 tagged its code
-- [ ] T128 Activate REQ-ADO-015; T068 tagged it with REQ-ADO-012 on `known.Added`
-- [ ] T129 Activate REQ-REP-001 in `docs/capabilities/CAP-report.md` with `bondstone status REQ-REP-001 active`; T083 tagged its code (depends on T113)
-- [ ] T130 Activate REQ-REP-002; T082 and T083 tagged its code
-- [ ] T131 Activate REQ-REP-003; T083 and T084 tagged its code
-- [ ] T132 Activate REQ-REP-004; T083 tagged its code
-- [ ] T133 Activate REQ-REP-005; T084 and T085 tagged its code
-- [ ] T134 Activate REQ-OUT-007 in `docs/capabilities/CAP-output.md` with `bondstone status REQ-OUT-007 active`; T074, T075 and T076 tagged its code
-- [ ] T135 Activate REQ-FXT-009 in `docs/capabilities/CAP-fixtures.md` with `bondstone status REQ-FXT-009 active`; T071 tagged its code
-- [ ] T136 REQ-OUT-001 in `docs/capabilities/CAP-output.md` is active already. Check that the writer of ` Known:` in `internal/diag/report.go` carries `bondstone: REQ-OUT-001` (T021), and leave its status
-- [ ] T137 REQ-OUT-002 is active already. Check that the writer of `known` in `internal/diag/json.go` carries `bondstone: REQ-OUT-002` (T021), and leave its status
-- [ ] T138 REQ-OUT-005 is active already. Check that `internal/diag/checks.go` carries `bondstone: REQ-OUT-005`, unchanged, that `TestEveryCheckIsExplained` holds the three new checks (T024) and that `TestScripts` holds *Every diagnostic has a hint* for `req-ado-` and `req-rep-` (T025), and leave its status
-- [ ] T139 REQ-CFG-006 in `docs/capabilities/CAP-configuration.md` is active already. Check that the reading of `adopted` carries `bondstone: REQ-CFG-006` (T059), and leave its status
-- [ ] T140 REQ-CFG-022 is active already. Check that the reading of a rule's `fix` in `internal/config/` carries `bondstone: REQ-CFG-022`, unchanged, and leave its status
-- [ ] T141 REQ-CFG-035 is active already. Check that the refusal of a waiver of a check on known violations in `internal/gate/gate.go` carries `bondstone: REQ-CFG-035` (T051), and leave its status
-- [ ] T142 REQ-EDT-017 in `docs/capabilities/CAP-editing.md` is active already. Check that the refusal in `internal/editing/waive.go` carries `bondstone: REQ-EDT-017` (T051), and leave its status
-- [ ] T143 REQ-EXM-001 in `docs/capabilities/CAP-exemptions.md` is active already. Check that `ExemptKeys` in `internal/config/severities.go` carries `bondstone: REQ-EXM-001`, unchanged (T050), and leave its status
-- [ ] T144 REQ-HIS-001 in `docs/capabilities/CAP-history.md` is active already. Check that the code of `--base` carries `bondstone: REQ-HIS-001`, unchanged, and leave its status
-- [ ] T145 REQ-RUL-019 in `docs/capabilities/CAP-rules.md` is active already. Check that the column `never known` carries `bondstone: REQ-RUL-019` (T031), and leave its status
-- [ ] T146 REQ-RUL-020 is active already. Check that the line `Known violations:` of `explain` carries `bondstone: REQ-RUL-020` (T032), and leave its status
-- [ ] T147 REQ-RUL-022 is active already. Check that the same function carries `bondstone: REQ-RUL-022` (T032), and leave its status
-- [ ] T148 REQ-AGT-011 in `docs/capabilities/CAP-agents.md` is active already. Check that `TestSkill` carries `bondstone: REQ-AGT-011`, unchanged (T037), and leave its status
+- [X] T098 Update CAP-adoption in `docs/capabilities/CAP-adoption.md` so that it says what was built: correct in place every requirement and scenario of REQ-ADO-001 to REQ-ADO-015 whose wording the implementation showed to be wrong or unclear, such as a line, a count, a reason of `known.unmatched` or a step of a history
+- [X] T099 Update CAP-report in `docs/capabilities/CAP-report.md` so that it says what was built: REQ-REP-001 to REQ-REP-005 and their scenarios as their scripts run, with the lines and keys that `report` writes
+- [X] T100 Update CAP-output in `docs/capabilities/CAP-output.md` so that it says what was built: REQ-OUT-001 and REQ-OUT-002 with ` Known:` and `known`; REQ-OUT-005 with the three new checks and CAP-adoption and CAP-report in *Every diagnostic has a hint*, `report` among the commands run again as JSON; REQ-OUT-007 and its scenarios as their scripts run
+- [X] T101 Update CAP-configuration in `docs/capabilities/CAP-configuration.md` so that it says what was built: REQ-CFG-006 with `adopted`, REQ-CFG-022 and *Fixes for commands that come later* as its script now runs, REQ-CFG-035 with the checks on known violations
+- [X] T102 Update CAP-rules in `docs/capabilities/CAP-rules.md` so that it says what was built: REQ-RUL-019 with the column `never known` and `known` in JSON, REQ-RUL-020 and REQ-RUL-022 with the line `Known violations:`, and the scenarios of REQ-RUL-022 with the line their scripts now assert
+- [X] T103 Update CAP-history in `docs/capabilities/CAP-history.md` so that it says what was built: REQ-HIS-001 as the adoption of bondstone lets the checks of history run, in the words of what `check --base` now does
+- [X] T104 Update CAP-exemptions in `docs/capabilities/CAP-exemptions.md` so that it says what was built: REQ-EXM-001 with `Known-Violations-Reset` among the keys read while `known.added` is not at `ignore`
+- [X] T105 Update CAP-editing in `docs/capabilities/CAP-editing.md` so that it says what was built: REQ-EDT-017 and *The checks on known violations are refused* as its script runs, with the reason `waive` gives
+- [X] T106 Update CAP-fixtures in `docs/capabilities/CAP-fixtures.md` so that it says what was built: REQ-FXT-009 and its scenarios as their scripts run
+- [X] T107 Update CAP-agents in `docs/capabilities/CAP-agents.md` so that it says what was built: REQ-AGT-011 with `bondstone baseline --prune` as the skill now says it, and *Only commands that exist* as `TestSkill` holds it
+- [X] T108 Update the reference `docs/cli/CMD-baseline.md` to match the code: its synopsis, options, exit statuses, the three modes, the refusals of `--adopted`, the hint of a command line that cannot be parsed, the text and JSON output with their lines and keys in order, and its examples as `baseline` writes them; move CMD-baseline from `planned` to `experimental` with `bondstone status CMD-baseline experimental`
+- [X] T109 Update the reference `docs/cli/CMD-report.md` to match the code: its synopsis, options with `--days`, exit statuses, the sections of the text, the JSON with its keys in order, and its examples as `report` writes them; move CMD-report from `planned` to `experimental` with `bondstone status CMD-report experimental`
+- [X] T110 Update the reference `docs/cli/CMD-check.md` to match the code: known violations in text and JSON, `known.added`, `known.unmatched` and `history.adoption-commit`, `Known-Violations-Reset`, the adoption of bondstone against a base, and `--format sarif` with the log, its fingerprint and an example as `check` writes it. CMD-check is `experimental` already and stays so
+- [X] T111 Update the references `docs/cli/CMD-profile-check.md` (the list of known violations read and reported, `adopted`, `--format sarif` refused), `docs/cli/CMD-rules.md` (the column `never known`, `known` in JSON, its examples), `docs/cli/CMD-explain.md` (the line `Known violations:`, `known` in JSON, its examples), `docs/cli/CMD-waive.md` (the refusal of a check on known violations) and `docs/cli/CMD-pack-test.md` (a list at a fixture's head and base, `suppressed: known`) to match the code. Each is `experimental` already and stays so
+- [X] T112 Activate CAP-adoption in `docs/capabilities/CAP-adoption.md`, from `draft` to `active`, with `bondstone status CAP-adoption active`, before its requirements (depends on T098)
+- [X] T113 Activate CAP-report in `docs/capabilities/CAP-report.md`, from `draft` to `active`, with `bondstone status CAP-report active`, before its requirements (depends on T099)
+- [X] T114 Activate REQ-ADO-001 with `bondstone status REQ-ADO-001 active`; T061 tagged its code (depends on T112)
+- [X] T115 Activate REQ-ADO-002; T062 and T064 tagged its code
+- [X] T116 Activate REQ-ADO-003; T063 tagged its code
+- [X] T117 Activate REQ-ADO-004; T062 tagged its code
+- [X] T118 Activate REQ-ADO-005; T022 and T023 tagged its code
+- [X] T119 Activate REQ-ADO-006; T018 tagged its code
+- [X] T120 Activate REQ-ADO-007; T017 tagged its code
+- [X] T121 Activate REQ-ADO-008; T019 tagged its code
+- [X] T122 Activate REQ-ADO-009; T005 tagged its code
+- [X] T123 Activate REQ-ADO-010; T038 tagged its code
+- [X] T124 Activate REQ-ADO-011; T039 tagged its code
+- [X] T125 Activate REQ-ADO-012; T048 tagged its code
+- [X] T126 Activate REQ-ADO-013; T049 tagged its code
+- [X] T127 Activate REQ-ADO-014; T050 tagged its code
+- [X] T128 Activate REQ-ADO-015; T068 tagged it with REQ-ADO-012 on `known.Added`
+- [X] T129 Activate REQ-REP-001 in `docs/capabilities/CAP-report.md` with `bondstone status REQ-REP-001 active`; T083 tagged its code (depends on T113)
+- [X] T130 Activate REQ-REP-002; T082 and T083 tagged its code
+- [X] T131 Activate REQ-REP-003; T083 and T084 tagged its code
+- [X] T132 Activate REQ-REP-004; T083 tagged its code
+- [X] T133 Activate REQ-REP-005; T084 and T085 tagged its code
+- [X] T134 Activate REQ-OUT-007 in `docs/capabilities/CAP-output.md` with `bondstone status REQ-OUT-007 active`; T074, T075 and T076 tagged its code
+- [X] T135 Activate REQ-FXT-009 in `docs/capabilities/CAP-fixtures.md` with `bondstone status REQ-FXT-009 active`; T071 tagged its code
+- [X] T136 REQ-OUT-001 in `docs/capabilities/CAP-output.md` is active already. Check that the writer of ` Known:` in `internal/diag/report.go` carries `bondstone: REQ-OUT-001` (T021), and leave its status
+- [X] T137 REQ-OUT-002 is active already. Check that the writer of `known` in `internal/diag/json.go` carries `bondstone: REQ-OUT-002` (T021), and leave its status
+- [X] T138 REQ-OUT-005 is active already. Check that `internal/diag/checks.go` carries `bondstone: REQ-OUT-005`, unchanged, that `TestEveryCheckIsExplained` holds the three new checks (T024) and that `TestScripts` holds *Every diagnostic has a hint* for `req-ado-` and `req-rep-` (T025), and leave its status
+- [X] T139 REQ-CFG-006 in `docs/capabilities/CAP-configuration.md` is active already. Check that the reading of `adopted` carries `bondstone: REQ-CFG-006` (T059), and leave its status
+- [X] T140 REQ-CFG-022 is active already. Check that the reading of a rule's `fix` in `internal/config/` carries `bondstone: REQ-CFG-022`, unchanged, and leave its status
+- [X] T141 REQ-CFG-035 is active already. Check that the refusal of a waiver of a check on known violations in `internal/gate/gate.go` carries `bondstone: REQ-CFG-035` (T051), and leave its status
+- [X] T142 REQ-EDT-017 in `docs/capabilities/CAP-editing.md` is active already. Check that the refusal in `internal/editing/waive.go` carries `bondstone: REQ-EDT-017` (T051), and leave its status
+- [X] T143 REQ-EXM-001 in `docs/capabilities/CAP-exemptions.md` is active already. Check that `ExemptKeys` in `internal/config/severities.go` carries `bondstone: REQ-EXM-001`, unchanged (T050), and leave its status
+- [X] T144 REQ-HIS-001 in `docs/capabilities/CAP-history.md` is active already. Check that the code of `--base` carries `bondstone: REQ-HIS-001`, unchanged, and leave its status
+- [X] T145 REQ-RUL-019 in `docs/capabilities/CAP-rules.md` is active already. Check that the column `never known` carries `bondstone: REQ-RUL-019` (T031), and leave its status
+- [X] T146 REQ-RUL-020 is active already. Check that the line `Known violations:` of `explain` carries `bondstone: REQ-RUL-020` (T032), and leave its status
+- [X] T147 REQ-RUL-022 is active already. Check that the same function carries `bondstone: REQ-RUL-022` (T032), and leave its status
+- [X] T148 REQ-AGT-011 in `docs/capabilities/CAP-agents.md` is active already. Check that `TestSkill` carries `bondstone: REQ-AGT-011`, unchanged (T037), and leave its status
 
 ---
 
