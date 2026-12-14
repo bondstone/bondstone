@@ -64,3 +64,6 @@
 | [ADR-058](ADR-058-move-the-links-to-a-replaced-document-to-its-successor-except-where-they-are-history.md) | Move the links to a replaced document to its successor, except where they are history | accepted | 2026-12-11 | Adam Dworzyński |  |  |
 | [ADR-059](ADR-059-give-the-fields-and-links-of-a-new-document-as-repeated-set-key-value.md) | Give the fields and links of a new document as repeated --set key=value | accepted | 2026-12-11 | Adam Dworzyński |  |  |
 | [ADR-060](ADR-060-decompose-letters-for-a-slug-with-golang-org-x-text.md) | Decompose letters for a slug with golang.org/x/text | accepted | 2026-12-11 | Adam Dworzyński |  |  |
+| [ADR-061](ADR-061-ship-one-general-skill-and-give-the-engine-no-process.md) | Ship one general skill and give the engine no process | accepted | 2026-12-14 | Adam Dworzyński |  |  |
+| [ADR-062](ADR-062-judge-the-diff-rules-before-an-edit-as-if-each-file-at-hand-changed-throughout.md) | Judge the diff rules before an edit as if each file at hand changed throughout | accepted | 2026-12-14 | Adam Dworzyński |  |  |
+| [ADR-063](ADR-063-ask-the-diff-rules-what-they-name-through-the-evaluator-of-the-check.md) | Ask the diff rules what they name through the evaluator of the check | accepted | 2026-12-14 | Adam Dworzyński |  |  |

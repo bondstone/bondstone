@@ -1,0 +1,36 @@
+# bondstone: REQ-AGT-007
+# Scenario: Only line endings changed
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+crlf docs/capabilities/CAP-habits.md
+bom docs/capabilities/CAP-habits.md
+exec git add -A
+exec git commit -q -m endings
+rev BASE main
+exec bondstone context --base=main --date 2027-01-01 --format json
+status 0
+stdout '(?s)"files": \[\],\n  "nodes": \[\],\n  "rules": \[\]\n\}'
+exec bondstone context --base=main --date 2027-01-01
+status 0
+expand $WORK/want.txt
+cmp stdout $WORK/want.txt
+# Named, the file is at hand, and its document did not change since the base.
+exec bondstone context docs/capabilities/CAP-habits.md --base=main --date 2027-01-01 --format json
+status 0
+stdout '"file": "docs/capabilities/CAP-habits\.md",\n      "change": "modified",'
+stdout '(?s)"id": "CAP-habits",(\n      [^\n]*)*?\n      "changed": false,'
+! stdout '"changed": true'
+exec git status --porcelain
+! stdout .
+
+-- want.txt --
+Compared with main at $BASE.
+The change touches no file since the base.

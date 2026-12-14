@@ -1,0 +1,80 @@
+# bondstone: REQ-AGT-003
+# Scenario: CRLF, a byte-order mark and Latin-1
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example lf
+source example crlf
+cp cafe.py lf/src/reminders.py
+cp cafe.py crlf/src/reminders.py
+latin1 lf/src/reminders.py crlf/src/reminders.py
+crlf crlf/src/reminders.py crlf/docs/adr/ADR-001-use-firebase-for-storage.md crlf/docs/adr/ADR-002-store-habits-locally-with-sqlite.md crlf/docs/adr/ADR-003-schedule-reminders-with-local-notifications.md crlf/docs/capabilities/CAP-habits.md crlf/docs/capabilities/CAP-reminders.md crlf/docs/discovery/EXP-1-reminder-prototype-with-ten-users.md crlf/docs/discovery/OPP-1-i-forget-to-log-my-habits.md crlf/docs/discovery/OPP-2-i-lose-motivation-after-breaking-a-streak.md crlf/docs/discovery/OUT-1-more-users-keep-their-habits-for-a-week.md crlf/docs/discovery/SOL-1-smart-reminders-at-the-usual-habit-time.md crlf/docs/discovery/SOL-2-streak-freeze.md
+bom crlf/src/reminders.py crlf/docs/adr/ADR-001-use-firebase-for-storage.md crlf/docs/adr/ADR-002-store-habits-locally-with-sqlite.md crlf/docs/adr/ADR-003-schedule-reminders-with-local-notifications.md crlf/docs/capabilities/CAP-habits.md crlf/docs/capabilities/CAP-reminders.md crlf/docs/discovery/EXP-1-reminder-prototype-with-ten-users.md crlf/docs/discovery/OPP-1-i-forget-to-log-my-habits.md crlf/docs/discovery/OPP-2-i-lose-motivation-after-breaking-a-streak.md crlf/docs/discovery/OUT-1-more-users-keep-their-habits-for-a-week.md crlf/docs/discovery/SOL-1-smart-reminders-at-the-usual-habit-time.md crlf/docs/discovery/SOL-2-streak-freeze.md
+
+cd $WORK/lf
+exec git init -q
+exec git add -A
+exec git commit -q -m base
+settime src/reminders.py
+settime docs/capabilities/CAP-reminders.md
+settime docs/adr/ADR-002-store-habits-locally-with-sqlite.md
+settime docs/capabilities/README.md
+exec bondstone context src/reminders.py --date 2027-01-01 --format json
+status 0
+cp stdout $WORK/lf.json
+stdout '"line": 14,'
+sametime src/reminders.py
+sametime docs/capabilities/CAP-reminders.md
+sametime docs/adr/ADR-002-store-habits-locally-with-sqlite.md
+sametime docs/capabilities/README.md
+exec git status --porcelain
+! stdout .
+
+cd $WORK/crlf
+exec git init -q
+exec git add -A
+exec git commit -q -m base
+settime src/reminders.py
+settime docs/capabilities/CAP-reminders.md
+settime docs/adr/ADR-002-store-habits-locally-with-sqlite.md
+settime docs/capabilities/README.md
+exec bondstone context src/reminders.py --date 2027-01-01 --format json
+status 0
+cmp stdout $WORK/lf.json
+sametime src/reminders.py
+sametime docs/capabilities/CAP-reminders.md
+sametime docs/adr/ADR-002-store-habits-locally-with-sqlite.md
+sametime docs/capabilities/README.md
+exec git status --porcelain
+! stdout .
+
+-- cafe.py --
+"""Reminders: a local notification at each habit's usual time."""
+
+from datetime import date, datetime
+
+from store import Habit, Store
+
+
+def notify(title: str, body: str) -> None:
+    """Hand a notification to the operating system."""
+    print(f"[notification] {title}: {body}")
+
+
+# Café
+# bondstone: REQ-REM-001
+def send_due_reminders(store: Store, now: datetime) -> list[str]:
+    """Remind of every habit whose usual time is now, and return their names."""
+    sent = []
+    for habit in store.habits_at(now.strftime("%H:%M")):
+        if skip_reminder(store, habit, now.date()):
+            continue
+        notify("Time to " + habit.name, "Log it once you are done.")
+        sent.append(habit.name)
+    return sent
+
+
+# bondstone: REQ-REM-002
+def skip_reminder(store: Store, habit: Habit, day: date) -> bool:
+    """A habit that is already done that day gets no reminder."""
+    return store.is_done(habit, day)

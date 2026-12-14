@@ -11,7 +11,7 @@ exec git commit -qm base
 ! exec bondstone check --format json
 status 1
 stdout '"rule": "profile/read-first",'
-stdout '"hint": "Read what concerns docs/adr/ADR-001-x\.md before editing it\.",\s+"fix": null,\s+"node": "ADR-001",'
+stdout '"hint": "Export the graph and look for ADR-001 in it\.",\s+"fix": null,\s+"node": "ADR-001",'
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0
@@ -23,8 +23,8 @@ rules:
     description: A decision is read first.
     select: {type: adr}
     require: {field: date}
-    fix: bondstone context {file}
-    hint: Read what concerns {file} before editing it.
+    fix: bondstone graph
+    hint: Export the graph and look for {node} in it.
 -- repo/docs/adr/ADR-001-x.md --
 ---
 id: ADR-001

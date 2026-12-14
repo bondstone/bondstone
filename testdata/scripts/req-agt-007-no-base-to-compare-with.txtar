@@ -1,0 +1,30 @@
+# bondstone: REQ-AGT-007
+# Scenario: No base to compare with
+
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+! exec bondstone check --base
+status 3
+cp stderr $WORK/check.txt
+! exec bondstone context --base
+status 3
+! stdout .
+cmp stderr $WORK/check.txt
+! exec bondstone context --base --format json
+status 3
+stdout '"outcome": "environment",'
+stdout '"error": \{\n    "message": '
+! stdout '"files":'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]

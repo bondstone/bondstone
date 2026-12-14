@@ -1,0 +1,219 @@
+# Acceptance: 4. An agent adds a feature
+# On the example: snooze
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+
+# What to read before editing: the requirements, their capability, the decisions that may no
+# longer be edited, the next id and what the diff rule will ask.
+exec bondstone context src/reminders.py --date 2027-01-01 --format json
+status 0
+stdout '"id": "REQ-REM-001",'
+stdout '"id": "REQ-REM-002",'
+stdout '(?s)"id": "CAP-reminders",(\n      [^\n]*)*?\n      "next": \[\n        \{\n          "type": "capability/requirement",\n          "id": "REQ-REM-003",\n          "pattern": "REQ-REM-\{n:3\}",\n          "section": "Requirements",\n          "heading": "### REQ-REM-003: \{title\}"'
+stdout '(?s)"id": "ADR-003",(\n      [^\n]*)*?\n      "immutable": \{\n        "status": "accepted",'
+stdout '(?s)"rule": "profile/specs-updated",.*"nodes": \[\n        \{\n          "id": "CAP-reminders",'
+
+# A new decision, scaffolded by new; the agent fills in its placeholders.
+exec bondstone new adr 'Snooze reminders with a delayed notification' --owner sam --date 2027-01-01 --format json
+status 0
+stdout '"id": "ADR-004",'
+stdout '"file": "docs/adr/ADR-004-snooze-reminders-with-a-delayed-notification\.md",'
+# The agent keeps the frontmatter that new wrote, its place and status included.
+grep '\A---\r?\nid: ADR-004\r?\ntype: adr\r?\ntitle: Snooze reminders with a delayed notification\r?\nstatus: proposed\r?\nowner: sam\r?\ndate: 2027-01-01\r?\n---\r?\n' docs/adr/ADR-004-snooze-reminders-with-a-delayed-notification.md
+cp $WORK/agent/ADR-004.md docs/adr/ADR-004-snooze-reminders-with-a-delayed-notification.md
+
+# The requirement, with the heading that next gave and its first status, the link and the code.
+cp $WORK/agent/CAP-reminders.md docs/capabilities/CAP-reminders.md
+cp $WORK/agent/reminders.py src/reminders.py
+exec bondstone status REQ-REM-003 active --date 2027-01-01
+status 0
+
+# The check offers gen for the view that is stale, and reports nothing else.
+rev BASE main
+! exec bondstone check --base=main --date 2027-01-01 --format json
+status 1
+expand $WORK/want-first.json
+cmp stdout $WORK/want-first.json
+stdout '"fix": \[\s*"bondstone",\s*"gen"\s*\],'
+exec bondstone gen
+status 0
+exec bondstone check --base=main --date 2027-01-01 --format json
+status 0
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- agent/ADR-004.md --
+---
+id: ADR-004
+type: adr
+title: Snooze reminders with a delayed notification
+status: proposed
+owner: sam
+date: 2027-01-01
+---
+## Context
+
+Users who are busy when a reminder fires dismiss it and forget the habit.
+
+## Decision
+
+We let the user snooze a reminder, and send it again with a delayed local notification.
+
+## Consequences
+
+The operating system delivers the delayed notification, so that the app keeps no timer of its own. A notification that is scheduled survives a restart.
+
+## Alternatives
+
+A timer inside the app: it is lost when the operating system stops the app.
+-- agent/CAP-reminders.md --
+---
+id: CAP-reminders
+type: capability
+title: Habit reminders
+status: active
+owner: sam
+code: REM
+depends-on: CAP-habits
+constrained-by: [ADR-002, ADR-003, ADR-004]
+---
+
+## Purpose
+
+Users get reminded of a habit at its usual time, so that they neither forget to do it nor forget to log it.
+
+## Requirements
+
+### REQ-REM-001: Remind at the usual time
+
+The app SHALL send a notification for each habit at its usual time every day.
+
+#### Scenario: Reminder fires
+
+- GIVEN the habit "Read" at 21:00
+- WHEN it is 21:00
+- THEN the user gets the notification "Time to Read"
+
+### REQ-REM-002: Skip reminders for completed habits
+
+The app SHALL NOT send the reminder of a habit that is already logged as done that day.
+
+#### Scenario: Already done
+
+- GIVEN "Read" at 21:00 is done today
+- WHEN it is 21:00
+- THEN the user gets no notification for "Read"
+
+### REQ-REM-003: Snooze a reminder
+
+status: planned
+
+The app SHALL let the user snooze a reminder, and send it again ten minutes later.
+
+#### Scenario: Snoozed
+
+- GIVEN the notification "Time to Read"
+- WHEN the user snoozes it
+- THEN the user gets it again ten minutes later
+-- agent/reminders.py --
+"""Reminders: a local notification at each habit's usual time."""
+
+from datetime import date, datetime, timedelta
+
+from store import Habit, Store
+
+
+def notify(title: str, body: str) -> None:
+    """Hand a notification to the operating system."""
+    print(f"[notification] {title}: {body}")
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(store: Store, now: datetime) -> list[str]:
+    """Remind of every habit whose usual time is now, and return their names."""
+    sent = []
+    for habit in store.habits_at(now.strftime("%H:%M")):
+        if skip_reminder(store, habit, now.date()):
+            continue
+        notify("Time to " + habit.name, "Log it once you are done.")
+        sent.append(habit.name)
+    return sent
+
+
+# bondstone: REQ-REM-002
+def skip_reminder(store: Store, habit: Habit, day: date) -> bool:
+    """A habit that is already done that day gets no reminder."""
+    return store.is_done(habit, day)
+
+
+# bondstone: REQ-REM-003
+def snooze(habit: Habit, now: datetime) -> datetime:
+    """When a snoozed reminder of the habit is sent again."""
+    return now + timedelta(minutes=10)
+-- want-first.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "violations",
+  "diagnostics": [
+    {
+      "rule": "view.stale",
+      "severity": "error",
+      "file": "docs/capabilities/requirements.md",
+      "line": null,
+      "column": null,
+      "message": "docs/capabilities/requirements.md is not what the view capability/requirements makes of the documents now",
+      "hint": "Run bondstone gen, which writes the view again from the documents and the configuration; never edit a generated file by hand.",
+      "fix": [
+        "bondstone",
+        "gen"
+      ],
+      "node": null,
+      "detail": "capability/requirements",
+      "files": null,
+      "suppressed": null,
+      "exemptions": null
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 12,
+    "items": 5
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 12,
+    "items": 5
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

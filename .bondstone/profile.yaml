@@ -11,6 +11,10 @@
 # the change: a trailer Spec-Impact that the user agreed to exempts the diff rules that name
 # it, which are then listed as info.
 #
+# bondstone context says, before an edit, what the files at hand concern and what the diff
+# rules of this profile will ask, reading this configuration as bondstone check does and
+# changing nothing.
+#
 # bondstone new, status and supersede change documents, and bondstone waive adds to waivers
 # in this profile. Each first checks this repository as bondstone check does without a base,
 # and refuses, changing nothing, an edit that would add an error. A waiver is added only when

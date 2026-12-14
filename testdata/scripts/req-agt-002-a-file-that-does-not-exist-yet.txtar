@@ -1,0 +1,52 @@
+# bondstone: REQ-AGT-002
+# Scenario: A file that does not exist yet
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/snooze.py docs/adr/ADR-004-snooze.md --date 2027-01-01 --format json
+status 0
+cmp stdout $WORK/want.json
+! exists src/snooze.py
+! exists docs/adr/ADR-004-snooze.md
+exec git status --porcelain
+! stdout .
+
+-- want.json --
+{
+  "version": 1,
+  "command": "context",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "base": null,
+  "files": [
+    {
+      "file": "docs/adr/ADR-004-snooze.md",
+      "change": "added",
+      "code": false,
+      "document": null,
+      "view": null,
+      "tags": []
+    },
+    {
+      "file": "src/snooze.py",
+      "change": "added",
+      "code": true,
+      "document": null,
+      "view": null,
+      "tags": []
+    }
+  ],
+  "nodes": [],
+  "rules": []
+}

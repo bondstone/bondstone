@@ -162,10 +162,96 @@ type Report struct {
 	Rules       *RulesPart  // only for rules, and only when the configuration is valid
 	Explained   *ExplainPart
 	Refused     *Refusal
+	Context     *ContextPart  // only for context, when it listed something or nothing
 	Fixtures    *FixturesPart // only for pack test
 	Gen         *GenPart      // only for gen
 	Edit        *EditPart     // only for new, status, supersede and waive
 	Error       *EnvError
+}
+
+// ContextPart is what bondstone context lists, every value as text.
+type ContextPart struct {
+	Files    []ContextFile
+	Nodes    []ContextNode
+	Rules    []ContextRule
+	NoChange bool // with a base and no file given: the change touches no file
+	// Refused says why a path given was refused; nothing is listed then.
+	Refused *EnvError
+}
+
+// ContextFile is one file at hand.
+type ContextFile struct {
+	Path     string
+	Change   string // added, modified or deleted
+	Code     bool
+	Document string // its id, or ""
+	View     string // the view that generates it, or ""
+	Tags     []ContextTag
+}
+
+// ContextTag is one tag of a code file at hand.
+type ContextTag struct {
+	Line int      `json:"line"`
+	IDs  []string `json:"ids"`
+}
+
+// ContextNode is one listed node.
+type ContextNode struct {
+	ID        string
+	Type      string // its full name
+	Title     string
+	Status    string // "" for none
+	File      string
+	Line      int    // of an item's heading; 0 for a document
+	Document  string // the id of an item's document; "" for a document
+	Reasons   []ContextReason
+	Immutable *ContextImmutable
+	Changed   *bool // nil without a base
+	Next      []ContextNext
+}
+
+// ContextReason is why a node is listed. Only the fields of its kind are set.
+type ContextReason struct {
+	Reason string // file, tagged, document or link
+	File   string
+	Line   int
+	Items  []string
+	Source string
+	Link   string
+	Target string
+}
+
+// ContextImmutable says that a document may no longer be edited.
+type ContextImmutable struct {
+	Status    string   `json:"status"`
+	Fields    []string `json:"fields"`
+	Supersede bool     `json:"supersede"`
+}
+
+// ContextNext is the next item of one item type of a document.
+type ContextNext struct {
+	Type    string
+	ID      string // "" when it needs the item's title or fields
+	Pattern string
+	Section string
+	Heading string
+}
+
+// ContextRule is a diff rule that a change of the files at hand sets off.
+type ContextRule struct {
+	Rule     string
+	Severity string
+	Files    []string
+	Require  any    // as written
+	Hint     string // the hint on the change as a whole, or ""
+	Nodes    []ContextRuleNode
+}
+
+// ContextRuleNode is a node that a diff rule will ask to change.
+type ContextRuleNode struct {
+	ID      string
+	Changed *bool // nil without a base
+	Hint    string
 }
 
 // EditPart is what an editing command did, or why it refused.

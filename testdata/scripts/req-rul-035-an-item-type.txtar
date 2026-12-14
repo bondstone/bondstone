@@ -1,0 +1,18 @@
+# bondstone: REQ-RUL-035
+# Scenario: An item type
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain requirement
+status 0
+stdout '^Item of: capability, .*\nWritten: by hand, as a heading "### \{id\}: \{title\}" in the section Requirements of a capability, with the id that bondstone context gives; the paragraph directly below it holds "status: planned" or "status: active", and without it the status is active\.$'
+exec bondstone explain requirement --format json
+status 0
+stdout '(?s)"heading": "### \{id\}: \{title\}",\n    "written": \{\n      "by": "hand",\n      "set": null,\n      "keys": \[\n        "status"\n      \],\n      "tool": null\n    \},\n    "fields": \['
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

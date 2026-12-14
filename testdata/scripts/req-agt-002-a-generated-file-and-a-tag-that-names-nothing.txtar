@@ -1,0 +1,59 @@
+# bondstone: REQ-AGT-002
+# Scenario: A generated file and a tag that names nothing
+
+cd $WORK/repo
+exec git init -q
+source library/packs/adr .bondstone/packs/adr
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context docs/adr/README.md src/x.py --format json
+status 0
+stdout '(?s)"file": "docs/adr/README\.md",\s*"change": "modified",\s*"code": false,\s*"document": null,\s*"view": "adr/decision-log",\s*"tags": \[\]'
+stdout '(?s)"file": "src/x\.py",.*?"tags": \[\s*\{\s*"line": 1,\s*"ids": \[\s*"ADR-001"\s*\]\s*\},\s*\{\s*"line": 5,\s*"ids": \[\s*"REQ-X-009"\s*\]\s*\}\s*\]'
+stdout -count=1 '"reasons": \['
+stdout '(?s)"nodes": \[\s*\{\s*"id": "ADR-001",.*?"reason": "tagged",\s*"file": "src/x\.py",\s*"line": 1,'
+! stdout '"id": "REQ-X-009"'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We keep the habits in SQLite.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+A server: users asked for none.
+-- repo/src/x.py --
+# bondstone: ADR-001
+def a():
+    pass
+
+# bondstone: REQ-X-009
+def b():
+    pass

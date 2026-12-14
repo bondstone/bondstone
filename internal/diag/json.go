@@ -207,6 +207,9 @@ func WriteJSON(w io.Writer, r *Report) error {
 	if r.Edit != nil {
 		editJSON(&out, r)
 	}
+	if r.Context != nil {
+		return writeContextJSON(w, r, out)
+	}
 	// bondstone: REQ-CFG-028
 	out.Loaded = r.Loaded
 	// bondstone: REQ-DOC-001

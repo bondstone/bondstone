@@ -1,0 +1,52 @@
+# bondstone: REQ-AGT-006
+# Scenario: Rules that the files do not set off
+
+cd $WORK/repo
+exec git init -q
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/a.py --format json
+status 0
+stdout '"rules": \[\]'
+exec bondstone context src/new.py --format json
+status 0
+stdout -count=1 '"require":'
+stdout '(?s)"rule": "profile/new-code",\s*"severity": "error",\s*"files": \[\s*"src/new\.py"\s*\],.*"hint": "Record a decision for the new code\.",\s*"nodes": \[\]'
+exec bondstone context src/new.py
+status 0
+stdout '^profile/new-code \(error\): set off by src/new\.py\n  Hint: Record a decision for the new code\.\n\.bondstone/profile\.yaml:3:1: warn config\.unconnected: .*\n0 nodes for 1 file; 1 diff rule asks about 0 nodes\.\n'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  database:
+    kind: diff
+    description: A change of the database comes with a decision.
+    on: { paths: ["db/**"] }
+    require: { changed: { type: adr } }
+    hint: Record a decision for the database.
+  new-code:
+    kind: diff
+    description: New code comes with a decision.
+    on: { code: true, changes: [added] }
+    require: { changed: { type: adr } }
+    hint: Record a decision for the new code.
+  ignored:
+    kind: diff
+    description: A change to code comes with a decision.
+    severity: ignore
+    on: { code: true }
+    require: { changed: { type: adr } }
+    hint: Record a decision.
+-- repo/src/a.py --
+pass

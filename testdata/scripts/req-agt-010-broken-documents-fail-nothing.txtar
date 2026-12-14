@@ -1,0 +1,47 @@
+# bondstone: REQ-AGT-010
+# Scenario: Broken documents fail nothing
+
+cd $WORK/repo
+exec git init -q
+source library/packs/adr .bondstone/packs/adr
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/a.py --format json
+status 0
+stdout '"diagnostics": \[\],'
+stdout '(?s)"nodes": \[\s*\{\s*"id": "ADR-001",'
+exec git status --porcelain
+! stdout .
+! exec bondstone check
+status 1
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally
+status: proposed
+owner: sam
+date: 2026-11-02
+supersedes: ADR-099
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We keep the habits in SQLite.
+-- repo/src/a.py --
+# bondstone: ADR-001
+def a():
+    pass

@@ -227,8 +227,16 @@ func (e *evaluator) touched(f history.FileChange) []string {
 	case history.Deleted:
 		return code.AllCovering(parse(e.change.BaseRepo.Read))
 	}
+	if e.whole {
+		return throughout(parse(e.r.Content))
+	}
 	return code.Touched(parse(e.change.BaseRepo.Read), parse(e.r.Content))
 }
+
+// throughout gives the ids that a modified file touches when it counts as changed throughout:
+// those of every tag, as for a file that is added.
+// bondstone: REQ-AGT-006
+func throughout(f *code.File) []string { return code.AllCovering(f) }
 
 // tracedReq breaks on each traced document that matches and that the change did not touch, and,
 // with min, once on the change as a whole when fewer than that many traced documents that match

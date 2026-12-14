@@ -4,9 +4,14 @@ package cli
 import (
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
 )
+
+// Commands names every command of bondstone, in the order that the usage hint lists them.
+var Commands = []string{checkName, profileCheckName, genName, contextName, newName, statusName, supersedeName,
+	waiveName, rulesName, explainName, packTestName, packsName, updateName}
 
 // Main runs bondstone with its arguments, the program's name first, and gives its exit
 // status. The program's name is the path that the engine was started as, which the library
@@ -28,6 +33,8 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return command(packTestName, runPackTest, args[2:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "profile" && args[1] == "check":
 		return command(profileCheckName, profileCheck, args[2:], started, stdout, stderr)
+	case args[0] == contextName:
+		return command(contextName, runContext, args[1:], started, stdout, stderr)
 	case args[0] == explainName:
 		return command(explainName, runExplain, args[1:], started, stdout, stderr)
 	case args[0] == rulesName:
@@ -59,6 +66,6 @@ func Main(args []string, stdout, stderr io.Writer) int {
 
 // usage reports a command line that cannot be run.
 func usage(stderr io.Writer, msg string) int {
-	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: check, profile check, gen, new, status, supersede, waive, rules, explain, pack test, packs, update."})
+	diag.WriteEnvText(stderr, &diag.EnvError{Message: msg, Hint: "The commands are: " + strings.Join(Commands, ", ") + "."})
 	return diag.Environment.ExitStatus()
 }

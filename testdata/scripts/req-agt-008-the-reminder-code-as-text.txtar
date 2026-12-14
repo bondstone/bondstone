@@ -1,0 +1,33 @@
+# bondstone: REQ-AGT-008
+# Scenario: The reminder code as text
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/reminders.py --date 2027-01-01
+status 0
+cmp stdout $WORK/want.txt
+exec git status --porcelain
+! stdout .
+
+-- want.txt --
+src/reminders.py: modified, code, tags REQ-REM-001 at line 13, REQ-REM-002 at line 25
+REQ-REM-001 Remind at the usual time (capability/requirement, active) in docs/capabilities/CAP-reminders.md:18: tagged in src/reminders.py:13
+REQ-REM-002 Skip reminders for completed habits (capability/requirement, active) in docs/capabilities/CAP-reminders.md:28: tagged in src/reminders.py:25
+CAP-reminders Habit reminders (capability/capability, active) in docs/capabilities/CAP-reminders.md: holds REQ-REM-001, REQ-REM-002
+  next capability/requirement: REQ-REM-003 as "### REQ-REM-003: {title}" in the section Requirements
+ADR-002 Store habits locally with SQLite (adr/adr, accepted) in docs/adr/ADR-002-store-habits-locally-with-sqlite.md: CAP-reminders constrained-by ADR-002
+  immutable while accepted: only status and owner may change; replace it with bondstone supersede ADR-002 <title>
+ADR-003 Schedule reminders with local notifications (adr/adr, accepted) in docs/adr/ADR-003-schedule-reminders-with-local-notifications.md: CAP-reminders constrained-by ADR-003
+  immutable while accepted: only status and owner may change; replace it with bondstone supersede ADR-003 <title>
+CAP-habits Habit tracking (capability/capability, active) in docs/capabilities/CAP-habits.md: CAP-reminders depends-on CAP-habits
+  next capability/requirement: REQ-HAB-003 as "### REQ-HAB-003: {title}" in the section Requirements
+SOL-1 Smart reminders at the usual habit time (discovery/solution, committed) in docs/discovery/SOL-1-smart-reminders-at-the-usual-habit-time.md: SOL-1 realised-by CAP-reminders
+profile/specs-updated (warn): set off by src/reminders.py
+  CAP-reminders must change. Hint: Code tagged for CAP-reminders changed. Update CAP-reminders in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer "Spec-Impact: <reason>".
+7 nodes for 1 file; 1 diff rule asks about 1 node.

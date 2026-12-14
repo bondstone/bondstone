@@ -1,0 +1,109 @@
+# bondstone: REQ-AGT-004
+# Scenario: Accepted in the change itself
+
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/adr-capability .bondstone/bridges/adr-capability
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/ADR-001-x.md docs/adr/ADR-001-x.md
+exec bondstone gen
+exec git add -A
+exec git commit -q -m accept
+exec bondstone context docs/adr/ADR-001-x.md --base=main --format json
+status 0
+stdout '(?s)"id": "ADR-001",(\n      [^\n]*)*?\n      "immutable": null,\n      "changed": true,'
+! stdout '"status": "accepted",\n        "fields"'
+exec bondstone context docs/adr/ADR-001-x.md --format json
+status 0
+stdout '(?s)"id": "ADR-001",(\n      [^\n]*)*?\n      "immutable": \{\n        "status": "accepted",'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We keep the habits in SQLite.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+A server: users asked for none.
+-- repo/docs/capabilities/CAP-a.md --
+---
+id: CAP-a
+type: capability
+title: Capability a
+status: active
+owner: sam
+code: A
+constrained-by: [ADR-001]
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-A-001: First
+
+The app SHALL let the user create.
+
+#### Scenario: First
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+-- change/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We keep the habits in SQLite.
+
+## Consequences
+
+The app stays small.
+
+## Alternatives
+
+A server: users asked for none.

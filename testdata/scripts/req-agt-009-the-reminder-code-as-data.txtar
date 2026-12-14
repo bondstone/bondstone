@@ -1,0 +1,18 @@
+# bondstone: REQ-AGT-009
+# Scenario: The reminder code as data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/reminders.py --date 2027-01-01 --format json
+status 0
+stdout '(?s)^\{\n  "version": 1,\n  "command": "context",\n  "outcome": "ok",\n  "diagnostics": \[\],\n  "summary": \{.*?\},\n  "base": null,\n  "files": \[.*?\n  \],\n  "nodes": \[.*?\n  \],\n  "rules": \['
+stdout -count=7 '"reasons": \['
+stdout '(?s)"nodes": \[\n    \{\n      "id": "REQ-REM-001",\n      "type": "capability/requirement",\n      "title": "Remind at the usual time",\n      "status": "active",\n      "file": "docs/capabilities/CAP-reminders\.md",\n      "line": 18,\n      "document": "CAP-reminders",\n      "reasons": \[\n        \{\n          "reason": "tagged",\n          "file": "src/reminders\.py",\n          "line": 13,\n          "items": null,\n          "source": null,\n          "link": null,\n          "target": null\n        \}\n      \],\n      "immutable": null,\n      "changed": null,\n      "next": \[\]\n    \},'
+exec git status --porcelain
+! stdout .

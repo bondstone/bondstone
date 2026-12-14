@@ -18,8 +18,8 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		{[]string{"packs", "--frmat", "json"}, `"--frmat"`, "packs takes --format text|json and -C <dir>."},
 		{[]string{"update", "--frmat", "json"}, `"--frmat"`, "update takes <name>..., --restore, --format text|json and -C <dir>."},
 		{[]string{"packs", "adr"}, `"adr"`, "packs takes --format text|json and -C <dir>."},
-		{nil, "no command given", "The commands are: check, profile check, gen, new, status, supersede, waive, rules, explain, pack test, packs, update."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, new, status, supersede, waive, rules, explain, pack test, packs, update."},
+		{nil, "no command given", "The commands are: check, profile check, gen, context, new, status, supersede, waive, rules, explain, pack test, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, context, new, status, supersede, waive, rules, explain, pack test, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)
@@ -112,6 +112,34 @@ func TestEditingCommandLines(t *testing.T) {
 			t.Errorf("%v: exit status %d, standard output %q; want 3 and nothing", c.args, status, out.String())
 		}
 		if !strings.HasPrefix(errs.String(), "bondstone "+c.args[0]+": ") || !strings.Contains(errs.String(), "Hint: "+c.hint+"\n") {
+			t.Errorf("%v: standard error %q", c.args, errs.String())
+		}
+	}
+}
+
+// A command line of context that cannot be run: it needs files or --base, and takes its own
+// options.
+func TestContextCommandLines(t *testing.T) {
+	needs := "Name the files at hand, or give --base to take those that the change touched since the base."
+	options := "context takes <file>..., --base[=<rev>], --format text|json, --date YYYY-MM-DD and -C <dir>."
+	for _, c := range []struct {
+		args       []string
+		says, hint string
+	}{
+		{[]string{"context"}, "context needs files or --base", needs},
+		{[]string{"context", "--format", "json"}, "context needs files or --base", needs},
+		{[]string{"context", "--base="}, `"--base" of "context" needs a value`, options},
+		{[]string{"context", "a.py", "--frmat", "json"}, `"--frmat"`, options},
+		{[]string{"context", "a.py", "--strict"}, `"--strict"`, options},
+		{[]string{"context", "a.py", "--format", "xml"}, `"xml"`, options},
+		{[]string{"context", "a.py", "--date", "2027-1-1"}, `"2027-1-1"`, options},
+	} {
+		var out, errs bytes.Buffer
+		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)
+		if status != 3 || out.Len() != 0 {
+			t.Errorf("%v: exit status %d, standard output %q; want 3 and nothing", c.args, status, out.String())
+		}
+		if !strings.Contains(errs.String(), c.says) || !strings.Contains(errs.String(), "Hint: "+c.hint+"\n") {
 			t.Errorf("%v: standard error %q", c.args, errs.String())
 		}
 	}

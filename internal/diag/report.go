@@ -78,6 +78,11 @@ func Sort(diags []Diagnostic) {
 // bondstone: REQ-OUT-001
 func WriteText(w io.Writer, r *Report) error {
 	var b strings.Builder
+	if r.Context != nil {
+		writeContextText(&b, r)
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
 	if r.Packs != nil {
 		writePacks(&b, r.Packs)
 		_, err := io.WriteString(w, b.String())

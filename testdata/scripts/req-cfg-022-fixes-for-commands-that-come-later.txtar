@@ -16,17 +16,17 @@ rules:
     description: The first.
     select: {type: note}
     require: {field: date}
-    fix: bondstone context {file}
+    fix: bondstone graph
   second:
     description: The second.
     select: {type: note}
     require: {field: date}
-    fix: bondstone graph
+    fix: bondstone init
   third:
     description: The third.
     select: {type: note}
     require: {field: date}
-    fix: bondstone init
+    fix: bondstone report
 -- .bondstone/packs/note/pack.yaml --
 version: 1.0.0
 engine: ^1.0

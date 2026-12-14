@@ -1,0 +1,45 @@
+# bondstone: REQ-AGT-005
+# Scenario: More digits
+
+cd $WORK/repo
+exec git init -q
+source library/packs/capability .bondstone/packs/capability
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context docs/capabilities/CAP-export.md --format json
+status 0
+stdout '"id": "REQ-EXP-1000",'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- repo/docs/capabilities/CAP-export.md --
+---
+id: CAP-export
+type: capability
+title: Capability export
+status: active
+owner: sam
+code: EXP
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-EXP-999: Last
+
+The app SHALL let the user create.
+
+#### Scenario: Last
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
