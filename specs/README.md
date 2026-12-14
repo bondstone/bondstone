@@ -16,4 +16,4 @@
 | [010-views](010-views/spec.md) | Views | implemented |
 | [011-editing](011-editing/spec.md) | Editing | implemented |
 | [012-agents](012-agents/spec.md) | Agents | implemented |
-| [013-adoption](013-adoption/spec.md) | Adoption | planned |
+| [013-adoption](013-adoption/spec.md) | Adoption | implemented |
