@@ -6,7 +6,7 @@ status: active
 owner: Adam Dworzyński
 code: RUL
 depends-on: [CAP-configuration, CAP-documents, CAP-code, CAP-history, CAP-output]
-constrained-by: [ADR-005, ADR-020, ADR-021, ADR-023, ADR-024, ADR-031, ADR-032, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039, ADR-041, ADR-042, ADR-045, ADR-046, ADR-047, ADR-048]
+constrained-by: [ADR-005, ADR-020, ADR-021, ADR-023, ADR-024, ADR-031, ADR-032, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039, ADR-041, ADR-042, ADR-045, ADR-046, ADR-047, ADR-048, ADR-061]
 ---
 
 ## Purpose
@@ -505,8 +505,8 @@ The hint of a rule's violation SHALL be the rule's `hint` with each placeholder 
 
 #### Scenario: A fix for a command that does not exist yet
 
-- GIVEN a profile rule with `fix: bondstone context {file}`, `hint: Read what concerns {file} before editing it.` and `require: {field: date}`, and a decision without a date
-- WHEN `bondstone check --format json` runs with an engine that has no command `context`
+- GIVEN a profile rule with `fix: bondstone graph`, `hint: Export the graph and look for {node} in it.` and `require: {field: date}`, and a decision without a date
+- WHEN `bondstone check --format json` runs with an engine that has no command `graph`
 - THEN the violation of the rule has `fix` `null` and its hint, and the exit status is 1
 
 #### Scenario: A fix that status makes possible
@@ -565,9 +565,9 @@ status: active
 
 #### Scenario: A fix that this engine does not offer
 
-- GIVEN a profile rule `read-first` with `select: {type: adr}`, `require: {field: date}` and `fix: bondstone context {file}`
+- GIVEN a profile rule `read-first` with `select: {type: adr}`, `require: {field: date}` and `fix: bondstone graph`
 - WHEN `bondstone explain profile/read-first` runs, and again with `--format json`
-- THEN the text gives the fix `bondstone context {file}`, saying that this engine does not offer it because it has no command `context`, and the JSON has `fix` `"bondstone context {file}"` and `fix-offered` `false`
+- THEN the text gives the fix `bondstone graph`, saying that this engine does not offer it because it has no command `graph`, and the JSON has `fix` `"bondstone graph"` and `fix-offered` `false`
 
 #### Scenario: A diff rule
 
@@ -1074,3 +1074,41 @@ The scenarios use a profile with `extends: [starter-cli@^1.0]`, `adapters: [spec
 - GIVEN the repository of *The decision accepted in the build*, where every document and the code of the build have CRLF line endings and a byte-order mark
 - WHEN `bondstone check --base=main` runs
 - THEN it reports no error and no warning, and the exit status is 0
+
+### REQ-RUL-035: Say how a node of a type is written
+
+status: planned
+
+`bondstone explain <type>` SHALL say how a node of the type comes to be written: for a document type of a pack, that `bondstone new <type> <title>` scaffolds it, with each key that `new` must be given with `--set`, the required fields without a `default` and the links from the type with a `min` of 1 or more, in the order of their declaration, and that its fields and links are top-level keys of its frontmatter; for an item type, that it is added by hand as a heading of its `heading` pattern in its section of a document of its `item-of` type, with the id that `bondstone context` gives, and that the paragraph directly below the heading holds its status, fields and links as `key: value` lines, naming the keys it may hold, `status` first when it has a lifecycle, then its fields and the links from it in the order of their declaration, the statuses allowed for new ones and the status of an item that writes none; and for the type of an adapter, that the tool writes its files and bondstone changes none of them. In text this SHALL be the line `Written: <how>` after the place; with `--format json`, `explained` SHALL add `written`, with `by` (`"new"`, `"hand"` or `"tool"`), `set` (the keys `new` must be given, for `"new"`, else `null`), `keys` (the keys of an item's field block, for `"hand"`, else `null`) and `tool` (the tool's name, for `"tool"`, else `null`).
+
+What a type asks is in the configuration, so an agent reads from the tool how to write a node, never from a text about a method.
+
+#### Scenario: A document type
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone explain capability --format json` runs, and then `bondstone explain adr --format json`
+- THEN the first has `written` `{"by": "new", "set": ["code"], "keys": null, "tool": null}`, and the second `set` `[]`, since `date` has a default; the text of the first holds `Written: with bondstone new capability <title> --set code=<value>; its fields and links are top-level keys of its frontmatter.`
+
+#### Scenario: An item type
+
+- GIVEN the same repository
+- WHEN `bondstone explain requirement` runs, and again with `--format json`
+- THEN the text holds `Written: by hand, as a heading "### {id}: {title}" in the section Requirements of a capability, with the id that bondstone context gives; the paragraph directly below it holds "status: planned" or "status: active", and without it the status is active.`, and the JSON has `written` `{"by": "hand", "set": null, "keys": ["status"], "tool": null}`
+
+#### Scenario: The fields and links of an item
+
+- GIVEN a pack with an item type `task` of a document type `plan`, with a lifecycle without a default, the field `effort` and a link `blocks` to `task`
+- WHEN `bondstone explain task --format json` runs
+- THEN `written.keys` is `["status", "effort", "blocks"]`, and the text says that an item without `status` is reported
+
+#### Scenario: A link that a new document needs
+
+- GIVEN a pack with a type `note` without required fields, and a link `about` from `note` to `adr` with `min: 1`
+- WHEN `bondstone explain note --format json` runs
+- THEN `written.set` is `["about"]`
+
+#### Scenario: The type of an adapter
+
+- GIVEN a profile with `extends: [starter-cli@^1.0]` and `adapters: [speckit@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
+- WHEN `bondstone explain feature --format json` runs
+- THEN `written` is `{"by": "tool", "set": null, "keys": null, "tool": "spec-kit"}`, and the text holds `Written: by spec-kit; bondstone reads its files and changes none of them.`

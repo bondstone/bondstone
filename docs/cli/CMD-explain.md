@@ -17,7 +17,7 @@ First checks the configuration as `bondstone profile check` does, and stops ther
 
 - **A rule** of a component in use or of the profile: its full name, kind and component, its description, what it selects, which files it takes, or, for a diff rule, what sets it off, what it requires, for a diff rule the trailer key it names under `exempt`, or that it names none, its effective severity and the layer that set it, its lock, its hint as written, and its fix, saying when this engine does not offer it yet because it has no such command.
 - **A built-in check**, by its id such as `link.broken`: when it fires, why it exists and how to fix it, its default and effective severity, the layer that set it, and its lock.
-- **A type** of a pack or an adapter in use: its description and component, its id and place, or for an item type the type, section and heading that hold it; for the type of an adapter, the tool and the versions it was tested with, and where the title, the status and the links of the tool's files are read; its fields, sections, traits and statuses with their steps, its roles, the links from it and to it with their meaning, and the rules whose selectors can match it, diff rules included, through what sets them off, their requirements and the links of their `linked` requirements. In text, each field and each link is on a line of its own, indented by two spaces below its heading.
+- **A type** of a pack or an adapter in use: its description and component, its id and place, or for an item type the type, section and heading that hold it; for the type of an adapter, the tool and the versions it was tested with, and where the title, the status and the links of the tool's files are read; its fields, sections, traits and statuses with their steps, how a node of it is written: with `bondstone new` and the keys it must be given with `--set` for a document type of a pack, by hand as a heading with the id that `bondstone context` gives and the keys of its field block for an item type, and by the tool for the type of an adapter; its roles, the links from it and to it with their meaning, and the rules whose selectors can match it, diff rules included, through what sets them off, their requirements and the links of their `linked` requirements. In text, each field and each link is on a line of its own, indented by two spaces below its heading.
 
 A rule is named by its full name, or by its short name when no other rule and no type has it; a type as the documents of the repository name it, with its pack where the short name is ambiguous. Only reads: it needs no network, changes no file and reads no document.
 
@@ -54,7 +54,7 @@ A fix whose command this engine does not have yet is shown, and not offered:
 ```text
 $ bondstone explain profile/read-first
 ...
-Fix: bondstone context {file} (not offered: this engine has no command context)
+Fix: bondstone graph (not offered: this engine has no command graph)
 ```
 
 What a diff rule asks, and what sets it off:
@@ -78,6 +78,7 @@ adr: a document type of the pack adr
 One decision that a later reader could not understand from the code alone: ...
 Id: ADR-{n:3}
 Place: docs/adr/{id}-{slug}.md
+Written: with bondstone new adr <title>; its fields and links are top-level keys of its frontmatter.
 Fields:
   date (date, required, default today): The day the decision was proposed.
 Sections: Context, Decision, Consequences
@@ -93,6 +94,18 @@ Links to it:
 Rules: adr/alternatives (warn), adr-capability/accepted-constrains (warn)
 ```
 
+How a requirement, an item, is added:
+
+```text
+$ bondstone explain requirement
+requirement: an item type of the pack capability
+...
+Id: REQ-{document.code}-{n:3}
+Item of: capability, in the section Requirements, under headings ### {id}: {title}
+Written: by hand, as a heading "### {id}: {title}" in the section Requirements of a capability, with the id that bondstone context gives; the paragraph directly below it holds "status: planned" or "status: active", and without it the status is active.
+...
+```
+
 What the type of an adapter reads of a tool's files:
 
 ```text
@@ -101,6 +114,7 @@ feature: a document type of the adapter speckit, for the tool spec-kit, tested w
 One Spec Kit feature: a folder under specs/ with its spec, plan and task list, ...
 Id: {n:3}-{slug}
 Place: specs/{id}/spec.md, recognised by its place alone
+Written: by spec-kit; bondstone reads its files and changes none of them.
 Title: the first group of ^Feature Specification: (.+)$ in the first level-1 heading it matches
 Status: derived: implemented when every task of tasks.md is ticked; planned when plan.md exists; specified when spec.md exists
 Finished when implemented.
@@ -134,7 +148,7 @@ bondstone explain: no rule, built-in check or type is named "alternative"; the c
 | `outcome` | `"ok"`, `"violations"` (the command refused), `"configuration"` or `"environment"`, matching the exit statuses 0 to 3. |
 | `diagnostics` | The problems of the configuration, as `profile check` gives them; an empty list when it is valid. |
 | `summary` | The counts `errors`, `warnings` and `infos` of `diagnostics`. |
-| `explained` | Only with exit status 0. `what` is `"rule"`, `"check"` or `"type"`, and `name` its full name. A rule adds `kind`, `component`, `description`, `select` (or `files` or `on`, as written), `require` (as written), `severity`, `default`, `set-by` and `locked` as `rules` gives them, `hint` (or `null`), `fix` (as written, or `null`), `fix-offered` (a boolean) and `exempt` (the trailer key of a diff rule, or `null`). A check adds `fires`, `why`, `how`, `severity`, `default`, `set-by` and `locked`. A type adds `component`, `description`, `id`, `path` or `item-of`, `section` and `heading`, `fields`, `sections`, `traits`, `roles`, `links-from`, `links-to` and `rules` (full names); the type of an adapter also adds `tool`, with `name` and `tested`, and `title`, `status` and `links` as the adapter writes them, or `null`. |
+| `explained` | Only with exit status 0. `what` is `"rule"`, `"check"` or `"type"`, and `name` its full name. A rule adds `kind`, `component`, `description`, `select` (or `files` or `on`, as written), `require` (as written), `severity`, `default`, `set-by` and `locked` as `rules` gives them, `hint` (or `null`), `fix` (as written, or `null`), `fix-offered` (a boolean) and `exempt` (the trailer key of a diff rule, or `null`). A check adds `fires`, `why`, `how`, `severity`, `default`, `set-by` and `locked`. A type adds `component`, `description`, `id`, `path` or `item-of`, `section` and `heading`, `written` (`by`: `"new"`, `"hand"` or `"tool"`; `set`: the keys that `new` must be given, or `null`; `keys`: the keys of an item's field block, or `null`; `tool`: the tool's name, or `null`), `fields`, `sections`, `traits`, `roles`, `links-from`, `links-to` and `rules` (full names); the type of an adapter also adds `tool`, with `name` and `tested`, and `title`, `status` and `links` as the adapter writes them, or `null`. |
 | `refused` | Only when the command refused: `message`, and `names`, the full names that are closest or that `<name>` could mean. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
 

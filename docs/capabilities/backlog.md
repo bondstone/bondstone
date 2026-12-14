@@ -4,3 +4,18 @@
 
 | Id | Title | Document |
 | --- | --- | --- |
+| [REQ-AGT-001](CAP-agents.md#req-agt-001-list-what-to-read-before-editing-files) | List what to read before editing files | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-002](CAP-agents.md#req-agt-002-take-the-files-at-hand) | Take the files at hand | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-003](CAP-agents.md#req-agt-003-read-the-files-at-hand-as-the-check-reads-them) | Read the files at hand as the check reads them | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-004](CAP-agents.md#req-agt-004-warn-that-an-immutable-document-must-be-superseded) | Warn that an immutable document must be superseded | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-005](CAP-agents.md#req-agt-005-give-the-id-of-the-next-item) | Give the id of the next item | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-006](CAP-agents.md#req-agt-006-say-what-each-diff-rule-will-ask) | Say what each diff rule will ask | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-007](CAP-agents.md#req-agt-007-give-the-context-of-a-change-since-a-base) | Give the context of a change since a base | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-008](CAP-agents.md#req-agt-008-report-the-context-as-text) | Report the context as text | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-009](CAP-agents.md#req-agt-009-give-programs-the-context) | Give programs the context | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-010](CAP-agents.md#req-agt-010-only-read-and-stop-where-the-check-stops) | Only read, and stop where the check stops | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-011](CAP-agents.md#req-agt-011-ship-one-general-skill) | Ship one general skill | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-012](CAP-agents.md#req-agt-012-name-no-method-and-no-rule-of-a-repository-in-the-skill) | Name no method and no rule of a repository in the skill | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-013](CAP-agents.md#req-agt-013-let-the-sessions-of-this-repository-use-the-skill) | Let the sessions of this repository use the skill | [CAP-agents](CAP-agents.md) |
+| [REQ-AGT-014](CAP-agents.md#req-agt-014-add-a-feature-to-the-example-as-an-agent) | Add a feature to the example as an agent | [CAP-agents](CAP-agents.md) |
+| [REQ-RUL-035](CAP-rules.md#req-rul-035-say-how-a-node-of-a-type-is-written) | Say how a node of a type is written | [CAP-rules](CAP-rules.md) |

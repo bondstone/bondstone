@@ -5,6 +5,7 @@
 | Id | Title | Status | Summary |
 | --- | --- | --- | --- |
 | [CMD-check](CMD-check.md) | check | experimental | Checks the repository's documents, code tags and rules against its configuration, after checking the configuration itself, and, given a base, how the documents changed since it and what the change asks of them. |
+| [CMD-context](CMD-context.md) | context | planned | Says what to read before editing given files, or the files of a change since a base, and what each diff rule will ask of the change. |
 | [CMD-explain](CMD-explain.md) | explain | experimental | Explains what one rule, built-in check or type asks, why, and how to satisfy it, with the severity in force. |
 | [CMD-gen](CMD-gen.md) | gen | experimental | Writes the views that are missing or stale, and deletes the files of views that are gone. |
 | [CMD-new](CMD-new.md) | new | experimental | Scaffolds a document with its id, place, status, owner and template. |
