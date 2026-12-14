@@ -96,10 +96,10 @@
 | [REQ-CMP-011](CAP-components.md#req-cmp-011-leave-the-pins-alone-when-the-configuration-is-wrong) | Leave the pins alone when the configuration is wrong | active | [CAP-components](CAP-components.md) |
 | [REQ-CMP-012](CAP-components.md#req-cmp-012-keep-the-line-endings-of-the-pins) | Keep the line endings of the pins | active | [CAP-components](CAP-components.md) |
 | [REQ-CMP-013](CAP-components.md#req-cmp-013-list-the-components) | List the components | active | [CAP-components](CAP-components.md) |
-| [REQ-CMP-014](CAP-components.md#req-cmp-014-read-git-sources) | Read git sources | planned | [CAP-components](CAP-components.md) |
-| [REQ-CMP-015](CAP-components.md#req-cmp-015-fetch-git-sources-only-in-update) | Fetch git sources only in update | planned | [CAP-components](CAP-components.md) |
-| [REQ-CMP-016](CAP-components.md#req-cmp-016-read-a-git-source-at-its-pinned-commit) | Read a git source at its pinned commit | planned | [CAP-components](CAP-components.md) |
-| [REQ-CMP-017](CAP-components.md#req-cmp-017-never-prompt-and-never-show-the-user-info-of-a-url) | Never prompt, and never show the user info of a URL | planned | [CAP-components](CAP-components.md) |
+| [REQ-CMP-014](CAP-components.md#req-cmp-014-read-git-sources) | Read git sources | active | [CAP-components](CAP-components.md) |
+| [REQ-CMP-015](CAP-components.md#req-cmp-015-fetch-git-sources-only-in-update) | Fetch git sources only in update | active | [CAP-components](CAP-components.md) |
+| [REQ-CMP-016](CAP-components.md#req-cmp-016-read-a-git-source-at-its-pinned-commit) | Read a git source at its pinned commit | active | [CAP-components](CAP-components.md) |
+| [REQ-CMP-017](CAP-components.md#req-cmp-017-never-prompt-and-never-show-the-user-info-of-a-url) | Never prompt, and never show the user info of a URL | active | [CAP-components](CAP-components.md) |
 | [REQ-DOC-001](CAP-documents.md#req-doc-001-check-the-repository) | Check the repository | active | [CAP-documents](CAP-documents.md) |
 | [REQ-DOC-002](CAP-documents.md#req-doc-002-find-the-documents) | Find the documents | active | [CAP-documents](CAP-documents.md) |
 | [REQ-DOC-003](CAP-documents.md#req-doc-003-read-documents-as-utf-8-text-with-any-line-ending) | Read documents as UTF-8 text with any line ending | active | [CAP-documents](CAP-documents.md) |

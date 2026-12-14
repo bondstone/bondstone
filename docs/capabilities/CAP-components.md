@@ -579,7 +579,7 @@ A copy is in use when the profile or a preset it extends names it and it is the 
 
 ### REQ-CMP-014: Read git sources
 
-status: planned
+status: active
 
 The profile and a preset MAY have `sources`, a list of git sources, each a map with `git`, the URL of a git repository, `ref`, the tag, branch or commit that the source is taken at, and optionally `path`, the folder of that repository that holds its `packs/`, `bridges/`, `adapters/` and `presets/`, by default its root. `git` SHALL be a URL with the scheme `https`, `http`, `ssh`, `git` or `file`, or of the form `[<user>@]<host>:<path>` that git reads as ssh, with a host of more than one character; `ref` SHALL be the full id of a commit, 40 or 64 lowercase hexadecimal digits, or the name of a tag or a branch as git allows it, `refs/` included; `path` SHALL be relative, with `/` between folders and no part `.` or `..`. Bondstone SHALL report as a `config.invalid` error any other key, a missing `git` or `ref`, a value that starts with `-`, a URL of any other form, a `ref` or a `path` that does not fit, and a second entry of the same source in one list; two entries are the same source when their URLs without user info, their refs and their paths are equal.
 
@@ -617,7 +617,7 @@ Only those schemes, so that no transport that runs a command, such as `ext::`, a
 
 ### REQ-CMP-015: Fetch git sources only in update
 
-status: planned
+status: active
 
 `bondstone update` SHALL fetch the ref of every git source that the profile or a preset it takes lists, with git, into one bare git repository for each URL without user info in the folder `bondstone/sources/` of the repository's common git folder, the one that every worktree of the clone shares, and take the commit that the ref names, or the commit itself when the ref is a commit id, as the commit of the source, which it pins (REQ-CMP-008); it SHALL fetch a source that a preset lists once that preset is found. No other command SHALL use the network, start a fetch or reach the URL of a source, and `bondstone update --restore` only to fetch a pinned commit that is not fetched yet (REQ-CMP-010). When a fetch fails, or a ref names no tag, branch or commit of its source, `bondstone update` SHALL stop with an environment error that names the source and says what git reported, change no pin and no file of the working tree, and end with exit status 3.
 
@@ -667,7 +667,7 @@ A commit that is the ref is found among those that the branches and tags of its 
 
 ### REQ-CMP-016: Read a git source at its pinned commit
 
-status: planned
+status: active
 
 Bondstone SHALL read the components of a git source from the git objects of the commit that pins it, in the folder of fetched sources, and never from a checkout, so that no git setting and no `.gitattributes` file changes what a file holds; it SHALL read only the files below the source's `path` at that commit, match the folders of components by their names exactly, case included, report a folder `path` that the commit does not have, and a symbolic link or a submodule inside a component, as a `config.invalid` error, and follow nothing out of the source. It SHALL read the text of these files as it reads the rest of the configuration, so that CRLF line endings and a byte-order mark count for nothing, fingerprint each component as REQ-CMP-004 says, and name a file of a git source in its output as `<`, the source's URL without user info, `@`, its ref, `>/` and the file's path in the source's repository, with `/` between folders, so that the output does not depend on where the fetched sources lie.
 
@@ -709,7 +709,7 @@ Bondstone SHALL read the components of a git source from the git objects of the 
 
 ### REQ-CMP-017: Never prompt, and never show the user info of a URL
 
-status: planned
+status: active
 
 Bondstone SHALL run git for a source without a terminal to read from, with `GIT_TERMINAL_PROMPT` set to `0` and without an askpass program, so that git uses only the credentials it already has, such as those of a credential helper or an ssh agent, and fails instead of asking for any; and it SHALL write the user name and the password that the URL of a source carries to no output, message, hint or file: it names and pins each source by its URL without user info, and removes the user info from every text of git that it shows.
 

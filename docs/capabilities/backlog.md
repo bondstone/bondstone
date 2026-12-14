@@ -4,7 +4,3 @@
 
 | Id | Title | Document |
 | --- | --- | --- |
-| [REQ-CMP-014](CAP-components.md#req-cmp-014-read-git-sources) | Read git sources | [CAP-components](CAP-components.md) |
-| [REQ-CMP-015](CAP-components.md#req-cmp-015-fetch-git-sources-only-in-update) | Fetch git sources only in update | [CAP-components](CAP-components.md) |
-| [REQ-CMP-016](CAP-components.md#req-cmp-016-read-a-git-source-at-its-pinned-commit) | Read a git source at its pinned commit | [CAP-components](CAP-components.md) |
-| [REQ-CMP-017](CAP-components.md#req-cmp-017-never-prompt-and-never-show-the-user-info-of-a-url) | Never prompt, and never show the user info of a URL | [CAP-components](CAP-components.md) |

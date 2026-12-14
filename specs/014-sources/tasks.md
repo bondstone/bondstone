@@ -345,25 +345,25 @@ The implementing tasks above tagged the code of every requirement. Statuses move
 - [X] T098 Update the reference `docs/cli/CMD-report.md` to match the code, as T091 says. Experimental, stays so
 - [X] T099 Update the reference `docs/cli/CMD-rules.md` to match the code, as T091 says. Experimental, stays so
 - [X] T100 Update the reference `docs/cli/CMD-explain.md` to match the code, as T091 says. Experimental, stays so
-- [ ] T101 Activate REQ-CMP-014 in `docs/capabilities/CAP-components.md` with `bondstone status REQ-CMP-014 active`; T009, T029 and T030 tagged its code
-- [ ] T102 Activate REQ-CMP-015 with `bondstone status REQ-CMP-015 active`; T014 and T032 tagged its code
-- [ ] T103 Activate REQ-CMP-016 with `bondstone status REQ-CMP-016 active`; T009, T015 and T040 tagged its code
-- [ ] T104 Activate REQ-CMP-017 with `bondstone status REQ-CMP-017 active`; T009, T061 and T062 tagged its code
-- [ ] T105 REQ-CMP-002 is active already. Check that the collection and the search order of sources carry `bondstone: REQ-CMP-002` (T016), and that `firstFitting`, `settle` and `finishComponent` keep theirs, and leave its status
-- [ ] T106 REQ-CMP-005 is active already. Check that reading an entry of `sources` in `.bondstone/pins.yaml` carries `bondstone: REQ-CMP-005` (T031), and `readPins` its own, and leave its status
-- [ ] T107 REQ-CMP-006 is active already. Check that the checks of a source not pinned and of a pin from another place, and the silence while a source cannot be read, carry `bondstone: REQ-CMP-006` (T046, T047), and leave its status
-- [ ] T108 REQ-CMP-007 is active already. Check that the checks of a source not fetched and of a source's component that differs carry `bondstone: REQ-CMP-007` (T046), and leave its status
-- [ ] T109 REQ-CMP-008 is active already. Check that `Name()`, `PlanSources` and the lines of sources carry `bondstone: REQ-CMP-008` (T009, T033, T034), and leave its status
-- [ ] T110 REQ-CMP-009 is active already. Check that the sources that a name concerns carry `bondstone: REQ-CMP-009` (T055), and leave its status
-- [ ] T111 REQ-CMP-010 is active already. Check that `FetchPinned` and the `fetched` lines carry `bondstone: REQ-CMP-010` (T052, T054), and the region of `--restore` its own, and leave its status
-- [ ] T112 REQ-CMP-011 is active already. Check that the region of `internal/cli/update.go` that stops an update carries `bondstone: REQ-CMP-011`, unchanged in place (T056), and leave its status
-- [ ] T113 REQ-CMP-012 is active already. Check that `Encode` still carries `bondstone: REQ-CMP-012` (T033), and leave its status
-- [ ] T114 REQ-CMP-013 is active already. Check that the lines of sources carry `bondstone: REQ-CMP-013` (T065), and `Catalogue` and `PinState` theirs, and leave its status
-- [ ] T115 REQ-CFG-006 in `docs/capabilities/CAP-configuration.md` is active already. Check that the region of `internal/config/profile.go` that reads `sources` carries `bondstone: REQ-CFG-006` (T030), and leave its status
-- [ ] T116 REQ-CFG-009 is active already. Check that `loadComponent` and `noCopy` carry `bondstone: REQ-CFG-009` (T041), and leave its status
-- [ ] T117 REQ-CFG-031 is active already. Check that `presetManifest` carries `bondstone: REQ-CFG-031` (T030), and leave its status
-- [ ] T118 REQ-FXT-002 in `docs/capabilities/CAP-fixtures.md` is active already. Check that `NeverFetched` carries `bondstone: REQ-FXT-002` (T069), and the reader of a fixture its own, and leave its status
-- [ ] T119 REQ-ADO-013 in `docs/capabilities/CAP-adoption.md` is active already. Check that `inUse` and `pinnedAlike` in `internal/known/adopts.go` carry `bondstone: REQ-ADO-013`, unchanged in place (T042), and leave its status
+- [X] T101 Activate REQ-CMP-014 in `docs/capabilities/CAP-components.md` with `bondstone status REQ-CMP-014 active`; T009, T029 and T030 tagged its code
+- [X] T102 Activate REQ-CMP-015 with `bondstone status REQ-CMP-015 active`; T014 and T032 tagged its code
+- [X] T103 Activate REQ-CMP-016 with `bondstone status REQ-CMP-016 active`; T009, T015 and T040 tagged its code
+- [X] T104 Activate REQ-CMP-017 with `bondstone status REQ-CMP-017 active`; T009, T061 and T062 tagged its code
+- [X] T105 REQ-CMP-002 is active already. Check that the collection and the search order of sources carry `bondstone: REQ-CMP-002` (T016), and that `firstFitting`, `settle` and `finishComponent` keep theirs, and leave its status
+- [X] T106 REQ-CMP-005 is active already. Check that reading an entry of `sources` in `.bondstone/pins.yaml` carries `bondstone: REQ-CMP-005` (T031), and `readPins` its own, and leave its status
+- [X] T107 REQ-CMP-006 is active already. Check that the checks of a source not pinned and of a pin from another place, and the silence while a source cannot be read, carry `bondstone: REQ-CMP-006` (T046, T047), and leave its status
+- [X] T108 REQ-CMP-007 is active already. Check that the checks of a source not fetched and of a source's component that differs carry `bondstone: REQ-CMP-007` (T046), and leave its status
+- [X] T109 REQ-CMP-008 is active already. Check that `Name()`, `PlanSources` and the lines of sources carry `bondstone: REQ-CMP-008` (T009, T033, T034), and leave its status
+- [X] T110 REQ-CMP-009 is active already. Check that the sources that a name concerns carry `bondstone: REQ-CMP-009` (T055), and leave its status
+- [X] T111 REQ-CMP-010 is active already. Check that `FetchPinned` and the `fetched` lines carry `bondstone: REQ-CMP-010` (T052, T054), and the region of `--restore` its own, and leave its status
+- [X] T112 REQ-CMP-011 is active already. Check that the region of `internal/cli/update.go` that stops an update carries `bondstone: REQ-CMP-011`, unchanged in place (T056), and leave its status
+- [X] T113 REQ-CMP-012 is active already. Check that `Encode` still carries `bondstone: REQ-CMP-012` (T033), and leave its status
+- [X] T114 REQ-CMP-013 is active already. Check that the lines of sources carry `bondstone: REQ-CMP-013` (T065), and `Catalogue` and `PinState` theirs, and leave its status
+- [X] T115 REQ-CFG-006 in `docs/capabilities/CAP-configuration.md` is active already. Check that the region of `internal/config/profile.go` that reads `sources` carries `bondstone: REQ-CFG-006` (T030), and leave its status
+- [X] T116 REQ-CFG-009 is active already. Check that `loadComponent` and `noCopy` carry `bondstone: REQ-CFG-009` (T041), and leave its status
+- [X] T117 REQ-CFG-031 is active already. Check that `presetManifest` carries `bondstone: REQ-CFG-031` (T030), and leave its status
+- [X] T118 REQ-FXT-002 in `docs/capabilities/CAP-fixtures.md` is active already. Check that `NeverFetched` carries `bondstone: REQ-FXT-002` (T069), and the reader of a fixture its own, and leave its status
+- [X] T119 REQ-ADO-013 in `docs/capabilities/CAP-adoption.md` is active already. Check that `inUse` and `pinnedAlike` in `internal/known/adopts.go` carry `bondstone: REQ-ADO-013`, unchanged in place (T042), and leave its status
 
 ---
 
