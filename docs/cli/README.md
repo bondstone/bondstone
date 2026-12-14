@@ -17,5 +17,5 @@
 | [CMD-rules](CMD-rules.md) | rules | experimental | Lists every rule and built-in check with its kind, its effective severity, the layer that set it and its lock. |
 | [CMD-status](CMD-status.md) | status | experimental | Moves a document or an item one step along its lifecycle. |
 | [CMD-supersede](CMD-supersede.md) | supersede | experimental | Replaces a document by a successor and moves the links that say what holds today. |
-| [CMD-update](CMD-update.md) | update | experimental | Pins the components that the repository takes from outside itself, or verifies that they are installed as pinned. |
+| [CMD-update](CMD-update.md) | update | experimental | Fetches the git sources and pins them and the components that the repository takes from outside itself, or fetches and verifies what is pinned. |
 | [CMD-waive](CMD-waive.md) | waive | experimental | Adds a waiver to the profile, with its reason and the date it expires. |

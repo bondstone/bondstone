@@ -36,7 +36,7 @@ A waiver weakens the gate for a while. Add one only when the user decided that a
 - `0`: the waiver was added.
 - `1`: refused, and the profile is as it was: the rule, the target, the date or the reason cannot be taken, as *Options* says, or the profile has a waiver of the same rule on the same node, file or `all` already, expired or not, which is named.
 - `2`: the configuration is wrong, as `profile check` reports it. No file changed.
-- `3`: the command could not run: the command line cannot be parsed or lacks `<rule>` or `--until`, `--date` or `--until` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed as it is pinned, or the profile cannot be written.
+- `3`: the command could not run: the command line cannot be parsed or lacks `<rule>` or `--until`, `--date` or `--until` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed or fetched as it is pinned, or the profile cannot be written.
 
 ## Examples
 

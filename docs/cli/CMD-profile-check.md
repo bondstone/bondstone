@@ -13,9 +13,9 @@ implements: [CAP-configuration, CAP-adapters, CAP-components, CAP-output]
 bondstone profile check [--format text|json] [--strict] [--date YYYY-MM-DD] [-C <dir>]
 ```
 
-Reads `.bondstone/profile.yaml` at the root of the git working tree, the presets it extends, and the packs, bridges and adapters they name, with their types, links, rules, views and templates, into one model, with the severities, locks and waivers of the presets and the profile, and the list of known violations in `.bondstone/known.yaml`, when it exists, whose keys and values it checks. Takes each component from `.bondstone/<kind>s/<name>/` or, when the repository has no copy that fits, from the library installed beside the engine, and first verifies each one from the library against its pin in `.bondstone/pins.yaml`. Reports every problem it finds in the configuration, each with its place, what was found and what was expected, among them a rule whose parts do not fit together, such as a hint or a fix with a placeholder that one of its requirements does not give, or a fix that names no command of bondstone, and a view whose parts do not fit together, such as a column, or a link that a tree or a matrix follows, that none of the types it selects could ever have, or a `file` in `.bondstone/` or in a folder `.git`, and two views whose files are the same, also in another case, or one of which lies below the other; a fix may name a command that this engine does not have yet. It warns when packs form groups that no bridge connects, at the severity the presets and the profile give that warning, and without what a waiver drops. When nothing is wrong, says what it loaded.
+Reads `.bondstone/profile.yaml` at the root of the git working tree, the presets it extends, and the packs, bridges and adapters they name, with their types, links, rules, views and templates, into one model, with the severities, locks and waivers of the presets and the profile, and the list of known violations in `.bondstone/known.yaml`, when it exists, whose keys and values it checks. Takes each component from `.bondstone/<kind>s/<name>/` or, when the repository has no copy that fits, from the git sources that the profile and its presets list under `sources`, at the commits that pin them, and then from the library installed beside the engine, and first verifies each one from outside the repository against its pin in `.bondstone/pins.yaml`. It reads a git source only as `bondstone update` fetched it into the repository's git folder. Reports every problem it finds in the configuration, each with its place, what was found and what was expected, among them a rule whose parts do not fit together, such as a hint or a fix with a placeholder that one of its requirements does not give, or a fix that names no command of bondstone, and a view whose parts do not fit together, such as a column, or a link that a tree or a matrix follows, that none of the types it selects could ever have, or a `file` in `.bondstone/` or in a folder `.git`, and two views whose files are the same, also in another case, or one of which lies below the other; a fix may name a command that this engine does not have yet. It warns when packs form groups that no bridge connects, at the severity the presets and the profile give that warning, and without what a waiver drops. When nothing is wrong, says what it loaded.
 
-The profile's `adopted`, when it has one, is the full id of a commit, 40 or 64 lowercase hexadecimal digits. It reads no documents and no code, so it reports no check on waivers and no entry of the list that matches nothing: `check` does, which also says when the repository does not have the commit that `adopted` names. It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, in the repository and in the installed library.
+The profile's `adopted`, when it has one, is the full id of a commit, 40 or 64 lowercase hexadecimal digits. It reads no documents and no code, so it reports no check on waivers and no entry of the list that matches nothing: `check` does, which also says when the repository does not have the commit that `adopted` names. It compares nothing with a base, needs no network and changes no file. Files with CRLF line endings or a byte-order mark give the same result as their copies without, in the repository, in a git source and in the installed library.
 
 ## Options
 
@@ -28,8 +28,8 @@ The profile's `adopted`, when it has one, is the full id of a commit, 40 or 64 l
 
 - `0`: the configuration is valid. Warnings, such as `config.unconnected`, do not change that without `--strict`, and infos never do.
 - `1`: with `--strict` only: a warning was listed.
-- `2`: the configuration is wrong: at least one `config.invalid` error, such as a component from the installed library that is not pinned, or a `config.unconnected` that the presets or the profile raise to `error`.
-- `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned.
+- `2`: the configuration is wrong: at least one `config.invalid` error, such as a git source, or a component from a git source or the installed library, that is not pinned, or a `config.unconnected` that the presets or the profile raise to `error`.
+- `3`: the command could not run: the command line cannot be parsed, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed or fetched as it is pinned.
 
 When several hold, the highest number wins.
 
@@ -74,6 +74,14 @@ A component of the installed library that changed since it was pinned stops the 
 $ bondstone profile check
 bondstone: pack adr 1.0.0 in the installed library differs from its pin
 Hint: Install the library that holds the pinned versions, or, if the user agrees to move the pins, run bondstone update.
+```
+
+So does a git source that was never fetched into this clone, as in a new clone or in CI:
+
+```text
+$ bondstone profile check
+bondstone: source https://example.com/team.git@v1 is pinned at 3f9c2a71b0de but not fetched
+Hint: Run bondstone update --restore, which fetches what is pinned and moves no pin, or, if the user agrees to move the pins, bondstone update.
 ```
 
 Packs that no bridge connects are a warning, and the exit status stays 0:

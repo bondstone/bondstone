@@ -57,7 +57,7 @@ A folder that holds none of those manifests, or lies in no such folder, is refus
 
 status: active
 
-A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/`, the repository before the change; `fixture.yaml` SHALL have `description`, text that is not empty, and `expect`, a list of entries with `rule`, the full name of a rule or a built-in check, at most one of `node`, an id, and `file`, a path, `severity`, one of `error`, `warn` and `info`, and MAY have `suppressed`, `exempted` or `known`, and `detail`, text; it MAY have `date`, a date, which it SHALL have when the profile in `head/` has waivers, `message`, text, only with `base/`, and `gen`, a boolean. `head/`, and `base/` when there is one, SHALL hold `.bondstone/profile.yaml`, so that the repository around a fixture never reads it; the check of a fixture reads only the profile of `head/`. `bondstone pack test` SHALL report what is wrong in a fixture as a `config.invalid` error at its place, run none of the component's fixtures then, and end with exit status 2. `fixture.yaml` is read as configuration is: as UTF-8, without a byte-order mark and with every line ending read as LF. A fixture whose check cannot run, such as a head profile whose `engine` range does not accept this engine or a pin of a component that the installed library does not hold, is reported as a `config.invalid` error at its `head/.bondstone/profile.yaml`, is listed neither as passed nor as failed, and the command ends with exit status 2.
+A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/`, the repository before the change; `fixture.yaml` SHALL have `description`, text that is not empty, and `expect`, a list of entries with `rule`, the full name of a rule or a built-in check, at most one of `node`, an id, and `file`, a path, `severity`, one of `error`, `warn` and `info`, and MAY have `suppressed`, `exempted` or `known`, and `detail`, text; it MAY have `date`, a date, which it SHALL have when the profile in `head/` has waivers, `message`, text, only with `base/`, and `gen`, a boolean. `head/`, and `base/` when there is one, SHALL hold `.bondstone/profile.yaml`, so that the repository around a fixture never reads it; the check of a fixture reads only the profile of `head/`. `bondstone pack test` SHALL report what is wrong in a fixture as a `config.invalid` error at its place, run none of the component's fixtures then, and end with exit status 2. `fixture.yaml` is read as configuration is: as UTF-8, without a byte-order mark and with every line ending read as LF. A fixture whose check cannot run, such as a head profile whose `engine` range does not accept this engine, a pin of a component that the installed library does not hold, or a git source, which the new repository of a fixture has never fetched and a fixture may not fetch, is reported as a `config.invalid` error at its `head/.bondstone/profile.yaml`, is listed neither as passed nor as failed, and the command ends with exit status 2.
 
 #### Scenario: What a fixture lacks
 
@@ -82,6 +82,12 @@ A fixture SHALL be a folder with `fixture.yaml` and `head/`, and MAY have `base/
 - GIVEN a fixture whose head profile has `engine: ^2.0`, which this engine does not accept
 - WHEN `bondstone pack test` runs
 - THEN it reports a `config.invalid` error at the head profile of the fixture, saying that the check of the fixture cannot run, lists the fixture as neither passed nor failed, and the exit status is 2
+
+#### Scenario: A git source in a fixture
+
+- GIVEN a fixture whose head profile has `sources: [{git: "file://<tmp>/team.git", ref: v1}]`, with a `.bondstone/pins.yaml` that pins that source, and a git repository `<tmp>/team.git` whose tag `v1` holds what the profile names
+- WHEN `bondstone pack test` runs
+- THEN it reports a `config.invalid` error at the head profile of the fixture, saying that the check of the fixture cannot run because the source is not fetched, runs no git command that reaches `team.git`, lists the fixture as neither passed nor failed, and the exit status is 2
 
 #### Scenario: CRLF and a byte-order mark
 

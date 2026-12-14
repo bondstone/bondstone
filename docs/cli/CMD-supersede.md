@@ -33,7 +33,7 @@ Run it when a decided document must change. A successor that is later rejected, 
 - `0`: the document was replaced. Links that stayed as history are listed and fail nothing, and so are the placeholders of the successor.
 - `1`: refused, and no file changed: the document cannot be replaced, as *Options* says; the successor cannot be created, as for `new`; or the replacement would add an error to the check, which is listed.
 - `2`: the configuration is wrong, as `profile check` reports it. No file changed.
-- `3`: the command could not run: the command line cannot be parsed or lacks `<id>` or `<title>`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed as it is pinned, or a file cannot be written; files written before stay so.
+- `3`: the command could not run: the command line cannot be parsed or lacks `<id>` or `<title>`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed or fetched as it is pinned, or a file cannot be written; files written before stay so.
 
 ## Examples
 
