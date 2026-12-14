@@ -457,6 +457,12 @@ The implementing tasks above tagged the code of every requirement; T068 tagged R
 - [X] T147 REQ-RUL-022 is active already. Check that the same function carries `bondstone: REQ-RUL-022` (T032), and leave its status
 - [X] T148 REQ-AGT-011 in `docs/capabilities/CAP-agents.md` is active already. Check that `TestSkill` carries `bondstone: REQ-AGT-011`, unchanged (T037), and leave its status
 
+**Audit before verification**
+
+- [X] T149 [US4] A check whose default varies by node is raised on the node of an entry: `raised` in `internal/known/adopts.go` takes the default that `code.uncovered` has on that node, the severity its type gives, and the default of `document.placeholder`, warn or error, so that a change that raises either from `info` or `ignore` newly adopts it. REQ-ADO-013 says so, with the scenario *A check raised on a node* in `testdata/scripts/req-ado-013-a-check-raised-on-a-node.txtar`, and `TestAddedForWhatIsNewlyAdopted` in `internal/known/added_test.go` has the cases of a type that gives `info` and of `document.placeholder`
+- [X] T150 [P] [US4] `TestAddedOverAListWithCRLF` in `internal/known/added_test.go`: a list at the base with CRLF line endings and a byte-order mark holds what it holds without
+- [X] T151 [P] [US7] `docs/format.md` says, under fixtures, that `head/` and `base/` may hold `.bondstone/known.yaml`, and that a known violation pairs only with an entry with `severity: info` and `suppressed: known`
+
 ---
 
 ## Dependencies & Execution Order

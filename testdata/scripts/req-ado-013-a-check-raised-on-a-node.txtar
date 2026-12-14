@@ -1,0 +1,68 @@
+# bondstone: REQ-ADO-013
+# Scenario: A check raised on a node
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/capability .bondstone/packs/capability
+exec bondstone gen
+exec bondstone check
+status 0
+stdout ': info code\.uncovered: REQ-HAB-001 '
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/profile.yaml .bondstone/profile.yaml
+exec bondstone check
+status 0
+stdout ': warn code\.uncovered: REQ-HAB-001 '
+exec bondstone baseline
+status 0
+stdout '^Recorded 1 known violation, 1 of them new; '
+exec bondstone check --base=main
+status 0
+! stdout 'known\.added'
+stdout ': info code\.uncovered: REQ-HAB-001 .* Known: \.bondstone/known\.yaml:3 '
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+severities: {code.uncovered: info}
+-- change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- src/habits.py --
+def create():
+    return 1
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: kim
+code: HAB
+---
+
+## Purpose
+
+Track habits.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+status: active
+
+The app SHALL create a habit.
+
+#### Scenario: Created
+
+- GIVEN no habit
+- WHEN a habit is created
+- THEN it exists

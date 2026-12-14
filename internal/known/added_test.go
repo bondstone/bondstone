@@ -2,6 +2,7 @@ package known
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/bondstone/bondstone/internal/config"
@@ -63,6 +64,16 @@ func TestAdded(t *testing.T) {
 	}
 }
 
+// A list at the base with CRLF line endings and a byte-order mark holds what it holds without.
+func TestAddedOverAListWithCRLF(t *testing.T) {
+	was := "\ufeffknown:\r\n  - {rule: section.missing, node: NOTE-1}\r\n  - rule: link.broken\r\n    node: NOTE-1\r\n"
+	now := "known:\n  - {rule: link.broken, node: NOTE-1}\n  - {rule: section.missing, node: NOTE-1}\n  - {rule: field.missing, node: NOTE-1}\n"
+	m, base := checkedOut(t, notes("", was), map[string]string{".bondstone/known.yaml": now})
+	if got := details(m, base, nil); !slices.Equal(got, []string{"field.missing on NOTE-1"}) {
+		t.Errorf("%v", got)
+	}
+}
+
 // A list at the base that cannot be read holds nothing.
 func TestAddedOverAListThatCannotBeRead(t *testing.T) {
 	list := "known:\n  - {rule: section.missing, node: NOTE-1}\n"
@@ -88,24 +99,35 @@ func TestAddedReadsTheBaseOnlyWhenNeeded(t *testing.T) {
 func TestAddedForWhatIsNewlyAdopted(t *testing.T) {
 	signed := "rules:\n  titled:\n    description: D.\n    select: {type: note}\n    require: {section: T}\n"
 	nopack := map[string]string{".bondstone/profile.yaml": "engine: ^1.0\ntarget: main\n", "docs/notes/NOTE-1.md": testrepo.Note("1", "open")}
+	// A note gives code.uncovered the severity info.
+	quiet := strings.Replace(testrepo.Notes, "retired: [gone]", "retired: [gone]\n        severity: info", 1)
 	for _, c := range []struct {
 		name  string
 		base  map[string]string
 		now   string // more lines of the profile now
 		rule  string
 		adopt bool
+		pack  string // the manifest of the pack notes at the base and now, when not testrepo.Notes
 	}{
-		{"a rule that the base does not have", notes("", ""), signed, "profile/titled", true},
-		{"a rule raised", notes("severities: {section.missing: info}\n", ""), "", "section.missing", true},
-		{"a rule raised from ignore", notes("severities: {section.missing: ignore}\n", ""), "severities: {section.missing: warn}\n", "section.missing", true},
-		{"a pack that the base does not use", nopack, "", "section.missing", true},
-		{"nothing newly adopted", notes("", ""), "", "section.missing", false},
-		{"a warning raised to an error", notes("severities: {section.missing: warn}\n", ""), "", "section.missing", false},
-		{"a check of a varying default", notes("severities: {code.uncovered: warn}\n", ""), "", "code.uncovered", false},
+		{"a rule that the base does not have", notes("", ""), signed, "profile/titled", true, ""},
+		{"a rule raised", notes("severities: {section.missing: info}\n", ""), "", "section.missing", true, ""},
+		{"a rule raised from ignore", notes("severities: {section.missing: ignore}\n", ""), "severities: {section.missing: warn}\n", "section.missing", true, ""},
+		{"a pack that the base does not use", nopack, "", "section.missing", true, ""},
+		{"nothing newly adopted", notes("", ""), "", "section.missing", false, ""},
+		{"a warning raised to an error", notes("severities: {section.missing: warn}\n", ""), "", "section.missing", false, ""},
+		{"a check of a varying default", notes("severities: {code.uncovered: warn}\n", ""), "", "code.uncovered", false, ""},
+		{"a check raised to the default of the node's type", notes("severities: {code.uncovered: info}\n", ""), "", "code.uncovered", true, ""},
+		{"a check raised from the default of the node's type", notes("", ""), "severities: {code.uncovered: error}\n", "code.uncovered", true, quiet},
+		{"a check at the default of the node's type", notes("", ""), "", "code.uncovered", false, quiet},
+		{"a placeholder raised to its default", notes("severities: {document.placeholder: ignore}\n", ""), "", "document.placeholder", true, ""},
 	} {
 		list := "known:\n  - {rule: " + c.rule + ", node: NOTE-1}\n  - {rule: " + c.rule + ", node: NOTE-2}\n"
 		now := notes(c.now, list)
 		now["docs/notes/NOTE-2.md"] = testrepo.Note("2", "open")
+		if c.pack != "" {
+			c.base[".bondstone/packs/notes/pack.yaml"] = c.pack
+			now[".bondstone/packs/notes/pack.yaml"] = c.pack
+		}
 		m, base := checkedOut(t, c.base, now)
 		want := []string{c.rule + " on NOTE-1", c.rule + " on NOTE-2"}
 		if c.adopt {

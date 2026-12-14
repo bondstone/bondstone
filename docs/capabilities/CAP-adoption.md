@@ -366,13 +366,19 @@ The violation that an added entry records is still listed as known; what fails i
 
 status: active
 
-To judge an added entry, and for nothing else, bondstone SHALL read the configuration of the base commit as git stores it: its profile and the presets, packs, bridges and adapters of the repository's own that it names, and its pins, taking a component from outside the repository as the one in use now when its pin at the base is the pin now, and as not in use at the base, without reading it, otherwise; a profile or a component at the base that cannot be read SHALL count as not in use there. A change SHALL newly adopt an entry's rule when that rule is no built-in check and the base does not use it, because the component that declares it now is not in use at the base in the version in use now, or does not declare it there; when the rule's effective severity at the base is `info` or `ignore` and is `warn` or `error` now; or when the entry lies on a node whose type a component declares that is not in use at the base in the version in use now.
+To judge an added entry, and for nothing else, bondstone SHALL read the configuration of the base commit as git stores it: its profile and the presets, packs, bridges and adapters of the repository's own that it names, and its pins, taking a component from outside the repository as the one in use now when its pin at the base is the pin now, and as not in use at the base, without reading it, otherwise; a profile or a component at the base that cannot be read SHALL count as not in use there. A change SHALL newly adopt an entry's rule when that rule is no built-in check and the base does not use it, because the component that declares it now is not in use at the base in the version in use now, or does not declare it there; when the rule's effective severity at the base is `info` or `ignore` and is `warn` or `error` now, for a check whose default depends on the node the severity it has on the entry's node, such as the one that the node's type gives `code.uncovered`; or when the entry lies on a node whose type a component declares that is not in use at the base in the version in use now.
 
 So a change that raises a rule, adopts a pack or a newer version of a component may record what it finds on old documents, and nothing else; a version is that of the component's manifest, and, from outside the repository, its pin.
 
 #### Scenario: A rule raised
 
 - GIVEN a base commit on `main` with the pack `adr`, `severities: {adr/alternatives: info}` and accepted decisions without the section Alternatives, and a change that removes that severity and runs `bondstone baseline`
+- WHEN `bondstone check --base=main` runs
+- THEN it reports no `known.added`, and the exit status is 0
+
+#### Scenario: A check raised on a node
+
+- GIVEN a base commit on `main` with the pack `capability`, whose type `requirement` gives `code.uncovered` the severity `warn`, `code: {include: ["src/**"]}`, `severities: {code.uncovered: info}` and an active requirement that no code is tagged for, and a change that removes that severity and runs `bondstone baseline`
 - WHEN `bondstone check --base=main` runs
 - THEN it reports no `known.added`, and the exit status is 0
 

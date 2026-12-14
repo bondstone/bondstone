@@ -414,6 +414,8 @@ fixtures/<name>/
 2. With a base, it commits `base/`, then commits `head/` with `message`, and checks against the first commit. Without a base, it commits `head/` and checks without a base. No fixture is skipped: the trailers of `message` exempt the violations of the one commit as those of any commit do, and an exempted violation pairs only with an entry of `expect` with `severity: info` and `suppressed: exempted`.
 3. It compares the diagnostics of the check, whatever their severity, with `expect`, in any order, but with as many of each as listed. A check that cannot run in a fixture is a `config.invalid` error at its `head/.bondstone/profile.yaml`.
 
+`head/` and `base/` may each hold `.bondstone/known.yaml`, a list of known violations as in section 9, which the check reads at the head and at the base as it reads those of a repository. A known violation pairs only with an entry of `expect` with `severity: info` and `suppressed: known`. Since `base/` holds a profile, the change of a fixture never adopts bondstone.
+
 The component under test, and the components in the same source, need no pin; the others come from the repository's own `.bondstone/` or the installed library, and need theirs. A fixture's folders hold a profile of their own, so the repository around them never reads them.
 
 What a fixture cannot hold is left to the engine's own tests: several commits in one change, merge commits, uncommitted work and the trailer given for the next commit, the target branch's remote copy, an adoption commit (its id is not known when the fixture is written), git sources and pins.

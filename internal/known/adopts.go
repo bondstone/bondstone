@@ -71,9 +71,10 @@ func pinnedAlike(now, then []pins.Pin, kind, name string) bool {
 }
 
 // adopts tells whether the change newly adopts the rule of an entry: a rule of a component that
-// the base does not use, a rule or a check that the base has at info or ignore and that is warn
-// or error now, or the type of the entry's node, declared by a component that the base does not
-// use. then is the configuration of the base, or nil, and g the nodes of the base.
+// the base does not use, a rule or a check that the base has at info or ignore on the entry's
+// node and that is warn or error there now, or the type of the entry's node, declared by a
+// component that the base does not use. then is the configuration of the base, or nil, and g the
+// nodes of the base.
 // bondstone: REQ-ADO-013
 func adopts(now, then *config.Model, g *documents.Graph, e config.KnownEntry) bool {
 	if rule := now.RuleNamed(e.Rule); rule != nil {
@@ -84,14 +85,14 @@ func adopts(now, then *config.Model, g *documents.Graph, e config.KnownEntry) bo
 			return true
 		}
 	}
-	if raised(now, then, e.Rule) {
+	var node *documents.Node
+	if nodes := g.ByID[e.Node]; e.Node != "" && len(nodes) > 0 {
+		node = nodes[0]
+	}
+	if raised(now, then, node, e.Rule) {
 		return true
 	}
-	if e.Node == "" {
-		return false
-	}
-	nodes := g.ByID[e.Node]
-	return len(nodes) > 0 && !inUse(now, then, nodes[0].Type.Pack)
+	return node != nil && !inUse(now, then, node.Type.Pack)
 }
 
 // declaring gives the component that declares a rule, or nil for a rule of the profile.
@@ -139,27 +140,43 @@ func inUse(now, then *config.Model, c *config.Component) bool {
 	return was.HasVersion && c.HasVersion && was.Version.String() == c.Version.String()
 }
 
-// raised tells whether the effective severity of a rule or a check is info or ignore at the
-// base and warn or error now. A default that varies by node is neither.
+// raised tells whether the effective severity of a rule or a check on the node of an entry, or
+// nil, is info or ignore at the base and warn or error now. A check whose default varies by node
+// has, where no layer sets it, the default it has on that node.
 // bondstone: REQ-ADO-013
-func raised(now, then *config.Model, name string) bool {
+func raised(now, then *config.Model, node *documents.Node, name string) bool {
 	check, isCheck := diag.LookupCheck(name)
 	at := func(m *config.Model) diag.Severity {
-		if m == nil {
-			if isCheck && !check.Varies {
-				return check.Default
+		if m != nil {
+			if sev, set := m.Severity(name); set || !isCheck {
+				return sev
 			}
+		} else if !isCheck {
 			return ""
 		}
-		sev, set := m.Severity(name)
-		if isCheck && !set {
-			if check.Varies {
-				return ""
-			}
-			return check.Default
+		if check.Varies {
+			return defaultOn(name, node)
 		}
-		return sev
+		return check.Default
 	}
 	was, is := at(then), at(now)
 	return (was == diag.Info || was == diag.Ignore) && (is == diag.Warn || is == diag.Error)
+}
+
+// defaultOn gives the default of a check that varies by node, on a node of the base, or "" when
+// it has none there. code.uncovered has the severity that the node's type gives under
+// code-traceable, or warn: the same at the base as now, since a type of a component that the base
+// does not use in the version in use now adopts the entry anyway. document.placeholder is warn or
+// error, by the node's status, and never info or ignore.
+// bondstone: REQ-ADO-013
+func defaultOn(name string, node *documents.Node) diag.Severity {
+	switch {
+	case name == diag.DocumentPlaceholder:
+		return diag.Warn
+	case name != diag.CodeUncovered || node == nil || node.Type == nil || node.Type.Traits.CodeTraceable == nil:
+		return ""
+	case node.Type.Traits.CodeTraceable.Severity != "":
+		return diag.Severity(node.Type.Traits.CodeTraceable.Severity)
+	}
+	return diag.Warn
 }
