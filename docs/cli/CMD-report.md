@@ -21,7 +21,7 @@ It lists no violation and never fails because of what it counts: a run with erro
 - `--base[=<rev>]`: also count the exemptions of the change since a base, found and read as `bondstone check --base` finds and reads it. The value goes after `=`. The same option as for `check`.
 - `--trailer <trailer>`: with `--base` only, a trailer that the next commit will carry, as for `check`.
 - `--no-exemptions`: with `--base` only, read no commit trailer, so no exemption is counted. Not together with `--trailer`. The same option as for `check`.
-- `--days <n>`: list the waivers that expire within `n` days after the date of the run, a whole number from 0; 30 by default.
+- `--days <n>`: list the waivers that expire within `n` days after the date of the run, a whole number from 0; 30 by default. Any other value writes `bondstone: --days takes a number of days, and was given "<value>"` and `Hint: report takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --days <n>, --date YYYY-MM-DD, --format text|json and -C <dir>.` to standard error, with exit status 3.
 - `--date YYYY-MM-DD`: the date of the run, which decides whether a waiver has expired and which expire within `--days`. Without it, today's date in UTC. The same option as for `check`.
 - `--format text|json`: how the result is written, `text` by default; `json` as *Machine output* describes. The same option as for `check`.
 - `-C <dir>`: run as if bondstone had started in `<dir>`. The same option as for every command.
@@ -31,6 +31,8 @@ It lists no violation and never fails because of what it counts: a run with erro
 - `0`: the counts were written, whatever they are.
 - `2`: the configuration is wrong: at least one `config.invalid` error, which is reported instead of the counts.
 - `3`: the command could not run: the command line cannot be parsed, as when `--days` is no whole number from 0 or `--trailer` is given without `--base`; `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned; or, with `--base`, the repository has no commit, the revision names no commit, the target branch has no copy to compare with, or HEAD and the base have no commit in common.
+
+A section with nothing to count keeps its heading, as `Nodes: none`, `Code coverage: none`, `Waivers: none` or `Known violations: none`, and with `--base` and no exempted violation it says `Exemptions: 0 violations exempted`. A type without a lifecycle is counted without statuses, and a type where no node needs code without a percent. With `--base`, the line `Compared with <ref> at <commit>.` comes first, as for `check`.
 
 ## Examples
 

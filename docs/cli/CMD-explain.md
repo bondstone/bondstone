@@ -45,6 +45,7 @@ A change that is not finished yet delivers no planned requirement whose code is 
 Selects: {role: change, finished: false}
 Requires: {link: delivers, all: {not: {status: planned, tagged: true}}}
 Severity: warn, by default
+Known violations: may be recorded by bondstone baseline
 Hint: Code is tagged for {target}, which {node} delivers. Once that code does what {target} says, activate it with bondstone status {target} active, together with its capability if that is still a draft.
 Fix: bondstone status {target} active
 ```
@@ -67,6 +68,7 @@ Set off by: {code: true}
 Requires: {traced: {role: living-spec}}
 Exempted by the trailer: Spec-Impact
 Severity: error, by default
+Known violations: never, since a diff rule concerns a change
 Hint: Code tagged for {node} changed. Update {node} in this change so that it says what the code does now. If the behaviour did not change, as in a rename, a move or a reformat, ask the user whether the commit may carry the trailer "Spec-Impact: <reason>".
 ```
 
@@ -136,6 +138,8 @@ A name that names nothing:
 $ bondstone explain alternative
 bondstone explain: no rule, built-in check or type is named "alternative"; the closest is adr/alternatives
 ```
+
+The line `Known violations:`, after the severity, says `may be recorded by bondstone baseline`, or `never, since` and why: `its declaration says known: false`, `the preset <name> locks it so`, `a diff rule concerns a change`, or `a check on <area> must always be seen`, the area being the configuration, history, exemptions, views, waivers or the list of known violations.
 
 ## Machine output
 

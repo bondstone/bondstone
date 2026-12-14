@@ -26,6 +26,16 @@ With `--prune`, it removes from the list every entry that matches nothing, as `c
 - `--format text|json`: how the result is written, `text` by default; `json` as *Machine output* describes. The same option as for `check`.
 - `-C <dir>`: run as if bondstone had started in `<dir>`, relative to the current folder. The repository is the git working tree that holds `<dir>`.
 
+A command line that cannot be parsed, such as one with `--prune` and `--adopted`, or with `--adopted` without `=<value>`, writes the message and `Hint: baseline takes --prune or --adopted=<rev>, --date YYYY-MM-DD, --format text|json and -C <dir>.` to standard error.
+
+`--adopted` is refused, with the summary on standard output and, on standard error, `bondstone baseline: ` with one of these, and its hint:
+
+| Refused because | Message | Hint |
+| --- | --- | --- |
+| the revision names no commit | `<rev> names no commit of this repository` | `Name a commit of the target branch <target>, such as --adopted=HEAD on <target>.` |
+| neither copy of the target branch reaches it | `<first 12 digits> is no commit of the target branch <target>` | `Record a commit that <target> reaches, after the change that adopted bondstone was merged into it.` |
+| the commit holds no profile | `<first 12 digits> holds no .bondstone/profile.yaml` | `Record the commit that added the profile to <target>, or a later one.` |
+
 ## Exit codes
 
 - `0`: the list was written, pruned, or left as it was because nothing changed, or the adoption commit was recorded.

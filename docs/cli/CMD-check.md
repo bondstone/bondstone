@@ -367,8 +367,8 @@ When the command cannot run, the object is the same as that of `profile check`, 
 
 ```json
 {
-  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
   "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
   "runs": [
     {
       "tool": {

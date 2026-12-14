@@ -645,13 +645,13 @@ status: active
 
 - GIVEN a profile with `severities: {link.broken: warn}`
 - WHEN `bondstone explain link.broken` runs
-- THEN it says when `link.broken` fires, why it exists and how to fix it, its default severity `error`, and its severity `warn` set by `profile`; and the exit status is 0
+- THEN it says when `link.broken` fires, why it exists and how to fix it, its default severity `error`, its severity `warn` set by `profile`, and that its violations may be recorded by `bondstone baseline`; and the exit status is 0
 
 #### Scenario: The check that cannot change
 
 - GIVEN any valid configuration
 - WHEN `bondstone explain config.invalid` runs
-- THEN it says that the severity of `config.invalid` is `error` and cannot be changed or waived
+- THEN it says that the severity of `config.invalid` is `error` and cannot be changed or waived, and that its violations are never known, since a check on the configuration must always be seen
 
 ### REQ-RUL-023: Refuse a name that names nothing or more than one thing
 

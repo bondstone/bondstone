@@ -21,7 +21,7 @@ A waiver weakens the gate for a while. Add one only when the user decided that a
 
 ## Options
 
-- `<rule>`: the rule or the built-in check to waive, by its full name, such as `adr/alternatives` or `section.missing`, or by a short name that only one rule has. An unknown or ambiguous name, a locked rule, `config.invalid`, the checks on waivers, `exemption.malformed` and the checks on known violations, `known.unmatched` and `known.added`, are refused.
+- `<rule>`: the rule or the built-in check to waive, by its full name, such as `adr/alternatives` or `section.missing`, or by a short name that only one rule has. An unknown or ambiguous name, a locked rule, `config.invalid`, the checks on waivers, `exemption.malformed` and the checks on known violations, `known.unmatched` and `known.added`, are refused; of the last two it says that no waiver covers a check on known violations, since a waiver would let the list grow or keep entries that match nothing.
 - `--node <id>`: waive the violations on this node, which must exist.
 - `--file <path>`: waive the violations in this file, relative to the root of the repository with `/`, which must be a file of the repository.
 - `--all`: waive every violation of the rule. Exactly one of `--node`, `--file` and `--all` is given.
