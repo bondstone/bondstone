@@ -17,4 +17,4 @@
 | [011-editing](011-editing/spec.md) | Editing | implemented |
 | [012-agents](012-agents/spec.md) | Agents | implemented |
 | [013-adoption](013-adoption/spec.md) | Adoption | implemented |
-| [014-sources](014-sources/spec.md) | Sources | planned |
+| [014-sources](014-sources/spec.md) | Sources | implemented |

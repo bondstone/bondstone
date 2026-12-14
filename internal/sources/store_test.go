@@ -90,3 +90,27 @@ func TestStore(t *testing.T) {
 		t.Error(envErr)
 	}
 }
+
+// A pinned commit that no branch and no tag holds, such as that of refs/pull/1/head, is fetched
+// by the source's ref.
+func TestFetchPinnedByARefThatIsNeitherABranchNorATag(t *testing.T) {
+	team := testrepo.New(t, map[string]string{"a.txt": "a\n"})
+	testrepo.Commit(t, team, "one")
+	testrepo.Git(t, team, "checkout", "-q", "-b", "pull")
+	testrepo.Write(t, team, map[string]string{"a.txt": "b\n"})
+	commit := testrepo.Commit(t, team, "two")
+	testrepo.Git(t, team, "update-ref", "refs/pull/1/head", commit)
+	testrepo.Git(t, team, "checkout", "-q", "main")
+	testrepo.Git(t, team, "branch", "-q", "-D", "pull")
+
+	// A new clone, which has fetched nothing.
+	work := testrepo.New(t, map[string]string{"a.txt": "a\n"})
+	store := sources.OpenStore(work)
+	src := sources.New(url(team), "refs/pull/1/head", "")
+	if env := store.FetchPinned(src, commit); env != nil {
+		t.Fatal(env)
+	}
+	if !store.Has(src.URL, commit) {
+		t.Error("the store does not hold the pinned commit")
+	}
+}
