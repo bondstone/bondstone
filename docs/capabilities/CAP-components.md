@@ -669,7 +669,7 @@ A commit that is the ref is found among those that the branches and tags of its 
 
 status: active
 
-Bondstone SHALL read the components of a git source from the git objects of the commit that pins it, in the folder of fetched sources, and never from a checkout, so that no git setting and no `.gitattributes` file changes what a file holds; it SHALL read only the files below the source's `path` at that commit, match the folders of components by their names exactly, case included, report a folder `path` that the commit does not have, and a symbolic link or a submodule inside a component, as a `config.invalid` error, and follow nothing out of the source. It SHALL read the text of these files as it reads the rest of the configuration, so that CRLF line endings and a byte-order mark count for nothing, fingerprint each component as REQ-CMP-004 says, and name a file of a git source in its output as `<`, the source's URL without user info, `@`, its ref, `>/` and the file's path in the source's repository, with `/` between folders, so that the output does not depend on where the fetched sources lie.
+Bondstone SHALL read the components of a git source from the git objects of the commit that pins it, in the folder of fetched sources, and never from a checkout, so that no git setting and no `.gitattributes` file changes what a file holds; it SHALL read only the files below the source's `path` at that commit, match the folders of components by their names exactly, case included, report a folder `path` that the commit does not have, and a symbolic link or a submodule inside a component, as a `config.invalid` error, and follow nothing out of the source. It SHALL read the text of these files as it reads the rest of the configuration, so that CRLF line endings and a byte-order mark count for nothing and a file that is not UTF-8 is a `config.invalid` error, fingerprint each component as REQ-CMP-004 says, and name a file of a git source in its output as `<`, the source's URL without user info, `@`, its ref, `>/` and the file's path in the source's repository, with `/` between folders, so that the output does not depend on where the fetched sources lie.
 
 #### Scenario: The same fingerprint as from the library
 
@@ -688,6 +688,12 @@ Bondstone SHALL read the components of a git source from the git objects of the 
 - GIVEN a git repository `<tmp>/team.git` whose branch `main` holds the pack `adr` in `bondstone/packs/adr/`, whose manifest has the unknown key `descripton` at line 14, column 5, once with LF line endings and once with CRLF line endings and a byte-order mark, and a profile with `sources: [{git: "file://<tmp>/team.git", ref: main, path: bondstone}]` and `packs: [adr@^1.0]`
 - WHEN `bondstone update` runs in each
 - THEN each reports `<file://<tmp>/team.git@main>/bondstone/packs/adr/pack.yaml:14:5: error config.invalid: `, followed by a message that names `descripton`, writes no `.bondstone/pins.yaml`, and the exit status is 2
+
+#### Scenario: A file that is not UTF-8
+
+- GIVEN a git repository `<tmp>/team.git` whose branch `main` holds in `packs/notes/` the pack `notes` of *The same on every platform* of REQ-CMP-004, its manifest committed in Latin-1 with `Notés.` as its description, and a profile with `sources: [{git: "file://<tmp>/team.git", ref: main}]` and `packs: [notes@^1.0]`
+- WHEN `bondstone update` runs
+- THEN it reports `config.invalid` at `<file://<tmp>/team.git@main>/packs/notes/pack.yaml`, saying that the file is not UTF-8, writes no `.bondstone/pins.yaml`, and the exit status is 2
 
 #### Scenario: A symbolic link in a component
 

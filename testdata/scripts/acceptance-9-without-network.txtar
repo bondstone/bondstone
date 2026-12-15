@@ -51,6 +51,8 @@ exec bondstone update --restore
 status 0
 cp stdout $WORK/out/9
 mv $WORK/team.git $WORK/gone.git
+# git writes every command that bondstone runs from here on to the trace.
+env GIT_TRACE=$WORK/.home/trace
 exec bondstone check --format json
 status 0
 cmp stdout $WORK/out/0
@@ -83,10 +85,31 @@ status 0
 cmp stdout $WORK/out/9
 exec bondstone check --format json
 cmp stdout $WORK/want.json
+# The commands that edit, record or run fixtures work without the source too.
+exec bondstone new note Offline
+status 0
+exists notes/NOTE-2.md
+exec bondstone status ADR-001 accepted
+status 0
+exec bondstone supersede ADR-001 'Keep reminders on the device'
+status 0
+exists docs/adr/ADR-002-keep-reminders-on-the-device.md
+exec bondstone waive adr/alternatives --node ADR-002 --until 2099-01-01 --reason 'Written offline.'
+status 0
+exec bondstone baseline
+status 0
+source library/packs/adr $WORK/lib/packs/adr
+exec bondstone pack test $WORK/lib/packs/adr
+status 0
+# None of them started a fetch or reached the source.
+exists $WORK/.home/trace
+! grep '(ls-remote|fetch|upload-pack)' $WORK/.home/trace
 cp .bondstone/pins.yaml $WORK/pins.yaml
 ! exec bondstone update
 status 3
 cmp .bondstone/pins.yaml $WORK/pins.yaml
+# The update alone tried to reach the source, and the trace shows it.
+grep 'built-in: git ls-remote ' $WORK/.home/trace
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0
