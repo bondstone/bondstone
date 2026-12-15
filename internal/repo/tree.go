@@ -30,10 +30,14 @@ func Environ(without ...string) []string {
 	})
 }
 
+// LongPaths lets Git for Windows reach a path longer than 260 characters, such as a file of a
+// bare repository deep in the git folder of a clone; every other build of git ignores it.
+var LongPaths = []string{"-c", "core.longpaths=true"}
+
 // BareCommand gives a git command on a bare repository, which reads that repository whatever
 // git's variables say, with nothing on its standard input and messages in English.
 func BareCommand(gitDir string, args ...string) *exec.Cmd {
-	cmd := exec.Command("git", append([]string{"--no-replace-objects", "--git-dir=" + gitDir}, args...)...)
+	cmd := exec.Command("git", slices.Concat(LongPaths, []string{"--no-replace-objects", "--git-dir=" + gitDir}, args)...)
 	cmd.Env = append(Environ(append(localEnv, "LC_ALL")...), "LC_ALL=C")
 	return cmd
 }

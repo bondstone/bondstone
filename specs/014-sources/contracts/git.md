@@ -19,14 +19,14 @@ On the repository (any command, only when a source is listed):
 git --no-replace-objects -C <root> rev-parse --git-common-dir
 ```
 
-On a bare repository of the store, every command as `git --no-replace-objects --git-dir=<bare> …`:
+On a bare repository of the store, every command as `git -c core.longpaths=true --no-replace-objects --git-dir=<bare> …`, since Git for Windows reaches no file of that deep folder beyond 260 characters without `core.longpaths`, which every other git ignores:
 
 | Command | Run by | Reaches the URL |
 | --- | --- | --- |
 | `rev-parse --verify --quiet <commit>^{commit}` | every command: is the pinned commit fetched | no |
 | `ls-tree -r -z --full-tree <commit> [-- <path>]` | every command that reads the source | no |
 | `cat-file --batch` | every command that reads the source | no |
-| `init --bare -q` (as `git init --bare -q <bare>`) | `update` | no |
+| `init --bare -q` (as `git -c core.longpaths=true init --bare -q <bare>`) | `update` | no |
 | `ls-remote <git>` | `update`, for a ref that is a name | yes |
 | `-c gc.auto=0 fetch --no-tags -q <git> <full ref>` | `update` | yes |
 | `rev-parse --verify FETCH_HEAD^{commit}` | `update` | no |

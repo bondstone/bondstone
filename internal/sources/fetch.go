@@ -67,7 +67,7 @@ func (s *Store) ensure(src Source) (string, *diag.EnvError) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", cannotWrite(err)
 	}
-	cmd := exec.Command("git", "init", "--bare", "-q", bare)
+	cmd := exec.Command("git", slices.Concat(repo.LongPaths, []string{"init", "--bare", "-q", bare})...)
 	cmd.Env = repo.BareCommand(bare).Env
 	if _, reported, ok := run(cmd); !ok {
 		return "", cannotWrite(errors.New(said(src, reported)))

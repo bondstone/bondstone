@@ -79,3 +79,13 @@ func TestAtTree(t *testing.T) {
 		t.Errorf("a file taken as a folder holds %v", file.Files)
 	}
 }
+
+// Git for Windows reaches a file of a bare repository deep in the git folder of a clone, such as
+// the lock of a ref of a fetched source, only with core.longpaths.
+func TestBareCommandLongPaths(t *testing.T) {
+	cmd := repo.BareCommand("/bare", "update-ref", "refs/x", "HEAD")
+	at := slices.Index(cmd.Args, "core.longpaths=true")
+	if at < 1 || cmd.Args[at-1] != "-c" || at > slices.Index(cmd.Args, "update-ref") {
+		t.Errorf("git runs without core.longpaths before its command: %q", cmd.Args)
+	}
+}
