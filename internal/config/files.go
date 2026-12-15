@@ -46,8 +46,10 @@ func (l *loader) lookup(path string) (repo.Entry, bool) {
 	return l.repo.Lookup(path)
 }
 
-// libraryOf gives the library that a path belongs to, by its prefix: the installed library, or
-// the source of a component under test. ok is false for a path of the repository.
+// libraryOf gives the library that a path belongs to, by its prefix: the installed library, the
+// source of a component under test, or the git source whose prefix is the longest that the path
+// starts with, since one source may lie in a folder of another. ok is false for a path of the
+// repository.
 func (l *loader) libraryOf(path string) (lib *library.Library, ok bool) {
 	switch {
 	case strings.HasPrefix(path, library.Prefix):
@@ -55,7 +57,12 @@ func (l *loader) libraryOf(path string) (lib *library.Library, ok bool) {
 	case strings.HasPrefix(path, library.SourcePrefix):
 		return l.srcLib, true
 	}
-	return nil, false
+	for _, g := range l.gits {
+		if g.Lib != nil && strings.HasPrefix(path, g.Lib.Prefix) && (lib == nil || len(g.Lib.Prefix) > len(lib.Prefix)) {
+			lib, ok = g.Lib, true
+		}
+	}
+	return lib, ok
 }
 
 // read gives the bytes of a path of the file set or of the installed library.
@@ -102,6 +109,10 @@ func (l *loader) reportSymlink(path string) {
 func (l *loader) source(path string) (*text.Source, fileState) {
 	if link := l.symlinkOn(path); link != "" {
 		l.reportSymlink(link)
+		return nil, fileFailed
+	}
+	if module := l.submoduleOn(path); module != "" {
+		l.reportSubmodule(module)
 		return nil, fileFailed
 	}
 	if _, ok := l.lookup(path); !ok {

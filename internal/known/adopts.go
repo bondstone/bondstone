@@ -67,7 +67,7 @@ func pinnedAlike(now, then []pins.Pin, kind, name string) bool {
 		return nil
 	}
 	a, b := find(now), find(then)
-	return a != nil && b != nil && a.Version.String() == b.Version.String() && a.Fingerprint == b.Fingerprint
+	return a != nil && b != nil && a.From() == b.From() && a.Version.String() == b.Version.String() && a.Fingerprint == b.Fingerprint
 }
 
 // adopts tells whether the change newly adopts the rule of an entry: a rule of a component that
@@ -134,8 +134,8 @@ func inUse(now, then *config.Model, c *config.Component) bool {
 	switch {
 	case was == nil || was.Unreadable:
 		return false
-	case was.Source == config.FromLibrary:
-		return c.Source == config.FromLibrary && pinnedAlike(now.Pins, then.Pins, string(c.Kind), c.Name)
+	case was.Source != config.FromRepository:
+		return c.Source == was.Source && pinnedAlike(now.Pins, then.Pins, string(c.Kind), c.Name)
 	}
 	return was.HasVersion && c.HasVersion && was.Version.String() == c.Version.String()
 }

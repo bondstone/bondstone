@@ -1,0 +1,106 @@
+# Acceptance: 9. Offline
+# Content of a git source that differs from its pin: a-source-that-differs
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+status 0
+exec bondstone gen
+status 0
+exec git add -A
+exec git commit -q -m base
+# The fingerprint of notes replaced by the one it has at another commit of the source.
+replace .bondstone/pins.yaml sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c sha256:c72c92a058db0332b4cecd3c410551321ae71b3f340aaa004b855181b819a992
+expand $WORK/want.json
+! exec bondstone check --format json
+status 3
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+packs: [adr@^1.0]
+-- repo/docs/adr/ADR-001-keep-reminders-offline.md --
+---
+id: ADR-001
+type: adr
+title: Keep reminders offline
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+bridges: [decision-notes@^1.0]
+-- team.git/bridges/decision-notes/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Decisions and notes.
+requires:
+  packs: [adr@^1.0, notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "environment",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "error": {
+    "message": "the pack notes 1.0.0 of $WORKURL/team.git@v1 differs from its pin",
+    "hint": "Run bondstone update --restore, which fetches what is pinned and moves no pin, or, if the user agrees to move the pins, bondstone update."
+  }
+}

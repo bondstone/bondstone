@@ -462,7 +462,15 @@ type GenPart struct {
 type PacksPart struct {
 	Library    *string // the library read, or nil when none is installed
 	LookedIn   []string
+	Sources    []SourceLine
 	Components []ComponentLine
+}
+
+// SourceLine is one git source, as packs lists it or update fetched it.
+type SourceLine struct {
+	Git, Ref, Path string // the URL without user info; path is "" for the root
+	Commit         string // the commit that pins it, or "" without a pin
+	Fetched        bool   // the folder of fetched sources holds that commit
 }
 
 // ComponentLine is one copy of a component that packs lists.
@@ -470,11 +478,13 @@ type ComponentLine struct {
 	Kind        string
 	Name        string
 	Version     *string
-	Source      string // repository or library
+	Source      string // repository, git or library
 	Description *string
 	Used        bool
 	Pin         *string // pinned, not pinned, differs or not installed
 	NamedBy     []string
+	// Git, Ref and Path name the git source of a copy from one; else "".
+	Git, Ref, Path string
 }
 
 // State says, for people, whether the copy is in use and how its pin stands.
@@ -502,8 +512,14 @@ type PinCounts struct {
 
 // UpdatePart is what bondstone update did.
 type UpdatePart struct {
-	Changes  []pins.Change
-	Pins     PinCounts
-	Refused  *EnvError // a name that nothing has
-	Restored *int      // with --restore: how many components were verified
+	Changes []pins.Change
+	Pins    PinCounts
+	// SourceChanges and Sources are those of the pins of git sources, and Fetched the commits
+	// that --restore fetched.
+	SourceChanges []pins.SourceChange
+	Sources       PinCounts
+	Fetched       []SourceLine
+	ShowSources   bool      // the configuration lists a source, or the file pinned one
+	Refused       *EnvError // a name that nothing has
+	Restored      *int      // with --restore: how many components were verified
 }

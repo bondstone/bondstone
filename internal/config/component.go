@@ -21,9 +21,10 @@ const (
 // folder gives the name of the folder that holds the components of a kind: packs.
 func (k Kind) folder() string { return string(k) + "s" }
 
-// The two places a component can be taken from.
+// The places a component can be taken from.
 const (
 	FromRepository = "repository"
+	FromGit        = "git"
 	FromLibrary    = "library"
 	FromSource     = "source" // the source of a component under test
 )
@@ -36,7 +37,8 @@ type Naming struct {
 
 // Copy is a copy of a component that was found, taken or not.
 type Copy struct {
-	Source      string // repository or library
+	Source      string     // repository, git or library
+	Git         *GitSource // of a copy of a git source
 	Dir         string
 	Manifest    string
 	Version     semver.Version
@@ -63,10 +65,11 @@ type Component struct {
 	Name        string
 	Dir         string
 	Manifest    string
-	Source      string   // repository or library
-	NamedBy     []Naming // every entry that names it, in the order the layers are applied
-	Copies      []*Copy  // every copy that was found
-	Fingerprint string   // of a copy taken from the library
+	Source      string     // repository, git or library
+	Git         *GitSource // of a component taken from a git source
+	NamedBy     []Naming   // every entry that names it, in the order the layers are applied
+	Copies      []*Copy    // every copy that was found
+	Fingerprint string     // of a copy taken from a git source or the library
 	Version     semver.Version
 	HasVersion  bool
 	Engine      semver.Range
@@ -88,10 +91,11 @@ type Component struct {
 	Requires Requires         // bridges only
 	Roles    []RoleAssignment // bridges and adapters
 
-	Extends    []semver.Ref // presets only
-	Packs      []semver.Ref // presets only
-	Bridges    []semver.Ref // presets only
-	Adapters   []semver.Ref // presets only
+	Extends    []semver.Ref  // presets only
+	Packs      []semver.Ref  // presets only
+	Bridges    []semver.Ref  // presets only
+	Adapters   []semver.Ref  // presets only
+	Sources    []SourceEntry // presets only
 	Severities []SeverityEntry
 	Locks      []LockEntry
 
@@ -116,7 +120,7 @@ type RoleRef struct {
 // describe names a component for messages: "the pack adr".
 func (c *Component) describe() string { return "the " + string(c.Kind) + " " + c.Name }
 
-var presetKeys = []string{"version", "engine", "description", "extends", "packs", "bridges", "adapters", "rules", "severities", "locks"}
+var presetKeys = []string{"version", "engine", "description", "extends", "packs", "bridges", "adapters", "sources", "rules", "severities", "locks"}
 var presetForbidden = []string{"types", "links", "roles", "views"}
 var packKeys = []string{"version", "engine", "description", "types", "links", "rules", "views"}
 var bridgeKeys = []string{"version", "engine", "description", "requires", "roles", "links", "rules", "views"}
@@ -130,8 +134,12 @@ func (l *loader) loadComponent(kind Kind, name string, cp *Copy) *Component {
 		Types: map[string]*Type{}, Links: map[string]*Link{},
 		Rules: map[string]*Rule{}, Views: map[string]*View{},
 	}
-	if cp.Source == FromLibrary {
+	switch cp.Source {
+	case FromLibrary:
 		c.Fingerprint, _ = l.lib.Fingerprint(string(kind), name)
+	case FromGit:
+		c.Git = cp.Git
+		c.Fingerprint, _ = cp.Git.Lib.Fingerprint(string(kind), name)
 	}
 	doc, st := l.doc(c.Manifest)
 	if st != fileRead {
@@ -168,6 +176,9 @@ func (l *loader) presetManifest(c *Component, m *yamlx.Map) {
 	}
 	if n := m.Get("adapters"); n != nil {
 		c.Adapters = l.refs(n, yamlx.In("adapters", where), "adapter")
+	}
+	if n := m.Get("sources"); n != nil {
+		c.Sources = l.sourceEntries(n, where)
 	}
 	if n := m.Get("severities"); n != nil {
 		c.Severities = l.severityEntries(n, yamlx.In("severities", where))

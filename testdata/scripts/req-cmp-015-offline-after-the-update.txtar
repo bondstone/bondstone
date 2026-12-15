@@ -1,0 +1,132 @@
+# bondstone: REQ-CMP-015
+# Scenario: Offline after the update
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+rev V1 v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+exec git add -A
+exec git commit -q -m repo
+mkdir $WORK/out
+exec bondstone check
+status 0
+cp stdout $WORK/out/0
+exec bondstone check --base=HEAD
+status 0
+cp stdout $WORK/out/1
+exec bondstone gen
+status 0
+cp stdout $WORK/out/2
+exec bondstone profile check
+status 0
+cp stdout $WORK/out/3
+exec bondstone packs
+status 0
+cp stdout $WORK/out/4
+exec bondstone rules
+status 0
+cp stdout $WORK/out/5
+exec bondstone explain note
+status 0
+cp stdout $WORK/out/6
+exec bondstone context notes/NOTE-1.md
+status 0
+cp stdout $WORK/out/7
+exec bondstone report
+status 0
+cp stdout $WORK/out/8
+exec bondstone new note Offline --dry-run
+status 0
+cp stdout $WORK/out/9
+exec bondstone update --restore
+status 0
+cp stdout $WORK/out/10
+mv $WORK/team.git $WORK/gone.git
+exec bondstone check
+status 0
+cmp stdout $WORK/out/0
+! stderr .
+exec bondstone check --base=HEAD
+status 0
+cmp stdout $WORK/out/1
+! stderr .
+exec bondstone gen
+status 0
+cmp stdout $WORK/out/2
+! stderr .
+exec bondstone profile check
+status 0
+cmp stdout $WORK/out/3
+! stderr .
+exec bondstone packs
+status 0
+cmp stdout $WORK/out/4
+! stderr .
+exec bondstone rules
+status 0
+cmp stdout $WORK/out/5
+! stderr .
+exec bondstone explain note
+status 0
+cmp stdout $WORK/out/6
+! stderr .
+exec bondstone context notes/NOTE-1.md
+status 0
+cmp stdout $WORK/out/7
+! stderr .
+exec bondstone report
+status 0
+cmp stdout $WORK/out/8
+! stderr .
+exec bondstone new note Offline --dry-run
+status 0
+cmp stdout $WORK/out/9
+! stderr .
+exec bondstone update --restore
+status 0
+cmp stdout $WORK/out/10
+! stderr .
+cp .bondstone/pins.yaml $WORK/pins.yaml
+! exec bondstone update
+status 3
+stderr $WORKURL'/team\.git@v1 could not be fetched: '
+cmp .bondstone/pins.yaml $WORK/pins.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+-- repo/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

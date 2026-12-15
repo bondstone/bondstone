@@ -22,6 +22,9 @@ var Kinds = []string{"pack", "bridge", "adapter", "preset"}
 // ErrSymlink is returned by Read for a file that is a symbolic link.
 var ErrSymlink = errors.New("a symbolic link")
 
+// ErrSubmodule is returned by Read for an entry that is a submodule.
+var ErrSubmodule = errors.New("a submodule")
+
 // ErrAbsent is returned by Read for a file that the library does not list.
 var ErrAbsent = errors.New("not in the library")
 
@@ -35,6 +38,31 @@ type Library struct {
 	LookedIn   []string              // every folder that was looked in, with /
 	Files      map[string]repo.Entry // keyed by <library>/<kind>s/<name>/..., manifests and templates only
 	Components map[string][]string   // kind → names, sorted
+
+	// reader gives the bytes of a listed file of a library that is no folder; nil for a folder.
+	reader func(path string) ([]byte, error)
+}
+
+// FromFiles gives a library from a listing that is no folder, such as a commit of a git source:
+// the manifests of components and the files below their folders templates/, keyed by prefix and
+// their path inside the library, and read through read. A symbolic link and a submodule are
+// listed as such, a component's folder that is one too.
+func FromFiles(prefix string, files map[string]repo.Entry, read func(path string) ([]byte, error)) *Library {
+	l := &Library{Dir: prefix, Prefix: prefix, Files: files, Components: map[string][]string{}, reader: read}
+	for path, e := range files {
+		kind, rest, ok := strings.Cut(strings.TrimPrefix(path, prefix), "s/")
+		if !ok {
+			continue
+		}
+		name, inside, _ := strings.Cut(rest, "/")
+		if inside == kind+".yaml" || inside == "" && (e.Symlink || e.Gitlink) {
+			l.Components[kind] = append(l.Components[kind], name)
+		}
+	}
+	for _, names := range l.Components {
+		sort.Strings(names)
+	}
+	return l
 }
 
 // Open lists the installed library at dir: for each component, only its manifest and the
@@ -127,7 +155,7 @@ func (l *Library) Has(kind, name string) bool {
 	return ok
 }
 
-// Read gives the bytes of a listed file. It never opens a symbolic link.
+// Read gives the bytes of a listed file. It never opens a symbolic link or a submodule.
 func (l *Library) Read(path string) ([]byte, error) {
 	e, ok := l.Files[path]
 	if !ok {
@@ -135,6 +163,12 @@ func (l *Library) Read(path string) ([]byte, error) {
 	}
 	if e.Symlink {
 		return nil, ErrSymlink
+	}
+	if e.Gitlink {
+		return nil, ErrSubmodule
+	}
+	if l.reader != nil {
+		return l.reader(path)
 	}
 	return os.ReadFile(filepath.Join(filepath.FromSlash(l.Dir), filepath.FromSlash(strings.TrimPrefix(path, l.prefix()))))
 }

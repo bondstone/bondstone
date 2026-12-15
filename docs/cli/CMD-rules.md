@@ -26,7 +26,7 @@ It is for finding out how strict a repository is and why, before changing a seve
 
 - `0`: the list was written.
 - `2`: the configuration is wrong: at least one `config.invalid` error, which is reported instead of the list.
-- `3`: the command could not run: the command line cannot be parsed, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned.
+- `3`: the command could not run: the command line cannot be parsed, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed or fetched as it is pinned.
 
 ## Examples
 
@@ -63,7 +63,7 @@ A wrong configuration lists nothing:
 
 ```text
 $ bondstone rules
-.bondstone/profile.yaml:9:1: error config.invalid: unknown key "rule" in the profile; expected one of engine, target, extends, packs, bridges, managed, not-documents, code, roles, rules, views, severities, waivers, adopted Hint: Correct the key to one of those expected, or remove it.
+.bondstone/profile.yaml:9:1: error config.invalid: unknown key "rule" in the profile; expected one of engine, target, extends, packs, bridges, adapters, sources, managed, not-documents, code, roles, rules, views, severities, waivers, adopted Hint: Correct the key to one of those expected, or remove it.
 1 error, 0 warnings
 ```
 

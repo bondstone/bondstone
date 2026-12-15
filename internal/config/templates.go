@@ -16,6 +16,10 @@ func (l *loader) templates(c *Component) {
 		l.reportSymlink(link)
 		return
 	}
+	if module := l.submoduleOn(dir); module != "" {
+		l.reportSubmodule(module)
+		return
+	}
 	expected := map[string]bool{}
 	for _, name := range c.TypeOrder {
 		t := c.Types[name]
@@ -48,6 +52,10 @@ func (l *loader) templates(c *Component) {
 	}
 	for _, path := range l.under(dir) {
 		if expected[path] {
+			continue
+		}
+		if module := l.submoduleOn(path); module != "" {
+			l.reportSubmodule(module)
 			continue
 		}
 		l.sink.Invalid(text.FileOnly(path), diag.ProblemTemplateExtra,

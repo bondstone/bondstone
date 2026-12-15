@@ -36,7 +36,7 @@ Run it whenever a document is needed, instead of writing one by hand, and read t
 - `0`: the document was created, or would be with `--dry-run`. The placeholders it holds are listed, as errors when the document starts in a status after the first, and fail nothing.
 - `1`: refused, and no file changed: the type, the title, the status, the owner, a key or a value cannot be taken, as *Options* says; an id that a node already has, as for a release whose version exists, or that a value with `/` would lead out of the type's place; a place that holds a file, a symbolic link or a folder, lies below a symbolic link or a file, or lies in another repository; or the new document would add an error to the check, such as a capability that starts active without requirements. The diagnostics that it would add are listed.
 - `2`: the configuration is wrong, as `profile check` reports it. No file changed.
-- `3`: the command could not run: the command line cannot be parsed or lacks `<type>` or `<title>`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed as it is pinned, or a file cannot be written; files written before stay so.
+- `3`: the command could not run: the command line cannot be parsed or lacks `<type>` or `<title>`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed or fetched as it is pinned, or a file cannot be written; files written before stay so.
 
 ## Examples
 

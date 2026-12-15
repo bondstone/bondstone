@@ -1,0 +1,57 @@
+# bondstone: REQ-CMP-005
+# Scenario: Pins of sources with CRLF and a byte-order mark
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+rev V1 v1
+expand $WORK/repo/.bondstone/profile.yaml $WORK/other/.bondstone/profile.yaml
+cd $WORK/repo
+exec git init -q
+exec bondstone update
+status 0
+cd $WORK/other
+exec git init -q
+exec bondstone update
+status 0
+cmp .bondstone/pins.yaml $WORK/repo/.bondstone/pins.yaml
+crlf .bondstone/pins.yaml
+bom .bondstone/pins.yaml
+exec bondstone profile check --format json
+status 0
+cp stdout $WORK/other.json
+cd $WORK/repo
+exec bondstone profile check --format json
+status 0
+cmp stdout $WORK/other.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+-- other/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

@@ -1,0 +1,41 @@
+# bondstone: REQ-CMP-016
+# Scenario: Only below the path
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+stdout '^pinned source '$WORKURL'/team\.git@main:bondstone at '
+stdout '^pinned pack adr 1\.0\.0$'
+grep '^    source: library$' .bondstone/pins.yaml
+exec bondstone packs
+status 0
+stdout '^Source: '$WORKURL'/team\.git@main:bondstone, pinned at '
+! stdout '^(pack|preset|bridge|adapter) .*team\.git'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main, path: bondstone}]
+packs: [adr@^1.0]
+-- team.git/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- team.git/packs/adr/templates/adr.md --
+The body of a new adr.
+-- team.git/bondstone/README.md --
+Nothing here.

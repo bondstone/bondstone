@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -27,6 +28,7 @@ type peek struct {
 	packs       []semver.Ref
 	bridges     []semver.Ref
 	adapters    []semver.Ref
+	sources     []SourceEntry
 }
 
 // quietly runs f with the diagnostics it reports kept apart from the loader's own.
@@ -75,6 +77,10 @@ func (l *loader) peekCopy(cp *Copy, kind Kind) *peek {
 				if kind == PresetKind {
 					p.adapters = l.refs(pair.Value, "adapters", "adapter")
 				}
+			case "sources":
+				if kind == PresetKind {
+					p.sources = l.sourceEntries(pair.Value, "the preset")
+				}
 			}
 		}
 	})
@@ -82,17 +88,19 @@ func (l *loader) peekCopy(cp *Copy, kind Kind) *peek {
 }
 
 // copiesOf finds the copies of a component: the repository's own, in
-// .bondstone/<kind>s/<name>/, and then the installed library's.
+// .bondstone/<kind>s/<name>/, then those of each git source in the order the sources are
+// searched, and then the installed library's.
 func (l *loader) copiesOf(k key) []*Copy {
 	if cs, ok := l.copies[k]; ok {
 		return cs
 	}
 	var out []*Copy
-	add := func(source, dir string) {
+	add := func(source, dir string) *Copy {
 		cp := &Copy{Source: source, Dir: dir, Manifest: dir + "/" + string(k.kind) + ".yaml"}
 		p := l.peekCopy(cp, k.kind)
 		cp.Version, cp.HasVersion, cp.Description = p.version, p.hasVersion, p.description
 		out = append(out, cp)
+		return cp
 	}
 	dir := configPath(k.kind.folder(), k.name)
 	manifest := dir + "/" + string(k.kind) + ".yaml"
@@ -105,6 +113,7 @@ func (l *loader) copiesOf(k key) []*Copy {
 	if l.srcLib.Installed() && l.srcLib.Has(string(k.kind), k.name) {
 		add(FromSource, library.SourcePrefix+k.kind.folder()+"/"+k.name)
 	}
+	l.gitCopies(k, add)
 	if l.lib.Installed() {
 		libDir := library.Prefix + k.kind.folder() + "/" + k.name
 		if l.lib.Has(string(k.kind), k.name) {
@@ -113,6 +122,16 @@ func (l *loader) copiesOf(k key) []*Copy {
 	}
 	l.copies[k] = out
 	return out
+}
+
+// gitCopies adds the copy that each git source holds, in the order the sources are searched.
+// bondstone: REQ-CMP-002
+func (l *loader) gitCopies(k key, add func(source, dir string) *Copy) {
+	for _, g := range l.gits {
+		if g.Lib != nil && g.Lib.Has(string(k.kind), k.name) {
+			add(FromGit, g.Source.Prefix()+k.kind.folder()+"/"+k.name).Git = g
+		}
+	}
 }
 
 // fits tells whether a copy's version is accepted by every range that names it. A copy whose
@@ -129,8 +148,8 @@ func fits(cp *Copy, namings []Naming) bool {
 	return true
 }
 
-// firstFitting takes the first copy, the repository's before the library's, that every
-// range accepts, or nil.
+// firstFitting takes the first copy, in the order of copiesOf, that every range accepts, or
+// nil.
 // bondstone: REQ-CMP-002
 func (l *loader) firstFitting(k key, namings []Naming) *Copy {
 	for _, cp := range l.copiesOf(k) {
@@ -151,6 +170,7 @@ func (l *loader) settle() map[key]*Copy {
 		namings := map[key][]Naming{}
 		visited, onPath := map[string]bool{}, map[string]bool{}
 		var visit func(refs []semver.Ref, by string)
+		listed := slices.Clone(l.m.Profile.Sources)
 		add := func(kind Kind, refs []semver.Ref, by string) {
 			for _, r := range refs {
 				k := key{kind, r.Name}
@@ -181,18 +201,21 @@ func (l *loader) settle() map[key]*Copy {
 				add(AdapterKind, p.adapters, ref.Name)
 				visit(p.extends, ref.Name)
 				delete(onPath, ref.Name)
+				// The sources of each preset come after those of the presets it extends.
+				listed = append(listed, p.sources...)
 			}
 		}
 		visit(l.m.Profile.Extends, "profile")
+		grew := l.addSources(listed)
 		next := map[key]*Copy{}
 		for k, ns := range namings {
 			if k.kind == PresetKind {
 				next[k] = l.firstFitting(k, ns)
 			}
 		}
-		changed := false
+		changed := grew
 		for k, cp := range next {
-			if picks[k] != cp {
+			if !sameCopy(picks[k], cp) {
 				changed = true
 			}
 		}
@@ -204,10 +227,10 @@ func (l *loader) settle() map[key]*Copy {
 		if !changed {
 			return picks
 		}
-		if round > len(visited)+1 {
+		if !grew && round > len(visited)+len(l.gits)+1 {
 			// A choice that still changes: no copy fits.
 			for k, cp := range next {
-				if picks[k] != cp {
+				if !sameCopy(picks[k], cp) {
 					next[k] = nil
 				}
 			}
@@ -215,6 +238,14 @@ func (l *loader) settle() map[key]*Copy {
 		}
 		picks = next
 	}
+}
+
+// sameCopy tells whether two copies are the same one.
+func sameCopy(a, b *Copy) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return a.Manifest == b.Manifest
 }
 
 // loadPresets walks the presets depth-first from the profile's extends, each after the
@@ -284,6 +315,9 @@ func (l *loader) finishComponent(c *Component, taken *Copy, namings []Naming) {
 		return
 	}
 	c.Unreadable = true
+	if len(c.Copies) == 0 && l.mightHold() {
+		return
+	}
 	for _, n := range c.NamedBy {
 		l.sink.Invalid(n.Ref.Place, l.problemFor(c), "%s", l.noCopy(c, n))
 	}
@@ -308,7 +342,15 @@ func (l *loader) noCopy(c *Component, n Naming) string {
 	case 0:
 		manifest := configPath(c.Kind.folder(), c.Name, string(c.Kind)+".yaml")
 		if !l.lib.Installed() {
-			return fmt.Sprintf("the %s %s has no manifest: %s is missing, and no library is installed", c.Kind, c.Name, manifest)
+			none := "no library is installed"
+			if len(l.gits) > 0 {
+				none = "no git source holds it and " + none
+			}
+			return fmt.Sprintf("the %s %s has no manifest: %s is missing, and %s", c.Kind, c.Name, manifest, none)
+		}
+		if len(l.gits) > 0 {
+			return fmt.Sprintf("the %s %s has no manifest: %s is missing, and neither the repository, a git source nor the installed library holds the %s %s",
+				c.Kind, c.Name, manifest, c.Kind, c.Name)
 		}
 		return fmt.Sprintf("the %s %s has no manifest: %s is missing, and neither the repository nor the installed library holds the %s %s",
 			c.Kind, c.Name, manifest, c.Kind, c.Name)

@@ -8,9 +8,12 @@ cp .bondstone/pins.yaml before.yaml
 ! exec bondstone update adrr
 status 1
 ! stdout .
-stderr '^bondstone: no component from the installed library and no pin is named "adrr"$'
+stderr '^bondstone: no component from outside the repository and no pin is named "adrr"$'
 stderr '^Hint: .*bondstone packs'
 cmp .bondstone/pins.yaml before.yaml
+! exec bondstone update adrr --format json
+status 1
+stdout '"fetched": \[\],\n  "refused": \{\n    "message": "no component from outside the repository and no pin is named \\"adrr\\"",'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

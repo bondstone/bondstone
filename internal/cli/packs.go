@@ -21,6 +21,7 @@ func runPacks(e *env) *diag.Report {
 		dir := e.lib.Dir
 		part.Library = &dir
 	}
+	part.Sources = m.SourceLines()
 	part.Components = config.Catalogue(e.repo, e.lib, m)
 	report := diag.NewReport(packsName, nil, nil, false)
 	report.Packs = part

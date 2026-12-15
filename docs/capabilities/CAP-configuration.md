@@ -227,7 +227,7 @@ Bondstone SHALL read each configuration file as one YAML 1.2 document and take e
 
 status: active
 
-The profile SHALL have `engine`, a range of engine versions, and `target`, the name of the target branch, and MAY have `extends` (references to presets, in the order they are applied), `packs`, `bridges` and `adapters` (references to components), `managed` (folders), `not-documents` (globs), `code` with `include` and `exclude` (globs) and `comments` (a list of entries with `files`, a glob, and `marks`, a list of comment marks that are not empty), `roles` (a map from a role to types), `rules`, `views`, `severities` (REQ-CFG-033), `waivers` (REQ-CFG-035) and `adopted`, the full id of a commit, 40 or 64 lowercase hexadecimal digits (REQ-ADO-001); any other key is a configuration error.
+The profile SHALL have `engine`, a range of engine versions, and `target`, the name of the target branch, and MAY have `extends` (references to presets, in the order they are applied), `packs`, `bridges` and `adapters` (references to components), `sources` (git sources, REQ-CMP-014), `managed` (folders), `not-documents` (globs), `code` with `include` and `exclude` (globs) and `comments` (a list of entries with `files`, a glob, and `marks`, a list of comment marks that are not empty), `roles` (a map from a role to types), `rules`, `views`, `severities` (REQ-CFG-033), `waivers` (REQ-CFG-035) and `adopted`, the full id of a commit, 40 or 64 lowercase hexadecimal digits (REQ-ADO-001); any other key is a configuration error.
 
 The profile's own rules and views are named `profile/<name>`.
 
@@ -245,9 +245,9 @@ The profile's own rules and views are named `profile/<name>`.
 
 #### Scenario: A key this engine does not read
 
-- GIVEN a profile with `sources: [{git: "https://example.com/team.git", ref: v1}]`
+- GIVEN a profile with `plugins: [team]`
 - WHEN `bondstone profile check` runs
-- THEN it reports `sources` as an unknown key of the profile, and the exit status is 2
+- THEN it reports `plugins` as an unknown key of the profile, and the exit status is 2
 
 #### Scenario: Adapters
 
@@ -325,7 +325,7 @@ Bondstone SHALL read each entry of the `extends`, `packs`, `bridges` and `adapte
 
 status: active
 
-Bondstone SHALL load each pack, bridge, adapter and preset that the profile or a preset it extends names, with its manifest `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml`, from the repository's `.bondstone/packs/<name>/`, `.bondstone/bridges/<name>/`, `.bondstone/adapters/<name>/` or `.bondstone/presets/<name>/`, or from the installed library, as REQ-CMP-002 says; SHALL report at the entry that names it a component whose manifest neither place holds, or whose version its range does not accept; and SHALL read no component that neither the profile nor a preset it extends names. The result does not depend on the order of the lists `packs`, `bridges` and `adapters`, except for the place of an entry in them.
+Bondstone SHALL load each pack, bridge, adapter and preset that the profile or a preset it extends names, with its manifest `pack.yaml`, `bridge.yaml`, `adapter.yaml` or `preset.yaml`, from the repository's `.bondstone/packs/<name>/`, `.bondstone/bridges/<name>/`, `.bondstone/adapters/<name>/` or `.bondstone/presets/<name>/`, from a git source, or from the installed library, as REQ-CMP-002 says; SHALL report at the entry that names it a component whose manifest none of these places holds, or whose version its range does not accept; and SHALL read no component that neither the profile nor a preset it extends names. The result does not depend on the order of the lists `packs`, `bridges` and `adapters`, except for the place of an entry in them.
 
 #### Scenario: A missing component
 
@@ -1024,7 +1024,7 @@ No two views of the packs, bridges, adapters and the profile SHALL have the same
 
 status: active
 
-A preset SHALL be a component whose manifest is `preset.yaml`, found as packs and bridges are, that MAY name under `extends` the presets it extends, under `packs`, `bridges` and `adapters` the components it uses, and MAY have `rules`, `severities` (REQ-CFG-033) and `locks` (REQ-CFG-034); it SHALL have no types, links, roles and views, and a key `types`, `links`, `roles` or `views` is a configuration error that says so. The rules of a preset are named `<preset>/<rule>` and name types, links and roles as the profile's own rules do.
+A preset SHALL be a component whose manifest is `preset.yaml`, found as packs and bridges are, that MAY name under `extends` the presets it extends, under `packs`, `bridges` and `adapters` the components it uses, under `sources` the git sources it takes components from (REQ-CMP-014), and MAY have `rules`, `severities` (REQ-CFG-033) and `locks` (REQ-CFG-034); it SHALL have no types, links, roles and views, and a key `types`, `links`, `roles` or `views` is a configuration error that says so. The rules of a preset are named `<preset>/<rule>` and name types, links and roles as the profile's own rules do.
 
 A preset shares a standard across repositories: a repository extends it instead of copying its packs, bridges, rules and severities.
 

@@ -1,0 +1,65 @@
+# bondstone: REQ-CMP-002
+# Scenario: The profile's sources come before a preset's
+
+engine $WORK/.home/p
+expand org.git/presets/org/preset.yaml
+cd $WORK/tools.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/org.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+exec bondstone packs --format json
+status 0
+stdout '"description": "Decisions of team\.",\n      "used": true,'
+stdout '"description": "Decisions of tools\.",\n      "used": false,'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources:
+  - {git: "$WORKURL/team.git", ref: main}
+  - {git: "$WORKURL/org.git", ref: main}
+extends: [org@^1.0]
+-- org.git/presets/org/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset org.
+sources: [{git: "$WORKURL/tools.git", ref: main}]
+packs: [adr@^1.0]
+-- team.git/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Decisions of team.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- team.git/packs/adr/templates/adr.md --
+The body of a new adr.
+-- tools.git/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Decisions of tools.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- tools.git/packs/adr/templates/adr.md --
+The body of a new adr.

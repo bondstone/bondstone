@@ -1,0 +1,67 @@
+# bondstone: REQ-CMP-012
+# Scenario: CRLF and a byte-order mark stay with sources
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+rev OLD main
+expand $WORK/repo/.bondstone/profile.yaml $WORK/other/.bondstone/profile.yaml
+cd $WORK/other
+exec git init -q
+exec bondstone update
+status 0
+crlf .bondstone/pins.yaml
+bom .bondstone/pins.yaml
+cd $WORK/repo
+exec git init -q
+exec bondstone update
+status 0
+cd $WORK/team.git
+cp $WORK/note.md packs/notes/templates/note.md
+exec git commit -q -a -m two
+rev NEW main
+cd $WORK/repo
+exec bondstone update
+status 0
+cd $WORK/other
+exec bondstone update
+status 0
+grep '\A\x{FEFF}# Written' .bondstone/pins.yaml
+grep '^    commit: '$NEW'\r$' .bondstone/pins.yaml
+! grep '[^\r]\n' .bondstone/pins.yaml
+cp $WORK/repo/.bondstone/pins.yaml $WORK/want.yaml
+crlf $WORK/want.yaml
+bom $WORK/want.yaml
+cmp .bondstone/pins.yaml $WORK/want.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+extends: [team@^1.0]
+-- other/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+extends: [team@^1.0]
+-- note.md --
+{{ What the note states. }}
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

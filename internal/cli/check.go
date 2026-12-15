@@ -28,7 +28,13 @@ func loadVerified(e *env) (*config.Model, []diag.Diagnostic, *diag.EnvError) {
 // loadRepo loads the configuration of a repository, with the source of a component under test
 // as a second library when there is one, and verifies each pin.
 func loadRepo(r *repo.Repo, lib, source *library.Library) (*config.Model, []diag.Diagnostic, *diag.EnvError) {
-	m, diags, envErr := config.Load(r, lib, source)
+	return loadRepoWith(r, lib, source, nil)
+}
+
+// loadRepoWith loads as loadRepo does, with the git sources read as policy says; nil reads them
+// offline.
+func loadRepoWith(r *repo.Repo, lib, source *library.Library, policy config.Policy) (*config.Model, []diag.Diagnostic, *diag.EnvError) {
+	m, diags, envErr := config.LoadWith(r, lib, source, nil, policy)
 	if envErr != nil {
 		return nil, nil, envErr
 	}
@@ -94,7 +100,12 @@ func readBase(root, commit string, m *config.Model) (baseRead, *diag.EnvError) {
 // run when it has an error, then the documents, the code, the rules and the views, and with a
 // base what the checks of history find, all their diagnostics together through the gate.
 func checkRepo(r *repo.Repo, lib, source *library.Library, date string, base baseArg) (checkResult, *diag.EnvError) {
-	m, diags, envErr := loadRepo(r, lib, source)
+	return checkRepoWith(r, lib, source, nil, date, base)
+}
+
+// checkRepoWith checks as checkRepo does, with the git sources read as policy says.
+func checkRepoWith(r *repo.Repo, lib, source *library.Library, policy config.Policy, date string, base baseArg) (checkResult, *diag.EnvError) {
+	m, diags, envErr := loadRepoWith(r, lib, source, policy)
 	if envErr != nil {
 		return checkResult{}, envErr
 	}

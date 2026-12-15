@@ -34,7 +34,7 @@ In text it writes, in this order: with `--base`, `Compared with <base> at <commi
 - `0`: the context was given, whatever the documents hold and whatever the diff rules will ask.
 - `1`: refused, and nothing listed: a path lies outside the working tree or inside a folder `.git`, or is a folder.
 - `2`: the configuration is wrong: at least one `config.invalid` error, which is reported instead.
-- `3`: the command could not run: the command line cannot be parsed or names no file without `--base`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned; or, with `--base`, the repository has no commit, the revision names no commit, the target branch has no copy to compare with, or HEAD and the base have no commit in common.
+- `3`: the command could not run: the command line cannot be parsed or names no file without `--base`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed or fetched as it is pinned; or, with `--base`, the repository has no commit, the revision names no commit, the target branch has no copy to compare with, or HEAD and the base have no commit in common.
 
 A path that is refused ends the run with `1` before the configuration is read. Otherwise, when several hold, the highest number wins.
 

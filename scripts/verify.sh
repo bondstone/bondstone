@@ -23,7 +23,9 @@
 #
 # `pack test` runs every fixture of every pack, bridge, adapter and preset of library/, with a
 # base or without, with their diff rules and the trailers of their messages, its views written
-# first unless it says `gen: false`. There is none that it cannot run, and it skips none.
+# first unless it says `gen: false`. There is none that it cannot run, and it skips none; a
+# fixture that takes components from a git source could not run, since a fixture never fetches,
+# and the library holds none.
 set -uo pipefail
 
 if [ $# -gt 1 ] || { [ $# -eq 1 ] && [ -z "$1" ]; }; then

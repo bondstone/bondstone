@@ -11,11 +11,11 @@
 | [CMD-gen](CMD-gen.md) | gen | experimental | Writes the views that are missing or stale, and deletes the files of views that are gone. |
 | [CMD-new](CMD-new.md) | new | experimental | Scaffolds a document with its id, place, status, owner and template. |
 | [CMD-pack-test](CMD-pack-test.md) | pack test | experimental | Runs the fixtures of packs, bridges, adapters and presets and says which produce exactly the violations they expect. |
-| [CMD-packs](CMD-packs.md) | packs | experimental | Lists the packs, bridges, adapters and presets that are available, in the repository and in the installed library, and which of them are in use. |
+| [CMD-packs](CMD-packs.md) | packs | experimental | Lists the packs, bridges, adapters and presets that are available, in the repository, in its git sources and in the installed library, and which of them are in use. |
 | [CMD-profile-check](CMD-profile-check.md) | profile check | experimental | Checks the configuration alone, the profile and the presets, packs, bridges and adapters it takes, without reading documents or code. |
 | [CMD-report](CMD-report.md) | report | experimental | Counts nodes by type and status, code coverage, waivers by state, known violations and used exemptions, and never fails because of what it counts. |
 | [CMD-rules](CMD-rules.md) | rules | experimental | Lists every rule and built-in check with its kind, its effective severity, the layer that set it and its lock. |
 | [CMD-status](CMD-status.md) | status | experimental | Moves a document or an item one step along its lifecycle. |
 | [CMD-supersede](CMD-supersede.md) | supersede | experimental | Replaces a document by a successor and moves the links that say what holds today. |
-| [CMD-update](CMD-update.md) | update | experimental | Pins the components that the repository takes from outside itself, or verifies that they are installed as pinned. |
+| [CMD-update](CMD-update.md) | update | experimental | Fetches the git sources and pins them and the components that the repository takes from outside itself, or fetches and verifies what is pinned. |
 | [CMD-waive](CMD-waive.md) | waive | experimental | Adds a waiver to the profile, with its reason and the date it expires. |

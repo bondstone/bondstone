@@ -32,7 +32,7 @@ Run it to activate what is built, to accept or retire a decision, to move a comm
 - `0`: the status changed, or the node was in that status already and nothing changed.
 - `1`: refused, and no file changed: the id names no node, or a node whose status cannot be written; the status is unknown or not a step from the current one; the node is immutable in its status; or the step would add an error to the check, which is listed.
 - `2`: the configuration is wrong, as `profile check` reports it. No file changed.
-- `3`: the command could not run: the command line cannot be parsed or lacks `<id>` or `<status>`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed as it is pinned, or a file cannot be written; files written before stay so.
+- `3`: the command could not run: the command line cannot be parsed or lacks `<id>` or `<status>`, `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed or fetched as it is pinned, or a file cannot be written; files written before stay so.
 
 ## Examples
 

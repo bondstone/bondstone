@@ -20,6 +20,9 @@ type jsonReport struct {
 	*jsonPacks
 	*jsonChanges
 	*jsonUpdate
+	*jsonSources
+	*jsonComponents
+	*jsonRestored
 	*jsonGen
 	*jsonRules
 	*jsonExplain
@@ -66,8 +69,17 @@ type jsonFixture struct {
 }
 
 type jsonPacks struct {
-	Library    *string         `json:"library"`
-	LookedIn   []string        `json:"looked-in"`
+	Library  *string  `json:"library"`
+	LookedIn []string `json:"looked-in"`
+}
+
+// jsonSources is the key sources of packs and of update, which each fill with their own, and
+// stands between their other keys: two fields of one name at one depth would both be left out.
+type jsonSources struct {
+	Sources any `json:"sources"` // []jsonSource for packs, PinCounts for update
+}
+
+type jsonComponents struct {
 	Components []jsonComponent `json:"components"`
 }
 
@@ -80,6 +92,17 @@ type jsonComponent struct {
 	Used        bool     `json:"used"`
 	Pin         *string  `json:"pin"`
 	NamedBy     []string `json:"named-by"`
+	Git         *string  `json:"git"`
+	Ref         *string  `json:"ref"`
+	Path        *string  `json:"path"`
+}
+
+type jsonSource struct {
+	Git     string  `json:"git"`
+	Ref     string  `json:"ref"`
+	Path    *string `json:"path"`
+	Commit  *string `json:"commit"`
+	Fetched bool    `json:"fetched"`
 }
 
 // jsonChanges is the key changes of update and of gen, which each fill with changes of their
@@ -89,8 +112,28 @@ type jsonChanges struct {
 }
 
 type jsonUpdate struct {
-	Pins    PinCounts  `json:"pins"`
-	Refused *jsonError `json:"refused,omitempty"`
+	Pins          PinCounts          `json:"pins"`
+	SourceChanges []jsonSourceChange `json:"source-changes"`
+}
+
+type jsonRestored struct {
+	Fetched []jsonFetched `json:"fetched"`
+}
+
+type jsonSourceChange struct {
+	Action   string  `json:"action"`
+	Git      string  `json:"git"`
+	Ref      string  `json:"ref"`
+	Path     *string `json:"path"`
+	Commit   *string `json:"commit"`
+	Previous *string `json:"previous"`
+}
+
+type jsonFetched struct {
+	Git    string  `json:"git"`
+	Ref    string  `json:"ref"`
+	Path   *string `json:"path"`
+	Commit string  `json:"commit"`
 }
 
 type jsonGen struct {
@@ -104,6 +147,11 @@ type jsonChange struct {
 	Version     string  `json:"version"`
 	Previous    *string `json:"previous"`
 	Fingerprint *string `json:"fingerprint"`
+	Source      string  `json:"source"`
+	Git         *string `json:"git"`
+	Ref         *string `json:"ref"`
+	Path        *string `json:"path"`
+	MovedFrom   *string `json:"moved-from"`
 }
 
 type jsonDiagnostic struct {
@@ -270,27 +318,41 @@ func WriteJSON(w io.Writer, r *Report) error {
 		out.jsonFixtures = jf
 	}
 	if p := r.Packs; p != nil {
-		jp := &jsonPacks{Library: p.Library, LookedIn: p.LookedIn, Components: []jsonComponent{}}
+		jp := &jsonPacks{Library: p.Library, LookedIn: p.LookedIn}
+		components := []jsonComponent{}
 		if jp.LookedIn == nil {
 			jp.LookedIn = []string{}
+		}
+		listed := []jsonSource{}
+		for _, s := range p.Sources {
+			listed = append(listed, jsonSource{Git: s.Git, Ref: s.Ref, Path: orNull(s.Path), Commit: orNull(s.Commit), Fetched: s.Fetched})
 		}
 		for _, c := range p.Components {
 			named := c.NamedBy
 			if named == nil {
 				named = []string{}
 			}
-			jp.Components = append(jp.Components, jsonComponent{
+			components = append(components, jsonComponent{
 				Kind: c.Kind, Name: c.Name, Version: c.Version, Source: c.Source,
 				Description: c.Description, Used: c.Used, Pin: c.Pin, NamedBy: named,
+				Git: orNull(c.Git), Ref: orNull(c.Ref), Path: orNull(c.Path),
 			})
 		}
-		out.jsonPacks = jp
+		out.jsonPacks, out.jsonSources, out.jsonComponents = jp, &jsonSources{listed}, &jsonComponents{components}
 	}
 	if u := r.Update; u != nil {
-		ju := &jsonUpdate{Pins: u.Pins}
+		ju := &jsonUpdate{Pins: u.Pins, SourceChanges: []jsonSourceChange{}}
+		jr := &jsonRestored{Fetched: []jsonFetched{}}
+		for _, c := range u.SourceChanges {
+			ju.SourceChanges = append(ju.SourceChanges, jsonSourceChange{Action: c.Action, Git: c.URL, Ref: c.Ref, Path: orNull(c.Path), Commit: orNull(c.Commit), Previous: orNull(c.Previous)})
+		}
+		for _, f := range u.Fetched {
+			jr.Fetched = append(jr.Fetched, jsonFetched{Git: f.Git, Ref: f.Ref, Path: orNull(f.Path), Commit: f.Commit})
+		}
 		changes := []jsonChange{}
 		for _, c := range u.Changes {
-			jc := jsonChange{Action: c.Action, Kind: c.Kind, Name: c.Name, Version: c.Version.String(), Fingerprint: c.Fingerprint}
+			jc := jsonChange{Action: c.Action, Kind: c.Kind, Name: c.Name, Version: c.Version.String(), Fingerprint: c.Fingerprint,
+				Source: c.Source, Git: orNull(c.URL), Ref: orNull(c.Ref), Path: orNull(c.Path), MovedFrom: c.MovedFrom}
 			if c.Previous != nil {
 				prev := c.Previous.String()
 				jc.Previous = &prev
@@ -299,9 +361,10 @@ func WriteJSON(w io.Writer, r *Report) error {
 		}
 		out.jsonChanges = &jsonChanges{Changes: changes}
 		if u.Refused != nil {
-			ju.Refused = &jsonError{Message: u.Refused.Message, Hint: u.Refused.Hint}
+			// The key refused of the report hides one that lies deeper.
+			out.Refusal = &jsonError{Message: u.Refused.Message, Hint: u.Refused.Hint}
 		}
-		out.jsonUpdate = ju
+		out.jsonUpdate, out.jsonSources, out.jsonRestored = ju, &jsonSources{u.Sources}, jr
 	}
 	if r.Gen != nil {
 		out.jsonChanges, out.jsonGen = genJSON(r.Gen)

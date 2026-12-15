@@ -32,7 +32,7 @@ A rule is named by its full name, or by its short name when no other rule and no
 - `0`: the name was explained.
 - `1`: the command refuses: `<name>` names no rule, built-in check or type, and the closest names are given, or it names more than one, and each is named by its full name.
 - `2`: the configuration is wrong: at least one `config.invalid` error, which is reported instead.
-- `3`: the command could not run: the command line cannot be parsed or has no `<name>`, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed as it is pinned.
+- `3`: the command could not run: the command line cannot be parsed or has no `<name>`, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, or a pinned component is not installed or fetched as it is pinned.
 
 ## Examples
 

@@ -1,0 +1,53 @@
+# bondstone: REQ-CMP-017
+# Scenario: No prompt
+
+engine $WORK/.home/p
+cd $WORK/srv/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/repo
+gitserve PORT $WORK/srv sam:s3cret
+expand .bondstone/profile.yaml
+env ASKED=$WORK/asked
+[unix] chmod 755 $WORK/ask.sh
+[unix] env GIT_ASKPASS=$WORK/ask.sh
+[unix] env SSH_ASKPASS=$WORK/ask.sh
+[windows] env GIT_ASKPASS=$WORK\ask.bat
+[windows] env SSH_ASKPASS=$WORK\ask.bat
+exec git init -q
+! exec bondstone update
+status 3
+stderr '^bondstone: http://127\.0\.0\.1:'$PORT'/team\.git@main could not be fetched: '
+! exists $WORK/asked
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "http://127.0.0.1:$PORT/team.git", ref: main}]
+extends: [team@^1.0]
+-- ask.sh --
+#!/bin/sh
+touch "$ASKED"
+echo secret
+-- ask.bat --
+@echo off
+echo ran> "%ASKED%"
+echo secret
+-- srv/team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- srv/team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- srv/team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

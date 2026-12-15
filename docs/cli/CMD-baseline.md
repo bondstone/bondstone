@@ -41,7 +41,7 @@ A command line that cannot be parsed, such as one with `--prune` and `--adopted`
 - `0`: the list was written, pruned, or left as it was because nothing changed, or the adoption commit was recorded.
 - `1`: the list was written, and an error that may not be known is left, as `check` would report it; or `--adopted` was refused and the profile is as it was: the revision names no commit, the commit is no commit of the target branch, or it holds no `.bondstone/profile.yaml`.
 - `2`: the configuration is wrong, as `profile check` reports it. No file changed.
-- `3`: the command could not run: the command line cannot be parsed, as when `--prune` and `--adopted` are given together or `--adopted` has no value; `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed as it is pinned, or a file cannot be written. No file changed.
+- `3`: the command could not run: the command line cannot be parsed, as when `--prune` and `--adopted` are given together or `--adopted` has no value; `--date` is not a valid date, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, the profile's `engine` range does not accept the running engine, a pinned component is not installed or fetched as it is pinned, or a file cannot be written. No file changed.
 
 ## Examples
 

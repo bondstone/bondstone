@@ -1,0 +1,66 @@
+# bondstone: REQ-CMP-007
+# Scenario: Content that differs from the pin of a git source
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+rev V1 v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+# The fingerprint of the preset at another commit, as after a merge conflict resolved by hand.
+cp $WORK/differs.yaml .bondstone/pins.yaml
+expand .bondstone/pins.yaml
+! exec bondstone check
+status 3
+! stdout .
+stderr '^bondstone: the preset team 1\.0\.0 of '$WORKURL'/team\.git@v1 differs from its pin\nHint: Run bondstone update --restore.*\n$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+-- differs.yaml --
+# Written by bondstone update. Do not edit: run bondstone update.
+pins:
+  - kind: pack
+    name: notes
+    version: 1.0.0
+    source: git
+    git: $WORKURL/team.git
+    ref: v1
+    fingerprint: sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c
+  - kind: preset
+    name: team
+    version: 1.0.0
+    source: git
+    git: $WORKURL/team.git
+    ref: v1
+    fingerprint: sha256:0effd1a1f0b3ee7de7bd116418708e7af349a782b6a40dda914e73c91e33ca72
+sources:
+  - git: $WORKURL/team.git
+    ref: v1
+    commit: $V1
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

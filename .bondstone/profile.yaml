@@ -30,6 +30,10 @@
 # bridges, adapters and presets, since a copy would win over the library's. After a change to
 # a component of library/, install the library as AGENTS.md says and run bondstone update,
 # here and in example/.
+#
+# The profile and a preset could also list git repositories under sources, which only bondstone
+# update fetches and pins, and every other command reads offline at their pinned commit. This
+# repository lists none.
 engine: ^1.0
 target: bondstone-v01
 extends: [starter-cli@^1.0]

@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/bondstone/bondstone/internal/pins"
 )
 
 // NewReport builds the report of a command that ran: its diagnostics sorted, counted, and
@@ -297,6 +299,17 @@ func writePacks(b *strings.Builder, p *PacksPart) {
 	} else {
 		fmt.Fprintf(b, "Library: none installed; looked in %s\n", strings.Join(p.LookedIn, ", "))
 	}
+	for _, s := range p.Sources {
+		name := pins.SourceName(s.Git, s.Ref, s.Path)
+		switch {
+		case s.Commit == "":
+			fmt.Fprintf(b, "Source: %s, not pinned\n", name)
+		case !s.Fetched:
+			fmt.Fprintf(b, "Source: %s, pinned at %s, not fetched\n", name, short(s.Commit))
+		default:
+			fmt.Fprintf(b, "Source: %s, pinned at %s\n", name, short(s.Commit))
+		}
+	}
 	rows := make([][]string, len(p.Components))
 	widths := make([]int, 4)
 	for i, c := range p.Components {
@@ -304,7 +317,11 @@ func writePacks(b *strings.Builder, p *PacksPart) {
 		if c.Version != nil {
 			v = *c.Version
 		}
-		rows[i] = []string{c.Kind, c.Name, v, c.Source, c.State()}
+		where := c.Source
+		if c.Git != "" {
+			where = pins.SourceName(c.Git, c.Ref, c.Path)
+		}
+		rows[i] = []string{c.Kind, c.Name, v, where, c.State()}
 		for j := 0; j < 4; j++ {
 			widths[j] = max(widths[j], utf8.RuneCountInString(rows[i][j]))
 		}
@@ -319,27 +336,67 @@ func writePacks(b *strings.Builder, p *PacksPart) {
 	}
 }
 
-// writeUpdate writes one line for each pin that changed, then the counts; with --restore,
-// the line that says how many components were verified.
+// writeUpdate writes one line for each pin of a source that changed, one for each pin of a
+// component that changed, then the counts of both; with --restore, the lines of what was fetched
+// and the line that says how many components were verified.
 // bondstone: REQ-CMP-008
 func writeUpdate(b *strings.Builder, u *UpdatePart) {
 	if u.Restored != nil {
+		writeFetched(b, u.Fetched)
 		fmt.Fprintf(b, "Every pinned component is installed as pinned: %s.\n", count(*u.Restored, "component"))
 		return
 	}
-	for _, c := range u.Changes {
-		switch {
-		case c.Action == "moved" && c.ContentOnly:
-			fmt.Fprintf(b, "moved %s %s %s, content changed\n", c.Kind, c.Name, c.Version)
-		case c.Action == "moved":
-			fmt.Fprintf(b, "moved %s %s %s -> %s\n", c.Kind, c.Name, c.Previous, c.Version)
+	for _, c := range u.SourceChanges {
+		switch c.Action {
+		case "moved":
+			fmt.Fprintf(b, "moved source %s %s -> %s\n", c.Name(), short(c.Previous), short(c.Commit))
+		case "unpinned":
+			fmt.Fprintf(b, "unpinned source %s\n", c.Name())
 		default:
-			fmt.Fprintf(b, "%s %s %s %s\n", c.Action, c.Kind, c.Name, c.Version)
+			fmt.Fprintf(b, "pinned source %s at %s\n", c.Name(), short(c.Commit))
 		}
 	}
-	fmt.Fprintf(b, "Pins: %d pinned, %d moved, %d unpinned, %d unchanged.\n",
-		u.Pins.Pinned, u.Pins.Moved, u.Pins.Unpinned, u.Pins.Unchanged)
+	for _, c := range u.Changes {
+		fmt.Fprintf(b, "%s %s %s ", c.Action, c.Kind, c.Name)
+		switch {
+		case c.Action == "moved" && *c.Previous != c.Version:
+			fmt.Fprintf(b, "%s -> %s", c.Previous, c.Version)
+		case c.Action == "moved" && c.ContentOnly:
+			fmt.Fprintf(b, "%s, content changed", c.Version)
+		default:
+			fmt.Fprintf(b, "%s", c.Version)
+		}
+		switch {
+		case c.MovedFrom == nil:
+		case c.Source == pins.Git:
+			fmt.Fprintf(b, ", now from %s", pins.SourceName(c.URL, c.Ref, c.Path))
+		default:
+			b.WriteString(", now from the library")
+		}
+		b.WriteString("\n")
+	}
+	writeCounts(b, "Pins", u.Pins)
+	if u.ShowSources {
+		writeCounts(b, "Sources", u.Sources)
+	}
 }
+
+// writeCounts writes the line that counts the pins of components or of sources.
+// bondstone: REQ-CMP-008
+func writeCounts(b *strings.Builder, what string, c PinCounts) {
+	fmt.Fprintf(b, "%s: %d pinned, %d moved, %d unpinned, %d unchanged.\n", what, c.Pinned, c.Moved, c.Unpinned, c.Unchanged)
+}
+
+// writeFetched writes a line for each pinned commit that --restore fetched.
+// bondstone: REQ-CMP-010
+func writeFetched(b *strings.Builder, fetched []SourceLine) {
+	for _, f := range fetched {
+		fmt.Fprintf(b, "fetched %s %s\n", pins.SourceName(f.Git, f.Ref, f.Path), short(f.Commit))
+	}
+}
+
+// short gives the first 12 digits of a commit, as output names it for people.
+func short(commit string) string { return commit[:min(12, len(commit))] }
 
 // WriteEdit writes the report of an editing command for people. On standard output: a line for
 // each file it created, edited or wrote, the lines of its command, the diagnostics it lists and

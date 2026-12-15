@@ -1,0 +1,41 @@
+# bondstone: REQ-CMP-017
+# Scenario: Pins without the user info
+
+engine $WORK/.home/p
+cd $WORK/srv/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/repo
+gitserve PORT $WORK/srv sam:s3cret
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+! stdout 'sam:|sam@|s3cret'
+! stderr 'sam:|sam@|s3cret'
+grep '^    git: http://127\.0\.0\.1:'$PORT'/team\.git$' .bondstone/pins.yaml
+! grep 'sam|s3cret' .bondstone/pins.yaml
+# Nothing that git wrote into the folder of fetched sources holds the user info either.
+[unix] ! exec grep -r -q -e s3cret -e sam: -e sam@ .git/bondstone
+exec bondstone profile check
+status 0
+! stdout 'config\.invalid'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "http://sam:s3cret@127.0.0.1:$PORT/team.git", ref: main}]
+packs: [notes@^1.0]
+-- srv/team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- srv/team.git/packs/notes/templates/note.md --
+{{ What the note says. }}
