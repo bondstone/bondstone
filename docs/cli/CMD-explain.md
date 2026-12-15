@@ -55,7 +55,7 @@ A fix whose command this engine does not have yet is shown, and not offered:
 ```text
 $ bondstone explain profile/read-first
 ...
-Fix: bondstone graph (not offered: this engine has no command graph)
+Fix: bondstone init (not offered: this engine has no command init)
 ```
 
 What a diff rule asks, and what sets it off:

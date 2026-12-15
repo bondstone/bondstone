@@ -151,6 +151,15 @@
 | [REQ-FXT-007](CAP-fixtures.md#req-fxt-007-give-programs-the-result-of-the-fixtures) | Give programs the result of the fixtures | active | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-FXT-008](CAP-fixtures.md#req-fxt-008-pass-the-fixtures-of-the-library) | Pass the fixtures of the library | active | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-FXT-009](CAP-fixtures.md#req-fxt-009-test-known-violations-in-a-fixture) | Test known violations in a fixture | active | [CAP-fixtures](CAP-fixtures.md) |
+| [REQ-GRA-001](CAP-graph.md#req-gra-001-export-the-nodes-of-the-graph) | Export the nodes of the graph | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-002](CAP-graph.md#req-gra-002-export-the-links) | Export the links | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-003](CAP-graph.md#req-gra-003-export-the-code-regions) | Export the code regions | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-004](CAP-graph.md#req-gra-004-export-the-part-around-given-nodes) | Export the part around given nodes | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-005](CAP-graph.md#req-gra-005-write-the-graph-as-text) | Write the graph as text | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-006](CAP-graph.md#req-gra-006-give-programs-the-graph-as-data) | Give programs the graph as data | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-007](CAP-graph.md#req-gra-007-draw-the-graph-as-a-mermaid-flowchart) | Draw the graph as a Mermaid flowchart | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-008](CAP-graph.md#req-gra-008-fail-on-nothing-the-graph-holds-and-change-nothing) | Fail on nothing the graph holds, and change nothing | planned | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-009](CAP-graph.md#req-gra-009-export-the-same-bytes-whatever-the-line-endings) | Export the same bytes whatever the line endings | planned | [CAP-graph](CAP-graph.md) |
 | [REQ-HIS-001](CAP-history.md#req-his-001-compare-with-a-base) | Compare with a base | active | [CAP-history](CAP-history.md) |
 | [REQ-HIS-002](CAP-history.md#req-his-002-take-the-target-branch-as-the-base) | Take the target branch as the base | active | [CAP-history](CAP-history.md) |
 | [REQ-HIS-003](CAP-history.md#req-his-003-name-a-base) | Name a base | active | [CAP-history](CAP-history.md) |

@@ -277,7 +277,7 @@ How to set up a repository that has no profile comes with the command that does 
 
 - GIVEN the skill of this repository
 - WHEN a test reads every `bondstone <command>` in it
-- THEN each is a command in the engine's own list of commands, and the skill names no command that only comes later, such as `init` or `graph`
+- THEN each is a command in the engine's own list of commands, and the skill names no command that only comes later, such as `init`
 
 ### REQ-AGT-012: Name no method and no rule of a repository in the skill
 

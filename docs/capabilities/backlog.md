@@ -4,3 +4,12 @@
 
 | Id | Title | Document |
 | --- | --- | --- |
+| [REQ-GRA-001](CAP-graph.md#req-gra-001-export-the-nodes-of-the-graph) | Export the nodes of the graph | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-002](CAP-graph.md#req-gra-002-export-the-links) | Export the links | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-003](CAP-graph.md#req-gra-003-export-the-code-regions) | Export the code regions | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-004](CAP-graph.md#req-gra-004-export-the-part-around-given-nodes) | Export the part around given nodes | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-005](CAP-graph.md#req-gra-005-write-the-graph-as-text) | Write the graph as text | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-006](CAP-graph.md#req-gra-006-give-programs-the-graph-as-data) | Give programs the graph as data | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-007](CAP-graph.md#req-gra-007-draw-the-graph-as-a-mermaid-flowchart) | Draw the graph as a Mermaid flowchart | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-008](CAP-graph.md#req-gra-008-fail-on-nothing-the-graph-holds-and-change-nothing) | Fail on nothing the graph holds, and change nothing | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-009](CAP-graph.md#req-gra-009-export-the-same-bytes-whatever-the-line-endings) | Export the same bytes whatever the line endings | [CAP-graph](CAP-graph.md) |
