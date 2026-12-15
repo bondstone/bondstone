@@ -2,7 +2,7 @@
 id: CMD-graph
 type: command
 title: graph
-status: planned
+status: experimental
 summary: Exports the nodes, links, roles and code regions of the repository, or of the part around given nodes, as an outline, as versioned data or as a Mermaid diagram.
 implements: [CAP-graph, CAP-output]
 ---
@@ -22,7 +22,7 @@ In text it writes a line for each node, `<id> <title> (<type>, <status>) in <fil
 
 - `<id>...`: the nodes to export the part around, by their ids, each taken once. Without ids, the whole graph is exported. An id that names no node is refused.
 - `--depth <n>`: with ids only, how many steps from them a node may lie and still be exported, a whole number from 0; 1 by default, and 0 for only the nodes named. Any other value writes `bondstone: --depth takes a number of steps, and was given "<value>"`, and `--depth` without ids `bondstone: --depth is given only with ids`, each followed by `Hint: graph takes ids, --depth <n> with ids, --format text|json|mermaid and -C <dir>.`, to standard error, with exit status 3.
-- `--format text|json|mermaid`: how the graph is written. `text`, the default, for people; `json`, one JSON object for programs, as *Machine output* describes; `mermaid`, a Mermaid flowchart, as *Diagram* below describes. With `mermaid`, problems of the configuration and a refusal go to standard error, in text, and nothing to standard output.
+- `--format text|json|mermaid`: how the graph is written. `text`, the default, for people; `json`, one JSON object for programs, as *Machine output* describes; `mermaid`, a Mermaid flowchart, as *Diagram* below describes. With `mermaid`, standard output holds only the flowchart: the problems of the configuration, warnings included, and a refusal go to standard error, in text, with the summary line only when the configuration is wrong.
 - `-C <dir>`: run as if bondstone had started in `<dir>`. The same option as for every command.
 
 ## Exit codes

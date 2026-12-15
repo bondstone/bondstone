@@ -1,0 +1,248 @@
+# bondstone: REQ-GRA-009
+# Scenario: CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+crlf crlf/.bondstone/profile.yaml
+bom crlf/.bondstone/profile.yaml
+crlf crlf/docs/adr/ADR-001-use-firebase.md
+bom crlf/docs/adr/ADR-001-use-firebase.md
+crlf crlf/docs/adr/ADR-002-store-habits-locally.md
+bom crlf/docs/adr/ADR-002-store-habits-locally.md
+crlf crlf/docs/capabilities/CAP-habits.md
+bom crlf/docs/capabilities/CAP-habits.md
+crlf crlf/src/habits.py
+bom crlf/src/habits.py
+cd $WORK/lf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+cd $WORK/crlf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+cd $WORK/lf
+exec bondstone graph
+status 0
+cp stdout $WORK/lf.text
+cd $WORK/crlf
+exec bondstone graph
+status 0
+cp stdout $WORK/crlf.text
+cd $WORK
+cmp lf.text crlf.text
+! grep '\r' crlf.text
+! grep '\x{feff}' crlf.text
+cd $WORK/lf
+exec bondstone graph --format json
+status 0
+cp stdout $WORK/lf.json
+cd $WORK/crlf
+exec bondstone graph --format json
+status 0
+cp stdout $WORK/crlf.json
+cd $WORK
+cmp lf.json crlf.json
+! grep '\r' crlf.json
+! grep '\x{feff}' crlf.json
+cd $WORK/lf
+exec bondstone graph --format mermaid
+status 0
+cp stdout $WORK/lf.mmd
+cd $WORK/crlf
+exec bondstone graph --format mermaid
+status 0
+cp stdout $WORK/crlf.mmd
+cd $WORK
+cmp lf.mmd crlf.mmd
+! grep '\r' crlf.mmd
+! grep '\x{feff}' crlf.mmd
+
+-- lf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+code:
+  include: ["src/**"]
+-- lf/docs/adr/ADR-001-use-firebase.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase
+status: superseded
+owner: sam
+date: 2026-01-10
+---
+
+## Context
+
+Habits need a store.
+
+## Decision
+
+We use Firebase.
+
+## Consequences
+
+Habits live in the cloud.
+
+## Alternatives
+
+Nothing else was weighed.
+-- lf/docs/adr/ADR-002-store-habits-locally.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We store habits locally.
+
+## Consequences
+
+Nothing syncs.
+
+## Alternatives
+
+Firebase: nobody asked for sync.
+-- lf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-002]
+---
+## Purpose
+
+Track habits.
+
+## Requirements
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit.
+
+#### Scenario: Create a habit
+- GIVEN a user WHEN they create a habit THEN it is listed
+### REQ-HAB-002: Log a completion
+status: planned
+
+The app SHALL let the user log a completion.
+
+#### Scenario: Log a completion
+
+- GIVEN a habit WHEN the user logs it THEN it counts
+-- lf/src/habits.py --
+# bondstone: REQ-HAB-001
+def create():
+    pass
+-- crlf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+code:
+  include: ["src/**"]
+-- crlf/docs/adr/ADR-001-use-firebase.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase
+status: superseded
+owner: sam
+date: 2026-01-10
+---
+
+## Context
+
+Habits need a store.
+
+## Decision
+
+We use Firebase.
+
+## Consequences
+
+Habits live in the cloud.
+
+## Alternatives
+
+Nothing else was weighed.
+-- crlf/docs/adr/ADR-002-store-habits-locally.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We store habits locally.
+
+## Consequences
+
+Nothing syncs.
+
+## Alternatives
+
+Firebase: nobody asked for sync.
+-- crlf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-002]
+---
+## Purpose
+
+Track habits.
+
+## Requirements
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit.
+
+#### Scenario: Create a habit
+- GIVEN a user WHEN they create a habit THEN it is listed
+### REQ-HAB-002: Log a completion
+status: planned
+
+The app SHALL let the user log a completion.
+
+#### Scenario: Log a completion
+
+- GIVEN a habit WHEN the user logs it THEN it counts
+-- crlf/src/habits.py --
+# bondstone: REQ-HAB-001
+def create():
+    pass

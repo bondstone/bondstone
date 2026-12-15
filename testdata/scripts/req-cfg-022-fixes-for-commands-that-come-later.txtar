@@ -16,11 +16,6 @@ rules:
     description: The first.
     select: {type: note}
     require: {field: date}
-    fix: bondstone graph
-  second:
-    description: The second.
-    select: {type: note}
-    require: {field: date}
     fix: bondstone init
 -- .bondstone/packs/note/pack.yaml --
 version: 1.0.0

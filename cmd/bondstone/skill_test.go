@@ -73,7 +73,9 @@ func TestSkill(t *testing.T) {
 	if !strings.Contains(body, "`bondstone baseline --prune`") {
 		t.Error("the skill does not name bondstone baseline --prune as the removal of fixed known violations")
 	}
-	for _, later := range []string{"init", "graph"} {
+	// init is the one command that still comes later: when it is built, the skill may name it, and
+	// this test counts none.
+	for _, later := range []string{"init"} {
 		if slices.Contains(cli.Commands, later) {
 			t.Errorf("%s is a command of the engine now; the test and the skill may name it", later)
 		}

@@ -2,7 +2,7 @@
 id: CAP-graph
 type: capability
 title: Export of the graph
-status: draft
+status: active
 owner: Adam Dworzyński
 code: GRA
 depends-on: [CAP-configuration, CAP-documents, CAP-adapters, CAP-code, CAP-output]
@@ -16,7 +16,7 @@ constrained-by: [ADR-072, ADR-073, ADR-025, ADR-035]
 
 ### REQ-GRA-001: Export the nodes of the graph
 
-status: planned
+status: active
 
 `bondstone graph` SHALL check the configuration as `bondstone profile check` does, and export nothing while it has an error; otherwise it SHALL read the documents, the files of other tools and the code tags as `bondstone check` does, and export every node that has an id, in the natural order of the ids, in which a run of digits counts as a number, and then of their files: its id; its type, by its full name; its title; its status, the default of its type for an item that writes none, or none when its type has neither a lifecycle nor a derived status; its file, relative to the root of the repository with `/` between folders; for an item, the id of its document and the line of its heading; the roles of its type, in the order of their names; and its `owner` and each field that its type declares and the node writes, in that order, each as its text as written, or as a list of texts when it is written as a list.
 
@@ -60,7 +60,7 @@ A document that cannot be loaded is no node and is not exported, and neither is 
 
 ### REQ-GRA-002: Export the links
 
-status: planned
+status: active
 
 `bondstone graph` SHALL export each link that a node writes, once for each target it names, however often it names it: the id of the node; the link, by its full name; the link's inverse; and the id of the target as written, marked as broken when it names no node; in the order of the nodes, then of the full names of the links, then of the targets in the natural order of ids.
 
@@ -80,7 +80,7 @@ A broken link stays in the export, as it stays in the graph, so that a program t
 
 ### REQ-GRA-003: Export the code regions
 
-status: planned
+status: active
 
 `bondstone graph` SHALL export each code tag in the files that the profile's `code` names, as `bondstone check` reads them: its file; the line of the tag; the first and the last line of its region, or none when it covers no code; and the ids it names, as written, each once, in the order written, whether they name a node or not; in the order of the files, byte by byte, and then of the lines.
 
@@ -104,7 +104,7 @@ status: planned
 
 ### REQ-GRA-004: Export the part around given nodes
 
-status: planned
+status: active
 
 Given ids, `bondstone graph <id>...` SHALL export only the nodes they name and every node that lies within `--depth` steps of them, 1 by default, where a step follows a link from or to a node, or goes from an item to its document or from a document to its items; of the links, only those between two exported nodes and the broken links of exported nodes; and of the code tags, only those that name an exported node. It SHALL refuse, export nothing and say so when an id names no node, and SHALL take `--depth` only with ids and only as a whole number from 0.
 
@@ -136,7 +136,7 @@ A diagram of a whole repository is rarely readable; the part around a capability
 
 ### REQ-GRA-005: Write the graph as text
 
-status: planned
+status: active
 
 Without `--format`, or with `--format text`, `bondstone graph` SHALL write a line for each exported node, `<id> <title> (<type>, <status>) in <file>`, with `(<type>)` for a node without a status and `<file>:<line>` for an item, followed by an indented line `  role <role>` for each of its roles, `  <link> <target>` for each link it writes, by the link's short name and with ` (no such node)` after a broken target, and `  tagged in <file>:<start>-<end>` for each region that covers code and names it, or `<file>:<start>` for a region of one line; then the problems of the configuration; and then the line `Nodes: <n>, links: <m>, code tags: <k>.` A line break in a title is written as a space.
 
@@ -169,7 +169,7 @@ Without `--format`, or with `--format text`, `bondstone graph` SHALL write a lin
 
 ### REQ-GRA-006: Give programs the graph as data
 
-status: planned
+status: active
 
 With `--format json`, `bondstone graph` SHALL write one JSON object as REQ-OUT-002 says, with `command` `"graph"`, `diagnostics`, the problems of the configuration as `bondstone profile check` gives them, and `graph`, `null` when the configuration is wrong or the command refused, else an object with `select`, the ids given, each once in the natural order of ids, and `depth`, or `null` without ids; `nodes`, each with `id`, `type`, `title`, `status`, `file`, `document`, `line`, `roles` and `fields`; `links`, each with `from`, `link`, `inverse`, `to` and `broken`; and `regions`, each with `file`, `line`, `start`, `end` and `nodes`; in the orders of REQ-GRA-001 to REQ-GRA-003, with `null` for what a node or a region does not have.
 
@@ -189,9 +189,9 @@ A field is only added to this shape while `version` stays the same, so that prog
 
 ### REQ-GRA-007: Draw the graph as a Mermaid flowchart
 
-status: planned
+status: active
 
-With `--format mermaid`, `bondstone graph` SHALL write a Mermaid flowchart: the line `flowchart LR`; then, each indented by four spaces, a line `n<k>["<id>: <title><br/><type>, <status>"]` for the k-th exported node, with `<type>` alone for a node without a status; a line `m<k>["<id>"]:::missing` for the k-th target of a broken link, in the natural order of ids, each once; a line `f<k>[["<file>"]]` for the k-th file, in the order of the paths, that holds a region that covers code and names an exported node; a line `<from> -->|<link>| <to>` for each exported link, by the link's short name; a line `<document> -.- <item>` for each exported item whose document is exported; a line `<file> -.-> <node>` for each such file and each exported node that its regions name, in the order of the files and then of the nodes; and, when a target is broken, the line `classDef missing stroke-dasharray: 4 4`. In a label, `#` SHALL be written `#35;`, `"` `#quot;`, `<` `#lt;` and `>` `#gt;`, and a line break as a space. With a wrong configuration, or when it refuses, it SHALL write nothing to standard output, and what is wrong to standard error, in text.
+With `--format mermaid`, `bondstone graph` SHALL write a Mermaid flowchart: the line `flowchart LR`; then, each indented by four spaces, a line `n<k>["<id>: <title><br/><type>, <status>"]` for the k-th exported node, with `<type>` alone for a node without a status; a line `m<k>["<id>"]:::missing` for the k-th target of a broken link, in the natural order of ids, each once; a line `f<k>[["<file>"]]` for the k-th file, in the order of the paths, that holds a region that covers code and names an exported node; a line `<from> -->|<link>| <to>` for each exported link, by the link's short name; a line `<document> -.- <item>` for each exported item whose document is exported; a line `<file> -.-> <node>` for each such file and each exported node that its regions name, in the order of the files and then of the nodes; and, when a target is broken, the line `classDef missing stroke-dasharray: 4 4`. In a label, `#` SHALL be written `#35;`, `"` `#quot;`, `<` `#lt;` and `>` `#gt;`, and a line break as a space. The problems of the configuration, warnings included, SHALL go to standard error, in text, and the summary line with them only when the configuration is wrong; with a wrong configuration, or when it refuses, it SHALL write nothing to standard output, and what is wrong to standard error, in text.
 
 #### Scenario: The diagram
 
@@ -236,7 +236,7 @@ With `--format mermaid`, `bondstone graph` SHALL write a Mermaid flowchart: the 
 
 ### REQ-GRA-008: Fail on nothing the graph holds, and change nothing
 
-status: planned
+status: active
 
 `bondstone graph` SHALL end with exit status 0 whatever the graph holds, broken links, documents that cannot be loaded and other violations included, 1 when it refuses an id, 2 when the configuration is wrong and 3 when the environment is, as REQ-OUT-004 says; it SHALL report no problem but those of the configuration, run no rule, write no file, view included, and use no network.
 
@@ -250,7 +250,7 @@ The export shows the graph as it is, so that it helps to find what is wrong; whe
 
 ### REQ-GRA-009: Export the same bytes whatever the line endings
 
-status: planned
+status: active
 
 `bondstone graph` SHALL write the same bytes, in every format, for a repository whose documents, configuration and code have CRLF line endings or a byte-order mark as for its copy with LF line endings and none, and on every platform and in every run; it SHALL write UTF-8, without a byte-order mark, with every line ending in LF and every path with `/` between folders.
 

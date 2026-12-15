@@ -9,7 +9,7 @@
 | [CMD-context](CMD-context.md) | context | experimental | Says what to read before editing given files, or the files of a change since a base, and what each diff rule will ask of the change. |
 | [CMD-explain](CMD-explain.md) | explain | experimental | Explains what one rule, built-in check or type asks, why, and how to satisfy it, with the severity in force. |
 | [CMD-gen](CMD-gen.md) | gen | experimental | Writes the views that are missing or stale, and deletes the files of views that are gone. |
-| [CMD-graph](CMD-graph.md) | graph | planned | Exports the nodes, links, roles and code regions of the repository, or of the part around given nodes, as an outline, as versioned data or as a Mermaid diagram. |
+| [CMD-graph](CMD-graph.md) | graph | experimental | Exports the nodes, links, roles and code regions of the repository, or of the part around given nodes, as an outline, as versioned data or as a Mermaid diagram. |
 | [CMD-new](CMD-new.md) | new | experimental | Scaffolds a document with its id, place, status, owner and template. |
 | [CMD-pack-test](CMD-pack-test.md) | pack test | experimental | Runs the fixtures of packs, bridges, adapters and presets and says which produce exactly the violations they expect. |
 | [CMD-packs](CMD-packs.md) | packs | experimental | Lists the packs, bridges, adapters and presets that are available, in the repository, in its git sources and in the installed library, and which of them are in use. |

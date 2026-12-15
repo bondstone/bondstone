@@ -18,4 +18,4 @@
 | [012-agents](012-agents/spec.md) | Agents | implemented |
 | [013-adoption](013-adoption/spec.md) | Adoption | implemented |
 | [014-sources](014-sources/spec.md) | Sources | implemented |
-| [015-graph](015-graph/spec.md) | Graph | planned |
+| [015-graph](015-graph/spec.md) | Graph | implemented |

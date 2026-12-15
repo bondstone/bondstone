@@ -182,6 +182,7 @@ type Report struct {
 	Edit        *EditPart     // only for new, status, supersede and waive
 	Baseline    *BaselinePart // only for baseline
 	Tally       *TallyPart    // only for report, and only when the configuration is valid
+	Graph       *GraphPart    // only for graph
 	SARIF       *SARIFPart    // only for check --format sarif
 	Error       *EnvError
 }

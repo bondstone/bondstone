@@ -10,7 +10,7 @@ CMD-graph fixes the synopsis, the text lines, the JSON shape, the flowchart and 
 | Several ids name no node | as above | `bondstone graph: ADR-9 and CAP-nothing name no node`, the ids in the natural order, joined as a sentence; the same hint |
 | `--depth` is no whole number | stderr | `bondstone: --depth takes a number of steps, and was given "far"` / `Hint: graph takes ids, --depth <n> with ids, --format text\|json\|mermaid and -C <dir>.` |
 | `--depth` without ids | stderr | `bondstone: --depth is given only with ids` / the same hint |
-| `--format` names no format of graph | stderr | `bondstone: unknown format "sarif" for --format` / the same hint |
+| `--format` names no format of graph | stderr | `bondstone: unknown format "xml" for --format` / the same hint; for `sarif`, which another command writes, the command is named as every command but `check` does, `bondstone graph: unknown format "sarif" for --format` |
 
 In JSON, `refused` is `{"message": "CAP-nothing names no node", "hint": "Give the ids …"}`, without the prefix `bondstone graph: `.
 

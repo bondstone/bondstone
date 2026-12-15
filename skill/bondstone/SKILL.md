@@ -9,7 +9,7 @@ The configuration under `.bondstone/` says which documents the repository has, h
 
 ## Steps
 
-1. **Before editing code or documents**, run `bondstone context <file>...` with the files you are about to change, the ones you are about to create included. It lists what to read first, marks the documents that may no longer be edited, gives the id of the next item of each listed document, and says which documents your change will have to update. Read what it lists before you edit. In the middle of a change, `bondstone context --base` answers the same for everything the change has touched.
+1. **Before editing code or documents**, run `bondstone context <file>...` with the files you are about to change, the ones you are about to create included. It lists what to read first, marks the documents that may no longer be edited, gives the id of the next item of each listed document, and says which documents your change will have to update. Read what it lists before you edit. In the middle of a change, `bondstone context --base` answers the same for everything the change has touched. To see what lies around a node, run `bondstone graph <id>`: it shows the nodes within a step of it, their links, items and the code tagged for them, and only reads.
 2. **Create a document** with `bondstone new <type> <title>`, never by hand, and replace every placeholder of the new file with real text. **Add an item** by hand, as a heading in its document with the id that `bondstone context` gives; never work out an id yourself and never use one again.
 3. **Change a status** with `bondstone status <id> <status>`. **Replace a document that may no longer be edited** with `bondstone supersede <id> <title>`, instead of editing it.
 4. **Write links as ids**, never as paths.
