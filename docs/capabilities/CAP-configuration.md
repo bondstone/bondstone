@@ -777,9 +777,9 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, â
 
 #### Scenario: Fixes for commands that come later
 
-- GIVEN rules with `fix: bondstone graph` and `fix: bondstone init`, run by an engine that has neither of these commands
+- GIVEN a rule with `fix: bondstone init`, run by an engine that does not have this command
 - WHEN `bondstone profile check` runs
-- THEN it reports nothing about them
+- THEN it reports nothing about it
 
 ### REQ-CFG-023: Read the parts of every view
 

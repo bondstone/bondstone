@@ -1,0 +1,124 @@
+# bondstone: REQ-GRA-009
+# Scenario: A given date
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone graph --date 2027-06-30 --format json
+status 0
+stdout '"diagnostics": \[\]'
+stdout '"outcome": "ok"'
+cp stdout $WORK/first.json
+exec bondstone graph --date 2027-06-30 --format json
+status 0
+cmp stdout $WORK/first.json
+exec bondstone graph --date 2027-07-01 --format json
+status 0
+stdout '"outcome": "ok"'
+stdout '"rule": "config.unconnected",\s+"severity": "warn",\s+"file": "\.bondstone/profile\.yaml"'
+stdout '"summary": \{\s+"errors": 0,\s+"warnings": 1,\s+"infos": 0\s+\}'
+exec bondstone graph --date 2027-07-01
+status 0
+stdout '(?s)\nREQ-HAB-002 [^\n]*\n\.bondstone/profile\.yaml:\d+:\d+: warn config\.unconnected: [^\n]*\nNodes: 5, links: 1, code tags: 1\.\n\z'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+code:
+  include: ["src/**"]
+waivers:
+  - rule: config.unconnected
+    file: .bondstone/profile.yaml
+    until: 2027-06-30
+    reason: The decisions and the capabilities are kept apart for now.
+-- repo/docs/adr/ADR-001-use-firebase.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase
+status: superseded
+owner: sam
+date: 2026-01-10
+---
+
+## Context
+
+Habits need a store.
+
+## Decision
+
+We use Firebase.
+
+## Consequences
+
+Habits live in the cloud.
+
+## Alternatives
+
+Nothing else was weighed.
+-- repo/docs/adr/ADR-002-store-habits-locally.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We store habits locally.
+
+## Consequences
+
+Nothing syncs.
+
+## Alternatives
+
+Firebase: nobody asked for sync.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-002]
+---
+## Purpose
+
+Track habits.
+
+## Requirements
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit.
+
+#### Scenario: Create a habit
+- GIVEN a user WHEN they create a habit THEN it is listed
+### REQ-HAB-002: Log a completion
+status: planned
+
+The app SHALL let the user log a completion.
+
+#### Scenario: Log a completion
+
+- GIVEN a habit WHEN the user logs it THEN it counts
+-- repo/src/habits.py --
+# bondstone: REQ-HAB-001
+def create():
+    pass

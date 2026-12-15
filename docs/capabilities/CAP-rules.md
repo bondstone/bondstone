@@ -505,8 +505,8 @@ The hint of a rule's violation SHALL be the rule's `hint` with each placeholder 
 
 #### Scenario: A fix for a command that does not exist yet
 
-- GIVEN a profile rule with `fix: bondstone graph`, `hint: Export the graph and look for {node} in it.` and `require: {field: date}`, and a decision without a date
-- WHEN `bondstone check --format json` runs with an engine that has no command `graph`
+- GIVEN a profile rule with `fix: bondstone init`, `hint: Set up the repository with bondstone init, then date {node}.` and `require: {field: date}`, and a decision without a date
+- WHEN `bondstone check --format json` runs with an engine that has no command `init`
 - THEN the violation of the rule has `fix` `null` and its hint, and the exit status is 1
 
 #### Scenario: A fix that status makes possible
@@ -571,9 +571,9 @@ status: active
 
 #### Scenario: A fix that this engine does not offer
 
-- GIVEN a profile rule `read-first` with `select: {type: adr}`, `require: {field: date}` and `fix: bondstone graph`
+- GIVEN a profile rule `read-first` with `select: {type: adr}`, `require: {field: date}` and `fix: bondstone init`
 - WHEN `bondstone explain profile/read-first` runs, and again with `--format json`
-- THEN the text gives the fix `bondstone graph`, saying that this engine does not offer it because it has no command `graph`, and the JSON has `fix` `"bondstone graph"` and `fix-offered` `false`
+- THEN the text gives the fix `bondstone init`, saying that this engine does not offer it because it has no command `init`, and the JSON has `fix` `"bondstone init"` and `fix-offered` `false`
 
 #### Scenario: A diff rule
 

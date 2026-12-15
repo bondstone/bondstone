@@ -1,0 +1,22 @@
+# bondstone: REQ-GRA-001
+# Scenario: A wrong configuration
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source library/packs/adr repo/.bondstone/packs/adr
+append repo/.bondstone/packs/adr/pack.yaml $WORK/unknown.yaml
+cd repo
+exec git init -q
+! exec bondstone graph --format json
+status 2
+stdout '"rule": "config.invalid"'
+stdout '"outcome": "configuration"'
+stdout '"graph": null'
+stdout '"severity": "error"'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- unknown.yaml --
+unknown-key: x

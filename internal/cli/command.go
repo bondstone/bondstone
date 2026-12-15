@@ -26,6 +26,7 @@ var hints = map[string]string{
 	genName:          "gen takes --format text|json and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
 	explainName:      "explain takes one name, --format text|json and -C <dir>.",
+	graphName:        "graph takes ids, --depth <n> with ids, --format text|json|mermaid, --date YYYY-MM-DD and -C <dir>.",
 	contextName:      "context takes <file>..., --base[=<rev>], --format text|json, --date YYYY-MM-DD and -C <dir>.",
 	rulesName:        "rules takes --format text|json and -C <dir>.",
 	packsName:        "packs takes --format text|json and -C <dir>.",
@@ -81,6 +82,8 @@ type options struct {
 	adopted string
 	// days is --days of report.
 	days int
+	// depth is --depth of graph as given, nil when it was not.
+	depth *string
 }
 
 // env is what a command runs on: the repository, the installed library and the options.
@@ -115,6 +118,12 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		date = fs.String("date", "", "")
 	case reportName:
 		date = fs.String("date", "", "")
+	case graphName:
+		date = fs.String("date", "", "")
+		fs.Func("depth", "", func(s string) error {
+			o.depth = &s
+			return nil
+		})
 	}
 	var days *string
 	if name == reportName {
@@ -156,7 +165,7 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		if at := len(rest) - fs.NArg(); spaced[at] && (name == checkName || name == reportName) {
 			return valueAfterSpace(stderr, name, fs.Arg(0))
 		}
-		if _, editing := arguments[name]; !editing && name != updateName && name != explainName && name != packTestName && name != contextName {
+		if _, editing := arguments[name]; !editing && name != updateName && name != explainName && name != packTestName && name != contextName && name != graphName {
 			return commandLineError(stderr, name, fmt.Sprintf("unexpected argument %q for %q", fs.Arg(0), name))
 		}
 		o.names = append(o.names, fs.Arg(0))
@@ -176,6 +185,9 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	}
 	if o.prune && o.adopted != "" {
 		return commandLineError(stderr, name, "the options --prune and --adopted of \"baseline\" exclude each other")
+	}
+	if msg := misusedDepth(name, o); msg != "" {
+		return commandLineError(stderr, name, msg)
 	}
 	if days != nil {
 		var msg string
@@ -218,6 +230,8 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 		diag.WriteSARIF(stdout, report)
 	} else if report.Error != nil {
 		diag.WriteEnvText(stderr, report.Error)
+	} else if report.Graph != nil {
+		writeGraphStreams(stdout, stderr, o.format, report)
 	} else if report.Edit != nil {
 		diag.WriteEdit(stdout, stderr, report)
 	} else if report.Baseline != nil && report.Baseline.Refused != nil {
@@ -234,10 +248,11 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 }
 
 // writesFormat tells whether a command writes its result in a format: every one in text and
-// JSON, and only check in SARIF, since what the others report is no result of a check.
+// JSON, only check in SARIF, since what the others report is no result of a check, and only graph
+// as a Mermaid flowchart.
 // bondstone: REQ-OUT-007
 func writesFormat(name, format string) bool {
-	return format == "text" || format == "json" || format == "sarif" && name == checkName
+	return format == "text" || format == "json" || format == "sarif" && name == checkName || format == "mermaid" && name == graphName
 }
 
 // takeAdopted takes --adopted=<rev> out of the arguments of baseline, whose value goes after =

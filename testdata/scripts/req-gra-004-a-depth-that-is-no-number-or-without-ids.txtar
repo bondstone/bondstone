@@ -1,0 +1,28 @@
+# bondstone: REQ-GRA-004
+# Scenario: A depth that is no number, or without ids
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+! exec bondstone graph CAP-habits --depth far
+status 3
+! stdout .
+stderr '^bondstone: --depth takes a number of steps, and was given "far"$'
+stderr '^Hint: graph takes ids, --depth <n> with ids, --format text\|json\|mermaid, --date YYYY-MM-DD and -C <dir>\.$'
+! exec bondstone graph CAP-habits --depth -1
+status 3
+stderr '^bondstone: --depth takes a number of steps, and was given "-1"$'
+! exec bondstone graph CAP-habits --depth=1.5
+status 3
+stderr 'was given "1.5"'
+! exec bondstone graph CAP-habits --depth=
+status 3
+stderr 'was given ""'
+! exec bondstone graph --depth 2
+status 3
+! stdout .
+stderr '^bondstone: --depth is given only with ids$'
+stderr '^Hint: graph takes ids, --depth <n> with ids, --format text\|json\|mermaid, --date YYYY-MM-DD and -C <dir>\.$'
+
+-- README --
+A repository without a profile: the command line is refused first.

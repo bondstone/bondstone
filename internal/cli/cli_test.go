@@ -31,8 +31,8 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		{[]string{"report", "--base", "main"}, "write --base=main", "Write the value of --base after =, as --base=main."},
 		{[]string{"report", "--days", "1.5"}, `was given "1.5"`, reportHint},
 		{[]string{"report", "--days="}, `was given ""`, reportHint},
-		{nil, "no command given", "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, pack test, packs, update."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, pack test, packs, update."},
+		{nil, "no command given", "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, graph, pack test, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, graph, pack test, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)

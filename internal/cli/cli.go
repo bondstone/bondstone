@@ -11,7 +11,7 @@ import (
 
 // Commands names every command of bondstone, in the order that the usage hint lists them.
 var Commands = []string{checkName, profileCheckName, genName, contextName, baselineName, reportName, newName, statusName, supersedeName,
-	waiveName, rulesName, explainName, packTestName, packsName, updateName}
+	waiveName, rulesName, explainName, graphName, packTestName, packsName, updateName}
 
 // Main runs bondstone with its arguments, the program's name first, and gives its exit
 // status. The program's name is the path that the engine was started as, which the library
@@ -41,6 +41,8 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return command(reportName, runReport, args[1:], started, stdout, stderr)
 	case args[0] == explainName:
 		return command(explainName, runExplain, args[1:], started, stdout, stderr)
+	case args[0] == graphName:
+		return command(graphName, runGraph, args[1:], started, stdout, stderr)
 	case args[0] == rulesName:
 		return command(rulesName, runRules, args[1:], started, stdout, stderr)
 	case args[0] == packsName:

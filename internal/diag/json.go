@@ -258,6 +258,9 @@ func genJSON(g *GenPart) (*jsonChanges, *jsonGen) {
 // indented by two spaces, without HTML escaping, ending in LF.
 // bondstone: REQ-OUT-002
 func WriteJSON(w io.Writer, r *Report) error {
+	if r.Graph != nil {
+		return writeGraphJSON(w, r)
+	}
 	out := jsonReport{
 		Version:     JSONVersion,
 		Command:     r.Command,

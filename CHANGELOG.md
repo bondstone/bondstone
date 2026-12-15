@@ -17,5 +17,6 @@
   - [012-agents](specs/012-agents/spec.md): Agents (implemented)
   - [013-adoption](specs/013-adoption/spec.md): Adoption (implemented)
   - [014-sources](specs/014-sources/spec.md): Sources (implemented)
+  - [015-graph](specs/015-graph/spec.md): Graph (implemented)
   - [BUG-001](docs/bugs/BUG-001-a-second-gen-deletes-a-view-that-changed-in-case.md): A second gen deletes a view that changed in case (fixed)
   - [BUG-002](docs/bugs/BUG-002-a-check-against-a-base-takes-more-than-5-seconds-on-windows.md): A check against a base takes more than 5 seconds on Windows (fixed)
