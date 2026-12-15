@@ -3,7 +3,7 @@ id: CMD-packs
 type: command
 title: packs
 status: experimental
-summary: Lists the packs, bridges, adapters and presets that are available, in the repository and in the installed library, and which of them are in use.
+summary: Lists the packs, bridges, adapters and presets that are available, in the repository, in its git sources and in the installed library, and which of them are in use.
 implements: [CAP-components, CAP-output]
 ---
 

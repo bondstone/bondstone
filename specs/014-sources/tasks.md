@@ -367,6 +367,17 @@ The implementing tasks above tagged the code of every requirement. Statuses move
 
 ---
 
+## Phase 12: Audit before verification
+
+**Purpose**: The gaps that the audit of the build against section 4.8 of `docs/design.md` found, closed in this build.
+
+- [X] T120 CI fails on Windows in *CRLF, a byte-order mark and git's conversions count for nothing* of REQ-CMP-016: `update-ref` cannot write `refs/bondstone/<commit>.lock` in the bare repository of a source, `Filename too long`, since its path passes 260 characters below a long working folder. Run every git command on a bare repository of a source, and its `init --bare`, with `-c core.longpaths=true` (`repo.LongPaths`, `repo.BareCommand`, `ensure` in `internal/sources/fetch.go`), which Git for Windows needs and every other git ignores; hold it with `TestBareCommandLongPaths` in `internal/repo/tree_test.go`, and list it in AGENTS.md and contracts/git.md
+- [X] T121 The `summary` of `docs/cli/CMD-packs.md`, and so the command reference that `bondstone gen` writes, names the git sources too
+- [X] T122 `testdata/scripts/acceptance-9-without-network.txtar` runs every command but an update without the source: `new`, `status`, `supersede`, `waive`, `baseline` and `pack test` too; and holds with `GIT_TRACE` that none of them runs `ls-remote` or `fetch` or reaches the source, which the update at its end does
+- [X] T123 Principle 5 for what a source holds: REQ-CMP-016 says that a file of a source that is not UTF-8 is a `config.invalid` error, with the scenario *A file that is not UTF-8* and its script `testdata/scripts/req-cmp-016-a-file-that-is-not-utf-8.txtar`
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
