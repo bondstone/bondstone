@@ -248,11 +248,13 @@ The export shows the graph as it is, so that it helps to find what is wrong; whe
 - WHEN `bondstone graph` runs, and then `git status --porcelain`
 - THEN it lists every node and link and the region of `src/habits.py`, reports no problem, and ends with exit status 0; and `git status --porcelain` lists only what it listed before
 
-### REQ-GRA-009: Export the same bytes whatever the line endings
+### REQ-GRA-009: Export the same bytes in every run
 
 status: active
 
-`bondstone graph` SHALL write the same bytes, in every format, for a repository whose documents, configuration and code have CRLF line endings or a byte-order mark as for its copy with LF line endings and none, and on every platform and in every run; it SHALL write UTF-8, without a byte-order mark, with every line ending in LF and every path with `/` between folders.
+`bondstone graph` SHALL write the same bytes, in every format, for a repository whose documents, configuration and code have CRLF line endings or a byte-order mark as for its copy with LF line endings and none, and on every platform and in every run on the same date; it SHALL write UTF-8, without a byte-order mark, with every line ending in LF and every path with `/` between folders, and each byte of a path that is not UTF-8 as U+FFFD, in every format alike. It SHALL take `--date YYYY-MM-DD`, the date at which it judges whether a waiver of a problem of the configuration has expired, as `bondstone profile check` does, and without it today's date in UTC.
+
+A waiver can hide a problem of the configuration until a date, so the date decides what `graph` reports, as it does for the check; a run that repeats an earlier one gives the date.
 
 #### Scenario: CRLF and a byte-order mark
 
@@ -265,3 +267,9 @@ status: active
 - GIVEN the repository of *Nodes as data* of REQ-GRA-001
 - WHEN `bondstone graph --format json` runs twice, on Linux, macOS and Windows
 - THEN all outputs are identical byte for byte, and every `file` uses `/`
+
+#### Scenario: A given date
+
+- GIVEN the repository of *Nodes as data* of REQ-GRA-001, whose profile has no bridge and a waiver of `config.unconnected` on the file `.bondstone/profile.yaml` until 2027-06-30
+- WHEN `bondstone graph --date 2027-06-30 --format json` runs twice, and then `bondstone graph --date 2027-07-01 --format json` and `bondstone graph --date 2027-07-01`
+- THEN the first two write the same bytes, with an empty `diagnostics`; the third has the `config.unconnected` warning in `diagnostics` and `outcome` `"ok"`; the fourth writes the line of that warning before the line `Nodes: 5, links: 1, code tags: 1.`; and the exit status of each is 0

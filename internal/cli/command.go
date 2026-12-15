@@ -26,7 +26,7 @@ var hints = map[string]string{
 	genName:          "gen takes --format text|json and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
 	explainName:      "explain takes one name, --format text|json and -C <dir>.",
-	graphName:        "graph takes ids, --depth <n> with ids, --format text|json|mermaid and -C <dir>.",
+	graphName:        "graph takes ids, --depth <n> with ids, --format text|json|mermaid, --date YYYY-MM-DD and -C <dir>.",
 	contextName:      "context takes <file>..., --base[=<rev>], --format text|json, --date YYYY-MM-DD and -C <dir>.",
 	rulesName:        "rules takes --format text|json and -C <dir>.",
 	packsName:        "packs takes --format text|json and -C <dir>.",
@@ -119,6 +119,7 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	case reportName:
 		date = fs.String("date", "", "")
 	case graphName:
+		date = fs.String("date", "", "")
 		fs.Func("depth", "", func(s string) error {
 			o.depth = &s
 			return nil

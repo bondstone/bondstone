@@ -159,7 +159,7 @@
 | [REQ-GRA-006](CAP-graph.md#req-gra-006-give-programs-the-graph-as-data) | Give programs the graph as data | active | [CAP-graph](CAP-graph.md) |
 | [REQ-GRA-007](CAP-graph.md#req-gra-007-draw-the-graph-as-a-mermaid-flowchart) | Draw the graph as a Mermaid flowchart | active | [CAP-graph](CAP-graph.md) |
 | [REQ-GRA-008](CAP-graph.md#req-gra-008-fail-on-nothing-the-graph-holds-and-change-nothing) | Fail on nothing the graph holds, and change nothing | active | [CAP-graph](CAP-graph.md) |
-| [REQ-GRA-009](CAP-graph.md#req-gra-009-export-the-same-bytes-whatever-the-line-endings) | Export the same bytes whatever the line endings | active | [CAP-graph](CAP-graph.md) |
+| [REQ-GRA-009](CAP-graph.md#req-gra-009-export-the-same-bytes-in-every-run) | Export the same bytes in every run | active | [CAP-graph](CAP-graph.md) |
 | [REQ-HIS-001](CAP-history.md#req-his-001-compare-with-a-base) | Compare with a base | active | [CAP-history](CAP-history.md) |
 | [REQ-HIS-002](CAP-history.md#req-his-002-take-the-target-branch-as-the-base) | Take the target branch as the base | active | [CAP-history](CAP-history.md) |
 | [REQ-HIS-003](CAP-history.md#req-his-003-name-a-base) | Name a base | active | [CAP-history](CAP-history.md) |

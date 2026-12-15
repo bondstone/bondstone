@@ -75,5 +75,5 @@
 | [ADR-069](ADR-069-pin-a-git-source-by-its-commit-and-each-of-its-components-by-version-and-fingerprint.md) | Pin a git source by its commit and each of its components by version and fingerprint | accepted | 2026-12-14 | Adam Dworzyński |  |  |
 | [ADR-070](ADR-070-search-the-git-sources-in-the-order-that-the-profile-and-its-presets-list-them.md) | Search the git sources in the order that the profile and its presets list them | accepted | 2026-12-14 | Adam Dworzyński |  |  |
 | [ADR-071](ADR-071-resolve-a-source-s-ref-from-the-list-of-its-refs-and-fetch-every-branch-and-tag-to-find-a-commit.md) | Resolve a source's ref from the list of its refs, and fetch every branch and tag to find a commit | accepted | 2026-12-14 | Adam Dworzyński |  |  |
-| [ADR-072](ADR-072-leave-links-between-repositories-until-after-v1-and-found-them-on-the-exported-graph.md) | Leave links between repositories until after v1, and found them on the exported graph | proposed | 2026-12-15 | Adam Dworzyński |  |  |
-| [ADR-073](ADR-073-draw-the-graph-as-a-mermaid-flowchart.md) | Draw the graph as a Mermaid flowchart | proposed | 2026-12-15 | Adam Dworzyński |  |  |
+| [ADR-072](ADR-072-leave-links-between-repositories-until-after-v1-and-found-them-on-the-exported-graph.md) | Leave links between repositories until after v1, and found them on the exported graph | accepted | 2026-12-15 | Adam Dworzyński |  |  |
+| [ADR-073](ADR-073-draw-the-graph-as-a-mermaid-flowchart.md) | Draw the graph as a Mermaid flowchart | accepted | 2026-12-15 | Adam Dworzyński |  |  |

@@ -216,6 +216,40 @@ func TestWholeRegions(t *testing.T) {
 	}
 }
 
+// A path that is not UTF-8, which only some file systems take, is exported with U+FFFD for each
+// byte of it that is not, as JSON writes it, so that every format writes UTF-8 and they agree.
+func TestWholePathsNotUTF8(t *testing.T) {
+	if err := os.WriteFile(filepath.Join(t.TempDir(), "gr\xf6.py"), nil, 0o644); err != nil {
+		t.Skipf("this file system takes no name that is not UTF-8: %v", err)
+	}
+	b, err := os.ReadFile(filepath.Join("testdata", "a.py"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := exported(t, map[string]string{
+		"docs/adr/ADR-001-gr\xf6\xdfe.md": fmtADR("ADR-001", "One", ""),
+		"src/gr\xf6.py":                   string(b),
+	})
+	if len(x.Nodes) != 1 || x.Nodes[0].File != "docs/adr/ADR-001-gr��e.md" {
+		t.Errorf("nodes %+v", x.Nodes)
+	}
+	if len(x.Regions) == 0 {
+		t.Fatal("no region")
+	}
+	for _, r := range x.Regions {
+		if r.File != "src/gr�.py" {
+			t.Errorf("region in %q", r.File)
+		}
+	}
+	data, err := json.Marshal(x.Regions[0].File)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != `"src/gr`+"�"+`.py"` {
+		t.Errorf("JSON writes %s", data)
+	}
+}
+
 // Two nodes with one id are both exported, in the order of their files byte by byte.
 func TestWholeNodesOfOneID(t *testing.T) {
 	x := exported(t, map[string]string{

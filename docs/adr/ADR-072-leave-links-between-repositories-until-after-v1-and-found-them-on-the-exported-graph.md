@@ -2,7 +2,7 @@
 id: ADR-072
 type: adr
 title: Leave links between repositories until after v1, and found them on the exported graph
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-15
 ---

@@ -2,7 +2,7 @@
 id: ADR-073
 type: adr
 title: Draw the graph as a Mermaid flowchart
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-15
 ---

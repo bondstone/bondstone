@@ -20,7 +20,9 @@ import (
 // then of their files byte by byte, then of their lines; the links of each node by the full names
 // of the links and the natural order of their targets; the tags by the order of their files and
 // lines. Every path and text comes from readers that drop CRs and byte-order marks, and every path
-// is one of the file set, written with /, so that the same bytes are written on every platform.
+// is one of the file set, written with /, so that the same bytes are written on every platform. A
+// path need not be UTF-8, which every format writes: each byte of it that is not UTF-8 is exported
+// as U+FFFD, as JSON writes it, so that the text and the flowchart are UTF-8 too and agree with it.
 // bondstone: REQ-GRA-001, REQ-GRA-009
 func Whole(r *repo.Repo, m *config.Model, g *documents.Graph) *diag.GraphExport {
 	nodes := make([]*documents.Node, 0, len(g.Nodes))
@@ -37,6 +39,13 @@ func Whole(r *repo.Repo, m *config.Model, g *documents.Graph) *diag.GraphExport 
 	}
 	out.Links = links(g, nodes)
 	out.Regions = regions(r, m)
+	// Converting to runes gives U+FFFD for each byte that is not UTF-8, as the JSON writer does.
+	for i := range out.Nodes {
+		out.Nodes[i].File = string([]rune(out.Nodes[i].File))
+	}
+	for i := range out.Regions {
+		out.Regions[i].File = string([]rune(out.Regions[i].File))
+	}
 	return out
 }
 

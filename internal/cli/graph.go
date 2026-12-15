@@ -15,12 +15,13 @@ import (
 
 const graphName = "graph"
 
-// runGraph runs bondstone graph: it checks the configuration as profile check does and stops on
-// an error, then reads the documents, the files of other tools and the code tags as check does,
-// with every diagnostic of them dropped, and exports the graph, or the part around the ids given.
-// It runs no rule, view or history, and writes no file. Every report it gives has a graph part, so
-// that graph is always a key of its machine output.
-// bondstone: CMD-graph, REQ-GRA-008
+// runGraph runs bondstone graph: it checks the configuration as profile check does, judging its
+// waivers at the date of the run, --date or today in UTC, and stops on an error; then it reads the
+// documents, the files of other tools and the code tags as check does, with every diagnostic of
+// them dropped, and exports the graph, or the part around the ids given. It runs no rule, view or
+// history, and writes no file. Every report it gives has a graph part, so that graph is always a
+// key of its machine output.
+// bondstone: CMD-graph, REQ-GRA-008, REQ-GRA-009
 func runGraph(e *env) *diag.Report {
 	m, diags, envErr := loadVerified(e)
 	if envErr != nil {
@@ -65,6 +66,7 @@ func depthOf(given string) (int, string) {
 
 // misusedDepth says why the --depth of graph cannot be taken as given: it is a whole number from
 // 0, and given only with ids. It gives "" when it can, and for every other command.
+// bondstone: REQ-GRA-004
 func misusedDepth(name string, o options) string {
 	if name != graphName || o.depth == nil {
 		return ""

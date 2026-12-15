@@ -260,6 +260,18 @@ The implementing tasks above tagged the code of every requirement. Statuses move
 
 ---
 
+## Phase 11: Audit before verification
+
+**Purpose**: The gaps that the audit of the build against section 11 of `docs/design.md` found, closed in this build.
+
+- [X] T074 A code file or a document whose path is not UTF-8 made the text and the flowchart of `graph` write bytes that are not UTF-8, against REQ-GRA-009, while JSON wrote U+FFFD for them. `export.Whole` now exports each byte of a path that is not UTF-8 as U+FFFD, as JSON writes it, so that every format writes UTF-8 and they agree; held by `TestWholePathsNotUTF8` in `internal/export/export_test.go`, skipped where the file system takes no such name. REQ-GRA-009 and CMD-graph say so
+- [X] T075 `misusedDepth` in `internal/cli/graph.go`, which takes `--depth` only with ids, is tagged `// bondstone: REQ-GRA-004`
+- [X] T076 AGENTS.md no longer says that no command shows a region, and says where REQ-GRA-009 is tagged
+- [X] T077 Principle 5 for the date: `graph` judges the waivers of the configuration at the date of the run, so what it reports changed when a waiver expired, and it took no `--date` to repeat a run. With the user's agreement, `graph` takes `--date YYYY-MM-DD`, as `profile check` does: REQ-GRA-009, now *Export the same bytes in every run*, says so, with the scenario *A given date* and its script `testdata/scripts/req-gra-009-a-given-date.txtar`; `runGraph` is tagged REQ-GRA-009 too; the hint of `graph`, its script, CMD-graph and contracts/output.md name `--date`
+- [X] T078 ADR-072 and ADR-073 accepted with `bondstone status`, with the user's agreement
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
