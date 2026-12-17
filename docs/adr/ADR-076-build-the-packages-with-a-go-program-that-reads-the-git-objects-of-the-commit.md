@@ -2,7 +2,7 @@
 id: ADR-076
 type: adr
 title: Build the packages with a Go program that reads the git objects of the commit
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-17
 ---

@@ -2,7 +2,7 @@
 id: ADR-077
 type: adr
 title: Ship a companion beside the adapter whose tool name its folder has
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-17
 ---

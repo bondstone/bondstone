@@ -2,7 +2,7 @@
 id: ADR-075
 type: adr
 title: Let init write a whole starting profile and leave what exists to baseline
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-17
 ---

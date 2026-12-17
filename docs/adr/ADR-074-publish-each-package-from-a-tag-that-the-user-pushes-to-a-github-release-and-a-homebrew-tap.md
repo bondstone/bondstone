@@ -2,7 +2,7 @@
 id: ADR-074
 type: adr
 title: Publish each package from a tag that the user pushes, to a GitHub release and a Homebrew tap
-status: proposed
+status: accepted
 owner: Adam Dworzyński
 date: 2026-12-17
 ---
