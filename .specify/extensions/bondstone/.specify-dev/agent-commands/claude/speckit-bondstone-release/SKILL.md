@@ -20,7 +20,7 @@ The input gives the version to release, and may say more about it. Without a ver
 
 ## Steps
 
-1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `release` pack, say so and stop.
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If `.bondstone/profile.yaml` does not exist, say so and stop: `bondstone init` sets one up when the user asks. If the profile does not use the `release` pack, say so and stop.
 2. **Collect.** The planned release; if none is planned, scaffold one for the version first, with `bondstone new release <title> --set version=<version>`. The finished changes that the profile reads and that no release includes, where it uses the `release-change` bridge; open bugs; waivers of the profile that have expired or expire within 30 days, as `bondstone report` lists those that expire soon and counts the others, and `bondstone check` reports each expired one as `waiver.expired`; the known violations that `bondstone report` counts as left; experimental commands. Say which waivers expire and how many known violations are left. When the version differs from the planned release's, ask before renaming it: its id is its version.
 3. **Ask** at most three questions that only the user can answer: which experimental commands become `stable`, whether open bugs or expiring waivers hold the release back, and whether the commit may carry the trailer `Spec-Impact: <reason>` where the version in the code changes.
 4. **Write.**

@@ -20,7 +20,7 @@ The input names one or more choices. Run after `/speckit-plan`, the choices are 
 
 ## Steps
 
-1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `adr` pack, say so and stop.
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If `.bondstone/profile.yaml` does not exist, say so and stop: `bondstone init` sets one up when the user asks. If the profile does not use the `adr` pack, say so and stop.
 2. **Sort out the choices.** Read the description of the type `adr` and the decisions that exist, and run `bondstone context <files>` on the documents and code that a choice concerns, and `bondstone graph <id>` on the decisions and capabilities it concerns. Keep a choice only when a later reader could not understand it from the code alone: a choice between real alternatives, with a cost. Drop one that an accepted decision already records. When a choice goes against an accepted decision, it replaces that decision: ask the user, and on yes run `bondstone supersede <id> <title>`, as `bondstone context` says of a decision that may no longer be edited. Run `bondstone explain adr` before writing: it says what the type and the rules that concern it ask.
 3. **Ask** at most three questions that only the user can answer, such as which alternative was really considered.
 4. **Record** each kept choice with `bondstone new adr <title>`, which creates it as `proposed`; then write its context, the decision, its consequences and the alternatives not taken, as the template says.

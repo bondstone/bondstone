@@ -1,4 +1,7 @@
-# The only profile of this repository. bondstone check reads it and checks this repository's
+# The only profile of this repository. In a repository that has none, bondstone init writes a
+# starting profile, such as the first lines of this one, and it never writes over one that exists.
+#
+# bondstone check reads this profile and checks this repository's
 # configuration, its documents, the Spec Kit features in specs/ through the adapter speckit,
 # its code tags, and the node and existence rules of the components it takes and of the
 # profile. It also makes every view of the components in use and reports one that is missing,
@@ -20,7 +23,8 @@
 # rules of this profile will ask, reading this configuration as bondstone check does and
 # changing nothing. bondstone graph exports the nodes, links and code tags that this
 # configuration makes of the repository, or the part around given ids, as text, JSON or a
-# Mermaid flowchart, reading it as bondstone check does and changing nothing.
+# Mermaid flowchart, reading it as bondstone check does and changing nothing. The engine has
+# every command that the fix of a rule may name, so every fix of a rule is offered.
 #
 # bondstone new, status and supersede change documents, and bondstone waive adds to waivers
 # in this profile. Each first checks this repository as bondstone check does without a base,

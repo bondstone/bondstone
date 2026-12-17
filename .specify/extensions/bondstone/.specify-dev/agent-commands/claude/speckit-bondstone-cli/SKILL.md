@@ -20,7 +20,7 @@ The input names the command, as users type it after the program's name, and what
 
 ## Steps
 
-1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `cli` pack, say so and stop.
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If `.bondstone/profile.yaml` does not exist, say so and stop: `bondstone init` sets one up when the user asks. If the profile does not use the `cli` pack, say so and stop.
 2. **Find out what is there.** Read the description of the type `command`, the command's reference if it exists, the other references, and the capabilities whose behaviour users reach through the command. Run `bondstone context <files>` on the reference and the code of the command, where they exist, and `bondstone graph <id>` on the command and its capabilities. Run `bondstone explain command` before writing: it says what the type and the rules that concern it ask.
 3. **Ask** at most three questions that only the user can answer, such as a name or a default that users will rely on.
 4. **Write** the reference before the code: create a new one with `bondstone new command <name> --set summary=<text>`, which creates it as `planned`; one that exists is edited in the change that changes its code. Fill in the synopsis, options, exit codes, examples and machine output as the template says. Give an option the name and meaning that other commands already use for the same thing, and the exit codes they use. Name the capabilities under `implements`, where the profile uses that link. A command becomes `stable` only at a release, when the user says so.

@@ -12,7 +12,7 @@ The input describes the behaviour to design. If it is empty, ask for it.
 
 ## Steps
 
-1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `capability` pack, say so and stop.
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If `.bondstone/profile.yaml` does not exist, say so and stop: `bondstone init` sets one up when the user asks. If the profile does not use the `capability` pack, say so and stop.
 2. **Find out what is there.** Run `bondstone context <files>` on the files that the behaviour concerns, and `bondstone graph <id>` on the capabilities concerned, and read what they list: the capabilities with their requirements, the decisions that constrain them and the command references that implement them. Read the descriptions of the types `capability` and `requirement`. Run `bondstone explain capability` and `bondstone explain requirement` before writing: they say what each type and the rules that concern it ask.
 3. **Ask** at most three questions that only the user can answer, such as what is in scope. Make sensible choices for the rest and say which.
 4. **Write.**

@@ -20,7 +20,7 @@ The input describes the bug: what goes wrong and what was expected. If it is emp
 
 ## Steps
 
-1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If the profile does not use the `bug` pack, say so and stop.
+1. **Setup.** Read `.specify/extensions/bondstone/by-hand.md`, which says how to do each bondstone step below. If `.bondstone/profile.yaml` does not exist, say so and stop: `bondstone init` sets one up when the user asks. If the profile does not use the `bug` pack, say so and stop.
 2. **Find out what is there.** The requirements that cover the behaviour, the code tagged for them, and the bugs recorded already. A wish for behaviour that no requirement promises and users cannot rightly expect is no bug: say so, and go to `/speckit-bondstone-design`.
 3. **Reproduce** it with a failing test, or say that it was not reproduced and what was tried.
 4. **Record** it with `bondstone new bug <title>`, which creates it as `open`; then write its symptom and reproduction, as the template says.
