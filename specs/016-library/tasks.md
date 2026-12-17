@@ -282,12 +282,12 @@ A single Go module at the root of the repository, laid out as plan.md shows: `cm
 
 ### Tests for User Story 9
 
-- [ ] T073 [US9] Write `TestFormatReference` in `cmd/bondstone/format_test.go`, carrying `// bondstone: REQ-CFG-042` and naming *The tables and the engine agree*: the first column of each table of keys of sections 3 to 9 and 13 of `docs/format.md` against the keys that `config.Vocabulary()` gives for that file and part, and the fixture's keys; the traits, selectors, requirements of each kind of rule, placeholders and commands of a fix that the text lists against the engine's; the table of built-in checks against `diag.Checks`, each in its area with its default severity (research.md R15)
+- [X] T073 [US9] Write `TestFormatReference` in `cmd/bondstone/format_test.go`, carrying `// bondstone: REQ-CFG-042` and naming *The tables and the engine agree*: the first column of each table of keys of sections 3 to 9 and 13 of `docs/format.md` against the keys that `config.Vocabulary()` gives for that file and part, and the fixture's keys; the traits, selectors, requirements of each kind of rule, placeholders and commands of a fix that the text lists against the engine's; the table of built-in checks against `diag.Checks`, each in its area with its default severity (research.md R15)
 
 ### Implementation for User Story 9
 
-- [ ] T074 [US9] Create `internal/config/vocabulary.go` with `Vocabulary() map[string][]string`, built from the key lists that `internal/config` already holds, its traits, selector keys, requirements per kind, placeholders and `Commands`, without a tag and without changing those lists; export the keys of `internal/fixtures/read.go` (`fixtureKeys`, `entryKeys`) the same way, without changing their values (data-model.md *`internal/config`* `Vocabulary`) (depends on T035)
-- [ ] T075 [US9] Run `go test ./cmd/bondstone -run TestFormatReference`, and correct `docs/format.md` wherever it differs from the engine, `fix-offered` and any word that a command comes later included, until it passes; never change the engine to fit the reference without bringing it to the user (depends on T073, T074)
+- [X] T074 [US9] Create `internal/config/vocabulary.go` with `Vocabulary() map[string][]string`, built from the key lists that `internal/config` already holds, its traits, selector keys, requirements per kind, placeholders and `Commands`, without a tag and without changing those lists; export the keys of `internal/fixtures/read.go` (`fixtureKeys`, `entryKeys`) the same way, without changing their values (data-model.md *`internal/config`* `Vocabulary`) (depends on T035)
+- [X] T075 [US9] Run `go test ./cmd/bondstone -run TestFormatReference`, and correct `docs/format.md` wherever it differs from the engine, `fix-offered` and any word that a command comes later included, until it passes; never change the engine to fit the reference without bringing it to the user (depends on T073, T074)
 
 **Checkpoint**: What an author of a pack reads in `docs/format.md` is what the engine does.
 
