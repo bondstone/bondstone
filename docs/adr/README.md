@@ -79,3 +79,5 @@
 | [ADR-073](ADR-073-draw-the-graph-as-a-mermaid-flowchart.md) | Draw the graph as a Mermaid flowchart | accepted | 2026-12-15 | Adam Dworzyński |  |  |
 | [ADR-074](ADR-074-publish-each-package-from-a-tag-that-the-user-pushes-to-a-github-release-and-a-homebrew-tap.md) | Publish each package from a tag that the user pushes, to a GitHub release and a Homebrew tap | proposed | 2026-12-17 | Adam Dworzyński |  |  |
 | [ADR-075](ADR-075-let-init-write-a-whole-starting-profile-and-leave-what-exists-to-baseline.md) | Let init write a whole starting profile and leave what exists to baseline | proposed | 2026-12-17 | Adam Dworzyński |  |  |
+| [ADR-076](ADR-076-build-the-packages-with-a-go-program-that-reads-the-git-objects-of-the-commit.md) | Build the packages with a Go program that reads the git objects of the commit | proposed | 2026-12-17 | Adam Dworzyński |  |  |
+| [ADR-077](ADR-077-ship-a-companion-beside-the-adapter-whose-tool-name-its-folder-has.md) | Ship a companion beside the adapter whose tool name its folder has | proposed | 2026-12-17 | Adam Dworzyński |  |  |

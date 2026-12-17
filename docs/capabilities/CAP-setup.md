@@ -6,7 +6,7 @@ status: draft
 owner: Adam Dworzyński
 code: SET
 depends-on: [CAP-configuration, CAP-components, CAP-views, CAP-adoption, CAP-output]
-constrained-by: [ADR-029, ADR-033, ADR-034, ADR-061, ADR-074, ADR-075]
+constrained-by: [ADR-029, ADR-033, ADR-034, ADR-061, ADR-074, ADR-075, ADR-076, ADR-077]
 ---
 ## Purpose
 ## Purpose
