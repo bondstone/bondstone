@@ -18,10 +18,34 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	if len(args) > 0 && args[0] == "formula" {
-		return formula(args[1:], stdout, stderr)
+	if len(args) > 0 {
+		switch args[0] {
+		case "tag":
+			return tag(args[1:], stdout, stderr)
+		case "formula":
+			return formula(args[1:], stdout, stderr)
+		}
 	}
 	return build(args, stdout, stderr)
+}
+
+// tag says what a tag publishes from the commit that is checked out, one value per line as a
+// workflow reads its outputs.
+func tag(args []string, stdout, stderr io.Writer) int {
+	if len(args) != 1 {
+		fmt.Fprintln(stderr, "dist: give tag <tag>")
+		return 2
+	}
+	engine, err := dist.EngineVersionAt(".", "HEAD")
+	if err == nil {
+		var p dist.Plan
+		if p, err = dist.Tag(args[0], engine); err == nil {
+			fmt.Fprintf(stdout, "package=%s\nversion=%s\nprerelease=%t\n", p.Package, p.Version, p.Prerelease)
+			return 0
+		}
+	}
+	fmt.Fprintf(stderr, "dist: %v\n", err)
+	return 1
 }
 
 // formula writes the Homebrew formula of a package on standard output.

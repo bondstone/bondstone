@@ -1,0 +1,123 @@
+# Builds both packages from the commit, installs them on Linux, macOS and Windows without Go and
+# without bondstone, as install/test.sh says, and installs both Homebrew formulae on macOS. CI
+# calls it on every push and pull request, and release.yml before it publishes anything.
+name: packages
+
+on:
+  workflow_call:
+    inputs:
+      engine-version:
+        description: The version of the engine's package; the engine's own when empty.
+        type: string
+        default: ''
+      library-version:
+        description: The version of the library's package; the engine's own when empty.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build each package into a folder of its own
+        env:
+          ENGINE: ${{ inputs.engine-version }}
+          LIBRARY: ${{ inputs.library-version }}
+          OUT: ${{ runner.temp }}
+        run: |
+          own=$(sed -n 's/^const Engine = "\(.*\)"$/\1/p' internal/version/version.go)
+          go run ./cmd/dist -o "$OUT/engine" -engine "${ENGINE:-$own}"
+          go run ./cmd/dist -o "$OUT/library" -library "${LIBRARY:-$own}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine
+          path: ${{ runner.temp }}/engine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: library
+          path: ${{ runner.temp }}/library
+
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine
+          path: packages/engine
+      - uses: actions/download-artifact@v4
+        with:
+          name: library
+          path: packages/library
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Spec Kit at the version that the adapter was tried with
+        run: |
+          tested=$(sed -n 's/^  tested: \["=\(.*\)"\]$/\1/p' library/adapters/speckit/adapter.yaml)
+          [ -n "$tested" ]
+          uv tool install specify-cli --from "git+https://github.com/github/spec-kit.git@v$tested"
+          bin=$(uv tool dir --bin)
+          if command -v cygpath >/dev/null; then bin=$(cygpath -u "$bin"); fi
+          echo "SPECIFY=$bin/specify" >> "$GITHUB_ENV"
+      - name: Install from the packages, without Go and without bondstone
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          clean=
+          IFS=: read -r -a folders <<<"$PATH"
+          for folder in "${folders[@]}"; do
+            if [ -e "$folder/go" ] || [ -e "$folder/go.exe" ]; then continue; fi
+            clean=${clean:+$clean:}$folder
+          done
+          PATH=$clean bash install/test.sh packages/engine packages/library
+
+  brew:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine
+          path: ${{ runner.temp }}/engine
+      - uses: actions/download-artifact@v4
+        with:
+          name: library
+          path: ${{ runner.temp }}/library
+      - name: Install both formulae from a local tap
+        env:
+          FILES: ${{ runner.temp }}
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          version() { awk -v p="$2" '$2 ~ p { n = $2; sub(p, "", n); print n; exit }' "$FILES/$1/SHA256SUMS"; }
+          engine=$(version engine '-darwin-arm64.tar.gz$'); engine=${engine#bondstone-}
+          library=$(version library '.tar.gz$'); library=${library#bondstone-library-}
+          brew tap-new --no-git bondstone/local
+          tap=$(brew --repository bondstone/local)
+          go run ./cmd/dist formula engine "$engine" "$FILES/engine/SHA256SUMS" "file://$FILES/engine" > "$tap/Formula/bondstone.rb"
+          go run ./cmd/dist formula library "$library" "$FILES/library/SHA256SUMS" "file://$FILES/library" > "$tap/Formula/bondstone-library.rb"
+          brew install bondstone/local/bondstone bondstone/local/bondstone-library
+          prefix=$(brew --prefix)
+          repo=$(mktemp -d)
+          git -C "$repo" init -q
+          out=$("$prefix/bin/bondstone" packs --format json -C "$repo")
+          printf '%s\n' "$out"
+          grep -q "\"library\": \"$prefix/share/bondstone/library\"" <<<"$out"
+          grep -q '"name": "starter-cli"' <<<"$out"

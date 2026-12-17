@@ -126,3 +126,13 @@ func compile(tree, out, goos, goarch string) ([]byte, error) {
 	}
 	return os.ReadFile(out)
 }
+
+// EngineVersionAt gives the version of the engine at a commit of the repository at root.
+func EngineVersionAt(root, commit string) (string, error) {
+	src, err := openCommit(root, commit)
+	if err != nil {
+		return "", err
+	}
+	defer src.files.Close()
+	return EngineVersion(src.files)
+}
