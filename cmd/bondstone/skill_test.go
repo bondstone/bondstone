@@ -64,7 +64,8 @@ func TestSkill(t *testing.T) {
 		}
 		last, before = at, step
 	}
-	named := regexp.MustCompile(`bondstone[ \n]+((?:profile|pack)[ \n]+[a-z-]+|[a-z][a-z-]*)`)
+	// A command is named in code; in prose, the word may follow bondstone, as in "set bondstone up".
+	named := regexp.MustCompile("`bondstone[ \n]+((?:profile|pack)[ \n]+[a-z-]+|[a-z][a-z-]*)")
 	for _, found := range named.FindAllStringSubmatch(front["description"]+"\n\n"+body, -1) {
 		command := strings.Join(strings.Fields(found[1]), " ")
 		if !slices.Contains(cli.Commands, command) {
@@ -74,6 +75,35 @@ func TestSkill(t *testing.T) {
 	if !strings.Contains(body, "`bondstone baseline --prune`") {
 		t.Error("the skill does not name bondstone baseline --prune as the removal of fixed known violations")
 	}
+	t.Run("Setting a repository up", func(t *testing.T) {
+		description := front["description"]
+		if !strings.Contains(description, ".bondstone/profile.yaml") || !strings.Contains(description, "set bondstone up") {
+			t.Errorf("the description does not name the profile and setting bondstone up: %q", description)
+		}
+		_, part, found := strings.Cut(body, "\n## Setting a repository up\n")
+		if !found {
+			t.Fatal("the skill has no part Setting a repository up")
+		}
+		part, _, _ = strings.Cut(part, "\n## ")
+		if !strings.Contains(part, "only when the repository has no `.bondstone/profile.yaml` and the user asks") {
+			t.Error("the part does not say that it applies only when the repository has no profile and the user asks for it")
+		}
+		last, before := -1, ""
+		for _, step := range []string{"bondstone packs", "bondstone init --dry-run", "bondstone init`", "bondstone baseline`", "bondstone baseline --adopted"} {
+			at := strings.Index(part, step)
+			if at < 0 {
+				t.Errorf("the part does not name %s", strings.TrimSuffix(step, "`"))
+				continue
+			}
+			if first := strings.Index(body, step); first != strings.Index(body, part)+at {
+				t.Errorf("the skill names %s before the part that sets a repository up", strings.TrimSuffix(step, "`"))
+			}
+			if at < last {
+				t.Errorf("the skill names %s before %s", strings.TrimSuffix(step, "`"), strings.TrimSuffix(before, "`"))
+			}
+			last, before = at, step
+		}
+	})
 }
 
 // codeWords gives the words of every code span and code block of a text, split at characters

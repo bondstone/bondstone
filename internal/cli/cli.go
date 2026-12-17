@@ -2,8 +2,11 @@
 package cli
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
@@ -70,6 +73,24 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	default:
 		return usage(stderr, fmt.Sprintf("unknown command %q", args[0]))
 	}
+}
+
+// ParseOnly tells whether bondstone accepts a command line, the arguments after the program's
+// name: it names a command and every option and argument is one that the command takes. It
+// opens no repository and runs nothing.
+func ParseOnly(args []string) error {
+	for _, name := range Commands {
+		words := strings.Fields(name)
+		if len(args) < len(words) || !slices.Equal(args[:len(words)], words) {
+			continue
+		}
+		var errs bytes.Buffer
+		if command(name, nil, args[len(words):], "", io.Discard, &errs) != 0 {
+			return errors.New(strings.TrimSpace(errs.String()))
+		}
+		return nil
+	}
+	return fmt.Errorf("%q names no command", strings.Join(args, " "))
 }
 
 // usage reports a command line that cannot be run.

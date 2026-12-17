@@ -229,6 +229,10 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	if o.restore && len(o.names) > 0 {
 		return commandLineError(stderr, name, fmt.Sprintf("--restore takes no names, and was given %q", o.names[0]))
 	}
+	// Without a function to run, only the command line was asked about.
+	if run == nil {
+		return 0
+	}
 	report := open(name, o, run)
 	if report.Init != nil {
 		diag.WriteInit(stdout, stderr, o.format, report)
