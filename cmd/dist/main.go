@@ -18,7 +18,31 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "formula" {
+		return formula(args[1:], stdout, stderr)
+	}
 	return build(args, stdout, stderr)
+}
+
+// formula writes the Homebrew formula of a package on standard output.
+func formula(args []string, stdout, stderr io.Writer) int {
+	if len(args) != 4 {
+		fmt.Fprintln(stderr, "dist: give formula engine|library <version> <SHA256SUMS> <url-base>")
+		return 2
+	}
+	text, err := os.ReadFile(args[2])
+	if err == nil {
+		var sums map[string]string
+		if sums, err = dist.ParseSums(text); err == nil {
+			var out string
+			if out, err = dist.Formula(args[0], args[1], sums, args[3]); err == nil {
+				fmt.Fprint(stdout, out)
+				return 0
+			}
+		}
+	}
+	fmt.Fprintf(stderr, "dist: %v\n", err)
+	return 1
 }
 
 // build builds the packages that the options name.

@@ -455,3 +455,198 @@ func TestChecksums(t *testing.T) {
 		t.Errorf("got\n%s\nwant\n%s", got, want.String())
 	}
 }
+
+// The scenarios of REQ-SET-005: Engine and library from a folder, A newer library replaces the
+// older one, A checksum that does not match, and PowerShell on Windows. The three of install.sh
+// run on Linux and macOS, the last on Windows.
+func TestInstallScripts(t *testing.T) {
+	dir := headPackages(t)
+	v := version.Engine
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// packs runs the installed bondstone in a new repository and gives what packs lists.
+	packs := func(t *testing.T, prefix string) string {
+		t.Helper()
+		repository := t.TempDir()
+		gitOf(t, repository, "init", "-q")
+		cmd := exec.Command(filepath.Join(prefix, "bin", "bondstone"+exeSuffix()), "packs", "-C", repository)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("bondstone packs: %v\n%s", err, out)
+		}
+		return string(out)
+	}
+	listsLibraryOf := func(t *testing.T, prefix, out string) {
+		t.Helper()
+		resolved, err := filepath.EvalSymlinks(prefix)
+		if err != nil {
+			t.Fatal(err)
+		}
+		first, _, _ := strings.Cut(out, "\n")
+		for _, p := range []string{prefix, resolved} {
+			if first == "Library: "+filepath.ToSlash(p)+"/share/bondstone/library" {
+				if !strings.Contains(out, "starter-cli") {
+					t.Errorf("packs lists no preset starter-cli:\n%s", out)
+				}
+				return
+			}
+		}
+		t.Errorf("packs did not read the library of %s:\n%s", prefix, out)
+	}
+
+	t.Run("Engine and library from a folder", func(t *testing.T) {
+		install := shInstaller(t, root)
+		prefix := filepath.Join(t.TempDir(), "prefix")
+		if out, err := install("", "--version", v, "--from", dir, "--prefix", prefix); err != nil {
+			t.Fatalf("the engine: %v\n%s", err, out)
+		}
+		if out, err := install(filepath.Join(prefix, "bin"), "library", "--version", v, "--from", dir); err != nil {
+			t.Fatalf("the library: %v\n%s", err, out)
+		}
+		for _, path := range []string{"bin/bondstone", "share/bondstone/skill/bondstone/SKILL.md", "share/bondstone/library/presets/starter-cli/preset.yaml"} {
+			if _, err := os.Stat(filepath.Join(prefix, filepath.FromSlash(path))); err != nil {
+				t.Error(err)
+			}
+		}
+		listsLibraryOf(t, prefix, packs(t, prefix))
+	})
+
+	t.Run("A newer library replaces the older one", func(t *testing.T) {
+		install := shInstaller(t, root)
+		prefix := filepath.Join(t.TempDir(), "prefix")
+		for _, args := range [][]string{{"--version", v, "--from", dir, "--prefix", prefix}, {"library", "--version", v, "--from", dir, "--prefix", prefix}} {
+			if out, err := install("", args...); err != nil {
+				t.Fatalf("%v: %v\n%s", args, err, out)
+			}
+		}
+		if !strings.Contains(packs(t, prefix), "change-cli") {
+			t.Fatal("the library installed first has no bridge change-cli")
+		}
+		clone := filepath.Join(t.TempDir(), "clone")
+		gitOf(t, root, "init", "-q", clone)
+		gitOf(t, clone, "config", "core.autocrlf", "false")
+		gitOf(t, clone, "fetch", "-q", "--no-tags", root, "HEAD")
+		gitOf(t, clone, "checkout", "-q", "--detach", "FETCH_HEAD")
+		gitOf(t, clone, "rm", "-r", "-q", "library/bridges/change-cli")
+		gitOf(t, clone, "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "without change-cli")
+		newer := filepath.Join(t.TempDir(), "newer")
+		if _, err := dist.Build(clone, "HEAD", "", "1.1.0", newer); err != nil {
+			t.Fatal(err)
+		}
+		if out, err := install("", "library", "--version", "1.1.0", "--from", newer, "--prefix", prefix); err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		if _, err := os.Stat(filepath.Join(prefix, "share", "bondstone", "library", "bridges", "change-cli")); !os.IsNotExist(err) {
+			t.Errorf("the bridge change-cli is still installed: %v", err)
+		}
+		if out := packs(t, prefix); strings.Contains(out, "change-cli") {
+			t.Errorf("packs still lists change-cli:\n%s", out)
+		}
+	})
+
+	t.Run("A checksum that does not match", func(t *testing.T) {
+		install := shInstaller(t, root)
+		prefix := filepath.Join(t.TempDir(), "prefix")
+		if out, err := install("", "--version", v, "--from", dir, "--prefix", prefix); err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		archive := engineArchive(t, v)
+		changed := t.TempDir()
+		for _, name := range []string{archive, "SHA256SUMS"} {
+			b, err := os.ReadFile(filepath.Join(dir, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if name == archive {
+				b[len(b)/2] ^= 0xFF
+			}
+			if err := os.WriteFile(filepath.Join(changed, name), b, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		before := snapshot(t, prefix)
+		out, err := install("", "--version", v, "--from", changed, "--prefix", prefix)
+		if err == nil {
+			t.Fatalf("it ended with status 0\n%s", out)
+		}
+		if want := "install: " + archive + " does not match its checksum"; !strings.Contains(out, want) {
+			t.Errorf("it said\n%s\nwant %s", out, want)
+		}
+		if after := snapshot(t, prefix); !slices.Equal(before, after) {
+			t.Errorf("the prefix changed:\n%s\nwas\n%s", strings.Join(after, "\n"), strings.Join(before, "\n"))
+		}
+	})
+
+	t.Run("PowerShell on Windows", func(t *testing.T) {
+		if runtime.GOOS != "windows" {
+			t.Skip("install.ps1 is for Windows")
+		}
+		prefix := filepath.Join(t.TempDir(), "prefix")
+		script := filepath.Join(root, "install", "install.ps1")
+		run := func(path string, args ...string) {
+			t.Helper()
+			cmd := exec.Command("powershell", append([]string{"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script}, args...)...)
+			// A PSModulePath inherited from PowerShell 7 keeps Windows PowerShell from its own modules.
+			for _, e := range os.Environ() {
+				key, _, _ := strings.Cut(e, "=")
+				if !strings.EqualFold(key, "PATH") && !strings.EqualFold(key, "PSModulePath") {
+					cmd.Env = append(cmd.Env, e)
+				}
+			}
+			cmd.Env = append(cmd.Env, "PATH="+path)
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("%v: %v\n%s", args, err, out)
+			}
+		}
+		run(os.Getenv("PATH"), "-Version", v, "-From", dir, "-Prefix", prefix)
+		run(filepath.Join(prefix, "bin")+";"+os.Getenv("PATH"), "library", "-Version", v, "-From", dir)
+		listsLibraryOf(t, prefix, packs(t, prefix))
+	})
+}
+
+// shInstaller gives a function that runs install.sh, with a folder first on PATH when one is
+// given, and skips the test where the script does not install.
+func shInstaller(t *testing.T, root string) func(first string, args ...string) (string, error) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("install.sh is for Linux and macOS")
+	}
+	if _, err := exec.LookPath("sh"); err != nil {
+		t.Skip("sh is not on PATH")
+	}
+	return func(first string, args ...string) (string, error) {
+		cmd := exec.Command("sh", append([]string{filepath.Join(root, "install", "install.sh")}, args...)...)
+		if first != "" {
+			cmd.Env = append(os.Environ(), "PATH="+first+string(filepath.ListSeparator)+os.Getenv("PATH"))
+		}
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	}
+}
+
+// snapshot lists every file below a folder with its bytes and its time of modification.
+func snapshot(t *testing.T, root string) []string {
+	t.Helper()
+	var out []string
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		fi, err := d.Info()
+		if err != nil {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		out = append(out, fmt.Sprintf("%s %d %x", path, fi.ModTime().UnixNano(), b[:min(len(b), 64)]))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
