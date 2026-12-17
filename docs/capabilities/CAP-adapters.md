@@ -306,3 +306,27 @@ A feature so names, under its links, the requirements it builds, changes or remo
 - GIVEN this repository's own profile, which names `speckit@^1.0`, with the library installed from its sources in `library/`
 - WHEN `bondstone check` runs
 - THEN it reads each folder of `specs/` that holds a `spec.md` as a feature, reports no error and no warning, and the exit status is 0
+
+### REQ-ADP-010: Work with any tool that plans changes, or none
+
+status: planned
+
+A repository on the preset `starter-cli` SHALL pass its check without an adapter, with bugs as its change records, and with the adapter `speckit` and Spec Kit features in it; and no component of the library but the adapter `speckit`, and no code of the engine but its tests, SHALL name Spec Kit, so that another tool needs an adapter of its own and nothing else.
+
+#### Scenario: Without an adapter
+
+- GIVEN a repository with `extends: [starter-cli@^1.0]`, no adapter, `code: {include: ["src/**"]}`, the library of this repository installed and its pins, committed on `main` with an active capability whose active requirement is tagged in `src/`, a command, a planned release and the views; and a branch `work` that changes the tagged code and the requirement, records the change as a fixed bug that delivers the requirement and says its cause, and lists the bug in the planned release
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: With Spec Kit
+
+- GIVEN the repository of *Without an adapter*, with `adapters: [speckit@^1.0]` and its pin, and a branch `work` whose change is the feature `001-snooze` in `specs/001-snooze/`, with a spec that names the capability under `modifies` and the requirement under `delivers`, a plan and a task list whose every task is ticked, listed in the planned release, in place of the bug
+- WHEN `bondstone check --base=main` runs
+- THEN it reports nothing, and the exit status is 0
+
+#### Scenario: Only the adapter names Spec Kit
+
+- GIVEN this repository at HEAD
+- WHEN a test reads the manifests and templates of every component of `library/` but the adapter `speckit`, and every Go file of `internal/` and `cmd/` whose name does not end in `_test.go`, looking for `Spec Kit`, `speckit` and `spec-kit` in any case
+- THEN it finds none

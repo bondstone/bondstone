@@ -302,3 +302,15 @@ So a component can show that a rule accepts known violations, or that it refuses
 - GIVEN a fixture of a pack whose rule `signed` has `known: false`, whose `head/` breaks it on `NOTE-1` and lists the entry `{rule: notes/signed, node: NOTE-1}`, and which expects `notes/signed` on `NOTE-1` as an error and `known.unmatched` at `.bondstone/known.yaml` as a warning
 - WHEN `bondstone pack test` runs
 - THEN the fixture passes
+
+### REQ-FXT-010: Cover every rule of the library by a fixture
+
+status: planned
+
+Every pack and bridge of this repository's `library/` SHALL have a fixture that expects no violation and, for each of its rules, a fixture that expects a violation of that rule, with a base where the rule is a diff rule or needs one; every preset SHALL have a fixture that expects no violation and, for each of its own rules, one that expects a violation of it; and every adapter SHALL have a fixture that expects no violation.
+
+#### Scenario: The library
+
+- GIVEN this repository's `library/`
+- WHEN a test reads the manifest and the `fixture.yaml` of every fixture of each component
+- THEN each pack, bridge, preset and adapter has a fixture whose `expect` holds no error or warning, and each rule of a pack, a bridge or a preset is named, by its full name, in the `expect` of a fixture of its own component, a diff rule only in one that has a `base/`

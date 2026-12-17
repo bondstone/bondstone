@@ -477,7 +477,7 @@ An existence rule SHALL take every file of the repository, as git sees it, that 
 
 status: active
 
-The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; for a violation of a diff rule on a node, `{node}`, `{document}`, `{file}` and `{status}` as for a node rule, and `{link}` with the link of its `linked` requirement; without a `hint`, it SHALL say to make the node or the file satisfy the rule, or, for a violation on the change as a whole, the change, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered only when the running engine has its command, and never for a violation on the change as a whole, which has no node to fill it in with; otherwise `fix` is `null`, and the hint stays.
+The hint of a rule's violation SHALL be the rule's `hint` with each placeholder filled in, `{node}` with the node's id, `{document}` with the id of its document, `{file}` with the file of the violation, `{target}` with the target, `{link}`, `{field}` and `{section}` with what the requirement names, and `{status}` with the node's status, or `none` without one; for a violation of a diff rule on a node, `{node}`, `{document}`, `{file}` and `{status}` as for a node rule, and `{link}` with the link of its `linked` requirement; without a `hint`, it SHALL say to make the node or the file satisfy the rule, or, for a violation on the change as a whole, the change, give the rule's description, and name `bondstone explain <rule>`. The fix SHALL be the rule's `fix`, split at spaces and then filled in, so that each value stays one argument, and SHALL be offered for every violation on a node or a file, since this engine has every command that a fix may name, and never for a violation on the change as a whole, which has no node to fill it in with; there `fix` is `null`, and the hint stays.
 
 #### Scenario: Placeholders filled in
 
@@ -503,11 +503,11 @@ The hint of a rule's violation SHALL be the rule's `hint` with each placeholder 
 - WHEN `bondstone check --format json` runs
 - THEN its `fix` is `["bondstone", "explain", "date"]`
 
-#### Scenario: A fix for a command that does not exist yet
+#### Scenario: A fix that init makes possible
 
-- GIVEN a profile rule with `fix: bondstone init`, `hint: Set up the repository with bondstone init, then date {node}.` and `require: {field: date}`, and a decision without a date
-- WHEN `bondstone check --format json` runs with an engine that has no command `init`
-- THEN the violation of the rule has `fix` `null` and its hint, and the exit status is 1
+- GIVEN a profile rule with `fix: bondstone init --dry-run`, `hint: See what bondstone init would write, then date {node}.` and `require: {field: date}`, and a decision without a date
+- WHEN `bondstone check --format json` runs
+- THEN the violation of the rule has `fix` `["bondstone", "init", "--dry-run"]` and its hint, and the exit status is 1
 
 #### Scenario: A fix that status makes possible
 
@@ -561,7 +561,7 @@ status: active
 
 status: active
 
-`bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects, which files it takes, or, for a diff rule, what sets it off; what it requires; for a diff rule, the trailer key that it names under `exempt`, or that it names none; its effective severity and the layer that set it, and its lock; whether its violations may be known, and, when not, whether its declaration, a preset's lock or its kind says so; its hint, as written; and its fix, saying when the running engine does not offer it because it has no such command.
+`bondstone explain <rule>` SHALL say, for a rule of a component in use or of the profile, named by its full name or by a short name that only it has: its full name, kind and the component that declares it; its description; what it selects, which files it takes, or, for a diff rule, what sets it off; what it requires; for a diff rule, the trailer key that it names under `exempt`, or that it names none; its effective severity and the layer that set it, and its lock; whether its violations may be known, and, when not, whether its declaration, a preset's lock or its kind says so; its hint, as written; and its fix, as written.
 
 #### Scenario: A rule of the library
 
@@ -569,11 +569,11 @@ status: active
 - WHEN `bondstone explain change-capability/built-activated` runs
 - THEN it names the bridge `change-capability`, the kind `node`, the description, the selector and the requirement, the severity `warn` set by `default`, the hint with `{node}` and `{target}` as written, and the fix `bondstone status {target} active`, offered by this engine; and the exit status is 0
 
-#### Scenario: A fix that this engine does not offer
+#### Scenario: A fix of init
 
-- GIVEN a profile rule `read-first` with `select: {type: adr}`, `require: {field: date}` and `fix: bondstone init`
+- GIVEN a profile rule `read-first` with `select: {type: adr}`, `require: {field: date}` and `fix: bondstone init --dry-run`
 - WHEN `bondstone explain profile/read-first` runs, and again with `--format json`
-- THEN the text gives the fix `bondstone init`, saying that this engine does not offer it because it has no command `init`, and the JSON has `fix` `"bondstone init"` and `fix-offered` `false`
+- THEN the text gives the fix `bondstone init --dry-run` and says nothing about it not being offered, and the JSON has `fix` `"bondstone init --dry-run"` and no key `fix-offered`
 
 #### Scenario: A diff rule
 

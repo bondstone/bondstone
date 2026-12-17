@@ -75,7 +75,7 @@ Checked 12 documents and 31 items.
 1 error, 1 warning
 ```
 
-Rules of packs and bridges report under their full names, with their hints, and with a fix once this engine has its command:
+Rules of packs and bridges report under their full names, with their hints, and with their fix:
 
 ```text
 $ bondstone check

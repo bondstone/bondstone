@@ -77,3 +77,5 @@
 | [ADR-071](ADR-071-resolve-a-source-s-ref-from-the-list-of-its-refs-and-fetch-every-branch-and-tag-to-find-a-commit.md) | Resolve a source's ref from the list of its refs, and fetch every branch and tag to find a commit | accepted | 2026-12-14 | Adam Dworzyński |  |  |
 | [ADR-072](ADR-072-leave-links-between-repositories-until-after-v1-and-found-them-on-the-exported-graph.md) | Leave links between repositories until after v1, and found them on the exported graph | accepted | 2026-12-15 | Adam Dworzyński |  |  |
 | [ADR-073](ADR-073-draw-the-graph-as-a-mermaid-flowchart.md) | Draw the graph as a Mermaid flowchart | accepted | 2026-12-15 | Adam Dworzyński |  |  |
+| [ADR-074](ADR-074-publish-each-package-from-a-tag-that-the-user-pushes-to-a-github-release-and-a-homebrew-tap.md) | Publish each package from a tag that the user pushes, to a GitHub release and a Homebrew tap | proposed | 2026-12-17 | Adam Dworzyński |  |  |
+| [ADR-075](ADR-075-let-init-write-a-whole-starting-profile-and-leave-what-exists-to-baseline.md) | Let init write a whole starting profile and leave what exists to baseline | proposed | 2026-12-17 | Adam Dworzyński |  |  |

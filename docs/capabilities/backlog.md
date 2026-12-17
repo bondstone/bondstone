@@ -4,3 +4,22 @@
 
 | Id | Title | Document |
 | --- | --- | --- |
+| [REQ-ADP-010](CAP-adapters.md#req-adp-010-work-with-any-tool-that-plans-changes-or-none) | Work with any tool that plans changes, or none | [CAP-adapters](CAP-adapters.md) |
+| [REQ-CFG-042](CAP-configuration.md#req-cfg-042-describe-in-the-format-reference-what-the-engine-reads-and-writes) | Describe in the format reference what the engine reads and writes | [CAP-configuration](CAP-configuration.md) |
+| [REQ-FXT-010](CAP-fixtures.md#req-fxt-010-cover-every-rule-of-the-library-by-a-fixture) | Cover every rule of the library by a fixture | [CAP-fixtures](CAP-fixtures.md) |
+| [REQ-SET-001](CAP-setup.md#req-set-001-build-the-engines-package) | Build the engine's package | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-002](CAP-setup.md#req-set-002-build-the-librarys-package) | Build the library's package | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-003](CAP-setup.md#req-set-003-pack-the-bytes-that-the-commit-holds) | Pack the bytes that the commit holds | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-004](CAP-setup.md#req-set-004-list-the-checksums-of-the-archives) | List the checksums of the archives | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-005](CAP-setup.md#req-set-005-install-a-package-with-one-command) | Install a package with one command | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-006](CAP-setup.md#req-set-006-install-with-homebrew) | Install with Homebrew | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-007](CAP-setup.md#req-set-007-publish-a-package-when-the-user-pushes-its-tag) | Publish a package when the user pushes its tag | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-008](CAP-setup.md#req-set-008-set-up-a-repository-with-init) | Set up a repository with init | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-009](CAP-setup.md#req-set-009-never-write-over-a-profile) | Never write over a profile | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-010](CAP-setup.md#req-set-010-pin-and-write-the-views-at-setup) | Pin and write the views at setup | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-011](CAP-setup.md#req-set-011-refuse-a-configuration-that-would-be-wrong) | Refuse a configuration that would be wrong | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-012](CAP-setup.md#req-set-012-count-what-a-check-finds-after-setup) | Count what a check finds after setup | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-013](CAP-setup.md#req-set-013-show-what-init-would-write) | Show what init would write | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-014](CAP-setup.md#req-set-014-give-programs-what-init-did) | Give programs what init did | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-015](CAP-setup.md#req-set-015-say-in-the-readme-how-to-install-set-up-and-integrate) | Say in the README how to install, set up and integrate | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-016](CAP-setup.md#req-set-016-install-from-the-built-packages) | Install from the built packages | [CAP-setup](CAP-setup.md) |

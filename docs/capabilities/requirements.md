@@ -28,6 +28,7 @@
 | [REQ-ADP-007](CAP-adapters.md#req-adp-007-read-the-links-of-a-tools-file) | Read the links of a tool's file | active | [CAP-adapters](CAP-adapters.md) |
 | [REQ-ADP-008](CAP-adapters.md#req-adp-008-check-nothing-else-of-a-tools-file-and-change-none) | Check nothing else of a tool's file, and change none | active | [CAP-adapters](CAP-adapters.md) |
 | [REQ-ADP-009](CAP-adapters.md#req-adp-009-read-spec-kit-features-as-changes) | Read Spec Kit features as changes | active | [CAP-adapters](CAP-adapters.md) |
+| [REQ-ADP-010](CAP-adapters.md#req-adp-010-work-with-any-tool-that-plans-changes-or-none) | Work with any tool that plans changes, or none | planned | [CAP-adapters](CAP-adapters.md) |
 | [REQ-AGT-001](CAP-agents.md#req-agt-001-list-what-to-read-before-editing-files) | List what to read before editing files | active | [CAP-agents](CAP-agents.md) |
 | [REQ-AGT-002](CAP-agents.md#req-agt-002-take-the-files-at-hand) | Take the files at hand | active | [CAP-agents](CAP-agents.md) |
 | [REQ-AGT-003](CAP-agents.md#req-agt-003-read-the-files-at-hand-as-the-check-reads-them) | Read the files at hand as the check reads them | active | [CAP-agents](CAP-agents.md) |
@@ -83,6 +84,7 @@
 | [REQ-CFG-039](CAP-configuration.md#req-cfg-039-let-a-hint-or-a-fix-use-only-what-every-requirement-of-its-rule-gives) | Let a hint or a fix use only what every requirement of its rule gives | active | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CFG-040](CAP-configuration.md#req-cfg-040-let-the-parts-of-a-requirement-fit-together) | Let the parts of a requirement fit together | active | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CFG-041](CAP-configuration.md#req-cfg-041-let-the-parts-of-a-view-fit-together) | Let the parts of a view fit together | active | [CAP-configuration](CAP-configuration.md) |
+| [REQ-CFG-042](CAP-configuration.md#req-cfg-042-describe-in-the-format-reference-what-the-engine-reads-and-writes) | Describe in the format reference what the engine reads and writes | planned | [CAP-configuration](CAP-configuration.md) |
 | [REQ-CMP-001](CAP-components.md#req-cmp-001-find-the-installed-library) | Find the installed library | active | [CAP-components](CAP-components.md) |
 | [REQ-CMP-002](CAP-components.md#req-cmp-002-take-each-component-from-the-first-place-whose-copy-fits) | Take each component from the first place whose copy fits | active | [CAP-components](CAP-components.md) |
 | [REQ-CMP-003](CAP-components.md#req-cmp-003-read-the-installed-library-as-it-lies-on-disk) | Read the installed library as it lies on disk | active | [CAP-components](CAP-components.md) |
@@ -151,6 +153,7 @@
 | [REQ-FXT-007](CAP-fixtures.md#req-fxt-007-give-programs-the-result-of-the-fixtures) | Give programs the result of the fixtures | active | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-FXT-008](CAP-fixtures.md#req-fxt-008-pass-the-fixtures-of-the-library) | Pass the fixtures of the library | active | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-FXT-009](CAP-fixtures.md#req-fxt-009-test-known-violations-in-a-fixture) | Test known violations in a fixture | active | [CAP-fixtures](CAP-fixtures.md) |
+| [REQ-FXT-010](CAP-fixtures.md#req-fxt-010-cover-every-rule-of-the-library-by-a-fixture) | Cover every rule of the library by a fixture | planned | [CAP-fixtures](CAP-fixtures.md) |
 | [REQ-GRA-001](CAP-graph.md#req-gra-001-export-the-nodes-of-the-graph) | Export the nodes of the graph | active | [CAP-graph](CAP-graph.md) |
 | [REQ-GRA-002](CAP-graph.md#req-gra-002-export-the-links) | Export the links | active | [CAP-graph](CAP-graph.md) |
 | [REQ-GRA-003](CAP-graph.md#req-gra-003-export-the-code-regions) | Export the code regions | active | [CAP-graph](CAP-graph.md) |
@@ -220,6 +223,22 @@
 | [REQ-RUL-033](CAP-rules.md#req-rul-033-require-one-of-several-conditions-of-a-change) | Require one of several conditions of a change | active | [CAP-rules](CAP-rules.md) |
 | [REQ-RUL-034](CAP-rules.md#req-rul-034-pass-a-design-and-its-build-with-the-rules-of-starter-cli) | Pass a design and its build with the rules of starter-cli | active | [CAP-rules](CAP-rules.md) |
 | [REQ-RUL-035](CAP-rules.md#req-rul-035-say-how-a-node-of-a-type-is-written) | Say how a node of a type is written | active | [CAP-rules](CAP-rules.md) |
+| [REQ-SET-001](CAP-setup.md#req-set-001-build-the-engines-package) | Build the engine's package | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-002](CAP-setup.md#req-set-002-build-the-librarys-package) | Build the library's package | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-003](CAP-setup.md#req-set-003-pack-the-bytes-that-the-commit-holds) | Pack the bytes that the commit holds | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-004](CAP-setup.md#req-set-004-list-the-checksums-of-the-archives) | List the checksums of the archives | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-005](CAP-setup.md#req-set-005-install-a-package-with-one-command) | Install a package with one command | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-006](CAP-setup.md#req-set-006-install-with-homebrew) | Install with Homebrew | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-007](CAP-setup.md#req-set-007-publish-a-package-when-the-user-pushes-its-tag) | Publish a package when the user pushes its tag | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-008](CAP-setup.md#req-set-008-set-up-a-repository-with-init) | Set up a repository with init | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-009](CAP-setup.md#req-set-009-never-write-over-a-profile) | Never write over a profile | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-010](CAP-setup.md#req-set-010-pin-and-write-the-views-at-setup) | Pin and write the views at setup | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-011](CAP-setup.md#req-set-011-refuse-a-configuration-that-would-be-wrong) | Refuse a configuration that would be wrong | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-012](CAP-setup.md#req-set-012-count-what-a-check-finds-after-setup) | Count what a check finds after setup | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-013](CAP-setup.md#req-set-013-show-what-init-would-write) | Show what init would write | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-014](CAP-setup.md#req-set-014-give-programs-what-init-did) | Give programs what init did | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-015](CAP-setup.md#req-set-015-say-in-the-readme-how-to-install-set-up-and-integrate) | Say in the README how to install, set up and integrate | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-016](CAP-setup.md#req-set-016-install-from-the-built-packages) | Install from the built packages | planned | [CAP-setup](CAP-setup.md) |
 | [REQ-TAG-001](CAP-code.md#req-tag-001-find-the-code) | Find the code | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-002](CAP-code.md#req-tag-002-read-code-tags) | Read code tags | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-003](CAP-code.md#req-tag-003-read-code-in-any-encoding-that-writes-ascii-as-ascii-with-any-line-ending) | Read code in any encoding that writes ASCII as ASCII, with any line ending | active | [CAP-code](CAP-code.md) |
