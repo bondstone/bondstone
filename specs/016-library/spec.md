@@ -1,5 +1,5 @@
 ---
-modifies: [CAP-setup, CAP-adapters, CAP-configuration, CAP-fixtures, CAP-rules, CAP-agents]
+modifies: [CAP-setup, CAP-adapters, CAP-configuration, CAP-fixtures, CAP-rules, CAP-agents, CAP-output]
 delivers: [REQ-SET-001, REQ-SET-002, REQ-SET-003, REQ-SET-004, REQ-SET-005, REQ-SET-006, REQ-SET-007, REQ-SET-008, REQ-SET-009, REQ-SET-010, REQ-SET-011, REQ-SET-012, REQ-SET-013, REQ-SET-014, REQ-SET-015, REQ-SET-016, REQ-ADP-010, REQ-CFG-042, REQ-FXT-010, REQ-CFG-022, REQ-RUL-018, REQ-RUL-020, REQ-AGT-011]
 delivers-commands: [CMD-init, CMD-check, CMD-profile-check, CMD-explain]
 decided-by: [ADR-025, ADR-026, ADR-029, ADR-033, ADR-034, ADR-037, ADR-061, ADR-074, ADR-075, ADR-076, ADR-077]
