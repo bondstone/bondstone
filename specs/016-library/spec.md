@@ -1,7 +1,7 @@
 ---
-modifies: [CAP-setup, CAP-adapters, CAP-configuration, CAP-fixtures, CAP-rules, CAP-agents, CAP-output]
-delivers: [REQ-SET-001, REQ-SET-002, REQ-SET-003, REQ-SET-004, REQ-SET-005, REQ-SET-006, REQ-SET-007, REQ-SET-008, REQ-SET-009, REQ-SET-010, REQ-SET-011, REQ-SET-012, REQ-SET-013, REQ-SET-014, REQ-SET-015, REQ-SET-016, REQ-ADP-010, REQ-CFG-042, REQ-FXT-010, REQ-CFG-022, REQ-RUL-018, REQ-RUL-020, REQ-AGT-011]
-delivers-commands: [CMD-init, CMD-check, CMD-profile-check, CMD-explain]
+modifies: [CAP-setup, CAP-adapters, CAP-configuration, CAP-fixtures, CAP-rules, CAP-agents, CAP-output, CAP-components]
+delivers: [REQ-SET-001, REQ-SET-002, REQ-SET-003, REQ-SET-004, REQ-SET-005, REQ-SET-006, REQ-SET-007, REQ-SET-008, REQ-SET-009, REQ-SET-010, REQ-SET-011, REQ-SET-012, REQ-SET-013, REQ-SET-014, REQ-SET-015, REQ-SET-016, REQ-ADP-010, REQ-CFG-042, REQ-FXT-010, REQ-CFG-022, REQ-RUL-018, REQ-RUL-020, REQ-AGT-011, REQ-CMP-013]
+delivers-commands: [CMD-init, CMD-check, CMD-profile-check, CMD-explain, CMD-packs]
 decided-by: [ADR-025, ADR-026, ADR-029, ADR-033, ADR-034, ADR-037, ADR-061, ADR-074, ADR-075, ADR-076, ADR-077]
 ---
 
@@ -81,7 +81,7 @@ Today nobody can use bondstone without building it from source and copying the l
 
 ### User Story 7 - Say how to install, set up and integrate (Priority: P7)
 
-**Delivers**: REQ-SET-015 (CAP-setup); REQ-AGT-011 (CAP-agents)
+**Delivers**: REQ-SET-015 (CAP-setup); REQ-AGT-011 (CAP-agents); REQ-CMP-013 (CAP-components)
 
 **Why this priority**: People and agents need to find all of this. The README says how to install bondstone and set a repository up, and how to adopt it in a repository that already has documents. It shows the hooks and the CI of section 14, and tests prove that each command and example works. The general skill, in a repository without a profile, sets bondstone up only when the user asks. It then goes through `packs`, `init --dry-run`, `init`, `baseline` and `baseline --adopted`, in that order.
 

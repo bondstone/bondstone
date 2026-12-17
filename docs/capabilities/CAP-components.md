@@ -525,7 +525,7 @@ When `bondstone update` writes `.bondstone/pins.yaml` over an existing file, it 
 
 status: active
 
-`bondstone packs` SHALL list every pack, bridge, adapter and preset that it finds in the repository's own folders, in each git source at the commit that pins it, and in the installed library, one line per copy, with its kind, its name, its version, where it lies (`repository`, the source named as REQ-CMP-008 says, or `library`), and its state: in use, available, or pinned but not installed; for a copy in use from the library or a git source also whether it is pinned, not pinned, or differs from its pin. It SHALL first say which library it read, or that none is installed and where it looked, and then, for each git source that the configuration lists, in the order in which REQ-CMP-002 searches them, and then for each that only the pins name, whether it is pinned at a commit, pinned but not fetched, or not pinned; a source that is not pinned or not fetched lists no components. It uses no network, changes no file, reports no problem of the configuration, and ends with exit status 0 unless it cannot run.
+`bondstone packs` SHALL list every pack, bridge, adapter and preset that it finds in the repository's own folders, in each git source at the commit that pins it, and in the installed library, one line per copy, with its kind, its name, its version, where it lies (`repository`, the source named as REQ-CMP-008 says, or `library`), and its state: in use, available, or pinned but not installed; for a copy in use from the library or a git source also whether it is pinned, not pinned, or differs from its pin. It SHALL first say which library it read, or that none is installed and where it looked, and then, for each git source that the configuration lists, in the order in which REQ-CMP-002 searches them, and then for each that only the pins name, whether it is pinned at a commit, pinned but not fetched, or not pinned; a source that is not pinned or not fetched lists no components. It uses no network, changes no file, reports no problem of the configuration, and ends with exit status 0 unless it cannot run. It needs no profile: in a repository without `.bondstone/profile.yaml` it lists the same, with every copy available, so that a preset or an adapter can be chosen before bondstone is set up.
 
 A copy is in use when the profile or a preset it extends names it and it is the copy that is taken, as far as the profile and the presets can be read. A component that is pinned from a listed source that cannot be read, such as one that is not fetched, is taken from that source, so no copy of it in the library or another source is listed as in use.
 
@@ -558,6 +558,12 @@ A copy is in use when the profile or a preset it extends names it and it is the 
 - GIVEN the engine at `<tmp>/bin/bondstone` with no folder `<tmp>/share/`, and a repository with the pack `adr` in `.bondstone/packs/adr/`
 - WHEN `bondstone packs` runs
 - THEN the first line says that no library is installed and names `<tmp>/share/bondstone/library` as the folder it looked in, the list holds only the pack `adr` of the repository, and the exit status is 0
+
+#### Scenario: No profile yet
+
+- GIVEN the library of this repository installed, and a git repository without `.bondstone/profile.yaml` that holds the pack `note` at version 1.0.0 in `.bondstone/packs/note/`
+- WHEN `bondstone packs` runs, and again with `--format json`
+- THEN it lists `pack note 1.0.0 repository available` and every pack, bridge, adapter and preset of the library as available, none as in use, writes no file, and the exit status is 0
 
 #### Scenario: A configuration with errors
 

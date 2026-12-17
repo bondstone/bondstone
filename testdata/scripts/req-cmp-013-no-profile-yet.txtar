@@ -1,0 +1,36 @@
+# bondstone: REQ-CMP-013
+# Scenario: No profile yet
+
+engine $WORK/.home
+library $WORK/.home
+exec git init -q
+settime .bondstone/packs/note/pack.yaml
+exec bondstone packs
+status 0
+stdout '^Library: '
+stdout '^pack +adr +1\.0\.0 +library +available$'
+stdout '^pack +note +1\.0\.0 +repository +available$'
+stdout '^adapter +speckit +1\.0\.0 +library +available$'
+stdout '^preset +starter +1\.0\.0 +library +available$'
+stdout '^preset +starter-cli +1\.0\.0 +library +available$'
+! stdout 'in use'
+! exists .bondstone/profile.yaml
+! exists .bondstone/pins.yaml
+sametime .bondstone/packs/note/pack.yaml
+
+exec bondstone packs --format json
+status 0
+stdout '"outcome": "ok",'
+! stdout '"used": true'
+
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.
