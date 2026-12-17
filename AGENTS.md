@@ -31,7 +31,7 @@ mkdir -p "$p/share/bondstone" && cp -R library "$p/share/bondstone/library"
 "$p/bin/bondstone" baseline --prune          # removes the entries that match nothing
 "$p/bin/bondstone" baseline --adopted=<rev>  # records the adoption commit: only when the user agrees
 "$p/bin/bondstone" pack test library/packs/* library/bridges/* library/adapters/* library/presets/*   # runs the fixtures of the library
-"$p/bin/bondstone" -C <repository> init --preset starter-cli --adapter speckit --dry-run   # what init would write in a repository without a profile; without --dry-run it writes it
+"$p/bin/bondstone" init -C <repository> --preset starter-cli --adapter speckit --dry-run   # what init would write in a repository without a profile; without --dry-run it writes it
 ```
 
 The two packages are built from a commit by `cmd/dist`, which is no part of the engine, and installed by the scripts in `install/`:

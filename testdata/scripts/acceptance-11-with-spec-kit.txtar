@@ -13,10 +13,10 @@ exec git commit -qm base
 exec git checkout -q -b work
 cp ../change/src/habits.py src/habits.py
 cp ../change/docs/capabilities/CAP-habits.md docs/capabilities/CAP-habits.md
-mkdir specs/001-habits-need-a-name
-cp ../change/specs/001-habits-need-a-name/spec.md specs/001-habits-need-a-name/spec.md
-cp ../change/specs/001-habits-need-a-name/plan.md specs/001-habits-need-a-name/plan.md
-cp ../change/specs/001-habits-need-a-name/tasks.md specs/001-habits-need-a-name/tasks.md
+mkdir specs/001-snooze
+cp ../change/specs/001-snooze/spec.md specs/001-snooze/spec.md
+cp ../change/specs/001-snooze/plan.md specs/001-snooze/plan.md
+cp ../change/specs/001-snooze/tasks.md specs/001-snooze/tasks.md
 cp ../change/docs/releases/1.0.0.md docs/releases/1.0.0.md
 exec bondstone gen
 exec git add -A
@@ -169,13 +169,13 @@ type: release
 title: First version
 status: planned
 version: 1.0.0
-includes: 001-habits-need-a-name
+includes: 001-snooze
 ---
 
 ## Highlights
 
 - A habit needs a name.
--- change/specs/001-habits-need-a-name/spec.md --
+-- change/specs/001-snooze/spec.md --
 ---
 modifies: [CAP-habits]
 delivers: [REQ-HAB-001]
@@ -192,13 +192,13 @@ A user who leaves the name of a habit empty is told that a habit needs one.
 ## Requirements *(mandatory)*
 
 - **FR-001**: The app MUST refuse a habit without a name.
--- change/specs/001-habits-need-a-name/plan.md --
+-- change/specs/001-snooze/plan.md --
 # Implementation Plan: Habits need a name
 
 ## Summary
 
 The name is checked where a habit is created.
--- change/specs/001-habits-need-a-name/tasks.md --
+-- change/specs/001-snooze/tasks.md --
 # Tasks: Habits need a name
 
 - [x] T001 Refuse a habit without a name in src/habits.py

@@ -32,10 +32,10 @@ q=$(mktemp -d)
 sh install/install.sh --version 1.0.0 --from "$d" --prefix "$q"
 PATH="$q/bin:$PATH" sh install/install.sh library --version 1.0.0 --from "$d"
 r=$(mktemp -d) && git -C "$r" init -q && git -C "$r" symbolic-ref HEAD refs/heads/main
-"$q/bin/bondstone" -C "$r" init --preset starter-cli --dry-run   # writes nothing
-"$q/bin/bondstone" -C "$r" init --preset starter-cli
+"$q/bin/bondstone" init -C "$r" --preset starter-cli --dry-run   # writes nothing
+"$q/bin/bondstone" init -C "$r" --preset starter-cli
 git -C "$r" add -A && git -C "$r" commit -qm "chore: adopt bondstone"
-"$q/bin/bondstone" -C "$r" check                                 # reports nothing
+"$q/bin/bondstone" check -C "$r"                                 # reports nothing
 ```
 
 Expected: 14 pins, 11 views, `bondstone check reports 0 errors and 0 warnings.`, and an empty check.

@@ -65,7 +65,7 @@ init never ends with `2`: a configuration that would be wrong is refused before 
 Set up a new repository for a command-line tool, after trying it:
 
 ```text
-$ git init -q -b main tool && cd tool
+$ git init -q tool && cd tool && git symbolic-ref HEAD refs/heads/main
 $ bondstone init --preset starter-cli --code "src/**" --dry-run
 ...
 $ bondstone init --preset starter-cli --code "src/**"
@@ -133,7 +133,7 @@ A preset that is not installed:
 
 ```text
 $ bondstone init --preset team
-.bondstone/profile.yaml:4:11: error config.invalid: the preset team@ is not in .bondstone/presets/team/preset.yaml, and no installed library has it Hint: ...
+.bondstone/profile.yaml:4:11: error config.invalid: the preset team has no manifest: .bondstone/presets/team/preset.yaml is missing, and neither the repository nor the installed library holds the preset team Hint: Add the component's folder with its manifest under .bondstone/, or remove the entry.
 1 error, 0 warnings
 bondstone init: the profile it would write is wrong
 Hint: Fix the options as the errors say; bondstone packs lists the presets and adapters that are installed.
@@ -157,7 +157,7 @@ Hint: Fix the options as the errors say; bondstone packs lists the presets and a
 | `changes` | One entry per file written, or that would be, in the order of the text output, `{"action": "created" \| "written", "file", "nodes": [], "view"}`, `view` the view's full name for the file of a view, else `null`. Empty when refused. |
 | `pin-changes` | The pins it wrote, as the entries of `changes` of `bondstone update`. |
 | `pins` | The counts `pinned`, `moved`, `unpinned` and `unchanged`, as `bondstone update` gives them. |
-| `views` | The counts `written`, `deleted`, `unchanged` and `not-written`, as `bondstone gen` gives them. |
+| `views` | The counts `written`, `deleted`, `unchanged` and `unwritten`, as `bondstone gen` gives them; `null` when refused. |
 | `check` | The counts `errors` and `warnings` that a check without a base reports after setup, or would. `null` when refused. |
 | `refused` | Only when the outcome is `"violations"`: `message` and `hint`. |
 | `error` | Only when the outcome is `"environment"`: `message` and `hint`. |
@@ -236,7 +236,7 @@ Hint: Fix the options as the errors say; bondstone packs lists the presets and a
     "written": 4,
     "deleted": 0,
     "unchanged": 0,
-    "not-written": 0
+    "unwritten": 0
   },
   "check": {
     "errors": 0,
@@ -244,5 +244,7 @@ Hint: Fix the options as the errors say; bondstone packs lists the presets and a
   }
 }
 ```
+
+The example leaves out all but the first entries of `changes` and of `pin-changes`.
 
 When the command line cannot be parsed, nothing is written to standard output, and the message goes to standard error.

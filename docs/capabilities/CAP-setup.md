@@ -9,7 +9,6 @@ depends-on: [CAP-configuration, CAP-components, CAP-views, CAP-adoption, CAP-out
 constrained-by: [ADR-029, ADR-033, ADR-034, ADR-061, ADR-074, ADR-075, ADR-076, ADR-077]
 ---
 ## Purpose
-## Purpose
 
 People install bondstone with one command for the engine and one for the library, from archives that are built from one commit, whatever the line endings of the machine that builds them, and published only when the user pushes a tag: through an install script for sh or PowerShell, or through Homebrew. The engine's package carries the general skill for agents, and the library's carries the Spec Kit companion beside its adapter, each as its tool installs it. `bondstone init` then sets a repository up in one run: it writes a whole starting profile from its options, pins what it takes from the installed library and writes the views, never writes over a profile, and counts what a check finds in documents that existed before, leaving the decision about them to the user. A README says how to install, how to set a repository up and adopt bondstone, how to install the skill and the companion, and shows git hooks, an agent stop hook and CI.
 
@@ -19,7 +18,7 @@ People install bondstone with one command for the engine and one for the library
 
 status: planned
 
-Building the engine's package for a version SHALL write, for each of `linux-amd64`, `linux-arm64`, `darwin-amd64`, `darwin-arm64`, `windows-amd64` and `windows-arm64`, one archive `bondstone-<version>-<os>-<arch>.tar.gz`, or `.zip` for Windows, that holds exactly `bin/bondstone` (`bin/bondstone.exe` on Windows), built for that platform without cgo, `share/bondstone/skill/bondstone/SKILL.md`, the general skill, and `share/doc/bondstone/LICENSE`; the engine in it SHALL have the version of the package as its own, which the `engine` range of a profile accepts or not, and building SHALL refuse, writing nothing, a version that is not the engine's own.
+Building the engine's package for a version SHALL write, for each of `linux-amd64`, `linux-arm64`, `darwin-amd64`, `darwin-arm64`, `windows-amd64` and `windows-arm64`, one archive `bondstone-<version>-<os>-<arch>.tar.gz`, or `.zip` for Windows, that holds exactly `bin/bondstone` (`bin/bondstone.exe` on Windows), built for that platform without cgo, `share/bondstone/skill/bondstone/SKILL.md`, the general skill, and `share/doc/bondstone/LICENSE`; the engine in it SHALL have the version of the package as its own, which the `engine` range of a profile accepts or not, and building SHALL refuse, writing nothing, a version that is not the engine's own. The engine's own version MAY have a pre-release part, such as `1.1.0-rc.1`; the ranges of profiles and components accept it as they accept the version without that part.
 
 #### Scenario: The archives
 
@@ -240,8 +239,8 @@ Before it writes anything, `bondstone init` SHALL check the configuration that i
 #### Scenario: A glob that cannot be read
 
 - GIVEN a new git repository on `main`
-- WHEN `bondstone init --code "src/[a"` runs
-- THEN it reports the glob as `config.invalid`, writes no file, and the exit status is 1
+- WHEN `bondstone init --code "../src/**"` runs
+- THEN it reports the glob as `config.invalid`, as a path that leaves the repository, writes no file, and the exit status is 1
 
 #### Scenario: No branch
 

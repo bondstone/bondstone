@@ -50,6 +50,20 @@ Hint: Code is tagged for {target}, which {node} delivers. Once that code does wh
 Fix: bondstone status {target} active
 ```
 
+A rule of the profile with a fix of `init`, which is offered like any other:
+
+```text
+$ bondstone explain profile/read-first
+profile/read-first: a node rule of the profile
+A decision is read first.
+Selects: {type: adr}
+Requires: {field: date}
+Severity: error, by default
+Known violations: may be recorded by bondstone baseline
+Hint: See what bondstone init would write, then date {node}.
+Fix: bondstone init --dry-run
+```
+
 What a diff rule asks, and what sets it off:
 
 ```text
