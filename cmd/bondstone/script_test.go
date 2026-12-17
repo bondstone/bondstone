@@ -38,7 +38,18 @@ var startedAs string
 
 func TestMain(m *testing.M) {
 	startedAs = os.Args[0]
-	testscript.Main(m, map[string]func(){"bondstone": bondstoneMain})
+	testscript.Main(cleaning{m}, map[string]func(){"bondstone": bondstoneMain})
+}
+
+// cleaning removes what tests share once all of them have run: the packages of HEAD.
+type cleaning struct{ m *testing.M }
+
+func (c cleaning) Run() int {
+	code := c.m.Run()
+	if packagesOfHead.dir != "" {
+		os.RemoveAll(packagesOfHead.dir)
+	}
+	return code
 }
 
 // bondstoneMain runs bondstone as a command of the scripts.
