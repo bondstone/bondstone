@@ -4,4 +4,3 @@
 
 | Id | Title | Document |
 | --- | --- | --- |
-| [REQ-SET-016](CAP-setup.md#req-set-016-install-from-the-built-packages) | Install from the built packages | [CAP-setup](CAP-setup.md) |

@@ -316,7 +316,7 @@ This repository SHALL hold a `README.md` that says how to install the engine and
 
 ### REQ-SET-016: Install from the built packages
 
-status: planned
+status: active
 
 In a clean environment, with git and without Go or bondstone, the engine and the library SHALL install from the packages built from one commit of this repository, the skill and the companion SHALL install from those packages, `bondstone init --preset starter-cli` SHALL succeed in a new repository, and `bondstone check` SHALL pass there.
 

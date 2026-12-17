@@ -238,7 +238,7 @@
 | [REQ-SET-013](CAP-setup.md#req-set-013-show-what-init-would-write) | Show what init would write | active | [CAP-setup](CAP-setup.md) |
 | [REQ-SET-014](CAP-setup.md#req-set-014-give-programs-what-init-did) | Give programs what init did | active | [CAP-setup](CAP-setup.md) |
 | [REQ-SET-015](CAP-setup.md#req-set-015-say-in-the-readme-how-to-install-set-up-and-integrate) | Say in the README how to install, set up and integrate | active | [CAP-setup](CAP-setup.md) |
-| [REQ-SET-016](CAP-setup.md#req-set-016-install-from-the-built-packages) | Install from the built packages | planned | [CAP-setup](CAP-setup.md) |
+| [REQ-SET-016](CAP-setup.md#req-set-016-install-from-the-built-packages) | Install from the built packages | active | [CAP-setup](CAP-setup.md) |
 | [REQ-TAG-001](CAP-code.md#req-tag-001-find-the-code) | Find the code | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-002](CAP-code.md#req-tag-002-read-code-tags) | Read code tags | active | [CAP-code](CAP-code.md) |
 | [REQ-TAG-003](CAP-code.md#req-tag-003-read-code-in-any-encoding-that-writes-ascii-as-ascii-with-any-line-ending) | Read code in any encoding that writes ASCII as ASCII, with any line ending | active | [CAP-code](CAP-code.md) |
