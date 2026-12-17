@@ -2,7 +2,7 @@
 id: CAP-setup
 type: capability
 title: Setup
-status: draft
+status: active
 owner: Adam Dworzyński
 code: SET
 depends-on: [CAP-configuration, CAP-components, CAP-views, CAP-adoption, CAP-output]
@@ -16,7 +16,7 @@ People install bondstone with one command for the engine and one for the library
 
 ### REQ-SET-001: Build the engine's package
 
-status: planned
+status: active
 
 Building the engine's package for a version SHALL write, for each of `linux-amd64`, `linux-arm64`, `darwin-amd64`, `darwin-arm64`, `windows-amd64` and `windows-arm64`, one archive `bondstone-<version>-<os>-<arch>.tar.gz`, or `.zip` for Windows, that holds exactly `bin/bondstone` (`bin/bondstone.exe` on Windows), built for that platform without cgo, `share/bondstone/skill/bondstone/SKILL.md`, the general skill, and `share/doc/bondstone/LICENSE`; the engine in it SHALL have the version of the package as its own, which the `engine` range of a profile accepts or not, and building SHALL refuse, writing nothing, a version that is not the engine's own. The engine's own version MAY have a pre-release part, such as `1.1.0-rc.1`; the ranges of profiles and components accept it as they accept the version without that part.
 
@@ -34,7 +34,7 @@ Building the engine's package for a version SHALL write, for each of `linux-amd6
 
 ### REQ-SET-002: Build the library's package
 
-status: planned
+status: active
 
 Building the library's package for a version SHALL write `bondstone-library-<version>.tar.gz` and `bondstone-library-<version>.zip`, each holding `share/bondstone/library/` with the folder of every pack, bridge, adapter and preset of `library/`, its manifest, its templates and its fixtures, the Spec Kit companion of `companion/spec-kit/` as `share/bondstone/library/adapters/speckit/companion/extension/` and `share/bondstone/library/adapters/speckit/companion/preset/`, and `share/doc/bondstone-library/LICENSE`, and nothing else; every component SHALL have in the package the fingerprint that it has in `library/` at that commit.
 
@@ -52,7 +52,7 @@ Building the library's package for a version SHALL write `bondstone-library-<ver
 
 ### REQ-SET-003: Pack the bytes that the commit holds
 
-status: planned
+status: active
 
 The packages SHALL be built from the git objects of the commit they are built from, never from the files of a checkout, so that every file in an archive has the bytes that git stores for it, whatever line endings, byte-order marks or files that git does not track the working tree holds; and building twice from the same commit with the same Go toolchain SHALL write archives with the same bytes, their entries sorted by path, with the time of the commit as their time and no owner.
 
@@ -70,7 +70,7 @@ The packages SHALL be built from the git objects of the commit they are built fr
 
 ### REQ-SET-004: List the checksums of the archives
 
-status: planned
+status: active
 
 Building the packages SHALL write, next to the archives, a file `SHA256SUMS` with one line per archive of the package, its SHA-256 in 64 lowercase hexadecimal digits, two spaces and its file name, sorted by file name and each ending in LF.
 
@@ -82,7 +82,7 @@ Building the packages SHALL write, next to the archives, a file `SHA256SUMS` wit
 
 ### REQ-SET-005: Install a package with one command
 
-status: planned
+status: active
 
 The scripts `install.sh`, for sh on Linux and macOS, and `install.ps1`, for PowerShell on Windows, SHALL each install one package, the engine by default or the library when given `library`, of the version that `--version` gives, else the highest version without a pre-release part among the tags `v<version>`, or `library-v<version>` for the library, that `git ls-remote --tags` lists for the repository, from that version's GitHub release, or from the folder that `--from` names; into the prefix that `--prefix` names, else, for the library, the prefix of the `bondstone` that `PATH` finds, the parent of its folder, else `$HOME/.local`, or `%LOCALAPPDATA%\Programs\bondstone` on Windows. Each SHALL verify the archive against `SHA256SUMS` before it changes anything, replace the files of an earlier installation of the same package, the library's folder as a whole so that no component of an older version is left, say what it installed and where, and say how to add `<prefix>/bin` to `PATH` when it is not on it; when the archive does not match its checksum, or cannot be fetched, it SHALL say so, change nothing, and end with a status other than 0.
 
@@ -112,7 +112,7 @@ The scripts `install.sh`, for sh on Linux and macOS, and `install.ps1`, for Powe
 
 ### REQ-SET-006: Install with Homebrew
 
-status: planned
+status: active
 
 Publishing a package SHALL write its Homebrew formula into the tap repository `bondstone/homebrew-tap`: `bondstone`, which installs the engine's archive for the platform, macOS or Linux on amd64 or arm64, by its URL in the release and its SHA-256; or `bondstone-library`, which depends on `bondstone` and installs the library's archive; so that Homebrew links the library to `<HOMEBREW_PREFIX>/share/bondstone/library`, where the engine, started as `<HOMEBREW_PREFIX>/bin/bondstone`, finds it.
 
@@ -124,7 +124,7 @@ Publishing a package SHALL write its Homebrew formula into the tap repository `b
 
 ### REQ-SET-007: Publish a package when the user pushes its tag
 
-status: planned
+status: active
 
 A package SHALL be published only by a workflow of this repository that runs on a tag that the user pushes, `v<version>` for the engine and `library-v<version>` for the library, with a semantic version: it SHALL build the package from the tagged commit, install it as REQ-SET-016 does on Linux, macOS and Windows, and only when that passes, create the GitHub release of the tag, with the archives, `SHA256SUMS`, `install.sh` and `install.ps1`, marked as a pre-release when the version has a pre-release part, and then, for a version without one, write the formula into the tap. A tag of the engine whose version is not the engine's own, a tag whose release exists already, and a failed installation SHALL publish nothing; nothing else, no branch, pull request or other tag, SHALL publish anything.
 
@@ -154,7 +154,7 @@ A package SHALL be published only by a workflow of this repository that runs on 
 
 ### REQ-SET-008: Set up a repository with init
 
-status: planned
+status: active
 
 `bondstone init` SHALL write `.bondstone/profile.yaml` at the root of the git working tree, with LF line endings and no byte-order mark, as exactly these lines, the optional ones only when their option is given: `# The profile of this repository, written by bondstone init. bondstone check reads it.`; `engine: ^<major>.<minor>` of the running engine; `target: <branch>`, the branch that `--target` gives, else the branch that `refs/remotes/origin/HEAD` names, else the current branch; `extends: [<name>@<range>, …]` for each `--preset`, in the order given; `adapters: [<name>@<range>, …]` for each `--adapter`, in the order given; `managed: ["<folder>", …]` for each `--managed`; and `code:` and `  include: ["<glob>", …]` for each `--code`; a component given as `<name>` SHALL be written with the caret range of the major and minor version of the copy it takes, `^<major>.<minor>`, and one given as `<name>@<range>` as given, in double quotes when it holds a space, a comma or a character that YAML reads otherwise at the start of a value; each copy taken from the repository's own `.bondstone/` first, then from the installed library, the highest version that fits.
 
@@ -190,7 +190,7 @@ status: planned
 
 ### REQ-SET-009: Never write over a profile
 
-status: planned
+status: active
 
 `bondstone init` SHALL refuse when `.bondstone/profile.yaml` exists at the root of the git working tree, whatever it holds, say so, change no file, and end with exit status 1.
 
@@ -202,7 +202,7 @@ status: planned
 
 ### REQ-SET-010: Pin and write the views at setup
 
-status: planned
+status: active
 
 Once it wrote the profile, `bondstone init` SHALL pin what the configuration takes from the installed library exactly as `bondstone update` would, writing the same lines and the same `.bondstone/pins.yaml`, then write the views exactly as `bondstone gen` would, writing its lines; it SHALL fetch nothing, install no hook, and write no file but the profile, the pins and the files of views.
 
@@ -226,7 +226,7 @@ Once it wrote the profile, `bondstone init` SHALL pin what the configuration tak
 
 ### REQ-SET-011: Refuse a configuration that would be wrong
 
-status: planned
+status: active
 
 Before it writes anything, `bondstone init` SHALL check the configuration that it would write as `bondstone profile check` does, and SHALL refuse, writing no file, when that reports an error, when a component that it would take from outside the repository is not installed, or when it cannot tell the target branch; it SHALL list the errors, each with its place in the profile it would write, say why it refused, and end with exit status 1.
 
@@ -250,7 +250,7 @@ Before it writes anything, `bondstone init` SHALL check the configuration that i
 
 ### REQ-SET-012: Count what a check finds after setup
 
-status: planned
+status: active
 
 Once it wrote its files, `bondstone init` SHALL check the repository as `bondstone check` does without a base and SHALL say the target branch, the presets and adapters with the versions it took, and how many errors and warnings the check reports, without listing them; when it reports any, it SHALL say that `bondstone check` lists them and that `bondstone baseline` records them as known violations when the user decides to; it SHALL record no known violation, and end with exit status 0 whatever the check reports.
 
@@ -262,7 +262,7 @@ Once it wrote its files, `bondstone init` SHALL check the repository as `bondsto
 
 ### REQ-SET-013: Show what init would write
 
-status: planned
+status: active
 
 `bondstone init --dry-run` SHALL say everything that `bondstone init` would say and refuse, with the text of the profile it would write and the lines of what it would pin and write, and SHALL write no file.
 
@@ -274,7 +274,7 @@ status: planned
 
 ### REQ-SET-014: Give programs what init did
 
-status: planned
+status: active
 
 `bondstone init --format json` SHALL write one JSON object with the fields that the reference of `init` gives under *Machine output*, among them every file that it wrote or would write, the profile's text, the pins, the target and the counts of the check.
 
@@ -286,7 +286,7 @@ status: planned
 
 ### REQ-SET-015: Say in the README how to install, set up and integrate
 
-status: planned
+status: active
 
 This repository SHALL hold a `README.md` that says how to install the engine and the library with the install scripts and with Homebrew; how to set a repository up with `bondstone init` and adopt bondstone in one that has documents, with `bondstone baseline` and `bondstone baseline --adopted`; how to install the skill from `<prefix>/share/bondstone/skill/bondstone/` and the Spec Kit companion with `specify extension add --dev` and `specify preset add --dev` from `<prefix>/share/bondstone/library/adapters/speckit/companion/`; that bondstone installs no hook; and shows, each in a code block, a git hook that runs `bondstone check` before a commit, one that runs `bondstone check --base` before a push, an agent stop hook that runs `bondstone check --base`, and a CI workflow that fetches the whole history, runs `bondstone update --restore` and then `bondstone check --base` against the branch that a pull request goes to, and without a base on a pull request from the target branch into another one; and that points to `docs/format.md` for those who write their own packs, bridges, adapters and presets. Every `bondstone` command line in its code blocks SHALL be one that the engine accepts.
 

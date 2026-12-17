@@ -305,7 +305,7 @@ So a component can show that a rule accepts known violations, or that it refuses
 
 ### REQ-FXT-010: Cover every rule of the library by a fixture
 
-status: planned
+status: active
 
 Every pack and bridge of this repository's `library/` SHALL have a fixture that expects no violation and, for each of its rules, a fixture that expects a violation of that rule, with a base where the rule is a diff rule or needs one; every preset SHALL have a fixture that expects no violation and, for each of its own rules, one that expects a violation of it; and every adapter SHALL have a fixture that expects no violation.
 

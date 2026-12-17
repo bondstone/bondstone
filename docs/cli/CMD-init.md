@@ -2,7 +2,7 @@
 id: CMD-init
 type: command
 title: init
-status: planned
+status: experimental
 summary: "Sets bondstone up in a repository: writes a starting profile, pins what it takes from the installed library and writes the views, and never writes over a profile."
 implements: [CAP-setup, CAP-components, CAP-output]
 ---

@@ -331,29 +331,29 @@ The implementing tasks above tagged the code of every requirement. Statuses move
 - [X] T094 Update the reference `docs/cli/CMD-check.md` to match the code: a fix is offered for every rule that has one, not only when this engine has its command, in the text and in the description of `fix` under *Machine output*; check every example against what `check` writes. CMD-check is `experimental` and stays so
 - [X] T095 Update the reference `docs/cli/CMD-profile-check.md` to match the code: the commands that a fix may name, `init` among them, and every example against what `profile check` writes. CMD-profile-check is `experimental` and stays so
 - [X] T096 Update the reference `docs/cli/CMD-explain.md` to match the code: no `fix-offered` in the JSON and no `not offered` in the text, and its examples, one with a fix of `init`, as `explain` writes them. CMD-explain is `experimental` and stays so
-- [ ] T097 Activate REQ-SET-001 and CAP-setup in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-001 active` and `bondstone status CAP-setup active`, in the order that `bondstone status` accepts; T044 tagged its code
-- [ ] T098 Activate REQ-SET-002 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-002 active`; T045 tagged its code
-- [ ] T099 Activate REQ-SET-003 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-003 active`; T043 tagged its code
-- [ ] T100 Activate REQ-SET-004 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-004 active`; T046 tagged its code
-- [ ] T101 Activate REQ-SET-005 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-005 active`; T050 and T051 tagged its code
-- [ ] T102 Activate REQ-SET-006 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-006 active`; T053 tagged its code
-- [ ] T103 Activate REQ-SET-007 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-007 active`; T059 tagged its code
-- [ ] T104 Activate REQ-SET-008 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-008 active`; T017, T018 and T021 tagged its code
-- [ ] T105 Activate REQ-SET-009 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-009 active`; T019 tagged its code
-- [ ] T106 Activate REQ-SET-010 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-010 active`; T022 and T025 tagged its code
-- [ ] T107 Activate REQ-SET-011 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-011 active`; T020 tagged its code
-- [ ] T108 Activate REQ-SET-012 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-012 active`; T024 and T026 tagged its code
-- [ ] T109 Activate REQ-SET-013 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-013 active`; T025 and T031 tagged its code
-- [ ] T110 Activate REQ-SET-014 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-014 active`; T032 tagged its code
-- [ ] T111 Activate REQ-SET-015 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-015 active`; T062 tagged the tests that hold it
+- [X] T097 Activate REQ-SET-001 and CAP-setup in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-001 active` and `bondstone status CAP-setup active`, in the order that `bondstone status` accepts; T044 tagged its code
+- [X] T098 Activate REQ-SET-002 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-002 active`; T045 tagged its code
+- [X] T099 Activate REQ-SET-003 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-003 active`; T043 tagged its code
+- [X] T100 Activate REQ-SET-004 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-004 active`; T046 tagged its code
+- [X] T101 Activate REQ-SET-005 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-005 active`; T050 and T051 tagged its code
+- [X] T102 Activate REQ-SET-006 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-006 active`; T053 tagged its code
+- [X] T103 Activate REQ-SET-007 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-007 active`; T059 tagged its code
+- [X] T104 Activate REQ-SET-008 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-008 active`; T017, T018 and T021 tagged its code
+- [X] T105 Activate REQ-SET-009 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-009 active`; T019 tagged its code
+- [X] T106 Activate REQ-SET-010 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-010 active`; T022 and T025 tagged its code
+- [X] T107 Activate REQ-SET-011 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-011 active`; T020 tagged its code
+- [X] T108 Activate REQ-SET-012 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-012 active`; T024 and T026 tagged its code
+- [X] T109 Activate REQ-SET-013 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-013 active`; T025 and T031 tagged its code
+- [X] T110 Activate REQ-SET-014 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-014 active`; T032 tagged its code
+- [X] T111 Activate REQ-SET-015 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-015 active`; T062 tagged the tests that hold it
 - [ ] T112 Activate REQ-SET-016 in `docs/capabilities/CAP-setup.md` with `bondstone status REQ-SET-016 active`; T054 tagged `install/test.sh`
-- [ ] T113 Activate REQ-ADP-010 in `docs/capabilities/CAP-adapters.md` with `bondstone status REQ-ADP-010 active`; T070 tagged the test that holds it
-- [ ] T114 Activate REQ-CFG-042 in `docs/capabilities/CAP-configuration.md` with `bondstone status REQ-CFG-042 active`; T073 tagged the test that holds it
-- [ ] T115 Activate REQ-FXT-010 in `docs/capabilities/CAP-fixtures.md` with `bondstone status REQ-FXT-010 active`; T071 tagged the test that holds it
-- [ ] T116 REQ-CFG-022 in `docs/capabilities/CAP-configuration.md` is active already. Check that its tags in `internal/config/rules.go`, `requirements.go` and `selectors.go` are unchanged in place, and leave its status
-- [ ] T117 REQ-RUL-018 in `docs/capabilities/CAP-rules.md` is active already. Check that its tags in `internal/rules/hints.go` are unchanged in place, and leave its status
-- [ ] T118 REQ-RUL-020 is active already. Check that its tags in `internal/cli/explain.go` are unchanged in place, and leave its status
-- [ ] T119 REQ-AGT-011 in `docs/capabilities/CAP-agents.md` is active already. Check that `TestSkill` still carries `bondstone: REQ-AGT-011`, and leave its status
+- [X] T113 Activate REQ-ADP-010 in `docs/capabilities/CAP-adapters.md` with `bondstone status REQ-ADP-010 active`; T070 tagged the test that holds it
+- [X] T114 Activate REQ-CFG-042 in `docs/capabilities/CAP-configuration.md` with `bondstone status REQ-CFG-042 active`; T073 tagged the test that holds it
+- [X] T115 Activate REQ-FXT-010 in `docs/capabilities/CAP-fixtures.md` with `bondstone status REQ-FXT-010 active`; T071 tagged the test that holds it
+- [X] T116 REQ-CFG-022 in `docs/capabilities/CAP-configuration.md` is active already. Check that its tags in `internal/config/rules.go`, `requirements.go` and `selectors.go` are unchanged in place, and leave its status
+- [X] T117 REQ-RUL-018 in `docs/capabilities/CAP-rules.md` is active already. Check that its tags in `internal/rules/hints.go` are unchanged in place, and leave its status
+- [X] T118 REQ-RUL-020 is active already. Check that its tags in `internal/cli/explain.go` are unchanged in place, and leave its status
+- [X] T119 REQ-AGT-011 in `docs/capabilities/CAP-agents.md` is active already. Check that `TestSkill` still carries `bondstone: REQ-AGT-011`, and leave its status
 - [X] T120 Update CAP-output in `docs/capabilities/CAP-output.md` so that it says what was built: *Every diagnostic has a hint* of REQ-OUT-005 names CAP-setup among the capabilities whose scripts `TestScripts` holds, as `hintedScripts` does since T003, with `init` an editing command whose later check runs again instead. REQ-OUT-005 is active already: check that its tags in `internal/diag/checks.go` are unchanged in place and that no other region of CAP-output changed, and leave its status. It may run at any time in this phase, before the activations
 
 ---

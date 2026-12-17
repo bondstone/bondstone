@@ -1472,7 +1472,7 @@ Each of these makes a column that is always empty or a path that never leads any
 
 ### REQ-CFG-042: Describe in the format reference what the engine reads and writes
 
-status: planned
+status: active
 
 The format reference `docs/format.md` SHALL list, in its tables, exactly the keys that the engine reads in a pack, a type, a field, a link, a bridge, an adapter, a type of an adapter, a preset, a rule, a view, the profile and a fixture; exactly the traits, selector keys, requirements of each kind of rule and placeholders of hints and fixes that it accepts; exactly the commands that a fix may name; and exactly the built-in checks of the engine, each in its area and with its default severity, so that what an author reads there is what the engine does.
 

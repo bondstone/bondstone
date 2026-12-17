@@ -309,7 +309,7 @@ A feature so names, under its links, the requirements it builds, changes or remo
 
 ### REQ-ADP-010: Work with any tool that plans changes, or none
 
-status: planned
+status: active
 
 A repository on the preset `starter-cli` SHALL pass its check without an adapter, with bugs as its change records, and with the adapter `speckit` and Spec Kit features in it; and no component of the library but the adapter `speckit`, and no code of the engine but its tests, SHALL name Spec Kit, so that another tool needs an adapter of its own and nothing else.
 

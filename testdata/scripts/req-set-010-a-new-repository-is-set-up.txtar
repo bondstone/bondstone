@@ -39,8 +39,8 @@ exec bondstone update -C $WORK/byhand
 cmp .bondstone/pins.yaml $WORK/byhand/.bondstone/pins.yaml
 
 # No hook is installed: only the samples of git, if its templates have any.
-exec sh -c 'for f in .git/hooks/*; do case "$f" in *.sample|".git/hooks/*") ;; *) echo "$f"; exit 1 ;; esac; done'
-! stdout .
+[unix] exec sh -c 'for f in .git/hooks/*; do case "$f" in *.sample|".git/hooks/*") ;; *) echo "$f"; exit 1 ;; esac; done'
+[unix] ! stdout .
 
 exec git add -A
 exec git commit -qm 'chore: adopt bondstone'
