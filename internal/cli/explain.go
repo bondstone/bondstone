@@ -323,18 +323,12 @@ func explainRule(m *config.Model, t thing) *diag.ExplainPart {
 		lines = append(lines, "Hint: "+r.Hint)
 		hint = r.Hint
 	}
-	offered := false
 	if r.Fix != "" {
-		fixLine := "Fix: " + r.Fix
-		offered = config.HasCommand(r.Fix)
-		if !offered {
-			fixLine += fmt.Sprintf(" (not offered: this engine has no command %s)", config.CommandOf(r.Fix))
-		}
-		lines = append(lines, fixLine)
+		lines = append(lines, "Fix: "+r.Fix)
 		fix = r.Fix
 	}
 	fields = append(fields, diag.JSONField{Key: "hint", Value: hint}, diag.JSONField{Key: "fix", Value: fix},
-		diag.JSONField{Key: "fix-offered", Value: offered}, diag.JSONField{Key: "exempt", Value: exempt})
+		diag.JSONField{Key: "exempt", Value: exempt})
 	return &diag.ExplainPart{Lines: lines, Fields: fields}
 }
 

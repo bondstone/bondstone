@@ -1,0 +1,97 @@
+# bondstone: REQ-CFG-022
+# Scenario: A fix for each command
+
+exec git init -q
+exec bondstone profile check
+status 0
+! stdout 'config\.invalid'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [note@^1.0]
+rules:
+  fix-check:
+    description: A rule whose fix names check.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone check
+  fix-gen:
+    description: A rule whose fix names gen.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone gen
+  fix-profile-check:
+    description: A rule whose fix names profile check.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone profile check
+  fix-init:
+    description: A rule whose fix names init.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone init
+  fix-new:
+    description: A rule whose fix names new.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone new
+  fix-status:
+    description: A rule whose fix names status.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone status
+  fix-supersede:
+    description: A rule whose fix names supersede.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone supersede
+  fix-context:
+    description: A rule whose fix names context.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone context
+  fix-rules:
+    description: A rule whose fix names rules.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone rules
+  fix-explain:
+    description: A rule whose fix names explain.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone explain
+  fix-graph:
+    description: A rule whose fix names graph.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone graph
+  fix-packs:
+    description: A rule whose fix names packs.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone packs
+  fix-pack-test:
+    description: A rule whose fix names pack test.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone pack test
+  fix-report:
+    description: A rule whose fix names report.
+    select: {type: note}
+    require: {field: date}
+    fix: bondstone report
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.

@@ -175,3 +175,49 @@ func TestCommitOfIsAncestorAndOnTarget(t *testing.T) {
 		t.Error("without a local copy, origin counts")
 	}
 }
+
+// The target branch that init writes: the branch that origin/HEAD names, else the current
+// branch, else none.
+func TestTargetBranch(t *testing.T) {
+	cases := []struct {
+		name         string
+		make         func(t *testing.T) string
+		branch, from string
+	}{
+		{"origin/HEAD names one", func(t *testing.T) string {
+			dir := newRepo(t, t.TempDir())
+			commit(t, dir, "first")
+			gitIn(t, dir, "update-ref", "refs/remotes/origin/trunk", "HEAD")
+			gitIn(t, dir, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
+			gitIn(t, dir, "checkout", "-q", "-b", "adopt")
+			return dir
+		}, "trunk", "origin"},
+		{"a branch with a slash", func(t *testing.T) string {
+			dir := newRepo(t, t.TempDir())
+			commit(t, dir, "first")
+			gitIn(t, dir, "update-ref", "refs/remotes/origin/release/v1", "HEAD")
+			gitIn(t, dir, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/release/v1")
+			return dir
+		}, "release/v1", "origin"},
+		{"no remote", func(t *testing.T) string {
+			dir := newRepo(t, t.TempDir())
+			commit(t, dir, "first")
+			gitIn(t, dir, "checkout", "-q", "-b", "work")
+			return dir
+		}, "work", "current"},
+		{"no commit yet", func(t *testing.T) string { return newRepo(t, t.TempDir()) }, "main", "current"},
+		{"a detached HEAD", func(t *testing.T) string {
+			dir := newRepo(t, t.TempDir())
+			commit(t, dir, "first")
+			gitIn(t, dir, "checkout", "-q", "--detach")
+			return dir
+		}, "", ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if branch, from := TargetBranch(c.make(t)); branch != c.branch || from != c.from {
+				t.Errorf("got %q from %q, want %q from %q", branch, from, c.branch, c.from)
+			}
+		})
+	}
+}

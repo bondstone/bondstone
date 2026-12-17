@@ -1,0 +1,26 @@
+# bondstone: REQ-SET-008
+# Scenario: From a subfolder
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+mkdir src
+cd src
+exec bondstone init
+status 0
+exists $WORK/repo/.bondstone/profile.yaml
+! exists $WORK/repo/src/.bondstone
+
+# The same with -C, also with \ between folders on Windows.
+[!windows] stop
+cd $WORK
+mkdir win
+exec git -C win init -q
+mkdir win/src/deep
+exec bondstone init -C win\src\deep
+status 0
+exists win/.bondstone/profile.yaml
+! exists win/src/deep/.bondstone

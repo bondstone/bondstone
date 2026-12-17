@@ -1,0 +1,130 @@
+# bondstone: REQ-SET-010
+# Scenario: Documents with CRLF and a byte-order mark
+
+engine $WORK/.home
+library $WORK/.home
+crlf crlf/docs/adr/ADR-001-first.md crlf/docs/adr/ADR-002-second.md
+bom crlf/docs/adr/ADR-001-first.md crlf/docs/adr/ADR-002-second.md
+cp crlf/docs/adr/ADR-001-first.md crlf-1.md
+cp crlf/docs/adr/ADR-002-second.md crlf-2.md
+cp lf/docs/adr/ADR-001-first.md lf-1.md
+cp lf/docs/adr/ADR-002-second.md lf-2.md
+
+cd lf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset starter
+status 0
+cmp docs/adr/ADR-001-first.md $WORK/lf-1.md
+cmp docs/adr/ADR-002-second.md $WORK/lf-2.md
+
+cd $WORK/crlf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset starter
+status 0
+cmp docs/adr/ADR-001-first.md $WORK/crlf-1.md
+cmp docs/adr/ADR-002-second.md $WORK/crlf-2.md
+
+cmp docs/adr/README.md $WORK/lf/docs/adr/README.md
+grep 'ADR-001' docs/adr/README.md
+grep 'ADR-002' docs/adr/README.md
+! grep '\r' docs/adr/README.md
+! grep '\x{FEFF}' docs/adr/README.md
+
+-- lf/docs/adr/ADR-001-first.md --
+---
+id: ADR-001
+type: adr
+title: First
+status: proposed
+owner: Sam
+date: 2026-12-01
+---
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- lf/docs/adr/ADR-002-second.md --
+---
+id: ADR-002
+type: adr
+title: Second
+status: proposed
+owner: Sam
+date: 2026-12-01
+---
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- crlf/docs/adr/ADR-001-first.md --
+---
+id: ADR-001
+type: adr
+title: First
+status: proposed
+owner: Sam
+date: 2026-12-01
+---
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- crlf/docs/adr/ADR-002-second.md --
+---
+id: ADR-002
+type: adr
+title: Second
+status: proposed
+owner: Sam
+date: 2026-12-01
+---
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

@@ -42,7 +42,8 @@ func skillParts(t *testing.T) (front map[string]string, body string) {
 }
 
 // The steps and Only commands that exist: the skill says when to use it, names the commands in
-// the order of its steps, and no command that the engine does not have; bondstone baseline
+// the order of its steps, and no command that is not in the engine's own list, none counted as
+// one that comes later; bondstone baseline
 // --prune is how it says that fixed known violations are removed.
 // bondstone: REQ-AGT-011
 func TestSkill(t *testing.T) {
@@ -72,13 +73,6 @@ func TestSkill(t *testing.T) {
 	}
 	if !strings.Contains(body, "`bondstone baseline --prune`") {
 		t.Error("the skill does not name bondstone baseline --prune as the removal of fixed known violations")
-	}
-	// init is the one command that still comes later: when it is built, the skill may name it, and
-	// this test counts none.
-	for _, later := range []string{"init"} {
-		if slices.Contains(cli.Commands, later) {
-			t.Errorf("%s is a command of the engine now; the test and the skill may name it", later)
-		}
 	}
 }
 

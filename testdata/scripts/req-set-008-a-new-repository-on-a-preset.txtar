@@ -1,0 +1,18 @@
+# bondstone: REQ-SET-008
+# Scenario: A new repository on a preset
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset starter-cli
+status 0
+cmp .bondstone/profile.yaml $WORK/want.yaml
+
+-- want.yaml --
+# The profile of this repository, written by bondstone init. bondstone check reads it.
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

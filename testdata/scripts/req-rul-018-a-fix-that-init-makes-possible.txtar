@@ -1,5 +1,5 @@
 # bondstone: REQ-RUL-018
-# Scenario: A fix for a command that does not exist yet
+# Scenario: A fix that init makes possible
 
 source library/packs/adr repo/.bondstone/packs/adr
 cd repo
@@ -11,7 +11,7 @@ exec git commit -qm base
 ! exec bondstone check --format json
 status 1
 stdout '"rule": "profile/read-first",'
-stdout '"hint": "Set up the repository with bondstone init, then date ADR-001\.",\s+"fix": null,\s+"node": "ADR-001",'
+stdout '"hint": "See what bondstone init would write, then date ADR-001\.",\s+"fix": \[\s+"bondstone",\s+"init",\s+"--dry-run"\s+\],\s+"node": "ADR-001",'
 
 -- repo/.bondstone/profile.yaml --
 engine: ^1.0
@@ -23,8 +23,8 @@ rules:
     description: A decision is read first.
     select: {type: adr}
     require: {field: date}
-    fix: bondstone init
-    hint: Set up the repository with bondstone init, then date {node}.
+    fix: bondstone init --dry-run
+    hint: See what bondstone init would write, then date {node}.
 -- repo/docs/adr/ADR-001-x.md --
 ---
 id: ADR-001

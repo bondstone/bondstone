@@ -175,3 +175,20 @@ func isAncestor(root, ancestor, of string) bool {
 	_, err := git(root, "merge-base", "--is-ancestor", ancestor, of)
 	return err == nil
 }
+
+// TargetBranch gives the branch that changes of the repository at root are merged into, as far as
+// it can be told without the network: the branch that refs/remotes/origin/HEAD names, from
+// origin, else the branch that HEAD is on, from current; "" from "" when neither exists, as with
+// a detached HEAD and no remote.
+// bondstone: REQ-SET-008
+func TargetBranch(root string) (branch, from string) {
+	if out, err := git(root, "symbolic-ref", "-q", "refs/remotes/origin/HEAD"); err == nil {
+		if named, ok := strings.CutPrefix(strings.TrimSpace(string(out)), "refs/remotes/origin/"); ok && named != "" {
+			return named, "origin"
+		}
+	}
+	if current, ok := strings.CutPrefix(headBranch(root), "refs/heads/"); ok && current != "" {
+		return current, "current"
+	}
+	return "", ""
+}

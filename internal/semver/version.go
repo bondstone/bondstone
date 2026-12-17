@@ -30,9 +30,12 @@ func ParseVersion(s string) (Version, error) {
 	return Version{n[0], n[1], n[2]}, nil
 }
 
-// MustParseVersion reads a version that is known to be valid.
+// MustParseVersion reads a version that is known to be valid: the engine's own. That one may
+// have a pre-release part, as that of a release candidate does, and is read as the version
+// without it, which is what the ranges of profiles and components are asked about.
 func MustParseVersion(s string) Version {
-	v, err := ParseVersion(s)
+	core, _, _ := strings.Cut(s, "-")
+	v, err := ParseVersion(core)
 	if err != nil {
 		panic(err)
 	}

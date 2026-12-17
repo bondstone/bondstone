@@ -184,6 +184,7 @@ type Report struct {
 	Tally       *TallyPart    // only for report, and only when the configuration is valid
 	Graph       *GraphPart    // only for graph
 	SARIF       *SARIFPart    // only for check --format sarif
+	Init        *InitPart     // only for init
 	Error       *EnvError
 }
 

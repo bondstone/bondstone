@@ -10,7 +10,8 @@ status 0
 stdout '"explained": \{\s+"what": "rule",\s+"name": "adr/alternatives",\s+"kind": "node",\s+"component": "adr",\s+"description": "[^"]*",'
 stdout '"select": \{\s+"type": "adr",\s+"status": "accepted"\s+\},\s+"require": \{\s+"section": "Alternatives"\s+\},\s+"severity": "warn",\s+"default": "warn",'
 stdout '"set-by": \{\s+"layer": "default"\s+\},\s+"locked": null,\s+"known": true,\s+"hint": "Add a section'
-stdout '"fix": null,\s+"fix-offered": false'
+stdout '"fix": null'
+! stdout '"fix-offered"'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0
