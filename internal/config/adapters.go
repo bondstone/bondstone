@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
@@ -15,6 +16,9 @@ import (
 // are read only to say that an adapter has none.
 var adapterKeys = []string{"version", "engine", "description", "tool", "types", "roles", "views"}
 var adapterForbidden = []string{"links", "rules"}
+
+// adapterTypeKeys are the keys that a type of an adapter may have, which readAdapterType reads.
+var adapterTypeKeys = []string{"description", "path", "id", "title", "status", "links", "traits"}
 
 // adapterTraits are the traits that a type of an adapter may have.
 var adapterTraits = []string{"lifecycle", "derived-status", "finished", "indexed"}
@@ -151,6 +155,11 @@ func (l *loader) readAdapterType(c *Component, name string, at text.Place, n *ya
 	}
 	var traits *yamlx.Node
 	for _, k := range m.Keys() {
+		if !slices.Contains(adapterTypeKeys, k) {
+			l.sink.Invalid(m.Key(k).Place, diag.ProblemAdapterTypeKey,
+				"%q of %s is not allowed; a type of an adapter has only %s", k, where, andList(adapterTypeKeys))
+			continue
+		}
 		v := m.Get(k)
 		switch k {
 		case "description":
@@ -167,9 +176,6 @@ func (l *loader) readAdapterType(c *Component, name string, at text.Place, n *ya
 			l.readLinksReading(t, v)
 		case "traits":
 			traits = l.adapterTraitsNode(t, v)
-		default:
-			l.sink.Invalid(m.Key(k).Place, diag.ProblemAdapterTypeKey,
-				"%q of %s is not allowed; a type of an adapter has only %s", k, where, "description, path, id, title, status, links and traits")
 		}
 	}
 	if traits != nil {

@@ -15,7 +15,7 @@ bondstone packs [--format text|json] [-C <dir>]
 
 Says which library is installed beside the engine and, for each git source that the profile and its presets list or `.bondstone/pins.yaml` pins, whether it is pinned and fetched. Then lists every pack, bridge, adapter and preset in the repository's `.bondstone/packs/`, `.bondstone/bridges/`, `.bondstone/adapters/` and `.bondstone/presets/`, in each git source at the commit that pins it, and in the installed library, one line per copy: its kind, name, version, where it lies, and whether it is in use. For a copy in use from a git source or the library, it also says whether its pin holds. A source that is not pinned, or not fetched in this clone, lists no components: `bondstone update`, or `bondstone update --restore`, fetches it. A component pinned from such a source is taken from there, so no copy of it elsewhere outside the repository is listed as in use.
 
-It is for finding out what a profile could extend or name, and which copy of a component a repository takes. It reports no problem of the configuration, which `profile check` does, needs no network and changes no file.
+It is for finding out what a profile could extend or name, and which copy of a component a repository takes. It needs no profile: before `bondstone init`, it lists the same copies, each available. It reports no problem of the configuration, which `profile check` does, needs no network and changes no file.
 
 ## Options
 
@@ -25,7 +25,7 @@ It is for finding out what a profile could extend or name, and which copy of a c
 ## Exit codes
 
 - `0`: the list was written, whatever it shows, also when the configuration has errors, a pin does not hold or a source is not fetched.
-- `3`: the command could not run: the command line cannot be parsed, the folder is in no git working tree, `.bondstone/profile.yaml` is missing there, or the profile's `engine` range does not accept the running engine.
+- `3`: the command could not run: the command line cannot be parsed, the folder is in no git working tree, or the profile's `engine` range does not accept the running engine.
 
 ## Examples
 
@@ -68,7 +68,7 @@ A repository whose own copy of `adr` wins over the library's, and whose pins nee
 
 ```text
 $ bondstone packs
-Library: /opt/homebrew/share/bondstone/library
+Library: /home/sam/.local/share/bondstone/library
 pack     adr                  1.0.0  repository  in use
 pack     adr                  1.0.0  library     available
 pack     capability           1.1.0  library     in use, differs from its pin

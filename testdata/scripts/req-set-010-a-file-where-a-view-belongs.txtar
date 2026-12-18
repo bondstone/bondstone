@@ -1,0 +1,24 @@
+# bondstone: REQ-SET-010
+# Scenario: A file where a view belongs
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+cp $WORK/byhand.md docs/adr/README.md
+settime docs/adr/README.md
+exec bondstone init --preset starter
+status 0
+! stdout '^wrote docs/adr/README\.md '
+stdout '^wrote [^ ]+ \(view [^ ]+\)$'
+stdout '^Views: [1-9][0-9]* written, 0 deleted, 0 unchanged, 1 not written\.$'
+sametime docs/adr/README.md
+cmp docs/adr/README.md $WORK/byhand.md
+
+-- byhand.md --
+# Our decisions
+
+Written by hand.
+-- repo/docs/adr/.keep --

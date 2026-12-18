@@ -1,0 +1,20 @@
+# bondstone: REQ-SET-011
+# Scenario: A preset that is not installed
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git status --porcelain
+cp stdout $WORK/.home/before
+! exec bondstone init --preset team
+status 1
+stdout '^\.bondstone/profile\.yaml:4:11: error config\.invalid: the preset team has no manifest: \.bondstone/presets/team/preset\.yaml is missing'
+stdout '^1 error, 0 warnings$'
+stderr '^bondstone init: the profile it would write is wrong$'
+stderr '^Hint: Fix the options as the errors say; bondstone packs lists the presets and adapters that are installed\.$'
+! exists .bondstone
+exec git status --porcelain
+cmp stdout $WORK/.home/before

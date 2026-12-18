@@ -24,6 +24,7 @@ var hints = map[string]string{
 	reportName:       "report takes --base[=<rev>], --trailer <key>: <value> and --no-exemptions with --base, --days <n>, --date YYYY-MM-DD, --format text|json and -C <dir>.",
 	profileCheckName: "profile check takes --format text|json, --strict, --date YYYY-MM-DD and -C <dir>.",
 	genName:          "gen takes --format text|json and -C <dir>.",
+	initName:         "init takes --preset, --adapter, --target, --managed and --code with a value, --dry-run, --format text|json and -C <dir>.",
 	packTestName:     "pack test takes <folder>..., --format text|json and -C <dir>.",
 	explainName:      "explain takes one name, --format text|json and -C <dir>.",
 	graphName:        "graph takes ids, --depth <n> with ids, --format text|json|mermaid, --date YYYY-MM-DD and -C <dir>.",
@@ -84,6 +85,8 @@ type options struct {
 	days int
 	// depth is --depth of graph as given, nil when it was not.
 	depth *string
+	// init holds the options of init.
+	init initOptions
 }
 
 // env is what a command runs on: the repository, the installed library and the options.
@@ -124,6 +127,9 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 			o.depth = &s
 			return nil
 		})
+	}
+	if name == initName {
+		initFlags(fs, &o.init)
 	}
 	var days *string
 	if name == reportName {
@@ -223,8 +229,14 @@ func command(name string, run func(*env) *diag.Report, args []string, started st
 	if o.restore && len(o.names) > 0 {
 		return commandLineError(stderr, name, fmt.Sprintf("--restore takes no names, and was given %q", o.names[0]))
 	}
+	// Without a function to run, only the command line was asked about.
+	if run == nil {
+		return 0
+	}
 	report := open(name, o, run)
-	if o.format == "json" {
+	if report.Init != nil {
+		diag.WriteInit(stdout, stderr, o.format, report)
+	} else if o.format == "json" {
 		diag.WriteJSON(stdout, report)
 	} else if o.format == "sarif" {
 		diag.WriteSARIF(stdout, report)
@@ -313,6 +325,22 @@ func editOptions(fs *flag.FlagSet, name string, o *options) {
 		fs.BoolVar(&o.all, "all", false, "")
 		fs.StringVar(&o.until, "until", "", "")
 	}
+}
+
+// initFlags declares the options of init besides --format and -C.
+func initFlags(fs *flag.FlagSet, o *initOptions) {
+	each := func(option string, into *[]string) {
+		fs.Func(option, "", func(s string) error {
+			*into = append(*into, s)
+			return nil
+		})
+	}
+	each("preset", &o.Presets)
+	each("adapter", &o.Adapters)
+	each("managed", &o.Managed)
+	each("code", &o.Code)
+	fs.StringVar(&o.Target, "target", "", "")
+	fs.BoolVar(&o.DryRun, "dry-run", false, "")
 }
 
 // misusedUntil says why the --until of waive cannot be taken as given: it must be a date. It

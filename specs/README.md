@@ -19,3 +19,4 @@
 | [013-adoption](013-adoption/spec.md) | Adoption | implemented |
 | [014-sources](014-sources/spec.md) | Sources | implemented |
 | [015-graph](015-graph/spec.md) | Graph | implemented |
+| [016-library](016-library/spec.md) | Library | implemented |

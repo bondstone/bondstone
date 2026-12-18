@@ -723,7 +723,7 @@ A type named in a pack or an adapter may refer only to that component's own type
 
 status: active
 
-Every rule of a pack, a bridge, a preset or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter, other than `Known-Violations-Reset` in any case, the key kept for resetting known violations, so that no trailer for a refactoring ever resets them; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and one of the commands `check`, `gen`, `profile check`, `init`, `new`, `status`, `supersede`, `context`, `rules`, `explain`, `graph`, `packs`, `pack test` and `report`, whether or not the running engine has it yet, and never `waive`, `update` or `baseline`, since a fix never adds a waiver, moves a pin or records known violations: agents run it without asking.
+Every rule of a pack, a bridge, a preset or the profile SHALL have a `description` and only the keys of its kind, each written as that kind allows: `kind` is `node` (the default), `exists` or `diff`; `severity` is `error` (the default), `warn`, `info` or `ignore`; `lock` and `known` are booleans; a node rule has `select` and `require`, an existence rule `files` and `require`, and a diff rule `on` and `require` and MAY have `exempt`, a trailer key of letters, digits and `-` that starts with a letter, other than `Known-Violations-Reset` in any case, the key kept for resetting known violations, so that no trailer for a refactoring ever resets them; `hint` and `fix` hold no placeholders but `{node}`, `{document}`, `{file}`, `{target}`, `{link}`, `{field}`, `{section}` and `{status}`; and `fix` starts with `bondstone` and one of the commands `check`, `gen`, `profile check`, `init`, `new`, `status`, `supersede`, `context`, `rules`, `explain`, `graph`, `packs`, `pack test` and `report`, every one of which this engine has, and never `waive`, `update` or `baseline`, since a fix never adds a waiver, moves a pin or records known violations: agents run it without asking.
 
 `require` is one requirement or a list of them. Each is a map with exactly one key that says what it asks, from those of its rule's kind, and no settings but that key's:
 
@@ -775,11 +775,11 @@ A diff rule's `on` is one trigger or a list: `{code: true}`, `{paths: [<glob>, â
 - WHEN `bondstone profile check` runs
 - THEN it reports the unknown placeholder `{owner}`, that the second and the third fix name no bondstone command, each with the commands a fix may name, and each of the last three, saying that a fix never adds a waiver, moves a pin or records known violations
 
-#### Scenario: Fixes for commands that come later
+#### Scenario: A fix for each command
 
-- GIVEN a rule with `fix: bondstone init`, run by an engine that does not have this command
+- GIVEN fourteen rules, each with a fix that names one of the commands `check`, `gen`, `profile check`, `init`, `new`, `status`, `supersede`, `context`, `rules`, `explain`, `graph`, `packs`, `pack test` and `report`
 - WHEN `bondstone profile check` runs
-- THEN it reports nothing about it
+- THEN it reports nothing about them
 
 ### REQ-CFG-023: Read the parts of every view
 
@@ -1469,3 +1469,15 @@ Each of these makes a column that is always empty or a path that never leads any
 - GIVEN the pack `adr`, and a profile table with `select: {status: accepted}` and `columns: [id, code]`, where no type in use has the field `code`
 - WHEN `bondstone profile check` runs
 - THEN it reports `code` as REQ-CFG-029 does, as a name that the configuration does not declare, and nothing more about the table
+
+### REQ-CFG-042: Describe in the format reference what the engine reads and writes
+
+status: active
+
+The format reference `docs/format.md` SHALL list, in its tables, exactly the keys that the engine reads in a pack, a type, a field, a link, a bridge, an adapter, a type of an adapter, a preset, a rule, a view, the profile and a fixture; exactly the traits, selector keys, requirements of each kind of rule and placeholders of hints and fixes that it accepts; exactly the commands that a fix may name; and exactly the built-in checks of the engine, each in its area and with its default severity, so that what an author reads there is what the engine does.
+
+#### Scenario: The tables and the engine agree
+
+- GIVEN this repository's `docs/format.md` and the engine built from the same commit
+- WHEN a test compares the first column of each table of keys of sections 3 to 9 and 13 with the keys that the engine's reader of that file accepts, the traits, selectors, requirements, placeholders and commands of a fix that the text lists with those that the engine accepts, and the checks of the table of built-in checks with the engine's own list
+- THEN each lists exactly what the engine has, and every check has the default severity that the table gives it

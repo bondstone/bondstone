@@ -2,15 +2,18 @@
 package cli
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/bondstone/bondstone/internal/diag"
 )
 
 // Commands names every command of bondstone, in the order that the usage hint lists them.
-var Commands = []string{checkName, profileCheckName, genName, contextName, baselineName, reportName, newName, statusName, supersedeName,
+var Commands = []string{checkName, profileCheckName, genName, initName, contextName, baselineName, reportName, newName, statusName, supersedeName,
 	waiveName, rulesName, explainName, graphName, packTestName, packsName, updateName}
 
 // Main runs bondstone with its arguments, the program's name first, and gives its exit
@@ -29,6 +32,8 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return command(checkName, checkForHosts, args[1:], started, stdout, stderr)
 	case args[0] == genName:
 		return command(genName, runGen, args[1:], started, stdout, stderr)
+	case args[0] == initName:
+		return command(initName, runInit, args[1:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "pack" && args[1] == "test":
 		return command(packTestName, runPackTest, args[2:], started, stdout, stderr)
 	case len(args) >= 2 && args[0] == "profile" && args[1] == "check":
@@ -68,6 +73,24 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	default:
 		return usage(stderr, fmt.Sprintf("unknown command %q", args[0]))
 	}
+}
+
+// ParseOnly tells whether bondstone accepts a command line, the arguments after the program's
+// name: it names a command and every option and argument is one that the command takes. It
+// opens no repository and runs nothing.
+func ParseOnly(args []string) error {
+	for _, name := range Commands {
+		words := strings.Fields(name)
+		if len(args) < len(words) || !slices.Equal(args[:len(words)], words) {
+			continue
+		}
+		var errs bytes.Buffer
+		if command(name, nil, args[len(words):], "", io.Discard, &errs) != 0 {
+			return errors.New(strings.TrimSpace(errs.String()))
+		}
+		return nil
+	}
+	return fmt.Errorf("%q names no command", strings.Join(args, " "))
 }
 
 // usage reports a command line that cannot be run.

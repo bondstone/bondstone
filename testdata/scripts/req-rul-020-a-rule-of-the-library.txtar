@@ -15,7 +15,8 @@ stdout '^Hint: Code is tagged for \{target\}, which \{node\} delivers\. '
 stdout '^Fix: bondstone status \{target\} active$'
 exec bondstone explain change-capability/built-activated --format json
 status 0
-stdout '"fix": "bondstone status \{target\} active",\s+"fix-offered": true'
+stdout '"fix": "bondstone status \{target\} active"'
+! stdout '"fix-offered"'
 
 -- .bondstone/profile.yaml --
 engine: ^1.0

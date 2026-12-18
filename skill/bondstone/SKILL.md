@@ -1,6 +1,6 @@
 ---
 name: bondstone
-description: Use whenever you edit code or documents in a repository that has .bondstone/profile.yaml. Says what to run before and after the edit, and what never to do without the user.
+description: Use whenever you edit code or documents in a repository that has .bondstone/profile.yaml, and when the user asks to set bondstone up in a repository that has none. Says what to run before and after the edit, how to set a repository up, and what never to do without the user.
 ---
 
 # Editing a repository checked by bondstone
@@ -25,3 +25,14 @@ A check that fails is fixed in the documents or the code. Ask the user before yo
 - **Create or extend the list of known violations.** Removing the fixed ones from it with `bondstone baseline --prune`, the fix that a check offers, is allowed.
 - **Move a pin** of a component, which changes the rules that the repository is checked with.
 - **Add an exemption to a commit**, unless the user asked for one.
+
+## Setting a repository up
+
+This part applies only when the repository has no `.bondstone/profile.yaml` and the user asks you to set bondstone up in it. Without that, set nothing up.
+
+1. **See what is installed** with `bondstone packs`, which lists the presets and the adapters to choose from.
+2. **Choose with the user**: a preset, an adapter if they plan changes with a tool that one reads, the folders in which every Markdown file is a document, and the globs of the files that are code.
+3. **Try it** with `bondstone init --dry-run` and the options chosen, `--preset`, `--adapter`, `--managed` and `--code`. It says what it would write and writes nothing.
+4. **Run it** with `bondstone init` and the same options, then commit what it wrote.
+5. **Ask about what it found.** When the check then reports errors or warnings in documents that existed before, ask the user whether to fix them or to record them as known violations with `bondstone baseline`. Record nothing until they say so.
+6. **Once the change that set bondstone up is merged**, the commit it was merged at can be recorded as the adoption commit with `bondstone baseline --adopted=<rev>`. Do that only when the user agrees.

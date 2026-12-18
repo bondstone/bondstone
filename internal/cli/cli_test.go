@@ -31,8 +31,8 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 		{[]string{"report", "--base", "main"}, "write --base=main", "Write the value of --base after =, as --base=main."},
 		{[]string{"report", "--days", "1.5"}, `was given "1.5"`, reportHint},
 		{[]string{"report", "--days="}, `was given ""`, reportHint},
-		{nil, "no command given", "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, graph, pack test, packs, update."},
-		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, context, baseline, report, new, status, supersede, waive, rules, explain, graph, pack test, packs, update."},
+		{nil, "no command given", "The commands are: check, profile check, gen, init, context, baseline, report, new, status, supersede, waive, rules, explain, graph, pack test, packs, update."},
+		{[]string{"nosuch"}, `"nosuch"`, "The commands are: check, profile check, gen, init, context, baseline, report, new, status, supersede, waive, rules, explain, graph, pack test, packs, update."},
 	} {
 		var out, errs bytes.Buffer
 		status := Main(append([]string{"bondstone"}, c.args...), &out, &errs)
@@ -45,14 +45,14 @@ func TestCommandLineThatCannotBeRun(t *testing.T) {
 	}
 }
 
-// A fix is offered when the engine has its command: the commands that the list of fixes marks
-// as built are those that the command line runs, and the others are unknown to it.
+// Every fix is offered, since the engine has every command that a fix may name: each name of
+// the list is a command of the command line.
 func TestFixCommandsThatAreBuilt(t *testing.T) {
-	for _, c := range config.Commands {
+	for _, name := range config.CommandNames() {
 		var out, errs bytes.Buffer
-		Main(append(append([]string{"bondstone"}, strings.Fields(c.Name)...), "--no-such-option"), &out, &errs)
-		if unknown := strings.Contains(errs.String(), "unknown command"); unknown == c.Built {
-			t.Errorf("%s: marked built %v, and the command line says %q", c.Name, c.Built, errs.String())
+		Main(append(append([]string{"bondstone"}, strings.Fields(name)...), "--no-such-option"), &out, &errs)
+		if strings.Contains(errs.String(), "unknown command") {
+			t.Errorf("a fix may name %s, and the command line says %q", name, errs.String())
 		}
 	}
 }

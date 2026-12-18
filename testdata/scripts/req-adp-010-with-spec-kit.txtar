@@ -1,0 +1,204 @@
+# bondstone: REQ-ADP-010
+# Scenario: With Spec Kit
+
+engine $WORK/.home
+library $WORK/.home
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+exec git checkout -q -b work
+cp ../change/src/habits.py src/habits.py
+cp ../change/docs/capabilities/CAP-habits.md docs/capabilities/CAP-habits.md
+mkdir specs/001-snooze
+cp ../change/specs/001-snooze/spec.md specs/001-snooze/spec.md
+cp ../change/specs/001-snooze/plan.md specs/001-snooze/plan.md
+cp ../change/specs/001-snooze/tasks.md specs/001-snooze/tasks.md
+cp ../change/docs/releases/1.0.0.md docs/releases/1.0.0.md
+exec bondstone gen
+exec git add -A
+exec git commit -qm 'Refuse a habit without a name'
+
+exec bondstone check --base=main
+status 0
+! stdout ': (error|warn|info) '
+stdout '^0 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/src/habits.py --
+"""Habits."""
+
+
+# bondstone: REQ-HAB-001
+def create_habit(store, name, usual_time):
+    habit = {"name": name, "usual_time": usual_time}
+    store.append(habit)
+    return habit
+-- repo/src/cli.py --
+"""The command line of the habit tracker."""
+
+
+# bondstone: CMD-add
+def cmd_add(args, store):
+    return store.run("add", args)
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits: what they want to do, and when they did it.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit with a name and a usual time of day.
+
+#### Scenario: New habit
+
+- GIVEN no habits
+- WHEN the user creates "Read" at 21:00
+- THEN the habit list shows "Read" at 21:00
+-- repo/docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: experimental
+summary: Adds a habit
+implements: CAP-habits
+---
+
+## Synopsis
+
+```text
+habits add [--json]
+```
+
+Adds a habit.
+
+## Options
+
+`--json`: print the result as JSON instead of text.
+
+## Exit codes
+
+0: done. 1: the input is wrong, nothing changed. 2: the habit file cannot be read.
+
+## Examples
+
+```text
+habits add --json
+```
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: First version
+status: planned
+version: 1.0.0
+---
+
+## Highlights
+
+Nothing yet.
+-- change/src/habits.py --
+"""Habits."""
+
+
+# bondstone: REQ-HAB-001
+def create_habit(store, name, usual_time):
+    if not name.strip():
+        raise ValueError("a habit needs a name")
+    habit = {"name": name.strip(), "usual_time": usual_time}
+    store.append(habit)
+    return habit
+-- change/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits: what they want to do, and when they did it.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit with a name and a usual time of day.
+
+#### Scenario: New habit
+
+- GIVEN no habits
+- WHEN the user creates "Read" at 21:00
+- THEN the habit list shows "Read" at 21:00
+
+#### Scenario: Empty name
+
+- GIVEN no habits
+- WHEN the user creates a habit named "  " at 08:00
+- THEN the app refuses it and says that a habit needs a name
+-- change/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: First version
+status: planned
+version: 1.0.0
+includes: 001-snooze
+---
+
+## Highlights
+
+- A habit needs a name.
+-- change/specs/001-snooze/spec.md --
+---
+modifies: [CAP-habits]
+delivers: [REQ-HAB-001]
+---
+
+# Feature Specification: Habits need a name
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Habits need a name (Priority: P1)
+
+A user who leaves the name of a habit empty is told that a habit needs one.
+
+## Requirements *(mandatory)*
+
+- **FR-001**: The app MUST refuse a habit without a name.
+-- change/specs/001-snooze/plan.md --
+# Implementation Plan: Habits need a name
+
+## Summary
+
+The name is checked where a habit is created.
+-- change/specs/001-snooze/tasks.md --
+# Tasks: Habits need a name
+
+- [x] T001 Refuse a habit without a name in src/habits.py
+- [X] T002 Say so in the capability

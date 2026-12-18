@@ -1,0 +1,92 @@
+# bondstone: REQ-SET-008
+# Scenario: A preset of the repository and a range
+
+engine $WORK/.home
+library $WORK/.home
+
+# The preset as a checkout with CRLF line endings and a byte-order mark holds it.
+crlf crlf/.bondstone/presets/team/preset.yaml
+bom crlf/.bondstone/presets/team/preset.yaml
+cd crlf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset team
+status 0
+! exists .bondstone/pins.yaml
+cmp .bondstone/profile.yaml $WORK/want.yaml
+
+cd $WORK/lf
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset team
+status 0
+! exists .bondstone/pins.yaml
+cmp .bondstone/profile.yaml $WORK/want.yaml
+cmp .bondstone/profile.yaml $WORK/crlf/.bondstone/profile.yaml
+
+cd $WORK/range
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset 'team@>=1.0, <2'
+status 0
+! exists .bondstone/pins.yaml
+cmp .bondstone/profile.yaml $WORK/want-range.yaml
+
+-- want.yaml --
+# The profile of this repository, written by bondstone init. bondstone check reads it.
+engine: ^1.0
+target: main
+extends: [team@^1.2]
+-- want-range.yaml --
+# The profile of this repository, written by bondstone init. bondstone check reads it.
+engine: ^1.0
+target: main
+extends: ["team@>=1.0, <2"]
+-- crlf/.bondstone/presets/team/preset.yaml --
+version: 1.2.0
+engine: ^1.0
+description: The preset of the team.
+packs: [note@^1.0]
+-- crlf/.bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- crlf/.bondstone/packs/note/templates/note.md --
+The body of a new note.
+-- lf/.bondstone/presets/team/preset.yaml --
+version: 1.2.0
+engine: ^1.0
+description: The preset of the team.
+packs: [note@^1.0]
+-- lf/.bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- lf/.bondstone/packs/note/templates/note.md --
+The body of a new note.
+-- range/.bondstone/presets/team/preset.yaml --
+version: 1.2.0
+engine: ^1.0
+description: The preset of the team.
+packs: [note@^1.0]
+-- range/.bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- range/.bondstone/packs/note/templates/note.md --
+The body of a new note.

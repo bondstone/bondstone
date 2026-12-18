@@ -1,6 +1,8 @@
 package main
 
 import (
+	"go.yaml.in/yaml/v3"
+
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -466,4 +468,147 @@ func declaresRules(t *testing.T, file string) bool {
 
 func readRepoFile(file string) ([]byte, error) {
 	return os.ReadFile(filepath.Join("..", "..", filepath.FromSlash(file)))
+}
+
+// The scenario Only the adapter names Spec Kit of REQ-ADP-010, which is also the last sentence of
+// acceptance 11, Any tool: no manifest or template of another component of the library, and no
+// code of the engine but its tests, names the tool, so that another one needs an adapter of its
+// own and nothing else.
+// bondstone: REQ-ADP-010
+func TestOnlyTheAdapterNamesSpecKit(t *testing.T) {
+	root := filepath.Join("..", "..")
+	var files []string
+	components, err := filepath.Glob(filepath.Join(root, "library", "*", "*"))
+	if err != nil || len(components) == 0 {
+		t.Fatal("no components in library/", err)
+	}
+	for _, dir := range components {
+		if dir == filepath.Join(root, "library", "adapters", "speckit") {
+			continue
+		}
+		manifests, _ := filepath.Glob(filepath.Join(dir, "*.yaml"))
+		files = append(files, manifests...)
+		filepath.WalkDir(filepath.Join(dir, "templates"), func(path string, d os.DirEntry, err error) error {
+			if err == nil && !d.IsDir() {
+				files = append(files, path)
+			}
+			return nil
+		})
+	}
+	manifests := len(files)
+	for _, dir := range []string{"internal", "cmd"} {
+		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, d os.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if !d.IsDir() && strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go") {
+				files = append(files, path)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if manifests == 0 || len(files) == manifests {
+		t.Fatalf("%d files of the library and %d of the engine were found", manifests, len(files)-manifests)
+	}
+	for _, path := range files {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := strings.ToLower(string(b))
+		for _, name := range []string{"spec kit", "speckit", "spec-kit"} {
+			if strings.Contains(text, name) {
+				t.Errorf("%s names %s", path, name)
+			}
+		}
+	}
+}
+
+// The scenario The library of REQ-FXT-010: every pack, bridge, preset and adapter of this
+// repository's library has a fixture that expects no error and no warning, and every rule of a
+// pack, a bridge or a preset is expected by a fixture of its own component, a diff rule by one
+// with a base.
+// bondstone: REQ-FXT-010
+func TestEveryRuleHasAFixture(t *testing.T) {
+	components := 0
+	rules := 0
+	for _, kind := range []string{"pack", "bridge", "preset", "adapter"} {
+		dirs, err := filepath.Glob(filepath.Join("..", "..", "library", kind+"s", "*"))
+		if err != nil || len(dirs) == 0 {
+			t.Fatalf("no %ss in library/: %v", kind, err)
+		}
+		for _, dir := range dirs {
+			components++
+			name := filepath.Base(dir)
+			var manifest struct {
+				Rules map[string]struct {
+					Kind string `yaml:"kind"`
+				} `yaml:"rules"`
+			}
+			readYAML(t, filepath.Join(dir, kind+".yaml"), &manifest)
+			fixtures, err := filepath.Glob(filepath.Join(dir, "fixtures", "*", "fixture.yaml"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			passes := false
+			expected := map[string]bool{}
+			withBase := map[string]bool{}
+			for _, path := range fixtures {
+				var fixture struct {
+					Expect []struct {
+						Rule     string `yaml:"rule"`
+						Severity string `yaml:"severity"`
+					} `yaml:"expect"`
+				}
+				readYAML(t, path, &fixture)
+				_, err := os.Stat(filepath.Join(filepath.Dir(path), "base"))
+				clean := true
+				for _, e := range fixture.Expect {
+					if e.Severity == "info" {
+						continue
+					}
+					clean = false
+					expected[e.Rule] = true
+					if err == nil {
+						withBase[e.Rule] = true
+					}
+				}
+				passes = passes || clean
+			}
+			if !passes {
+				t.Errorf("the %s %s has no fixture that expects no error and no warning", kind, name)
+			}
+			if kind == "adapter" {
+				continue
+			}
+			for short, rule := range manifest.Rules {
+				rules++
+				full := name + "/" + short
+				switch {
+				case !expected[full]:
+					t.Errorf("no fixture of the %s %s expects a violation of %s", kind, name, full)
+				case rule.Kind == "diff" && !withBase[full]:
+					t.Errorf("no fixture of the %s %s with a base/ expects a violation of the diff rule %s", kind, name, full)
+				}
+			}
+		}
+	}
+	if components == 0 || rules == 0 {
+		t.Fatalf("%d components and %d rules were read", components, rules)
+	}
+}
+
+// readYAML reads a YAML file of this repository into what it points at.
+func readYAML(t *testing.T, path string, into any) {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := yaml.Unmarshal(b, into); err != nil {
+		t.Fatalf("%s: %v", path, err)
+	}
 }
