@@ -228,7 +228,6 @@
 | [REQ-SET-003](CAP-setup.md#req-set-003-pack-the-bytes-that-the-commit-holds) | Pack the bytes that the commit holds | active | [CAP-setup](CAP-setup.md) |
 | [REQ-SET-004](CAP-setup.md#req-set-004-list-the-checksums-of-the-archives) | List the checksums of the archives | active | [CAP-setup](CAP-setup.md) |
 | [REQ-SET-005](CAP-setup.md#req-set-005-install-a-package-with-one-command) | Install a package with one command | active | [CAP-setup](CAP-setup.md) |
-| [REQ-SET-006](CAP-setup.md#req-set-006-install-with-homebrew) | Install with Homebrew | active | [CAP-setup](CAP-setup.md) |
 | [REQ-SET-007](CAP-setup.md#req-set-007-publish-a-package-when-the-user-pushes-its-tag) | Publish a package when the user pushes its tag | active | [CAP-setup](CAP-setup.md) |
 | [REQ-SET-008](CAP-setup.md#req-set-008-set-up-a-repository-with-init) | Set up a repository with init | active | [CAP-setup](CAP-setup.md) |
 | [REQ-SET-009](CAP-setup.md#req-set-009-never-write-over-a-profile) | Never write over a profile | active | [CAP-setup](CAP-setup.md) |

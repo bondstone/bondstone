@@ -68,7 +68,7 @@ A repository whose own copy of `adr` wins over the library's, and whose pins nee
 
 ```text
 $ bondstone packs
-Library: /opt/homebrew/share/bondstone/library
+Library: /home/sam/.local/share/bondstone/library
 pack     adr                  1.0.0  repository  in use
 pack     adr                  1.0.0  library     available
 pack     capability           1.1.0  library     in use, differs from its pin

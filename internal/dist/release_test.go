@@ -22,11 +22,6 @@ func TestReleaseWorkflow(t *testing.T) {
 		If    string            `yaml:"if"`
 		Uses  string            `yaml:"uses"`
 		Env   map[string]string `yaml:"env"`
-		// Concurrency is the group of a job that runs one at a time.
-		Concurrency struct {
-			Group            string `yaml:"group"`
-			CancelInProgress bool   `yaml:"cancel-in-progress"`
-		} `yaml:"concurrency"`
 		Steps []struct {
 			Run  string            `yaml:"run"`
 			Env  map[string]string `yaml:"env"`
@@ -100,20 +95,7 @@ func TestReleaseWorkflow(t *testing.T) {
 	}
 	says("publish", "gh release create", "${{ vars.RELEASE_REPOSITORY || github.repository }}",
 		"SHA256SUMS", "install.sh", "install.ps1", "--prerelease")
-	if !slices.Contains(needs("tap"), "publish") {
-		t.Error("the job tap does not wait for the release")
-	}
-	if want := "needs.plan.outputs.prerelease == 'false'"; w.Jobs["tap"].If != want {
-		t.Errorf("the job tap runs if %q, want %q", w.Jobs["tap"].If, want)
-	}
-	says("tap", "${{ vars.TAP_REPOSITORY || 'bondstone/homebrew-tap' }}", "${{ secrets.TAP_TOKEN }}", "go run ./cmd/dist formula")
-	// The engine's and the library's tags pushed together write the tap one after the other.
-	if c := w.Jobs["tap"].Concurrency; c.Group == "" || c.CancelInProgress {
-		t.Errorf("the job tap runs beside another of its kind: concurrency %+v", c)
-	}
-	for name := range w.Jobs {
-		if name != "tap" && strings.Contains(all(name), "TAP_TOKEN") {
-			t.Errorf("the job %s reads the tap's token", name)
-		}
+	if len(w.Jobs) != 3 {
+		t.Errorf("the workflow has %d jobs, want only plan, packages and publish", len(w.Jobs))
 	}
 }

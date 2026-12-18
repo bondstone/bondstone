@@ -76,9 +76,9 @@ The text lines and the JSON entries of pins and views are those of `diag.UpdateP
 
 **Rationale**: Verifying and unpacking in a temporary folder before touching the prefix is what *change nothing* needs; removing the library's folder before moving the new one in leaves no older component behind. The folder `install/` is code for this repository's profile, so their tags count.
 
-## R10. The Homebrew formulae
+## R10. No Homebrew formulae
 
-**Decision**: `go run ./cmd/dist formula engine|library <version> <SHA256SUMS> <url-base>` writes a Ruby formula from a template in `internal/dist`: `bondstone` with `on_macos`/`on_linux` and `on_arm`/`on_intel` blocks, each with the URL `<url-base>/<archive>` and its SHA-256, installing `bin/bondstone`, `share/bondstone/skill` and the license; `bondstone-library` with `depends_on "bondstone"`, installing `share/bondstone/library` into `share/"bondstone"`, which Homebrew links to `<HOMEBREW_PREFIX>/share/bondstone/library` (REQ-SET-006). Formula tests in Go compare the text; the scenario *Both formulae* runs only in CI on macOS (`.github/workflows/packages.yml`, job `brew`), with `file://` URLs and a local tap made with `brew tap-new --no-git`, never in `go test`, which must not change a developer's Homebrew.
+**Decision**: None for now, as the user decided on 2026-12-18 (ADR-074). This build first wrote two formulae with `go run ./cmd/dist formula`, installed them in CI on macOS in a job `brew` and wrote them into a tap in a job `tap` of the release workflow, which the scratch runs showed on Linux and macOS. The commit 41c38ab holds that code, its tests, both jobs and the requirement, for when Homebrew is wanted.
 
 ## R11. The release workflow
 
@@ -87,15 +87,14 @@ The text lines and the JSON entries of pins and views are those of `diag.UpdateP
 1. `plan`: `dist tag`, then fails when `gh release view <tag>` finds the release.
 2. `packages`: calls the reusable `.github/workflows/packages.yml` (R12) with the tagged package's version, which builds it alone into one artifact and the other package of the same commit into another, and installs them on Linux, macOS and Windows.
 3. `publish`: creates the release of the tag in `vars.RELEASE_REPOSITORY || github.repository` with the tagged package's archives, `SHA256SUMS`, `install.sh` and `install.ps1` (their repository line set to the release's), `--prerelease` for a pre-release.
-4. `tap`: only without a pre-release, writes the formula with `dist formula` and pushes it to `vars.TAP_REPOSITORY || 'bondstone/homebrew-tap'` with the secret `TAP_TOKEN`.
 
-Go tests cover `dist tag` and `dist formula`, and a test reads `release.yml` as YAML: its only trigger is the two tag patterns; `publish` needs `packages`, which needs `plan`; `tap` needs `publish` and runs only when `prerelease` is `false`. The user's scratch runs show the rest end to end.
+Go tests cover `dist tag`, and a test reads `release.yml` as YAML: its only trigger is the two tag patterns; `publish` needs `packages`, which needs `plan`; and there is no other job. The user's scratch runs show the rest end to end.
 
-**Rationale**: Logic in Go is tested without credentials; the workflow only wires it. Settings with defaults let the same file publish into a scratch repository and tap.
+**Rationale**: Logic in Go is tested without credentials; the workflow only wires it. Settings with defaults let the same file publish into a scratch repository.
 
 ## R12. The installation test
 
-**Decision**: `install/test.sh <engine folder> <library folder>` holds REQ-SET-016: it fails unless neither `go` nor `bondstone` is on `PATH`, then installs the engine and the library into a new prefix with `install.sh` (with `pwsh install.ps1` on Windows), copies the skill, runs `specify init`, `specify extension add --dev` and `specify preset add --dev` from the installed companion, runs `bondstone init --preset starter-cli --adapter speckit`, commits, runs `bondstone check`, and `bondstone pack test` on every installed folder. `.github/workflows/packages.yml` (`workflow_call`) builds the packages with Go in one job and uploads them, then runs `install/test.sh` on `ubuntu-latest`, `macos-latest` and `windows-latest` without `setup-go`, with every folder that holds `go` dropped from `PATH`, and Spec Kit from `uv`; plus the job `brew` of R10. `ci.yml` calls it on every push and pull request; `release.yml` calls it before publishing.
+**Decision**: `install/test.sh <engine folder> <library folder>` holds REQ-SET-016: it fails unless neither `go` nor `bondstone` is on `PATH`, then installs the engine and the library into a new prefix with `install.sh` (with `pwsh install.ps1` on Windows), copies the skill, runs `specify init`, `specify extension add --dev` and `specify preset add --dev` from the installed companion, runs `bondstone init --preset starter-cli --adapter speckit`, commits, runs `bondstone check`, and `bondstone pack test` on every installed folder. `.github/workflows/packages.yml` (`workflow_call`) builds the packages with Go in one job and uploads them, then runs `install/test.sh` on `ubuntu-latest`, `macos-latest` and `windows-latest` without `setup-go`, with every folder that holds `go` dropped from `PATH`, and Spec Kit from `uv`. `ci.yml` calls it on every push and pull request; `release.yml` calls it before publishing.
 
 **Rationale**: A clean environment has no Go, so the test cannot be a Go test. One script serves CI and the release.
 
@@ -119,4 +118,4 @@ Go tests cover `dist tag` and `dist formula`, and a test reads `release.yml` as 
 
 ## R16. Tags
 
-**Decision**: CMD-init on `runInit`; REQ-SET-008 on `initProfile` and `repo.TargetBranch`; REQ-SET-009 on the check of an existing profile; REQ-SET-010 with REQ-SET-013 on the step that writes or not; REQ-SET-011 on the two loads; REQ-SET-012 on the count of the check; REQ-SET-014 on the JSON writer of `InitPart`. REQ-SET-001 to REQ-SET-004 on the functions of `internal/dist` that build, read the version, pack and list checksums; REQ-SET-006 on the formula; REQ-SET-007 on `dist tag`; REQ-SET-005 in shell and PowerShell comments of the install scripts; REQ-SET-016 on `install/test.sh`, which holds it. REQ-SET-015, REQ-ADP-010, REQ-FXT-010 and REQ-CFG-042 have no code of their own and are tagged on the Go tests that hold them, as AGENTS.md says for such requirements. REQ-CFG-022, REQ-RUL-018 and REQ-RUL-020 keep their tags; REQ-AGT-011 stays on `TestSkill`.
+**Decision**: CMD-init on `runInit`; REQ-SET-008 on `initProfile` and `repo.TargetBranch`; REQ-SET-009 on the check of an existing profile; REQ-SET-010 with REQ-SET-013 on the step that writes or not; REQ-SET-011 on the two loads; REQ-SET-012 on the count of the check; REQ-SET-014 on the JSON writer of `InitPart`. REQ-SET-001 to REQ-SET-004 on the functions of `internal/dist` that build, read the version, pack and list checksums; REQ-SET-007 on `dist tag`; REQ-SET-005 in shell and PowerShell comments of the install scripts; REQ-SET-016 on `install/test.sh`, which holds it. REQ-SET-015, REQ-ADP-010, REQ-FXT-010 and REQ-CFG-042 have no code of their own and are tagged on the Go tests that hold them, as AGENTS.md says for such requirements. REQ-CFG-022, REQ-RUL-018 and REQ-RUL-020 keep their tags; REQ-AGT-011 stays on `TestSkill`.

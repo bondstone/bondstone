@@ -7,7 +7,6 @@ CAP-setup fixes what the archives hold, what the install scripts do and when a p
 ```text
 go run ./cmd/dist -o <folder> [-engine <version>] [-library <version>] [-commit <rev>]
 go run ./cmd/dist tag <tag>
-go run ./cmd/dist formula engine|library <version> <SHA256SUMS> <url-base>
 ```
 
 | Case | Output | Status |
@@ -20,7 +19,6 @@ go run ./cmd/dist formula engine|library <version> <SHA256SUMS> <url-base>
 | `tag library-v1.1.0-rc.1` | `package=library`, `version=1.1.0-rc.1`, `prerelease=true` | 0 |
 | `tag v1.0.1` on a commit at 1.0.0 | `dist: the tag v1.0.1 names 1.0.1, which is not the engine's version 1.0.0` | 1 |
 | `tag` of any other form | `dist: <tag> is neither v<version> nor library-v<version>` | 1 |
-| `formula` | the Ruby formula on stdout | 0 |
 
 `-commit` defaults to `HEAD`, read from the git objects of the repository that holds the current folder. A version is a semantic version without a leading `v`.
 
@@ -38,12 +36,10 @@ On success they print `installed <package> <version> into <prefix>` and, when `<
 | Setting | Kind | Default | Use |
 | --- | --- | --- | --- |
 | `RELEASE_REPOSITORY` | repository variable | `github.repository` | where the release is created |
-| `TAP_REPOSITORY` | repository variable | `bondstone/homebrew-tap` | where the formula is written, as `Formula/<name>.rb` |
-| `TAP_TOKEN` | secret | none | a token that can push to the tap; the tap job fails without it |
 | `RELEASE_TOKEN` | secret | `GITHUB_TOKEN` | a token that can create releases in `RELEASE_REPOSITORY` when it is another repository |
 
-Jobs: `plan` → `packages` (reusable `packages.yml`) → `publish` → `tap` (only when `prerelease` is `false`).
+Jobs: `plan` → `packages` (reusable `packages.yml`) → `publish`.
 
 ## `.github/workflows/packages.yml`
 
-`workflow_call` with the inputs `engine-version` and `library-version`; also called by `ci.yml` with the engine's version for both. Jobs: `build` (Linux, Go; artifacts `engine` and `library`), `install` (Linux, macOS, Windows; no Go; `install/test.sh`), `brew` (macOS; local tap with `file://` URLs).
+`workflow_call` with the inputs `engine-version` and `library-version`; also called by `ci.yml` with the engine's version for both. Jobs: `build` (Linux, Go; artifacts `engine` and `library`), `install` (Linux, macOS, Windows; no Go; `install/test.sh`).

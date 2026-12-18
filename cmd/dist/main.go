@@ -18,13 +18,8 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	if len(args) > 0 {
-		switch args[0] {
-		case "tag":
-			return tag(args[1:], stdout, stderr)
-		case "formula":
-			return formula(args[1:], stdout, stderr)
-		}
+	if len(args) > 0 && args[0] == "tag" {
+		return tag(args[1:], stdout, stderr)
 	}
 	return build(args, stdout, stderr)
 }
@@ -42,27 +37,6 @@ func tag(args []string, stdout, stderr io.Writer) int {
 		if p, err = dist.Tag(args[0], engine); err == nil {
 			fmt.Fprintf(stdout, "package=%s\nversion=%s\nprerelease=%t\n", p.Package, p.Version, p.Prerelease)
 			return 0
-		}
-	}
-	fmt.Fprintf(stderr, "dist: %v\n", err)
-	return 1
-}
-
-// formula writes the Homebrew formula of a package on standard output.
-func formula(args []string, stdout, stderr io.Writer) int {
-	if len(args) != 4 {
-		fmt.Fprintln(stderr, "dist: give formula engine|library <version> <SHA256SUMS> <url-base>")
-		return 2
-	}
-	text, err := os.ReadFile(args[2])
-	if err == nil {
-		var sums map[string]string
-		if sums, err = dist.ParseSums(text); err == nil {
-			var out string
-			if out, err = dist.Formula(args[0], args[1], sums, args[3]); err == nil {
-				fmt.Fprint(stdout, out)
-				return 0
-			}
 		}
 	}
 	fmt.Fprintf(stderr, "dist: %v\n", err)

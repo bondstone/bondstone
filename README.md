@@ -27,15 +27,9 @@ Invoke-WebRequest https://github.com/bondstone/bondstone/releases/latest/downloa
 .\install.ps1 library
 ```
 
-With Homebrew, on macOS and Linux:
-
-```sh
-brew install bondstone/tap/bondstone bondstone/tap/bondstone-library
-```
-
 The scripts install into `~/.local`, or `%LOCALAPPDATA%\Programs\bondstone` on Windows, and say how to add its `bin` to `PATH`. The library goes beside the engine that `PATH` finds, which is where the engine looks for it. Both scripts verify the archive against the release's `SHA256SUMS` before they change anything. They take `--version 1.0.0`, `--prefix <folder>` and `--from <folder>` (`-Version`, `-Prefix` and `-From` in PowerShell); run one again to update.
 
-Below, `<prefix>` is the folder the packages are installed into, such as `~/.local`, or the output of `brew --prefix`.
+Below, `<prefix>` is the folder the packages are installed into, such as `~/.local`.
 
 ## Set a repository up
 

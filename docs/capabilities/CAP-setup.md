@@ -10,7 +10,7 @@ constrained-by: [ADR-029, ADR-033, ADR-034, ADR-061, ADR-074, ADR-075, ADR-076, 
 ---
 ## Purpose
 
-People install bondstone with one command for the engine and one for the library, from archives that are built from one commit, whatever the line endings of the machine that builds them, and published only when the user pushes a tag: through an install script for sh or PowerShell, or through Homebrew. The engine's package carries the general skill for agents, and the library's carries the Spec Kit companion beside its adapter, each as its tool installs it. `bondstone init` then sets a repository up in one run: it writes a whole starting profile from its options, pins what it takes from the installed library and writes the views, never writes over a profile, and counts what a check finds in documents that existed before, leaving the decision about them to the user. A README says how to install, how to set a repository up and adopt bondstone, how to install the skill and the companion, and shows git hooks, an agent stop hook and CI.
+People install bondstone with one command for the engine and one for the library, from archives that are built from one commit, whatever the line endings of the machine that builds them, and published only when the user pushes a tag: through an install script for sh or PowerShell. The engine's package carries the general skill for agents, and the library's carries the Spec Kit companion beside its adapter, each as its tool installs it. `bondstone init` then sets a repository up in one run: it writes a whole starting profile from its options, pins what it takes from the installed library and writes the views, never writes over a profile, and counts what a check finds in documents that existed before, leaving the decision about them to the user. A README says how to install, how to set a repository up and adopt bondstone, how to install the skill and the companion, and shows git hooks, an agent stop hook and CI.
 
 ## Requirements
 
@@ -116,47 +116,35 @@ The scripts `install.sh`, for sh on Linux and macOS, and `install.ps1`, for Powe
 - WHEN `install.ps1 -Version 1.0.0 -From <folder> -Prefix <tmp>\prefix` runs, then `install.ps1 library -Version 1.0.0 -From <folder>` with `<tmp>\prefix\bin` first on `PATH`
 - THEN `<tmp>\prefix\bin\bondstone.exe` runs and `bondstone packs` lists the components of the library from `<tmp>\prefix\share\bondstone\library`
 
-### REQ-SET-006: Install with Homebrew
-
-status: active
-
-Publishing a package SHALL write its Homebrew formula into the tap repository `bondstone/homebrew-tap`: `bondstone`, which installs the engine's archive for the platform, macOS or Linux on amd64 or arm64, by its URL in the release and its SHA-256; or `bondstone-library`, which depends on `bondstone` and installs the library's archive; so that Homebrew links the library to `<HOMEBREW_PREFIX>/share/bondstone/library`, where the engine, started as `<HOMEBREW_PREFIX>/bin/bondstone`, finds it.
-
-#### Scenario: Both formulae
-
-- GIVEN the formulae written for both packages for 1.0.0, with the URLs of a local folder that holds their archives, in a local tap, on macOS with Homebrew
-- WHEN `brew install` installs `bondstone` and `bondstone-library` from that tap
-- THEN `bondstone packs --format json` gives `<HOMEBREW_PREFIX>/share/bondstone/library` as the library and lists its components
-
 ### REQ-SET-007: Publish a package when the user pushes its tag
 
 status: active
 
-A package SHALL be published only by a workflow of this repository that runs on a tag that the user pushes, `v<version>` for the engine and `library-v<version>` for the library, with a semantic version: it SHALL build the package from the tagged commit, install it as REQ-SET-016 does on Linux, macOS and Windows, and only when that passes, create the GitHub release of the tag, with the archives, `SHA256SUMS`, `install.sh` and `install.ps1`, marked as a pre-release when the version has a pre-release part, and then, for a version without one, write the formula into the tap. A tag of the engine whose version is not the engine's own, a tag whose release exists already, and a failed installation SHALL publish nothing; nothing else, no branch, pull request or other tag, SHALL publish anything.
+A package SHALL be published only by a workflow of this repository that runs on a tag that the user pushes, `v<version>` for the engine and `library-v<version>` for the library, with a semantic version: it SHALL build the package from the tagged commit, install it as REQ-SET-016 does on Linux, macOS and Windows, and only when that passes, create the GitHub release of the tag, with the archives, `SHA256SUMS`, `install.sh` and `install.ps1`, marked as a pre-release when the version has a pre-release part. A tag of the engine whose version is not the engine's own, a tag whose release exists already, and a failed installation SHALL publish nothing; nothing else, no branch, pull request or other tag, SHALL publish anything.
 
 #### Scenario: The engine
 
 - GIVEN the tag `v1.0.0` pushed on a commit whose engine's version is 1.0.0
 - WHEN the workflow runs
-- THEN the release `v1.0.0` holds the six archives of the engine, `SHA256SUMS`, `install.sh` and `install.ps1`, and the tap's formula `bondstone` names version 1.0.0 and the SHA-256 of the archives of macOS and Linux
+- THEN the release `v1.0.0` holds the six archives of the engine, `SHA256SUMS`, `install.sh` and `install.ps1`, and is not marked as a pre-release
 
 #### Scenario: A tag of another version
 
 - GIVEN the tag `v1.0.1` pushed on a commit whose engine's version is 1.0.0
 - WHEN the workflow runs
-- THEN it fails before it builds, naming both versions, and no release and no formula is written
+- THEN it fails before it builds, naming both versions, and no release is created
 
 #### Scenario: The library
 
 - GIVEN the tag `library-v1.0.0` pushed on a commit of this repository
 - WHEN the workflow runs
-- THEN the release `library-v1.0.0` holds both archives of the library, `SHA256SUMS`, `install.sh` and `install.ps1`, and the tap's formula `bondstone-library` names version 1.0.0
+- THEN the release `library-v1.0.0` holds both archives of the library, `SHA256SUMS`, `install.sh` and `install.ps1`, and is not marked as a pre-release
 
 #### Scenario: A pre-release
 
 - GIVEN the tag `v1.1.0-rc.1` pushed on a commit whose engine's version is 1.1.0-rc.1
 - WHEN the workflow runs
-- THEN the release `v1.1.0-rc.1` is marked as a pre-release, and the tap's formula is not written
+- THEN the release `v1.1.0-rc.1` is marked as a pre-release
 
 ### REQ-SET-008: Set up a repository with init
 
@@ -300,7 +288,7 @@ status: active
 
 status: active
 
-This repository SHALL hold a `README.md` that says how to install the engine and the library with the install scripts and with Homebrew; how to set a repository up with `bondstone init` and adopt bondstone in one that has documents, with `bondstone baseline` and `bondstone baseline --adopted`; how to install the skill from `<prefix>/share/bondstone/skill/bondstone/` and the Spec Kit companion with `specify extension add --dev` and `specify preset add --dev` from `<prefix>/share/bondstone/library/adapters/speckit/companion/`; that bondstone installs no hook; and shows, each in a code block, a git hook that runs `bondstone check` before a commit, one that runs `bondstone check --base` before a push, an agent stop hook that runs `bondstone check --base`, and a CI workflow that fetches the whole history, runs `bondstone update --restore` and then `bondstone check --base` against the branch that a pull request goes to, and without a base on a pull request from the target branch into another one; and that points to `docs/format.md` for those who write their own packs, bridges, adapters and presets. Every `bondstone` command line in its code blocks SHALL be one that the engine accepts.
+This repository SHALL hold a `README.md` that says how to install the engine and the library with the install scripts; how to set a repository up with `bondstone init` and adopt bondstone in one that has documents, with `bondstone baseline` and `bondstone baseline --adopted`; how to install the skill from `<prefix>/share/bondstone/skill/bondstone/` and the Spec Kit companion with `specify extension add --dev` and `specify preset add --dev` from `<prefix>/share/bondstone/library/adapters/speckit/companion/`; that bondstone installs no hook; and shows, each in a code block, a git hook that runs `bondstone check` before a commit, one that runs `bondstone check --base` before a push, an agent stop hook that runs `bondstone check --base`, and a CI workflow that fetches the whole history, runs `bondstone update --restore` and then `bondstone check --base` against the branch that a pull request goes to, and without a base on a pull request from the target branch into another one; and that points to `docs/format.md` for those who write their own packs, bridges, adapters and presets. Every `bondstone` command line in its code blocks SHALL be one that the engine accepts.
 
 #### Scenario: The commands of the README
 

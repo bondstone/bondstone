@@ -57,7 +57,7 @@ Vocabulary()  map[string][]string           keys per file and part, traits, sele
                                             requirements per kind, placeholders; for TestFormatReference (R15)
 ```
 
-## `internal/dist` (R7, R8, R10, R11)
+## `internal/dist` (R7, R8, R11)
 
 ```text
 Build(root, commit string, engine, library string, out string) ([]string, error)
@@ -70,8 +70,6 @@ Entry       Path string; Mode int64 (0644 | 0755); Body []byte     one file of a
 
 Tag(tag string, engine string) (Plan, error)
 Plan        Package ("engine" | "library"); Version string; Prerelease bool
-
-Formula(pkg, version string, sums map[string]string, urlBase string) string
 ```
 
 The archives:

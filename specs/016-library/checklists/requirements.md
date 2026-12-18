@@ -16,5 +16,5 @@
 - CMD-check, CMD-profile-check and CMD-explain are under `delivers-commands` because the design commit changed their references: a fix is now always offered, and `explain` drops `fix-offered`.
 - ADR-074 and ADR-075 are proposed; the others under `decided-by` are accepted.
 - CAP-setup has its heading `## Purpose` twice (lines 11 and 12), which the check does not report; it is for the design to fix, not for this spec.
-- The one question, how publishing is shown, is answered: tests without credentials, then real tags pushed to a scratch repository and tap of the user's own; nothing is published under `bondstone/` in this build.
+- The one question, how publishing is shown, is answered: tests without credentials, then real tags pushed to a scratch repository of the user's own; nothing is published under `bondstone/` in this build.
 - Next: `/speckit-plan`.

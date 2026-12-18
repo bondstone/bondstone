@@ -18,7 +18,7 @@ go test ./cmd/bondstone -run 'TestScripts/req-set-'               # init: REQ-SE
 go test ./cmd/bondstone -run 'TestScripts/req-(cfg-022|rul-018|rul-020)'   # every fix offered
 go test ./cmd/bondstone -run 'TestScripts/req-adp-010'            # with and without Spec Kit
 go test ./cmd/bondstone -run 'TestSkill|TestReadme|TestFormatReference|TestEveryRuleHasAFixture|TestOnlyTheAdapterNamesSpecKit'
-go test ./internal/dist                                           # archives, same bytes, checksums, tag, formula, release.yml
+go test ./internal/dist                                           # archives, same bytes, checksums, tag, release.yml
 go test ./cmd/bondstone -run 'TestPackages|TestInstallScripts'    # REQ-SET-001, 002, 005 on this repository
 ```
 
@@ -42,8 +42,8 @@ Expected: 14 pins, 11 views, `bondstone check reports 0 errors and 0 warnings.`,
 
 ## The clean installation and publishing
 
-- CI runs `.github/workflows/packages.yml` on every push: the installation test on Linux, macOS and Windows without Go, and `brew install` of both formulae on macOS.
-- Publishing is shown in the user's scratch repository and tap: push `v1.0.0`, `library-v1.0.0`, `v1.1.0-rc.1` on a commit at that version, and `v1.0.1` on a commit at 1.0.0; the last must fail in `plan` and publish nothing, the pre-release must write no formula. Then `brew install <user>/<tap>/bondstone <user>/<tap>/bondstone-library`.
+- CI runs `.github/workflows/packages.yml` on every push: the installation test on Linux, macOS and Windows without Go.
+- Publishing is shown in the user's scratch repository: push `v1.0.0`, `library-v1.0.0`, `v1.1.0-rc.1` on a commit at that version, and `v1.0.1` on a commit at 1.0.0; the last must fail in `plan` and publish nothing, and the pre-release must be marked as one.
 
 ## The whole build
 

@@ -372,6 +372,17 @@ The implementing tasks above tagged the code of every requirement. Statuses move
 
 ---
 
+## Phase 15: No Homebrew
+
+**Purpose**: The user decided on 2026-12-18, after the scratch runs of T061 had shown both formulae to work, to publish without Homebrew for now. This phase takes out what T048, T053, T055, T060, T102 and T127 built for it, and the part of T124 that only the formulae used; the commit 41c38ab holds all of it, for when Homebrew is wanted.
+
+- [X] T129 [US5] Remove `Formula`, `ParseSums` and their tests from `internal/dist/`, `formula` from `cmd/dist/main.go`, the job `brew` from `.github/workflows/packages.yml`, and REQ-SET-006 from `docs/capabilities/CAP-setup.md` and from `delivers`; its id is not used again
+- [X] T130 [US6] Remove the job `tap`, its settings `TAP_REPOSITORY` and `TAP_TOKEN` and the output `version` of `plan`, which only it read, from `.github/workflows/release.yml`; REQ-SET-007 says no more of a formula, and `TestReleaseWorkflow` checks that the workflow has only the jobs `plan`, `packages` and `publish`
+- [X] T131 [US6] With the user's agreement, change ADR-074, which no target branch holds yet, so that a release is published to GitHub only, and give Homebrew among its alternatives; ADR-029, which is accepted on the target branch, stays as it is, since the one prefix that it decides holds
+- [X] T132 [US7] Take Homebrew out of `README.md` and REQ-SET-015, the highlights of the planned release, `AGENTS.md`, an example of CMD-packs and the other files of this feature, then run `bondstone gen`
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

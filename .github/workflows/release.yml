@@ -2,14 +2,9 @@
 # library-v<version> the library. Nothing else runs this workflow, and nothing is published before
 # the package was installed from its archives on Linux, macOS and Windows.
 #
-# Settings, each with a default that publishes for real:
-#   vars.RELEASE_REPOSITORY  where the release is created; this repository
-#   vars.TAP_REPOSITORY      where the formula is written; bondstone/homebrew-tap
-#   secrets.TAP_TOKEN        a token that can push to the tap; the job tap fails without it
+# Settings, neither of them needed to publish for real:
+#   vars.RELEASE_REPOSITORY  where the release is created; this repository by default
 #   secrets.RELEASE_TOKEN    a token that can create releases, only needed for another repository
-#
-# A failure in the job tap leaves the release without its formula. "Re-run failed jobs" writes the
-# formula; running the whole workflow again refuses, since the release exists.
 name: release
 
 on:
@@ -24,7 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       package: ${{ steps.tag.outputs.package }}
-      version: ${{ steps.tag.outputs.version }}
       prerelease: ${{ steps.tag.outputs.prerelease }}
       engine-version: ${{ steps.versions.outputs.engine-version }}
       library-version: ${{ steps.versions.outputs.library-version }}
@@ -99,51 +93,3 @@ jobs:
           if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
           gh release create "$TAG" --repo "$REPOSITORY" --title "$TAG" --notes "" "${flags[@]}" \
             "$FILES"/bondstone-* "$FILES/SHA256SUMS" "$SCRIPTS/install.sh" "$SCRIPTS/install.ps1"
-
-  tap:
-    needs: [plan, publish]
-    if: needs.plan.outputs.prerelease == 'false'
-    # One formula at a time: the formulae of tags pushed together, v<version> and
-    # library-v<version>, would otherwise be pushed to the tap at once, and the second rejected.
-    concurrency:
-      group: homebrew-tap
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.plan.outputs.package }}
-          path: ${{ runner.temp }}/package
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ vars.TAP_REPOSITORY || 'bondstone/homebrew-tap' }}
-          token: ${{ secrets.TAP_TOKEN }}
-          path: tap
-      - name: Write the formula into the tap
-        env:
-          TAG: ${{ github.ref_name }}
-          PACKAGE: ${{ needs.plan.outputs.package }}
-          VERSION: ${{ needs.plan.outputs.version }}
-          REPOSITORY: ${{ vars.RELEASE_REPOSITORY || github.repository }}
-          FILES: ${{ runner.temp }}/package
-        run: |
-          name=bondstone
-          if [ "$PACKAGE" = library ]; then name=bondstone-library; fi
-          mkdir -p tap/Formula
-          go run ./cmd/dist formula "$PACKAGE" "$VERSION" "$FILES/SHA256SUMS" \
-            "https://github.com/$REPOSITORY/releases/download/$TAG" > "$RUNNER_TEMP/$name.rb"
-          mv "$RUNNER_TEMP/$name.rb" "tap/Formula/$name.rb"
-          cd tap
-          git add "Formula/$name.rb"
-          if git diff --cached --quiet; then
-            echo "Formula/$name.rb is as it should be already"
-            exit 0
-          fi
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "$name $VERSION"
-          git push
