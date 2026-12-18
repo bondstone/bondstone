@@ -18,5 +18,6 @@
   - [013-adoption](specs/013-adoption/spec.md): Adoption (implemented)
   - [014-sources](specs/014-sources/spec.md): Sources (implemented)
   - [015-graph](specs/015-graph/spec.md): Graph (implemented)
+  - [016-library](specs/016-library/spec.md): Library (implemented)
   - [BUG-001](docs/bugs/BUG-001-a-second-gen-deletes-a-view-that-changed-in-case.md): A second gen deletes a view that changed in case (fixed)
   - [BUG-002](docs/bugs/BUG-002-a-check-against-a-base-takes-more-than-5-seconds-on-windows.md): A check against a base takes more than 5 seconds on Windows (fixed)
