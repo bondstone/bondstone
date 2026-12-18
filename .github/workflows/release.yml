@@ -103,6 +103,11 @@ jobs:
   tap:
     needs: [plan, publish]
     if: needs.plan.outputs.prerelease == 'false'
+    # One formula at a time: the formulae of tags pushed together, v<version> and
+    # library-v<version>, would otherwise be pushed to the tap at once, and the second rejected.
+    concurrency:
+      group: homebrew-tap
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

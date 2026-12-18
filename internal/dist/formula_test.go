@@ -105,11 +105,19 @@ end
 }
 
 func TestParseSums(t *testing.T) {
-	got, err := ParseSums([]byte(strings.Repeat("a", 64) + "  a.tar.gz\r\n" + strings.Repeat("b", 64) + "  b.zip\n"))
-	if err != nil || len(got) != 2 || got["a.tar.gz"] != strings.Repeat("a", 64) || got["b.zip"] != strings.Repeat("b", 64) {
-		t.Errorf("got %v, %v", got, err)
+	sums := strings.Repeat("a", 64) + "  a.tar.gz\n" + strings.Repeat("b", 64) + "  b.zip\n"
+	for name, text := range map[string]string{
+		"LF":       sums,
+		"CRLF":     strings.ReplaceAll(sums, "\n", "\r\n"),
+		"CRLF+BOM": "\ufeff" + strings.ReplaceAll(sums, "\n", "\r\n"),
+		"CR":       strings.ReplaceAll(sums, "\n", "\r"),
+	} {
+		got, err := ParseSums([]byte(text))
+		if err != nil || len(got) != 2 || got["a.tar.gz"] != strings.Repeat("a", 64) || got["b.zip"] != strings.Repeat("b", 64) {
+			t.Errorf("%s: got %v, %v", name, got, err)
+		}
 	}
-	for _, bad := range []string{"abc  a.zip\n", strings.Repeat("a", 64) + "\n"} {
+	for _, bad := range []string{"abc  a.zip\n", strings.Repeat("a", 64) + "\n", strings.Repeat("a", 64) + "  a\xff.zip\n"} {
 		if _, err := ParseSums([]byte(bad)); err == nil {
 			t.Errorf("%q was read", bad)
 		}

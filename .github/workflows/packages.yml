@@ -77,11 +77,24 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: |
+          # A folder of PATH that holds go is left out when it holds nothing else, such as Go's
+          # own bin, and is otherwise replaced by a folder of links to everything else it holds,
+          # since on some runners go lies beside bash and git.
           clean=
           IFS=: read -r -a folders <<<"$PATH"
           for folder in "${folders[@]}"; do
-            if [ -e "$folder/go" ] || [ -e "$folder/go.exe" ]; then continue; fi
-            clean=${clean:+$clean:}$folder
+            if [ ! -e "$folder/go" ] && [ ! -e "$folder/go.exe" ]; then
+              clean=${clean:+$clean:}$folder
+              continue
+            fi
+            others=()
+            for file in "$folder"/*; do
+              case ${file##*/} in go | go.exe | gofmt | gofmt.exe) ;; *) others+=("$file") ;; esac
+            done
+            [ ${#others[@]} -gt 0 ] || continue
+            links=$(mktemp -d)
+            for file in "${others[@]}"; do ln -s "$file" "$links/${file##*/}"; done
+            clean=${clean:+$clean:}$links
           done
           PATH=$clean bash install/test.sh packages/engine packages/library
 

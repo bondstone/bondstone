@@ -29,7 +29,7 @@ code:
 
 `engine` accepts the major and minor version of the running engine. A component named without a range is written with `^<major>.<minor>` of the copy it takes: the repository's own in `.bondstone/`, else the installed library's, the highest version that fits; one named with a range is written as given, in double quotes when YAML needs them. Everything else, such as rules of the profile's own, severities, waivers and git sources, is added by hand or by the commands that do so.
 
-Once its files are written, it checks the repository as `bondstone check` does without a base, says the target and the components it took, and counts the errors and warnings that the check reports, without listing them: in a repository that already has documents, these are what they break. It records no known violation; `bondstone baseline` does that when the user decides to. It fetches nothing, installs no hook, and writes no file but the profile, `.bondstone/pins.yaml` and the files of views. Commit what it wrote.
+Once its files are written, it checks the repository as `bondstone check` does without a base, says the target and the components it took, and counts the errors and warnings that the check reports, without listing them: in a repository that already has documents, these are what they break. It records no known violation; `bondstone baseline` does that when the user decides to. It fetches nothing, installs no hook, writes no file but the profile, `.bondstone/pins.yaml` and the files of views, and deletes none but a generated file that no view makes, as `bondstone gen` does, which it lists as `deleted <file> (view <view>)`. Commit what it wrote.
 
 ## Options
 
@@ -154,7 +154,7 @@ Hint: Fix the options as the errors say; bondstone packs lists the presets and a
 | `target` | `{"branch", "from": "option" \| "origin" \| "current"}`: the target branch written, and whether `--target`, `origin/HEAD` or the current branch gave it. `null` when refused. |
 | `components` | One entry per preset and adapter of the options, in the order of the profile, each `{"kind": "preset" \| "adapter", "name", "range", "version", "source": "repository" \| "library"}`: the range written and the version taken. |
 | `profile` | `{"file": ".bondstone/profile.yaml", "text"}`: the text written, or that would be. `null` when refused. |
-| `changes` | One entry per file written, or that would be, in the order of the text output, `{"action": "created" \| "written", "file", "nodes": [], "view"}`, `view` the view's full name for the file of a view, else `null`. Empty when refused. |
+| `changes` | One entry per file written or deleted, or that would be, in the order of the text output, `{"action": "created" \| "written" \| "deleted", "file", "nodes": [], "view"}`, `view` the view's full name for the file of a view, else `null`. Empty when refused. |
 | `pin-changes` | The pins it wrote, as the entries of `changes` of `bondstone update`. |
 | `pins` | The counts `pinned`, `moved`, `unpinned` and `unchanged`, as `bondstone update` gives them. |
 | `views` | The counts `written`, `deleted`, `unchanged` and `unwritten`, as `bondstone gen` gives them; `null` when refused. |

@@ -567,7 +567,7 @@ status: active
 
 - GIVEN a profile with `extends: [starter-cli@^1.0]`, the library of this repository installed, and pins that `bondstone update` wrote
 - WHEN `bondstone explain change-capability/built-activated` runs
-- THEN it names the bridge `change-capability`, the kind `node`, the description, the selector and the requirement, the severity `warn` set by `default`, the hint with `{node}` and `{target}` as written, and the fix `bondstone status {target} active`, offered by this engine; and the exit status is 0
+- THEN it names the bridge `change-capability`, the kind `node`, the description, the selector and the requirement, the severity `warn` set by `default`, the hint with `{node}` and `{target}` as written, and the fix `bondstone status {target} active` as written; and the exit status is 0
 
 #### Scenario: A fix of init
 

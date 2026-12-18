@@ -139,7 +139,12 @@ trap 'rm -rf "$tmp"' EXIT
 
 fetch "$archive" "$tmp"
 fetch SHA256SUMS "$tmp"
-expected=$(awk -v name="$archive" '$2 == name { print $1 }' "$tmp/SHA256SUMS")
+# SHA256SUMS is read as if every line ended in LF and it had no byte-order mark, as a copy that
+# passed through Windows may have them.
+expected=$(awk -v name="$archive" '
+  NR == 1 { sub(/^\357\273\277/, "") }
+  { sub(/\r$/, "") }
+  $2 == name { print $1 }' "$tmp/SHA256SUMS")
 [ -n "$expected" ] || fail "SHA256SUMS lists no $archive; nothing was changed"
 actual=$(checksum "$tmp/$archive")
 [ "$actual" = "$expected" ] || fail "$archive does not match its checksum in SHA256SUMS; nothing was changed"

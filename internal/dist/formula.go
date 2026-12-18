@@ -4,14 +4,21 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/bondstone/bondstone/internal/text"
 )
 
 var sumsLine = regexp.MustCompile(`^([0-9a-f]{64})  (\S+)$`)
 
-// ParseSums reads the text of SHA256SUMS: the checksum of each archive by its name.
-func ParseSums(text []byte) (map[string]string, error) {
+// ParseSums reads the text of SHA256SUMS: the checksum of each archive by its name. It reads it
+// as every reader of bondstone reads text, without a byte-order mark and with LF for CRLF and CR.
+func ParseSums(b []byte) (map[string]string, error) {
+	src, err := text.NewSource(SumsName, b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %v", SumsName, err)
+	}
 	out := map[string]string{}
-	for i, line := range strings.Split(strings.ReplaceAll(string(text), "\r\n", "\n"), "\n") {
+	for i, line := range strings.Split(src.Text, "\n") {
 		if line == "" {
 			continue
 		}

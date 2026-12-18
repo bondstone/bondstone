@@ -109,7 +109,9 @@ run cp -R "$prefix/share/bondstone/skill/bondstone" .claude/skills/bondstone
 
 companion=$prefix/share/bondstone/library/adapters/speckit/companion
 begin "set up Spec Kit"
-run "${specify[@]}" init --here --force --non-interactive --integration claude --script sh </dev/null
+# Spec Kit writes Claude Code's skills without Claude Code installed only when told not to look
+# for it, as on a clean machine.
+run "${specify[@]}" init --here --force --non-interactive --ignore-agent-tools --integration claude --script sh </dev/null
 begin "install the companion's extension"
 run "${specify[@]}" extension add --dev "$(native "$companion/extension")" </dev/null
 begin "install the companion's preset"

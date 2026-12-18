@@ -457,8 +457,8 @@ func TestChecksums(t *testing.T) {
 }
 
 // The scenarios of REQ-SET-005: Engine and library from a folder, A newer library replaces the
-// older one, A checksum that does not match, and PowerShell on Windows. The three of install.sh
-// run on Linux and macOS, the last on Windows.
+// older one, A checksum that does not match, Checksums with CRLF and a byte-order mark, and
+// PowerShell on Windows. The four of install.sh run on Linux and macOS, the last on Windows.
 func TestInstallScripts(t *testing.T) {
 	dir := headPackages(t)
 	v := version.Engine
@@ -576,6 +576,46 @@ func TestInstallScripts(t *testing.T) {
 		}
 		if after := snapshot(t, prefix); !slices.Equal(before, after) {
 			t.Errorf("the prefix changed:\n%s\nwas\n%s", strings.Join(after, "\n"), strings.Join(before, "\n"))
+		}
+	})
+
+	t.Run("Checksums with CRLF and a byte-order mark", func(t *testing.T) {
+		install := shInstaller(t, root)
+		archive := engineArchive(t, v)
+		b, err := os.ReadFile(filepath.Join(dir, "SHA256SUMS"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// The line of the archive first, where a byte-order mark would stick to its checksum.
+		var first, others []string
+		for _, line := range strings.Split(strings.TrimSuffix(string(b), "\n"), "\n") {
+			if strings.HasSuffix(line, "  "+archive) {
+				first = append(first, line)
+			} else {
+				others = append(others, line)
+			}
+		}
+		if len(first) != 1 {
+			t.Fatalf("SHA256SUMS lists %s %d times", archive, len(first))
+		}
+		changed := t.TempDir()
+		sums := "\ufeff" + strings.Join(append(first, others...), "\r\n") + "\r\n"
+		if err := os.WriteFile(filepath.Join(changed, "SHA256SUMS"), []byte(sums), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		a, err := os.ReadFile(filepath.Join(dir, archive))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(changed, archive), a, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		prefix := filepath.Join(t.TempDir(), "prefix")
+		if out, err := install("", "--version", v, "--from", changed, "--prefix", prefix); err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		if _, err := os.Stat(filepath.Join(prefix, "bin", "bondstone")); err != nil {
+			t.Error(err)
 		}
 	})
 

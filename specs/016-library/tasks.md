@@ -358,6 +358,20 @@ The implementing tasks above tagged the code of every requirement. Statuses move
 
 ---
 
+## Phase 14: Audit
+
+**Purpose**: What the audit of the build found missing, closed in this build. CI's first run of `packages.yml` on the branch failed on Linux and Windows, which T056 asks to fix.
+
+- [X] T122 [US5] In `install/test.sh`, run `specify init` with `--ignore-agent-tools`: Spec Kit 1.4.5 refuses `--integration claude` when Claude Code is not on `PATH`, as on a clean machine, and with the option it still writes `.claude/skills/`. Run `install/test.sh` on packages of HEAD with `go`, `bondstone` and `claude` off `PATH`: every step passes
+- [X] T123 [US5] In `.github/workflows/packages.yml`, take `go` off `PATH` without taking `bash` and `git` with it: a folder that holds only Go's tools is left out, and any other folder that holds `go` is replaced by a folder of links to everything else in it, since on `ubuntu-latest` go lies beside bash
+- [X] T124 [US5] Read `SHA256SUMS` as if every line ended in LF and without a byte-order mark: in `install/install.sh`, where a CR kept the archive's name from matching and a byte-order mark stuck to the first checksum; in `dist.ParseSums`, through `text.NewSource`, with its unit test for LF, CRLF, CR and a byte-order mark. Say so in REQ-SET-005, with the scenario *Checksums with CRLF and a byte-order mark* and its subtest of `TestInstallScripts`, which fails on the script of HEAD. `install.ps1` reads it with `Get-Content`, which already does
+- [X] T125 [US1] Say in REQ-SET-010 and in CMD-init that `init` deletes, as `gen` does, a generated file that no view makes, and lists it as `deleted`, also under `changes` of *Machine output*; write the scenario *A generated file that no view makes* and `testdata/scripts/req-set-010-a-generated-file-that-no-view-makes.txtar`
+- [X] T126 In *A rule of the library* of REQ-RUL-020, drop ", offered by this engine", which `explain` no longer says
+- [X] T127 [US6] In `.github/workflows/release.yml`, give the job `tap` the concurrency group `homebrew-tap`, without cancelling one in progress, so that `v<version>` and `library-v<version>` pushed together write their formulae one after the other instead of the second push to the tap being rejected; `TestReleaseWorkflow` checks the group
+- [X] T128 [US9] With the user's agreement on 2026-12-18, give the keys of a type of an adapter one list, `adapterTypeKeys` in `internal/config/adapters.go`, which `readAdapterType` refuses every other key by, with the same message, and which `config.Vocabulary` gives `TestFormatReference`, in place of a copy kept by hand; the scripts of REQ-ADP-002 pass unchanged
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

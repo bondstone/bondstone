@@ -23,15 +23,14 @@ func Vocabulary() map[string][]string {
 		}
 	}
 	out := map[string][]string{
-		"pack":    slices.Clone(packKeys),
-		"type":    slices.Clone(allTypeKeys),
-		"item":    item,
-		"field":   slices.Clone(fieldKeys),
-		"link":    slices.Clone(linkKeys),
-		"bridge":  slices.Clone(bridgeKeys),
-		"adapter": slices.Clone(adapterKeys),
-		// The keys that readAdapterType reads.
-		"adapter type": {"description", "path", "id", "title", "status", "links", "traits"},
+		"pack":         slices.Clone(packKeys),
+		"type":         slices.Clone(allTypeKeys),
+		"item":         item,
+		"field":        slices.Clone(fieldKeys),
+		"link":         slices.Clone(linkKeys),
+		"bridge":       slices.Clone(bridgeKeys),
+		"adapter":      slices.Clone(adapterKeys),
+		"adapter type": slices.Clone(adapterTypeKeys),
 		"preset":       slices.Clone(presetKeys),
 		"rule":         rule,
 		"view":         view,

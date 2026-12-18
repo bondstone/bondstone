@@ -84,7 +84,7 @@ Building the packages SHALL write, next to the archives, a file `SHA256SUMS` wit
 
 status: active
 
-The scripts `install.sh`, for sh on Linux and macOS, and `install.ps1`, for PowerShell on Windows, SHALL each install one package, the engine by default or the library when given `library`, of the version that `--version` gives, else the highest version without a pre-release part among the tags `v<version>`, or `library-v<version>` for the library, that `git ls-remote --tags` lists for the repository, from that version's GitHub release, or from the folder that `--from` names; into the prefix that `--prefix` names, else, for the library, the prefix of the `bondstone` that `PATH` finds, the parent of its folder, else `$HOME/.local`, or `%LOCALAPPDATA%\Programs\bondstone` on Windows. Each SHALL verify the archive against `SHA256SUMS` before it changes anything, replace the files of an earlier installation of the same package, the library's folder as a whole so that no component of an older version is left, say what it installed and where, and say how to add `<prefix>/bin` to `PATH` when it is not on it; when the archive does not match its checksum, or cannot be fetched, it SHALL say so, change nothing, and end with a status other than 0.
+The scripts `install.sh`, for sh on Linux and macOS, and `install.ps1`, for PowerShell on Windows, SHALL each install one package, the engine by default or the library when given `library`, of the version that `--version` gives, else the highest version without a pre-release part among the tags `v<version>`, or `library-v<version>` for the library, that `git ls-remote --tags` lists for the repository, from that version's GitHub release, or from the folder that `--from` names; into the prefix that `--prefix` names, else, for the library, the prefix of the `bondstone` that `PATH` finds, the parent of its folder, else `$HOME/.local`, or `%LOCALAPPDATA%\Programs\bondstone` on Windows. Each SHALL verify the archive against `SHA256SUMS`, read as if every line ended in LF and without a byte-order mark, before it changes anything, replace the files of an earlier installation of the same package, the library's folder as a whole so that no component of an older version is left, say what it installed and where, and say how to add `<prefix>/bin` to `PATH` when it is not on it; when the archive does not match its checksum, or cannot be fetched, it SHALL say so, change nothing, and end with a status other than 0.
 
 #### Scenario: Engine and library from a folder
 
@@ -103,6 +103,12 @@ The scripts `install.sh`, for sh on Linux and macOS, and `install.ps1`, for Powe
 - GIVEN the folder of *Engine and library from a folder* with one byte of `bondstone-1.0.0-linux-amd64.tar.gz` changed, and the prefix after an installation of 1.0.0
 - WHEN `install.sh --version 1.0.0 --from <folder>` runs on Linux on amd64
 - THEN it says that the archive does not match its checksum, leaves every file of the prefix as it was, and ends with a status other than 0
+
+#### Scenario: Checksums with CRLF and a byte-order mark
+
+- GIVEN the folder of *Engine and library from a folder* whose `SHA256SUMS` has CRLF line endings, a byte-order mark, and the line of the engine's archive for the platform first, and an empty folder `<tmp>/prefix`
+- WHEN `install.sh --version 1.0.0 --from <folder> --prefix <tmp>/prefix` runs on Linux or macOS
+- THEN `<tmp>/prefix/bin/bondstone` exists, and the exit status is 0
 
 #### Scenario: PowerShell on Windows
 
@@ -204,7 +210,7 @@ status: active
 
 status: active
 
-Once it wrote the profile, `bondstone init` SHALL pin what the configuration takes from the installed library exactly as `bondstone update` would, writing the same lines and the same `.bondstone/pins.yaml`, then write the views exactly as `bondstone gen` would, writing its lines; it SHALL fetch nothing, install no hook, and write no file but the profile, the pins and the files of views.
+Once it wrote the profile, `bondstone init` SHALL pin what the configuration takes from the installed library exactly as `bondstone update` would, writing the same lines and the same `.bondstone/pins.yaml`, then write the views exactly as `bondstone gen` would, writing its lines; it SHALL fetch nothing, install no hook, write no file but the profile, the pins and the files of views, and delete none but a generated file that no view makes, as `bondstone gen` does.
 
 #### Scenario: A new repository is set up
 
@@ -223,6 +229,12 @@ Once it wrote the profile, `bondstone init` SHALL pin what the configuration tak
 - GIVEN a new repository on `main` whose `docs/adr/README.md` was written by hand, and the library of this repository installed
 - WHEN `bondstone init --preset starter` runs
 - THEN it leaves `docs/adr/README.md` as it was, counts it as not written, writes the other views, and the exit status is 0
+
+#### Scenario: A generated file that no view makes
+
+- GIVEN a new repository on `main` whose `docs/old/list.md` starts with the line that marks a file generated for a view `gone/list`, and the library of this repository installed
+- WHEN `bondstone init --preset starter` runs
+- THEN it writes `deleted docs/old/list.md (view gone/list)` and `Views: 4 written, 1 deleted, 0 unchanged, 0 not written.`, `docs/old/list.md` no longer exists, and the exit status is 0
 
 ### REQ-SET-011: Refuse a configuration that would be wrong
 
