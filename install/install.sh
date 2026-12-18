@@ -140,11 +140,12 @@ trap 'rm -rf "$tmp"' EXIT
 fetch "$archive" "$tmp"
 fetch SHA256SUMS "$tmp"
 # SHA256SUMS is read as if every line ended in LF and it had no byte-order mark, as a copy that
-# passed through Windows may have them.
-expected=$(awk -v name="$archive" '
-  NR == 1 { sub(/^\357\273\277/, "") }
-  { sub(/\r$/, "") }
-  $2 == name { print $1 }' "$tmp/SHA256SUMS")
+# passed through Windows may have them. The mark is compared as bytes here, since an awk that
+# reads UTF-8, as macOS's does, takes \357\273\277 in a pattern for three characters.
+if [ "$(od -An -tx1 -N3 "$tmp/SHA256SUMS" | tr -d ' \t\n')" = efbbbf ]; then
+  tail -c +4 "$tmp/SHA256SUMS" >"$tmp/SHA256SUMS.new" && mv "$tmp/SHA256SUMS.new" "$tmp/SHA256SUMS"
+fi
+expected=$(tr '\r' '\n' <"$tmp/SHA256SUMS" | awk -v name="$archive" '$2 == name { print $1 }')
 [ -n "$expected" ] || fail "SHA256SUMS lists no $archive; nothing was changed"
 actual=$(checksum "$tmp/$archive")
 [ "$actual" = "$expected" ] || fail "$archive does not match its checksum in SHA256SUMS; nothing was changed"
