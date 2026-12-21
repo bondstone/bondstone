@@ -208,11 +208,12 @@ func TestEnginePackage(t *testing.T) {
 		prefix := t.TempDir()
 		unpack(t, filepath.Join(dir, engineArchive(t, v)), prefix)
 		exe := filepath.Join(prefix, "bin", "bondstone"+exeSuffix())
+		// A range names no pre-release part, and accepts the engine as the version without its own.
 		own := semver.MustParseVersion(v)
 		for _, c := range []struct {
 			engine string
 			status int
-		}{{v, 0}, {fmt.Sprintf("%d.%d.%d", own.Major, own.Minor, own.Patch+1), 3}} {
+		}{{own.String(), 0}, {fmt.Sprintf("%d.%d.%d", own.Major, own.Minor, own.Patch+1), 3}} {
 			root := t.TempDir()
 			gitOf(t, root, "init", "-q")
 			if err := os.MkdirAll(filepath.Join(root, ".bondstone"), 0o755); err != nil {
