@@ -50,6 +50,9 @@ cp stdout $WORK/out/9
 exec bondstone update --restore
 status 0
 cp stdout $WORK/out/10
+exec bondstone graph
+status 0
+cp stdout $WORK/out/11
 mv $WORK/team.git $WORK/gone.git
 exec bondstone check
 status 0
@@ -94,6 +97,10 @@ cmp stdout $WORK/out/9
 exec bondstone update --restore
 status 0
 cmp stdout $WORK/out/10
+! stderr .
+exec bondstone graph
+status 0
+cmp stdout $WORK/out/11
 ! stderr .
 cp .bondstone/pins.yaml $WORK/pins.yaml
 ! exec bondstone update

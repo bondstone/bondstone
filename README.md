@@ -29,6 +29,8 @@ Invoke-WebRequest https://github.com/bondstone/bondstone/releases/latest/downloa
 
 The scripts install into `~/.local`, or `%LOCALAPPDATA%\Programs\bondstone` on Windows, and say how to add its `bin` to `PATH`. The library goes beside the engine that `PATH` finds, which is where the engine looks for it. Both scripts verify the archive against the release's `SHA256SUMS` before they change anything. They take `--version 1.0.0`, `--prefix <folder>` and `--from <folder>` (`-Version`, `-Prefix` and `-From` in PowerShell); run one again to update.
 
+To try a release candidate, such as 1.0.0-rc.1, name it: take the script from `https://github.com/bondstone/bondstone/releases/download/v1.0.0-rc.1/`, `install.sh` or `install.ps1`, and give `--version 1.0.0-rc.1` for the engine and for the library, also in the CI below. Without a version, the scripts take the highest one that is no pre-release, and `latest` never leads to a candidate.
+
 Below, `<prefix>` is the folder the packages are installed into, such as `~/.local`.
 
 ## Set a repository up
