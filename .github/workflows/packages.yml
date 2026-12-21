@@ -1,9 +1,28 @@
 # Builds both packages from the commit, installs them on Linux, macOS and Windows without Go and
-# without bondstone, as install/test.sh says. CI calls it on every push and pull request, and
-# release.yml before it publishes anything.
+# without bondstone, as install/test.sh says. It runs on every push to main, on a pull request that
+# changes what the packages hold beyond the engine's code, how they are built or installed, or init,
+# which the test ends with, and release.yml calls it before it publishes anything.
 name: packages
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/packages.yml
+      - .github/workflows/release.yml
+      - cmd/dist/**
+      - companion/**
+      - go.mod
+      - go.sum
+      - install/**
+      - internal/cli/init.go
+      - internal/dist/**
+      - internal/library/**
+      - internal/pins/**
+      - internal/version/**
+      - library/**
+      - skill/**
   workflow_call:
     inputs:
       engine-version:
