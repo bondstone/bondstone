@@ -25,7 +25,7 @@ jobs:
         env:
           # The branch a pull request goes to, and the target branch on a push. A pull request
           # from the target branch into another one is checked without a base.
-          BASE: ${{ github.head_ref != 'bondstone-v01' && (github.base_ref || 'bondstone-v01') || '' }}
+          BASE: ${{ github.head_ref != 'main' && (github.base_ref || 'main') || '' }}
         run: bash scripts/verify.sh ${BASE:+"$BASE"}
 
   git-2-25:
@@ -52,7 +52,7 @@ jobs:
         env:
           # The branch a pull request goes to, and the target branch on a push. A pull request
           # from the target branch into another one is checked without a base.
-          BASE: ${{ github.head_ref != 'bondstone-v01' && (github.base_ref || 'bondstone-v01') || '' }}
+          BASE: ${{ github.head_ref != 'main' && (github.base_ref || 'main') || '' }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git --version

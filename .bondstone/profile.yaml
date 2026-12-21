@@ -7,7 +7,7 @@
 # profile. It also makes every view of the components in use and reports one that is missing,
 # stale, left over or blocked; bondstone gen writes them, and this repository commits them.
 # bondstone check --base also compares this repository with its target branch
-# bondstone-v01, so that statuses move along their steps and accepted decisions stay as they
+# main, so that statuses move along their steps and accepted decisions stay as they
 # were, and runs the diff rules of the components on the change. The two it raises to errors
 # are among them: a change to the code is recorded in a change record, and the references of
 # commands whose tagged code changed change too. It also reads the trailers of the commits of
@@ -41,7 +41,7 @@
 # update fetches and pins, and every other command reads offline at their pinned commit. This
 # repository lists none.
 engine: ^1.0
-target: bondstone-v01
+target: main
 extends: [starter-cli@^1.0]
 adapters: [speckit@^1.0]
 managed: [docs]

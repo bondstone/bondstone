@@ -1,5 +1,7 @@
 # Bondstone: design
 
+> **History.** This is the design that bondstone v1 was built from. It is kept as it was and no longer updated. What bondstone does today is in its [capabilities](capabilities/README.md), its [command references](cli/README.md) and its [decisions](adr/README.md), and the format of its files in the [format reference](format.md); where they disagree with this document, they are right.
+
 Bondstone is a command-line tool that keeps a repository's living documentation true, by checking it against rules stored in the same repository. Agents run it to validate their own work; git hooks and CI run it as a gate.
 
 ## About this document
