@@ -1,0 +1,28 @@
+# bondstone: REQ-EDT-002
+# Scenario: A line break
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+envfile TITLE ../title.txt
+! exec bondstone new adr $TITLE --owner sam
+status 1
+stderr '^bondstone new: the title holds a line break$'
+stderr '^Hint: Give title on one line; a value is written into one line of YAML\.$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/.gitkeep --
+
+-- title.txt --
+two
+lines

@@ -1,0 +1,59 @@
+# bondstone: REQ-DOC-004
+# Scenario: What YAML may not hold
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-001-x\.md:3:1: error document\.unreadable: duplicate key "title"'
+stdout '^docs/adr/ADR-002-y\.md:\d+:\d+: error document\.unreadable: an anchor "&t"'
+stdout '^docs/adr/ADR-003-z\.md:\d+:\d+: error document\.unreadable: an alias "\*t"'
+stdout '^docs/adr/ADR-004-w\.md:\d+:\d+: error document\.unreadable: a tag "!text"'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+title: A
+title: B
+---
+-- docs/adr/ADR-002-y.md --
+---
+title: &t A
+---
+-- docs/adr/ADR-003-z.md --
+---
+title: *t
+---
+-- docs/adr/ADR-004-w.md --
+---
+title: !text A
+---

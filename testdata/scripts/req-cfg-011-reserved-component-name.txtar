@@ -1,0 +1,24 @@
+# bondstone: REQ-CFG-011
+# Scenario: A reserved component name
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: "profile" is reserved; expected a pack name other than profile and bondstone '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [profile@^1.0]
+-- .bondstone/packs/profile/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack profile.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+-- .bondstone/packs/profile/templates/note.md --
+The body of a new note.

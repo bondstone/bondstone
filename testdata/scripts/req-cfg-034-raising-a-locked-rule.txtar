@@ -1,0 +1,45 @@
+# bondstone: REQ-CFG-034
+# Scenario: Raising a locked rule
+
+exec git init -q
+exec bondstone profile check
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+severities:
+  adr/alternatives: error
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.0]
+locks:
+  adr/alternatives: {}
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

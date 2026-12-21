@@ -1,0 +1,39 @@
+# bondstone: REQ-CFG-015
+# Scenario: Defaults and values
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:12:18: error config\.invalid: "default" in the field priority of the type note is "medium", which is not one of its values; expected one of low, high '
+stdout '^\.bondstone/packs/notes/pack\.yaml:14:18: error config\.invalid: "default" in the field topic of the type note is "today", which only a date field may have; '
+stdout '^\.bondstone/packs/notes/pack\.yaml:17:21: error config\.invalid: a value of the field count of the type note is "two"; expected a decimal integer '
+stdout '^\.bondstone/packs/notes/pack\.yaml:20:9: error config\.invalid: "pattern" in the field rank of the type note is for text fields only, and the field is integer; '
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      priority:
+        values: [low, high]
+        default: medium
+      topic:
+        default: today
+      count:
+        type: integer
+        values: [1, two]
+      rank:
+        type: integer
+        pattern: '^[0-9]$'
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

@@ -1,0 +1,16 @@
+# bondstone: REQ-CFG-010
+# Scenario: No description
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/bridges/loose/bridge\.yaml:1:1: error config\.invalid: missing required key "description" in the bridge loose '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+bridges: [loose@^1.0]
+-- .bondstone/bridges/loose/bridge.yaml --
+version: 1.0.0
+engine: ^1.0

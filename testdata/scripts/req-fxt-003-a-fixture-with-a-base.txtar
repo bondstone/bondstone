@@ -1,0 +1,139 @@
+# bondstone: REQ-FXT-003
+# Scenario: A fixture with a base
+
+source library/packs/adr/pack.yaml src/packs/adr/pack.yaml
+source library/packs/adr/templates src/packs/adr/templates
+! exec bondstone pack test src/packs/adr
+status 1
+stdout '^pass  pack adr  edited$'
+stdout '^fail  pack adr  expects-nothing$'
+stdout '^  reported, not expected: docs/adr/ADR-001-x\.md:16:1: error history\.immutable: '
+stdout '^2 fixtures: 1 passed, 1 failed, 0 skipped$'
+
+-- src/packs/adr/fixtures/edited/fixture.yaml --
+description: A fixture.
+expect:
+  - { rule: history.immutable, node: ADR-001, severity: error }
+-- src/packs/adr/fixtures/edited/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/edited/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/edited/base/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/edited/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits, completions and settings in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/expects-nothing/fixture.yaml --
+description: A fixture.
+expect: []
+-- src/packs/adr/fixtures/expects-nothing/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/expects-nothing/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/expects-nothing/base/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/expects-nothing/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits, completions and settings in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

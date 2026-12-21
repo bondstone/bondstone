@@ -1,0 +1,7 @@
+description: >-
+  A fix that comes with its bug record, adds the scenario that would have caught the
+  bug, updates the reference of the command whose code it changes and lists the bug in
+  the planned release passes every rule of starter-cli, without an adapter.
+message: |
+  Refuse habits without a name
+expect: []

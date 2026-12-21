@@ -1,0 +1,105 @@
+# Acceptance: 9. Offline
+# Content of the installed library that differs from its pin: a-library-that-differs
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+status 0
+exec bondstone gen
+status 0
+exec git add -A
+exec git commit -q -m base
+# A word of a template of adr changes in the installed library.
+replace $WORK/.home/p/share/bondstone/library/packs/adr/templates/adr.md '## Decision' '## Choice'
+! exec bondstone check --format json
+status 3
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+packs: [adr@^1.0]
+-- repo/docs/adr/ADR-001-keep-reminders-offline.md --
+---
+id: ADR-001
+type: adr
+title: Keep reminders offline
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+bridges: [decision-notes@^1.0]
+-- team.git/bridges/decision-notes/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Decisions and notes.
+requires:
+  packs: [adr@^1.0, notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "environment",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "error": {
+    "message": "pack adr 1.0.0 in the installed library differs from its pin",
+    "hint": "Install the library that holds the pinned versions, or, if the user agrees to move the pins, run bondstone update."
+  }
+}

@@ -1,0 +1,32 @@
+# bondstone: REQ-OUT-004
+# Scenario: No base and a wrong configuration
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+# Without a base, the configuration is what is wrong.
+! exec bondstone check
+status 2
+stdout 'config\.invalid: the pack nosuch has no manifest'
+
+! exec bondstone check --base
+status 3
+! stdout .
+stderr '^bondstone: the target branch main has no remote copy to compare with, and this is main\n'
+! stderr 'nosuch'
+
+! exec bondstone check --base=nosuch
+status 3
+! stdout .
+stderr '^bondstone: nosuch names no commit of this repository\n'
+! stderr 'pack'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [nosuch@^1.0]
+managed: [docs]

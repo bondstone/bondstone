@@ -1,0 +1,24 @@
+One parent has no such file, and the merge takes the file of the other.
+-- parent-2 --
+# bondstone: A
+def a():
+    a1
+    a2
+    a3
+
+
+# bondstone: B
+def b():
+    b1
+-- merge --
+# bondstone: A
+def a():
+    a1
+    a2
+    a3
+
+
+# bondstone: B
+def b():
+    b1
+-- touched --

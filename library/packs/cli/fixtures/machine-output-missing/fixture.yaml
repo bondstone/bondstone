@@ -1,0 +1,5 @@
+description: >-
+  A stable command without a section on its machine output fails; an experimental one
+  needs none.
+expect:
+  - { rule: cli/machine-output, node: CMD-add, severity: error, detail: Machine output }

@@ -1,0 +1,83 @@
+# bondstone: REQ-HIS-012
+# Scenario: A status renamed in the change
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/pack.yaml .bondstone/packs/notes/pack.yaml
+cp ../change/note-1.md docs/notes/NOTE-1.md
+cp ../change/note-2.md docs/notes/NOTE-2.md
+exec bondstone check --base=main --strict
+status 0
+stdout '^docs/notes/NOTE-1\.md: info history\.unreadable-base: NOTE-1 is not compared with its base: the status done at the base is no status of note Hint: Nothing to do when the change renamed a status or a type of note on purpose; the steps and immutability of NOTE-1 are checked again from the next change on\.$'
+stdout '^docs/notes/NOTE-2\.md: info history\.unreadable-base: NOTE-2 is not compared with its base: the status done at the base is no status of note'
+stdout -count=2 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- repo/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    traits:
+      lifecycle: {statuses: [open, done], steps: {open: [done]}}
+-- repo/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: done
+---
+
+Text.
+-- repo/docs/notes/NOTE-2.md --
+---
+id: NOTE-2
+type: note
+title: Note 2
+status: done
+---
+
+Text.
+-- change/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    traits:
+      lifecycle: {statuses: [open, closed], steps: {open: [closed]}}
+-- change/note-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: closed
+---
+
+Text.
+-- change/note-2.md --
+---
+id: NOTE-2
+type: note
+title: Note 2
+status: closed
+---
+
+Text.

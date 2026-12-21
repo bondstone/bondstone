@@ -1,0 +1,64 @@
+# bondstone: REQ-RUL-002
+# Scenario: A qualified type
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/a/A-1\.md: error profile/needs-summary: A-1 does not set the field "summary" '
+! stdout 'B-1'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+managed: [docs]
+severities: {config.unconnected: ignore}
+rules:
+  needs-summary:
+    description: A rule.
+    select: {type: a/note}
+    require: {field: summary}
+
+-- .bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  note:
+    description: A note of a.
+    id: A-{n}
+    path: docs/a/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+-- .bondstone/packs/a/templates/note.md --
+A note.
+-- .bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  note:
+    description: A note of b.
+    id: B-{n}
+    path: docs/b/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+-- .bondstone/packs/b/templates/note.md --
+A note.
+-- docs/a/A-1.md --
+---
+id: A-1
+type: a/note
+title: A-1
+---
+
+Text.
+-- docs/b/B-1.md --
+---
+id: B-1
+type: b/note
+title: B-1
+---
+
+Text.

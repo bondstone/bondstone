@@ -1,0 +1,83 @@
+# bondstone: REQ-CMP-015
+# Scenario: Every worktree shares what was fetched
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+rev V1 v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+exec git add -A
+exec git commit -q -m repo
+exec bondstone check
+cp stdout $WORK/main.out
+exec git worktree add -q $WORK/wt -b other
+# A second worktree whose branch pins a later commit of the source.
+exec git worktree add -q $WORK/later -b later
+cd $WORK/team.git
+cp $WORK/changed.yaml presets/team/preset.yaml
+exec git commit -q -a -m two
+exec git tag -f v1
+rev V2 v1
+cd $WORK/later
+exec bondstone update
+status 0
+exec git commit -q -a -m later
+mv $WORK/team.git $WORK/gone.git
+cd $WORK/wt
+exec bondstone check
+status 0
+cmp stdout $WORK/main.out
+exec bondstone packs
+stdout 'team\.git@v1, pinned at '$V1_SHORT'$'
+cd $WORK/later
+exec bondstone check
+status 0
+exec bondstone packs
+stdout 'team\.git@v1, pinned at '$V2_SHORT'$'
+cd $WORK/repo
+exec bondstone check
+status 0
+cmp stdout $WORK/main.out
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+-- repo/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- changed.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's rules.
+packs: [notes@^1.0]

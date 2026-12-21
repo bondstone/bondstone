@@ -1,0 +1,26 @@
+# bondstone: REQ-SET-013
+# Scenario: Tried first
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset starter-cli --dry-run
+status 0
+stdout '^would create \.bondstone/profile\.yaml\n  # The profile of this repository, written by bondstone init\. bondstone check reads it\.\n  engine: \^1\.0\n  target: main\n  extends: \[starter-cli@\^1\.0\]\npinned '
+stdout -count=14 '^pinned '
+stdout '^Pins: 14 pinned, 0 moved, 0 unpinned, 0 unchanged\.$'
+stdout '^would create \.bondstone/pins\.yaml$'
+stdout -count=11 '^would write [^ ]+ \(view [^ ]+\)$'
+stdout '^Views: 11 written, 0 deleted, 0 unchanged, 0 not written\.$'
+stdout '^Set up bondstone for the target branch main, with the preset starter-cli 1\.0\.0\.$'
+stdout '^bondstone check reports 0 errors and 0 warnings\.$'
+stdout '^0 errors, 0 warnings$'
+! stdout '^(created|wrote) '
+! exists .bondstone
+! exists docs
+! exists CHANGELOG.md
+exec git status --porcelain
+! stdout .

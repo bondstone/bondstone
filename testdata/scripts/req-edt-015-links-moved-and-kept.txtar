@@ -1,0 +1,212 @@
+# bondstone: REQ-EDT-015
+# Scenario: Links moved and kept
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+exec git add -A
+exec git commit -qm base
+cp specs/001-store/spec.md ../kept-0
+cp specs/001-store/plan.md ../kept-1
+cp specs/001-store/tasks.md ../kept-2
+cp docs/bugs/BUG-002-fixed.md ../kept-3
+
+exec bondstone supersede ADR-001 'Store habits locally' --owner sam
+status 0
+stdout '^Superseded ADR-001 by ADR-003 in docs/adr/ADR-003-store-habits-locally\.md; moved 3 links, kept 2\.$'
+stdout '^kept decided-by of 001-store in specs/001-store/spec\.md: finished$'
+stdout '^kept decided-by of BUG-002 in docs/bugs/BUG-002-fixed\.md: finished$'
+grep '^constrained-by: \[ADR-003, ADR-002\]$' docs/capabilities/CAP-habits.md
+grep '^constrained-by: ADR-003$' docs/capabilities/CAP-sync.md
+grep '^decided-by: ADR-003$' docs/bugs/BUG-001-open.md
+cmp specs/001-store/spec.md ../kept-0
+cmp specs/001-store/plan.md ../kept-1
+cmp specs/001-store/tasks.md ../kept-2
+cmp docs/bugs/BUG-002-fixed.md ../kept-3
+exec bondstone check --format json
+status 0
+stdout -count=4 '"rule": '
+stdout -count=4 '"rule": "document\.placeholder",\s+"severity": "warn",'
+stdout -count=4 '"node": "ADR-003",'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001, ADR-002]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/docs/capabilities/CAP-sync.md --
+---
+id: CAP-sync
+type: capability
+title: Sync
+status: active
+owner: Sam
+code: SYN
+constrained-by: ADR-001
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-SYN-001: Sync
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/specs/001-store/spec.md --
+---
+modifies: [CAP-habits]
+decided-by: [ADR-001]
+---
+# Feature Specification: Store
+-- repo/specs/001-store/plan.md --
+# Plan
+-- repo/specs/001-store/tasks.md --
+- [x] Store.
+-- repo/docs/bugs/BUG-001-open.md --
+---
+id: BUG-001
+type: bug
+title: Bug 1
+status: open
+date: 2026-01-01
+decided-by: ADR-001
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- repo/docs/bugs/BUG-002-fixed.md --
+---
+id: BUG-002
+type: bug
+title: Bug 2
+status: fixed
+date: 2026-01-01
+cause: right
+delivers: [REQ-HAB-001]
+decided-by: [ADR-001]
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: Version 1.0.0
+status: planned
+version: 1.0.0
+includes: [001-store, BUG-002]
+---
+
+## Highlights
+
+Text.
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+
+// bondstone: REQ-SYN-001
+func REQSYN001() {}

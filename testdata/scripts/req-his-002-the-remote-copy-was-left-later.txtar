@@ -1,0 +1,23 @@
+# bondstone: REQ-HIS-002
+# Scenario: The remote copy was left later
+
+cd origin
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+cd $WORK
+exec git clone -q origin clone
+cd origin
+exec git commit -q --allow-empty -m second
+cd $WORK/clone
+exec git fetch -q origin
+rev LAST origin/main
+exec git checkout -q --no-track -b work origin/main
+exec bondstone check --base
+status 0
+stdout '^Compared with origin/main at '$LAST'\.$'
+
+-- origin/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

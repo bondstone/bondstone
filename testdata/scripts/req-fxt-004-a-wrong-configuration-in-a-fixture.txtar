@@ -1,0 +1,41 @@
+# bondstone: REQ-FXT-004
+# Scenario: A wrong configuration in a fixture
+
+exec git init -q
+exec bondstone pack test
+status 0
+stdout '^pass  bridge ab  needs-the-pack$'
+
+-- .bondstone/bridges/ab/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge ab.
+requires:
+  packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/bridges/ab/fixtures/needs-the-pack/fixture.yaml --
+description: A fixture.
+expect: 
+  - { rule: config.invalid, file: <source>/bridges/ab/bridge.yaml, severity: error }
+-- .bondstone/bridges/ab/fixtures/needs-the-pack/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+bridges: [ab@^1.0]
+managed: [docs]

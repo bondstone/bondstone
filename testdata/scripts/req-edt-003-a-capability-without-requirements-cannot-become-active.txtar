@@ -1,0 +1,42 @@
+# bondstone: REQ-EDT-003
+# Scenario: A capability without requirements cannot become active
+
+source library/packs/capability repo/.bondstone/packs/capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone status CAP-export active
+status 1
+stdout '^docs/capabilities/CAP-export\.md.*: error capability/active-has-requirements: .*CAP-export'
+stdout '^1 error, 0 warnings$'
+! stdout '^edited '
+stderr '^bondstone status: the step would add 1 error; nothing was changed$'
+stderr '^Hint: Fix what is listed first, then run the command again\.$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- repo/docs/capabilities/CAP-export.md --
+---
+id: CAP-export
+type: capability
+title: Export
+status: draft
+owner: Sam
+code: EXP
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+Nothing is required yet.

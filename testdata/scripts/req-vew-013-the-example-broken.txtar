@@ -1,0 +1,71 @@
+# bondstone: REQ-VEW-013
+# Scenario: The example broken
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+cp $WORK/change/SOL-2.md docs/discovery/SOL-2-streak-freeze.md
+cp $WORK/change/reminders.py src/reminders.py
+! exec bondstone check --date 2027-01-01 --format json
+status 1
+stdout '"rule": "link\.broken",(\n[^\n]*){0,11}?\s+"node": "SOL-2",\s+"detail": "OPP-9"'
+stdout '"rule": "code\.unknown-node",(\n[^\n]*){0,11}?\s+"detail": "REQ-REM-009"'
+stdout -count=1 '"rule": "view\.'
+stdout '"rule": "view\.stale",\s+"severity": "error",\s+"file": "docs/discovery/README\.md",'
+stdout '"errors": 3,\s+"warnings": 0,'
+
+-- change/SOL-2.md --
+---
+id: SOL-2
+type: solution
+title: Streak freeze
+status: idea
+addresses: OPP-9
+---
+
+## Idea
+
+A user can freeze a streak for one day a week, so that one missed day does not reset it.
+
+## Assumptions
+
+Users who keep their streak keep their habit. A freeze does not make the streak feel worthless. It is untested.
+-- change/reminders.py --
+"""Reminders: a local notification at each habit's usual time."""
+
+from datetime import date, datetime
+
+from store import Habit, Store
+
+
+def notify(title: str, body: str) -> None:
+    """Hand a notification to the operating system."""
+    print(f"[notification] {title}: {body}")
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(store: Store, now: datetime) -> list[str]:
+    """Remind of every habit whose usual time is now, and return their names."""
+    sent = []
+    for habit in store.habits_at(now.strftime("%H:%M")):
+        if skip_reminder(store, habit, now.date()):
+            continue
+        notify("Time to " + habit.name, "Log it once you are done.")
+        sent.append(habit.name)
+    return sent
+
+
+# bondstone: REQ-REM-002
+def skip_reminder(store: Store, habit: Habit, day: date) -> bool:
+    """A habit that is already done that day gets no reminder."""
+    return store.is_done(habit, day)
+
+
+# bondstone: REQ-REM-009
+def snooze(habit: Habit) -> None:
+    """Remind again later."""

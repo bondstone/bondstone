@@ -1,0 +1,67 @@
+# bondstone: REQ-SET-009
+# Scenario: A profile exists
+
+engine $WORK/.home
+library $WORK/.home
+
+crlf crlf/.bondstone/profile.yaml
+bom crlf/.bondstone/profile.yaml
+cp crlf/.bondstone/profile.yaml crlf-before.yaml
+cp lf/.bondstone/profile.yaml lf-before.yaml
+cp $WORK/nothing empty/.bondstone/profile.yaml
+cp empty/.bondstone/profile.yaml empty-before.yaml
+
+cd lf
+exec git init -q
+settime .bondstone/profile.yaml
+settime notes.md
+! exec bondstone init --preset starter
+status 1
+stdout '^0 errors, 0 warnings$'
+stderr '^bondstone init: \.bondstone/profile\.yaml exists already$'
+stderr '^Hint: Edit it, and run bondstone profile check; bondstone init never writes over a profile\.$'
+sametime .bondstone/profile.yaml
+sametime notes.md
+cmp .bondstone/profile.yaml $WORK/lf-before.yaml
+! exists .bondstone/pins.yaml
+
+cd $WORK/crlf
+exec git init -q
+settime .bondstone/profile.yaml
+settime notes.md
+! exec bondstone init --preset starter
+status 1
+stderr '^bondstone init: \.bondstone/profile\.yaml exists already$'
+stderr '^Hint: Edit it, and run bondstone profile check; bondstone init never writes over a profile\.$'
+sametime .bondstone/profile.yaml
+sametime notes.md
+cmp .bondstone/profile.yaml $WORK/crlf-before.yaml
+! exists .bondstone/pins.yaml
+
+cd $WORK/empty
+exec git init -q
+settime .bondstone/profile.yaml
+settime notes.md
+! exec bondstone init --preset starter
+status 1
+stderr '^bondstone init: \.bondstone/profile\.yaml exists already$'
+stderr '^Hint: Edit it, and run bondstone profile check; bondstone init never writes over a profile\.$'
+sametime .bondstone/profile.yaml
+sametime notes.md
+cmp .bondstone/profile.yaml $WORK/empty-before.yaml
+! exists .bondstone/pins.yaml
+
+-- nothing --
+-- lf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+-- lf/notes.md --
+A note.
+-- crlf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+-- crlf/notes.md --
+A note.
+-- empty/.bondstone/profile.yaml --
+-- empty/notes.md --
+A note.

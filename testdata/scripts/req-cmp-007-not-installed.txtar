@@ -1,0 +1,35 @@
+# bondstone: REQ-CMP-007
+# Scenario: Not installed
+
+engine $WORK/.home/p
+exec git init -q
+! exec bondstone profile check
+status 3
+stderr '^bondstone: pack adr 1\.0\.0 is pinned but not installed$'
+engine $WORK/.home/q
+! exec bondstone profile check
+status 3
+stderr '^bondstone: pack adr 1\.0\.0 is pinned but not installed$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/pins.yaml --
+pins:
+  - kind: pack
+    name: adr
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+-- .home/p/share/bondstone/library/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- .home/p/share/bondstone/library/packs/notes/templates/note.md --
+{{ What the note says. }}

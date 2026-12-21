@@ -1,0 +1,8 @@
+description: >-
+  A new decision may start as proposed or accepted, but not as superseded or deprecated.
+message: |
+  Record decisions on caching, analytics and colours
+expect:
+  - { rule: history.new-status, node: ADR-002, severity: error }
+  - { rule: supersession.dangling, node: ADR-002, severity: warn }
+  - { rule: history.new-status, node: ADR-003, severity: error }

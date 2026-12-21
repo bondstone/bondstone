@@ -1,0 +1,53 @@
+# bondstone: REQ-CFG-040
+# Scenario: Diff requirements that nothing satisfies
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp rules.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "require" in the rule profile/first has max 0 and no min, which is 1 unless given; expected max at least 1, or min: 0, which allows none Hint: '
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "require" in the rule profile/second has min 2 above max 1; expected min at most max Hint: '
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "require" in the rule profile/third traces requirement, which are item types; expected a document type, since a traced item stands for its document Hint: '
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "base" in "base" in "nodes" in "on" in the rule profile/fifth is inside a base; expected base only in a selector that is not itself under base Hint: '
+! stdout 'profile/fourth'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- rules.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  first:
+    kind: diff
+    description: Rule first.
+    on: {code: true}
+    require: {changed: {type: capability}, max: 0}
+  second:
+    kind: diff
+    description: Rule second.
+    on: {code: true}
+    require: {exists: {type: capability}, min: 2, max: 1}
+  third:
+    kind: diff
+    description: Rule third.
+    on: {code: true}
+    require: {traced: {type: requirement}}
+  fourth:
+    kind: diff
+    description: Rule fourth.
+    on: {code: true}
+    require: {traced: {type: [requirement, capability]}}
+  fifth:
+    kind: diff
+    description: Rule fifth.
+    on: {nodes: {base: {base: {status: active}}}}
+    require: {changed: {type: capability}}

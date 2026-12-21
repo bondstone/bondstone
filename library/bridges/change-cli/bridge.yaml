@@ -1,0 +1,42 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Changes deliver commands, so that a finished change has built the commands it names
+  and their references say they exist. Works on the role change, whichever pack or tool
+  records the changes.
+requires:
+  packs: [cli@^1.0]
+  roles: [change]
+
+links:
+  delivers-commands:
+    description: >-
+      A command that this change builds or changes. Written in the change. When the
+      change is finished, each one exists: experimental, stable or deprecated.
+    from: { role: change }
+    to: command
+    inverse: delivered-by
+
+rules:
+  commands-built:
+    description: >-
+      A finished change delivers only commands that are no longer planned: what it built
+      exists, and its reference says so.
+    select: { role: change, finished: true }
+    require: { link: delivers-commands, all: { not: { status: planned } } }
+    hint: >-
+      {node} is finished but delivers {target}, which is still planned. If its code is
+      done, tag that code with "bondstone: {target}" and move it on with bondstone
+      status {target} experimental. If {target} is not part of {node} after all, remove
+      it from delivers-commands in {node}.
+  built-moved-on:
+    description: >-
+      A change that is not finished yet delivers no planned command whose code is
+      already tagged: a command becomes experimental in the change that builds it.
+    severity: warn
+    select: { role: change, finished: false }
+    require: { link: delivers-commands, all: { not: { status: planned, tagged: true } } }
+    hint: >-
+      Code is tagged for {target}, which {node} delivers. Once that code works, move it
+      on with bondstone status {target} experimental.
+    fix: bondstone status {target} experimental

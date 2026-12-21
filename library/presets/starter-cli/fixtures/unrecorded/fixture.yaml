@@ -1,0 +1,8 @@
+description: >-
+  A change to code that updates its living spec but comes with no change record warns
+  on the change, and warns on the reference of the command whose code changed.
+message: |
+  Refuse habits without a name
+expect:
+  - { rule: starter-cli/change-recorded, severity: warn }
+  - { rule: starter-cli/references-updated, node: CMD-add, severity: warn }

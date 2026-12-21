@@ -1,0 +1,20 @@
+# bondstone: REQ-VEW-013
+# Scenario: The example is clean
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec bondstone check --date 2027-01-01
+status 0
+stdout '^0 errors, 0 warnings$'
+exec bondstone gen
+status 0
+stdout '^Views: 0 written, 0 deleted, 5 unchanged, 0 not written\.$'
+exec git status --porcelain
+! stdout .
+

@@ -1,0 +1,45 @@
+# bondstone: REQ-RUL-016
+# Scenario: A list of requirements
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/both",\s+"severity": "error",\s+"file": "docs/adr/ADR-001-x\.md",'
+stdout '"node": "ADR-001",\s+"detail": "date"'
+stdout '"node": "ADR-001",\s+"detail": "Alternatives"'
+stdout -count=2 '"rule": "profile/both",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  both:
+    description: A decision has a date and alternatives.
+    select: {type: adr}
+    require: [{field: date}, {section: Alternatives}]
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

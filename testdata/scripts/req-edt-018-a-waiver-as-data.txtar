@@ -1,0 +1,99 @@
+# bondstone: REQ-EDT-018
+# Scenario: A waiver as data
+
+source library/packs/adr a/.bondstone/packs/adr
+cd a
+exec git init -q
+exec bondstone gen
+cd $WORK
+source library/packs/adr b/.bondstone/packs/adr
+cd b
+exec git init -q
+exec bondstone gen
+cd $WORK
+
+cd a
+exec bondstone waive section.missing --node ADR-001 --until 2027-06-30 --reason 'Written with the next release' --date 2027-01-01 --format json
+status 0
+cmp stdout $WORK/want.json
+cd $WORK/b
+exec bondstone waive section.missing --node ADR-001 --until 2027-06-30 --reason 'Written with the next release' --date 2027-01-01
+status 0
+stdout '^edited \.bondstone/profile\.yaml$'
+stdout '^Waived section\.missing on node ADR-001 until 2027-06-30; it drops 1 violation now\.$'
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- a/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- b/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- want.json --
+{
+  "version": 1,
+  "command": "waive",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "changes": [
+    {
+      "action": "edited",
+      "file": ".bondstone/profile.yaml",
+      "nodes": [],
+      "view": null
+    }
+  ],
+  "dry-run": false,
+  "waiver": {
+    "rule": "section.missing",
+    "node": "ADR-001",
+    "file": null,
+    "all": null,
+    "until": "2027-06-30",
+    "reason": "Written with the next release",
+    "drops": 1
+  },
+  "refused": null
+}

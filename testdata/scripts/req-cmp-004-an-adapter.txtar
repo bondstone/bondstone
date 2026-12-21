@@ -1,0 +1,44 @@
+# bondstone: REQ-CMP-004
+# Scenario: An adapter
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+crlf $WORK/.home/p/share/bondstone/library/adapters/speckit/adapter.yaml
+bom $WORK/.home/p/share/bondstone/library/adapters/speckit/adapter.yaml
+exec bondstone update --restore
+status 0
+stdout '^Every pinned component is installed as pinned: 1 component\.$'
+source library/adapters/speckit $WORK/.home/p/share/bondstone/library/adapters/speckit
+cp changed-spec.md $WORK/.home/p/share/bondstone/library/adapters/speckit/fixtures/passes/head/specs/001-create-and-log-habits/spec.md
+exec bondstone update --restore
+status 0
+stdout '^Every pinned component is installed as pinned: 1 component\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+-- changed-spec.md --
+# Feature Specification: Create and log habits
+
+**Feature Branch**: `001-create-and-log-habits`
+
+**Created**: 2026-10-01
+
+**Status**: Draft
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Create and log habits (Priority: P1)
+
+A user creates the habits they want to keep and logs each day they did them.
+
+**Acceptance Scenarios**:
+
+1. **Given** no habits, **When** the user creates "Read" at 21:00 and marks it as done, **Then** the habit list shows "Read" as done today
+
+## Requirements *(mandatory)*
+
+- **FR-001**: Users SHOULD be able to create a habit and log a completion.

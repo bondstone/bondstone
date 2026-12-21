@@ -1,0 +1,52 @@
+# bondstone: REQ-RUL-021
+# Scenario: A qualified name
+
+exec git init -q
+exec bondstone explain a/note
+status 0
+stdout '^a/note: a document type of the pack a$'
+stdout '^A note of a\.$'
+! stdout 'pack b'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+managed: [docs]
+severities: {config.unconnected: ignore}
+-- .bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  note:
+    description: A note of a.
+    id: A-{n}
+    path: docs/a/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+rules:
+  signed:
+    description: A note of a is signed.
+    select: {type: note}
+    require: {field: summary}
+-- .bondstone/packs/a/templates/note.md --
+A note.
+-- .bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  note:
+    description: A note of b.
+    id: B-{n}
+    path: docs/b/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+rules:
+  signed:
+    description: A note of b is signed.
+    select: {type: note}
+    require: {field: summary}
+-- .bondstone/packs/b/templates/note.md --
+A note.

@@ -1,0 +1,34 @@
+# bondstone: REQ-ADP-003
+# Scenario: Two adapters, one place
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^changes/C-1\.md: error document\.ambiguous-type: changes/C-1\.md lies in the place of a/change and b/change, of more than one adapter; expected the place of one type Hint: Change the path of one of the types, so that no file lies in both places, or use only one of the adapters\.$'
+stdout '^Checked 0 documents and 0 items\.$'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [a@^1.0, b@^1.0]
+-- .bondstone/adapters/a/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter a.
+tool: {name: a, tested: ["^1.0"]}
+types:
+  change:
+    description: A change.
+    path: "changes/{id}.md"
+-- .bondstone/adapters/b/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter b.
+tool: {name: b, tested: ["^1.0"]}
+types:
+  change:
+    description: A change.
+    path: "changes/{id}.md"
+-- changes/C-1.md --
+Text of the change.

@@ -1,0 +1,21 @@
+# bondstone: REQ-RUL-035
+# Scenario: A document type
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain capability --format json
+status 0
+stdout '(?s)"path": "[^"]*",\n    "written": \{\n      "by": "new",\n      "set": \[\n        "code"\n      \],\n      "keys": null,\n      "tool": null\n    \},\n    "fields": \['
+exec bondstone explain adr --format json
+status 0
+stdout '(?s)"written": \{\n      "by": "new",\n      "set": \[\],\n      "keys": null,\n      "tool": null\n    \}'
+exec bondstone explain capability
+status 0
+stdout '(?m)^Place: docs/capabilities/\{id\}\.md\nWritten: with bondstone new capability <title> --set code=<value>; its fields and links are top-level keys of its frontmatter\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

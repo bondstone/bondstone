@@ -1,0 +1,13 @@
+# bondstone: REQ-HIS-003
+# Scenario: No commit yet
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+! exec bondstone check --base=main
+status 3
+stderr '^bondstone: the repository has no commit to compare with\nHint: Commit the work first, or run bondstone check without --base\.$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

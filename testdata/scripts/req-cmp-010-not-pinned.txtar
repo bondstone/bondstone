@@ -1,0 +1,15 @@
+# bondstone: REQ-CMP-010
+# Scenario: Not pinned
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+! exec bondstone update --restore
+status 2
+stdout '^\.bondstone/profile\.yaml:3:11: error config\.invalid: the preset starter is not pinned; '
+! exists .bondstone/pins.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]

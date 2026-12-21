@@ -1,0 +1,40 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Reads Spec Kit features as change records: a feature folder is one document, its
+  spec, which takes the role change. Bondstone reads only a feature's id, title, status
+  and links, and never creates or changes Spec Kit's files.
+tool:
+  name: spec-kit
+  tested: ["=1.4.5"]
+
+types:
+  feature:
+    description: >-
+      One Spec Kit feature: a folder under specs/ with its spec, plan and task list,
+      created and worked on with Spec Kit's own commands, never with bondstone new or
+      bondstone status. Its id is the folder's name, such as 001-snooze-reminder. Its
+      status follows from its files: specified with a spec only, planned once it has a
+      plan, implemented once every task in its task list is ticked. The spec's
+      frontmatter names, as ids, the nodes the feature is linked to.
+    path: specs/{id}/spec.md
+    id: "{n:3}-{slug}"
+    title: { heading: 1, pattern: "^Feature Specification: (.+)$" }
+    links: frontmatter
+    traits:
+      derived-status:
+        - { status: implemented, when: { tasks-done: tasks.md } }
+        - { status: planned, when: { exists: plan.md } }
+        - { status: specified, when: { exists: spec.md } }
+      finished: [implemented]
+
+roles:
+  change: [feature]
+
+views:
+  features:
+    file: specs/README.md
+    title: Features
+    layout: table
+    select: { type: feature }
+    columns: [id, title, status]

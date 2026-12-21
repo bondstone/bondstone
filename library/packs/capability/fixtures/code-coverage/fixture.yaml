@@ -1,0 +1,6 @@
+description: >-
+  An active requirement without a tag warns, and so does a tag that still names a
+  removed requirement. A planned requirement may already be tagged, and needs no tag.
+expect:
+  - { rule: code.uncovered, node: REQ-HAB-002, severity: warn }
+  - { rule: code.retired, file: src/habits.py, severity: warn }

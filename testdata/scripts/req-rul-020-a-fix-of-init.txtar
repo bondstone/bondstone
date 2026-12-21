@@ -1,0 +1,25 @@
+# bondstone: REQ-RUL-020
+# Scenario: A fix of init
+
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone explain profile/read-first
+status 0
+stdout '^Fix: bondstone init --dry-run$'
+! stdout 'not offered'
+exec bondstone explain profile/read-first --format json
+status 0
+stdout '"fix": "bondstone init --dry-run"'
+! stdout '"fix-offered"'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  read-first:
+    description: A decision is read first.
+    select: {type: adr}
+    require: {field: date}
+    fix: bondstone init --dry-run

@@ -1,0 +1,148 @@
+# bondstone: REQ-VEW-006
+# Scenario: Anchors with CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+crlf crlf/docs/capabilities/CAP-habits.md
+bom crlf/docs/capabilities/CAP-habits.md
+cd lf
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+cd ../crlf
+exec git init -q
+exec bondstone update
+exec bondstone gen
+status 0
+cmp docs/capabilities/requirements.md ../lf/docs/capabilities/requirements.md
+grep 'req-hab-004-z%C3%A4hlen' docs/capabilities/requirements.md
+
+-- lf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- lf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+What it is for.
+
+#### REQ-HAB-001: Create a habit
+
+See below.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-002: Log a completion — fast
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-003: Run `check` twice
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-004: Zählen
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+-- crlf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- crlf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+What it is for.
+
+#### REQ-HAB-001: Create a habit
+
+See below.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-002: Log a completion — fast
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-003: Run `check` twice
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+
+### REQ-HAB-004: Zählen
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works

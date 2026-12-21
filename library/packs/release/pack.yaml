@@ -1,0 +1,57 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Versions of the product with their highlights for users. There is always one planned
+  release, which finished changes are listed in as they are built; a released version is
+  dated and never edited again.
+
+types:
+  release:
+    description: >-
+      One version of the product and what it brings to its users, titled with its theme
+      or simply its version. Scaffold the next version as planned whenever none is
+      planned; a new release cannot start as released. Write its highlights as changes
+      are listed in it. When it is published, give it its date and mark it released in
+      the same change, and scaffold the next planned release. A released version is
+      never edited again.
+    id: "{version}"
+    path: docs/releases/{id}.md
+    fields:
+      version:
+        type: version
+        required: true
+        description: The semantic version, such as 1.2.0. It is also the release's id.
+      date:
+        type: date
+        description: >-
+          The day the version was released. Set it in the change that releases it, not
+          before.
+    sections: [Highlights]
+    traits:
+      lifecycle:
+        statuses: [planned, released]
+        new: [planned]
+        steps:
+          planned: [released]
+      immutable:
+        statuses: [released]
+
+rules:
+  released-dated:
+    description: >-
+      A released version has the date on which it was released, so that users can tell
+      how old it is.
+    select: { type: release, status: released }
+    require: { field: date }
+    hint: >-
+      Add "date: YYYY-MM-DD" with the day of the release to {node}, in the change that
+      releases it: once that change is merged, {node} can no longer be edited.
+
+views:
+  releases:
+    file: docs/releases/README.md
+    title: Releases
+    layout: table
+    select: { type: release }
+    columns: [id, title, status, date]
+    reverse: true

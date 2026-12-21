@@ -1,0 +1,78 @@
+# The only profile of this repository. In a repository that has none, bondstone init writes a
+# starting profile, such as the first lines of this one, and it never writes over one that exists.
+#
+# bondstone check reads this profile and checks this repository's
+# configuration, its documents, the Spec Kit features in specs/ through the adapter speckit,
+# its code tags, and the node and existence rules of the components it takes and of the
+# profile. It also makes every view of the components in use and reports one that is missing,
+# stale, left over or blocked; bondstone gen writes them, and this repository commits them.
+# bondstone check --base also compares this repository with its target branch
+# bondstone-v01, so that statuses move along their steps and accepted decisions stay as they
+# were, and runs the diff rules of the components on the change. The two it raises to errors
+# are among them: a change to the code is recorded in a change record, and the references of
+# commands whose tagged code changed change too. It also reads the trailers of the commits of
+# the change: a trailer Spec-Impact that the user agreed to exempts the diff rules that name
+# it, which are then listed as info.
+#
+# A violation that .bondstone/known.yaml records would be listed as info, marked as known; this
+# repository has no such list. Only bondstone baseline --prune, which removes the entries that
+# match nothing, may change a list without the user. bondstone report counts what is put off,
+# and bondstone check --format sarif writes the check for code hosts.
+#
+# bondstone context says, before an edit, what the files at hand concern and what the diff
+# rules of this profile will ask, reading this configuration as bondstone check does and
+# changing nothing. bondstone graph exports the nodes, links and code tags that this
+# configuration makes of the repository, or the part around given ids, as text, JSON or a
+# Mermaid flowchart, reading it as bondstone check does and changing nothing. The engine has
+# every command that the fix of a rule may name, so every fix of a rule is offered.
+#
+# bondstone new, status and supersede change documents, and bondstone waive adds to waivers
+# in this profile. Each first checks this repository as bondstone check does without a base,
+# and refuses, changing nothing, an edit that would add an error. A waiver is added only when
+# the user agrees to it.
+#
+# starter-cli and speckit come from the library installed beside the engine, pinned in
+# .bondstone/pins.yaml by bondstone update: this repository holds no copy of its packs,
+# bridges, adapters and presets, since a copy would win over the library's. After a change to
+# a component of library/, install the library as AGENTS.md says and run bondstone update,
+# here and in example/.
+#
+# The profile and a preset could also list git repositories under sources, which only bondstone
+# update fetches and pins, and every other command reads offline at their pinned commit. This
+# repository lists none.
+engine: ^1.0
+target: bondstone-v01
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+not-documents:
+  # The design and the format reference are not documents of a type; they quote ids,
+  # documents and tags of other repositories as examples.
+  - docs/design.md
+  - docs/format.md
+
+code:
+  include: ["**"]
+  exclude:
+    # Fixtures, the example and test data are repositories or files of their own: their
+    # tags name ids that this repository does not have.
+    - "library/**/fixtures/**"
+    - example/**
+    - "**/testdata/**"
+    - docs/design.md
+    - docs/format.md
+    # Not code: documents and templates, the configuration of bondstone and of the
+    # tools that work on this repository, and the scripts that drive its development.
+    - "**/*.md"
+    - .bondstone/**
+    - .specify/**
+    - .claude/**
+    - specs/**
+    - scripts/**
+    - .github/**
+    - .git*
+    - LICENSE
+
+severities:
+  starter-cli/change-recorded: error
+  starter-cli/references-updated: error

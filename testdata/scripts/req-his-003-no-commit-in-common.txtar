@@ -1,0 +1,18 @@
+# bondstone: REQ-HIS-003
+# Scenario: No commit in common
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q --orphan other
+exec git commit -q -m other
+exec git checkout -q main
+! exec bondstone check --base=other
+status 3
+stderr '^bondstone: main and other have no commit in common\nHint: Name a base that shares history with main, or run bondstone check without --base\.$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

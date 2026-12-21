@@ -1,0 +1,59 @@
+# bondstone: REQ-DOC-005
+# Scenario: No type, one place
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-001-x\.md: error document\.no-type: .*implies the type adr'
+stdout '^docs/adr/ADR-001-x\.md: error field\.missing: ADR-001 has no field "date" '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+title: Decision 1
+status: accepted
+owner: Sam
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

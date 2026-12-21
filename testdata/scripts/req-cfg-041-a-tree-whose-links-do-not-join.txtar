@@ -1,0 +1,43 @@
+# bondstone: REQ-CFG-041
+# Scenario: A tree whose links do not join
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp with-views.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "supersedes" in "follow" in the view profile/second is no link or inverse of the type capability, which "constrains" reaches; expected a link or inverse that one of them has'
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "constrained-by" in "follow" in the view profile/third is no link or inverse of the type adr, which "select" names; expected a link or inverse that one of them has'
+stdout '^2 errors, 0 warnings$'
+! stdout 'profile/first'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- with-views.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+views:
+  first:
+    file: docs/first.md
+    layout: tree
+    select: {type: adr}
+    follow: [constrains, depends-on]
+  second:
+    file: docs/second.md
+    layout: tree
+    select: {type: adr}
+    follow: [constrains, supersedes]
+  third:
+    file: docs/third.md
+    layout: tree
+    select: {type: adr}
+    follow: [constrained-by]

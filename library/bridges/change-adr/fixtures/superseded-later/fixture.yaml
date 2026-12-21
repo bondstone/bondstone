@@ -1,0 +1,6 @@
+description: >-
+  Superseding a decision that a fixed bug rests on passes without editing the bug: a
+  superseded decision is history.
+message: |
+  Count a day from 04:00 to 04:00 instead of by the calendar
+expect: []

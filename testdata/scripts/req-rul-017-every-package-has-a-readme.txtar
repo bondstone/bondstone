@@ -1,0 +1,45 @@
+# bondstone: REQ-RUL-017
+# Scenario: Every package has a README
+
+exec git init -q
+! exec bondstone check --format json
+status 1
+stdout -count=1 '"rule": "profile/readme",'
+stdout '"rule": "profile/readme",\s+"severity": "error",\s+"file": "lib/go\.mod",\s+"line": null,\s+"column": null,'
+stdout '"node": null,\s+"detail": "lib/README\.md"'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  readme:
+    kind: exists
+    description: Every package has a README.
+    files: "**/go.mod"
+    require: {document: '{dir}/README.md'}
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- go.mod --
+module root
+-- README.md --
+Root.
+-- tools/go.mod --
+module tools
+-- tools/README.md --
+Tools.
+-- lib/go.mod --
+module lib
+-- lib/Readme.md --
+Lib.

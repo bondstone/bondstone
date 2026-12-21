@@ -1,0 +1,24 @@
+# bondstone: REQ-CMP-008
+# Scenario: An adapter
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+status 0
+cmp stdout want.txt
+grep -count=1 'kind: adapter' .bondstone/pins.yaml
+grep '(?s)kind: bridge\n    name: adr-capability\n.*kind: adapter\n    name: speckit\n.*kind: preset\n    name: starter\n' .bondstone/pins.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]
+adapters: [speckit@^1.0]
+-- want.txt --
+pinned pack adr 1.0.0
+pinned pack capability 1.0.0
+pinned bridge adr-capability 1.0.0
+pinned adapter speckit 1.0.0
+pinned preset starter 1.0.0
+Pins: 5 pinned, 0 moved, 0 unpinned, 0 unchanged.

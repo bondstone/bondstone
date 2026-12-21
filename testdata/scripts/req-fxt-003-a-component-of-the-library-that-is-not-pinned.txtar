@@ -1,0 +1,46 @@
+# bondstone: REQ-FXT-003
+# Scenario: A component of the library that is not pinned
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+! exec bondstone pack test
+status 1
+stdout '^fail  pack notes  unpinned$'
+stdout '^  reported, not expected: \.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: the pack adr is not pinned; '
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/unpinned/fixture.yaml --
+description: A fixture.
+expect: []
+-- .bondstone/packs/notes/fixtures/unpinned/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0, adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/unpinned/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.

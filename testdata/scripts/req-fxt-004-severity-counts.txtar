@@ -1,0 +1,59 @@
+# bondstone: REQ-FXT-004
+# Scenario: Severity counts
+
+exec git init -q
+! exec bondstone pack test
+status 1
+stdout '^fail  pack adr  as-error$'
+stdout '^  expected, not reported: \{rule: adr/alternatives, node: ADR-001, severity: error\}$'
+stdout '^  reported, not expected: docs/adr/ADR-001-x\.md: warn adr/alternatives: '
+
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+      owned: true
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr, status: accepted}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+A decision.
+-- .bondstone/packs/adr/fixtures/as-error/fixture.yaml --
+description: A fixture.
+expect: 
+  - { rule: adr/alternatives, node: ADR-001, severity: error }
+-- .bondstone/packs/adr/fixtures/as-error/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/fixtures/as-error/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: D1
+status: accepted
+owner: kim
+---
+
+## Context
+
+Text.

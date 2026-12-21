@@ -1,0 +1,89 @@
+# bondstone: REQ-RUL-018
+# Scenario: A fix that status makes possible
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+exec bondstone check --format json
+status 0
+stdout '"rule": "change-capability/built-activated",\s+"severity": "warn",'
+stdout '"fix": \[\s+"bondstone",\s+"status",\s+"REQ-HAB-002",\s+"active"\s+\],\s+"node": "BUG-001",'
+exec bondstone status REQ-HAB-002 active
+status 0
+exec bondstone check
+status 0
+! stdout BUG-001
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [bug@^1.0, capability@^1.0]
+bridges: [bug-capability@^1.0, change-capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: Bug 1
+status: open
+date: 2026-01-01
+delivers: [REQ-HAB-002]
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Two
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+
+// bondstone: REQ-HAB-002
+func REQHAB002() {}

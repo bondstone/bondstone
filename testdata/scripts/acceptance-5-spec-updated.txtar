@@ -1,0 +1,118 @@
+# Acceptance: 5. An agent forgets the spec
+# On the example: spec-updated
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/reminders.py src/reminders.py
+cp $WORK/change/cap.md docs/capabilities/CAP-reminders.md
+rev BASE main
+exec bondstone check --base=main --date 2027-01-01 --format json
+status 0
+expand $WORK/want.json
+cmp stdout $WORK/want.json
+
+-- change/reminders.py --
+"""Reminders: a local notification at each habit's usual time."""
+
+from datetime import date, datetime
+
+from store import Habit, Store
+
+
+def notify(title: str, body: str) -> None:
+    """Hand a notification to the operating system."""
+    print(f"[notification] {title}: {body}")
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(store: Store, now: datetime) -> list[str]:
+    """Remind of every habit whose usual time is now, and return their names."""
+    sent = []
+    for habit in store.habits_at(now.strftime("%H:%M")):
+        if skip_reminder(store, habit, now.date()):
+            continue
+        notify("Time to " + habit.name, "Tap to log it once you are done.")
+        sent.append(habit.name)
+    return sent
+
+
+# bondstone: REQ-REM-002
+def skip_reminder(store: Store, habit: Habit, day: date) -> bool:
+    """A habit that is already done that day gets no reminder."""
+    return store.is_done(habit, day) or habit.paused
+-- change/cap.md --
+---
+id: CAP-reminders
+type: capability
+title: Habit reminders
+status: active
+owner: sam
+code: REM
+depends-on: CAP-habits
+constrained-by: [ADR-002, ADR-003]
+---
+
+## Purpose
+
+Users get reminded of a habit at its usual time, so that they neither forget to do it nor forget to log it.
+
+## Requirements
+
+### REQ-REM-001: Remind at the usual time
+
+The app SHALL send a notification for each habit at its usual time every day.
+
+#### Scenario: Reminder fires
+
+- GIVEN the habit "Read" at 21:00
+- WHEN it is 21:00
+- THEN the user gets the notification "Time to Read"
+
+#### Scenario: How to log
+
+- GIVEN the habit "Read" at 21:00
+- WHEN the reminder fires
+- THEN it says to tap it to log "Read"
+
+### REQ-REM-002: Skip reminders for completed habits
+
+The app SHALL NOT send the reminder of a habit that is already logged as done that day.
+
+#### Scenario: Already done
+
+- GIVEN "Read" at 21:00 is done today
+- WHEN it is 21:00
+- THEN the user gets no notification for "Read"
+
+#### Scenario: Paused
+
+- GIVEN "Read" at 21:00 is paused
+- WHEN it is 21:00
+- THEN the user gets no notification for "Read"
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 11,
+    "items": 4
+  },
+  "base": {
+    "ref": "main",
+    "commit": "$BASE"
+  }
+}

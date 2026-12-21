@@ -1,0 +1,45 @@
+# bondstone: REQ-CFG-013
+# Scenario: Placeholders that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/x/pack\.yaml:8:9: error config\.invalid: "id" in the type a is "X-\{document\.code\}", which holds \{document\.code\}, which only an item type may hold; '
+stdout '^\.bondstone/packs/x/pack\.yaml:12:9: error config\.invalid: "id" in the type b is "X-\{n:0\}", which holds \{n:0\}; expected \{n:K\} with K a number of 1 or more '
+stdout '^\.bondstone/packs/x/pack\.yaml:16:9: error config\.invalid: "id" in the type c is "X-\{author\}", which holds \{author\}, which names no field of the type; '
+stdout '^\.bondstone/packs/x/pack\.yaml:20:9: error config\.invalid: "id" in the type d is "X-\{n", which holds a \{ that opens no placeholder; '
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [x@^1.0]
+-- .bondstone/packs/x/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack x.
+types:
+  a:
+    description: An a.
+    path: docs/a/{id}.md
+    id: X-{document.code}
+  b:
+    description: A b.
+    path: docs/b/{id}.md
+    id: X-{n:0}
+  c:
+    description: A c.
+    path: docs/c/{id}.md
+    id: X-{author}
+  d:
+    description: A d.
+    path: docs/d/{id}.md
+    id: X-{n
+-- .bondstone/packs/x/templates/a.md --
+The body of a new a.
+-- .bondstone/packs/x/templates/b.md --
+The body of a new b.
+-- .bondstone/packs/x/templates/c.md --
+The body of a new c.
+-- .bondstone/packs/x/templates/d.md --
+The body of a new d.

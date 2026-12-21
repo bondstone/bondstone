@@ -1,0 +1,135 @@
+# bondstone: REQ-FXT-005
+# Scenario: A trailer that no rule opts in to
+
+exec git init -q
+exec bondstone pack test
+status 0
+stdout '^pass  pack notes  another-trailer$'
+stdout '^pass  pack notes  ignored-rule$'
+! stdout '^skip'
+stdout '^2 fixtures: 2 passed, 0 failed, 0 skipped$'
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/another-trailer/fixture.yaml --
+description: Code changes, and no note does.
+message: |
+  Change the code
+
+  Reviewed-By: kim
+expect:
+  - { rule: profile/specs-updated, severity: error }
+-- .bondstone/packs/notes/fixtures/another-trailer/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+-- .bondstone/packs/notes/fixtures/another-trailer/base/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/another-trailer/base/src/a.py --
+a = 1
+-- .bondstone/packs/notes/fixtures/another-trailer/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+-- .bondstone/packs/notes/fixtures/another-trailer/head/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/another-trailer/head/src/a.py --
+a = 2
+-- .bondstone/packs/notes/fixtures/ignored-rule/fixture.yaml --
+description: Code changes, and no note does.
+message: |
+  Change the code
+
+  spec-impact: none
+expect: []
+-- .bondstone/packs/notes/fixtures/ignored-rule/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+severities: {profile/specs-updated: ignore}
+-- .bondstone/packs/notes/fixtures/ignored-rule/base/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/ignored-rule/base/src/a.py --
+a = 1
+-- .bondstone/packs/notes/fixtures/ignored-rule/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+severities: {profile/specs-updated: ignore}
+-- .bondstone/packs/notes/fixtures/ignored-rule/head/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/ignored-rule/head/src/a.py --
+a = 2

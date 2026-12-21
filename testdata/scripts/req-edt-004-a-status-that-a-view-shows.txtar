@@ -1,0 +1,48 @@
+# bondstone: REQ-EDT-004
+# Scenario: A status that a view shows
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone status ADR-001 accepted
+status 0
+stdout '^wrote docs/adr/README\.md \(view adr/decision-log\)$'
+grep 'ADR-001.*accepted' docs/adr/README.md
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

@@ -1,0 +1,74 @@
+# bondstone: REQ-HIS-006
+# Scenario: Moved, with a step that is not allowed
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+rm docs/adr/ADR-002-sync.md
+cp ../change/adr-002.md docs/adr/ADR-002-sync-habits.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/adr/ADR-002-sync-habits\.md:5:9: error history\.step: ADR-002 was rejected at the base and is accepted now'
+! stdout 'history\.(new-status|deleted|immutable)'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-002-sync.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: rejected
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We do not sync.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-002.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We do not sync.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

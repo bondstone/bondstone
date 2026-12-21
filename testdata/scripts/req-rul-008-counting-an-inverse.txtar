@@ -1,0 +1,98 @@
+# bondstone: REQ-RUL-008
+# Scenario: Counting an inverse
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-001-x\.md: warn adr-capability/accepted-constrains: '
+! stdout 'ADR-002-x\.md: warn adr-capability'
+stdout 'names ADR-002 twice'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+constrained-by: [ADR-002, ADR-002]
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

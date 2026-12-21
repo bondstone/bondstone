@@ -1,0 +1,40 @@
+# bondstone: REQ-CFG-005
+# Scenario: Anchors, aliases, merge keys and tags
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/anchor/pack\.yaml:3:14: error config\.invalid: an anchor "&base"; bondstone reads no anchors '
+stdout '^\.bondstone/packs/alias/pack\.yaml:3:14: error config\.invalid: an alias "\*base"; bondstone reads no aliases '
+stdout '^\.bondstone/packs/merge/pack\.yaml:\d+:5: error config\.invalid: a merge key "<<"; bondstone reads no merge keys '
+stdout '^\.bondstone/packs/tag/pack\.yaml:3:14: error config\.invalid: a tag "!text"; bondstone reads no tags '
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [anchor@^1.0, alias@^1.0, merge@^1.0, tag@^1.0]
+-- .bondstone/packs/anchor/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: &base Anchored.
+-- .bondstone/packs/alias/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: *base
+-- .bondstone/packs/merge/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack merge.
+types:
+  note:
+    <<: {description: A note.}
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/merge/templates/note.md --
+The body of a new note.
+-- .bondstone/packs/tag/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: !text Tagged.

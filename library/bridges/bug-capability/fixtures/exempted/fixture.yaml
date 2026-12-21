@@ -1,0 +1,9 @@
+description: >-
+  When the spec was right and a scenario already covers the bug, a trailer Spec-Impact
+  that names the requirement exempts the fix; the violation is listed as info.
+message: |
+  Log a completion for the local day, not the UTC day
+
+  Spec-Impact: [REQ-HAB-002] "today" is the user's day; the scenario Done today covers it
+expect:
+  - { rule: bug-capability/scenario-added, node: REQ-HAB-002, severity: info, suppressed: exempted }

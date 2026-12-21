@@ -1,0 +1,58 @@
+# bondstone: REQ-CMP-008
+# Scenario: A branch that moved on
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+rev OLD main
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+cd $WORK/team.git
+cp $WORK/note.md packs/notes/templates/note.md
+exec git commit -q -a -m two
+rev NEW main
+cd $WORK/repo
+exec bondstone check
+status 0
+exec bondstone new note Reading
+grep 'What the note says\.' notes/NOTE-1.md
+rm notes/NOTE-1.md
+expand $WORK/want.txt
+exec bondstone update
+status 0
+cmp stdout $WORK/want.txt
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+extends: [team@^1.0]
+-- note.md --
+{{ What the note states. }}
+-- want.txt --
+moved source $WORKURL/team.git@main $OLD_SHORT -> $NEW_SHORT
+moved pack notes 1.0.0, content changed
+Pins: 0 pinned, 1 moved, 0 unpinned, 1 unchanged.
+Sources: 0 pinned, 1 moved, 0 unpinned, 0 unchanged.
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

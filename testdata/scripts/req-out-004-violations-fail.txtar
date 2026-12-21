@@ -1,0 +1,84 @@
+# bondstone: REQ-OUT-004
+# Scenario: Violations fail
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-001-x\.md: error section\.missing: '
+stdout '^docs/adr/ADR-001-x\.md:\d+:1: warn document\.placeholder: '
+stdout '^1 error, 1 warning$'
+cp fixed.txt docs/adr/ADR-001-x.md
+exec bondstone check
+status 0
+! stdout 'section\.missing'
+stdout 'warn document\.placeholder: '
+stdout '^0 errors, 1 warning$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+{{ Why }}
+
+## Decision
+
+Text.
+-- fixed.txt --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+{{ Why }}
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

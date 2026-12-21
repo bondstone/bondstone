@@ -1,0 +1,91 @@
+# bondstone: REQ-DOC-002
+# Scenario: Managed folders and places
+
+exec git init -q
+exec bondstone check
+status 0
+stdout '^Checked 2 documents and 0 items\.$'
+stdout '^0 errors, 0 warnings$'
+! stdout 'README'
+! stdout 'templates'
+! stdout '\.txt'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, note@^1.0]
+bridges: [link@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.
+-- .bondstone/bridges/link/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Joins them.
+requires:
+  packs: [adr@^1.0, note@^1.0]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: A note
+---
+-- src/README.md --
+# Not a document
+-- docs/adr/ADR-002-y.txt --
+Not Markdown.

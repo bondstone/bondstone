@@ -1,0 +1,47 @@
+# bondstone: REQ-RUL-017
+# Scenario: What git does not have
+
+exec git init -q
+exec bondstone check
+status 0
+! stdout 'build/'
+! stdout 'example/'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  readme:
+    kind: exists
+    description: Every package has a README.
+    files: "**/go.mod"
+    require: {document: '{dir}/README.md'}
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- go.mod --
+module root
+-- README.md --
+Root.
+-- .gitignore --
+build/
+-- build/go.mod --
+module build
+-- example/go.mod --
+module example
+-- example/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]

@@ -1,0 +1,163 @@
+# bondstone: REQ-DOC-011
+# Scenario: Too few or too many
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/adr/ADR-003-z\.md:8:1: error link\.count: .*supersedes allows at most 1 '
+stdout '^docs/cli/CMD-run\.md: error link\.count: .*implements allows at least 1 '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, cli@^1.0, capability@^1.0]
+bridges: [one@^1.0, adr-capability@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: CMD-{slug}
+    path: docs/cli/{id}.md
+-- .bondstone/packs/cli/templates/command.md --
+The body of a new command.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by: {description: Bound by., from: capability, to: adr, inverse: constrains}
+-- .bondstone/bridges/one/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge one.
+requires:
+  packs: [cli@^1.0, capability@^1.0]
+links:
+  implements: {description: Implements., from: command, to: capability, inverse: one-implemented-by, min: 1}
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: superseded
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: superseded
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/adr/ADR-003-z.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: accepted
+owner: Sam
+date: 2026-01-01
+supersedes: [ADR-001, ADR-002]
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/cli/CMD-run.md --
+---
+id: CMD-run
+type: command
+title: run
+---

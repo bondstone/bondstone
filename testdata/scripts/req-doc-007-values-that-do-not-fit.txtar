@@ -1,0 +1,170 @@
+# bondstone: REQ-DOC-007
+# Scenario: Values that do not fit
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout 'error field\.invalid: .*"status" of ADR-001 is "approved"; expected one of proposed, accepted, rejected, deprecated, superseded '
+stdout 'error field\.invalid: .*"date" of ADR-001 is "08\.12\.2026"; expected a date YYYY-MM-DD '
+stdout 'error field\.invalid: .*"code" of CAP-habits is "hab"; expected text that matches \^\[A-Z\]'
+stdout 'error field\.invalid: .*"cause" of BUG-001 is "unknown"; expected one of silent, wrong, right '
+stdout 'error field\.invalid: .*"version" of 1\.0 is "1\.0"; expected a semantic version MAJOR\.MINOR\.PATCH '
+stdout '^5 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0, release@^1.0, bug@^1.0]
+bridges: [adr-capability@^1.0, link@^1.0, link2@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date: {type: date, required: true}
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      supersedable: {link: supersedes, status: superseded}
+links:
+  supersedes: {description: Replaces., from: adr, to: adr, max: 1, inverse: superseded-by}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/packs/release/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack release.
+types:
+  release:
+    description: A release.
+    id: "{version}"
+    path: docs/releases/{id}.md
+    fields:
+      version: {type: version, required: true}
+-- .bondstone/packs/release/templates/release.md --
+The body of a new release.
+-- .bondstone/packs/bug/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack bug.
+types:
+  bug:
+    description: A bug.
+    id: BUG-{n:3}
+    path: docs/bugs/{id}-{slug}.md
+    fields:
+      cause: {values: [silent, wrong, right]}
+    traits:
+      lifecycle: {statuses: [open, fixed]}
+-- .bondstone/packs/bug/templates/bug.md --
+The body of a new bug.
+-- .bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by: {description: Bound by., from: capability, to: adr, inverse: constrains}
+-- .bondstone/bridges/link/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge link.
+requires:
+  packs: [capability@^1.0, release@^1.0]
+-- .bondstone/bridges/link2/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge link2.
+requires:
+  packs: [capability@^1.0, bug@^1.0]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: approved
+owner: Sam
+date: 08.12.2026
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: hab
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+None yet.
+-- docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: T
+status: open
+cause: unknown
+---
+-- docs/releases/1.0.md --
+---
+id: 1.0
+type: release
+title: 1.0
+version: 1.0
+---

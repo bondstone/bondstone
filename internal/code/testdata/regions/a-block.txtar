@@ -1,0 +1,13 @@
+-- code --
+# bondstone: REQ-REM-001
+def remind(habit):
+    schedule(habit)
+
+    log(habit)
+
+# bondstone: REQ-REM-002
+def skip(habit):
+    ...
+-- regions --
+1 2-5
+7 8-9

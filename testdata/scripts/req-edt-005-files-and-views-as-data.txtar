@@ -1,0 +1,80 @@
+# bondstone: REQ-EDT-005
+# Scenario: Files and views as data
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone status ADR-001 accepted --format json
+status 0
+cmp stdout ../want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- want.json --
+{
+  "version": 1,
+  "command": "status",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "changes": [
+    {
+      "action": "edited",
+      "file": "docs/adr/ADR-001-use-sqlite.md",
+      "nodes": [
+        "ADR-001"
+      ],
+      "view": null
+    },
+    {
+      "action": "written",
+      "file": "docs/adr/README.md",
+      "nodes": [],
+      "view": "adr/decision-log"
+    }
+  ],
+  "dry-run": false,
+  "status": {
+    "node": "ADR-001",
+    "file": "docs/adr/ADR-001-use-sqlite.md",
+    "from": "proposed",
+    "to": "accepted"
+  },
+  "refused": null
+}

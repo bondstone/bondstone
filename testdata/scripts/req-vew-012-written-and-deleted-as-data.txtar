@@ -1,0 +1,86 @@
+# bondstone: REQ-VEW-012
+# Scenario: Written and deleted as data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec bondstone update
+exec bondstone gen
+rm docs/adr/README.md
+exec git add -A
+exec git commit -q -m views
+cp $WORK/gone.yaml .bondstone/packs/notes/pack.yaml
+exec bondstone gen --format json
+status 0
+cmp stdout $WORK/want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, notes@^1.0]
+severities: {config.unconnected: ignore}
+-- repo/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: "docs/notes/{id}.md"
+views:
+  index:
+    file: docs/notes/README.md
+    layout: table
+    select: {type: note}
+    columns: [id]
+-- repo/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: A note
+---
+
+Text.
+-- gone.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: "docs/notes/{id}.md"
+-- want.json --
+{
+  "version": 1,
+  "command": "gen",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "changes": [
+    {
+      "action": "written",
+      "file": "docs/adr/README.md",
+      "view": "adr/decision-log"
+    },
+    {
+      "action": "deleted",
+      "file": "docs/notes/README.md",
+      "view": "notes/index"
+    }
+  ],
+  "views": {
+    "written": 1,
+    "deleted": 1,
+    "unchanged": 0,
+    "unwritten": 0
+  }
+}

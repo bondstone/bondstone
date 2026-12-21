@@ -1,0 +1,127 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Product discovery as an opportunity solution tree: outcomes the product should move,
+  opportunities that serve them, solutions that address an opportunity, and experiments
+  that test a solution before the team commits to it.
+
+types:
+  outcome:
+    description: >-
+      A measurable change in what users do that the product aims for, such as "more
+      users keep their habits for a week". It is the root of a tree of opportunities.
+      Write one for each result the team works towards, and close it when it is
+      achieved or dropped.
+    id: OUT-{n}
+    path: docs/discovery/{id}-{slug}.md
+    sections: [Measure]
+    traits:
+      lifecycle:
+        statuses: [active, achieved, dropped]
+        steps:
+          active: [achieved, dropped]
+
+  opportunity:
+    description: >-
+      A need, pain or wish of users, written in their words, such as "I forget to log my
+      habits", that would move an outcome if it were met. Write one when research shows
+      it, never a solution in disguise. Pursue it when the team works on solutions for
+      it.
+    id: OPP-{n}
+    path: docs/discovery/{id}-{slug}.md
+    sections: [Evidence]
+    traits:
+      lifecycle:
+        statuses: [open, pursuing, addressed, dropped]
+        new: [open, pursuing]
+        steps:
+          open: [pursuing, dropped]
+          pursuing: [addressed, open, dropped]
+
+  solution:
+    description: >-
+      One idea that could address an opportunity. Write it as an idea, test its riskiest
+      assumptions with experiments, and commit to it only once an experiment concluded
+      that it works. A committed solution is built as a capability.
+    id: SOL-{n}
+    path: docs/discovery/{id}-{slug}.md
+    sections: [Idea, Assumptions]
+    traits:
+      lifecycle:
+        statuses: [idea, testing, committed, discarded]
+        steps:
+          idea: [testing, discarded]
+          testing: [committed, discarded, idea]
+          committed: [discarded]
+
+  experiment:
+    description: >-
+      One test of a solution's assumption with real users, small and fast, with a
+      hypothesis and a threshold set before it starts. Plan it, run it, and conclude it
+      with a section Result that says what was measured and whether the hypothesis
+      held.
+    id: EXP-{n}
+    path: docs/discovery/{id}-{slug}.md
+    sections: [Hypothesis, Method]
+    traits:
+      lifecycle:
+        statuses: [planned, running, concluded, cancelled]
+        new: [planned, running]
+        steps:
+          planned: [running, cancelled]
+          running: [concluded, cancelled]
+
+links:
+  serves:
+    description: >-
+      The outcome that meeting this opportunity would move. Written in the opportunity.
+    from: opportunity
+    to: outcome
+    min: 1
+    max: 1
+    inverse: served-by
+  addresses:
+    description: >-
+      The opportunity that this solution would meet. Written in the solution. An idea
+      that would meet two opportunities is two solutions.
+    from: solution
+    to: opportunity
+    min: 1
+    max: 1
+    inverse: addressed-by
+  tests:
+    description: >-
+      The solution whose assumption this experiment tests. Written in the experiment.
+    from: experiment
+    to: solution
+    min: 1
+    max: 1
+    inverse: tested-by
+
+rules:
+  committed-tested:
+    description: >-
+      A committed solution has at least one concluded experiment, so that the team
+      builds only what was tested with users.
+    select: { type: solution, status: committed }
+    require: { link: tested-by, where: { status: concluded }, min: 1 }
+    hint: >-
+      Test {node} before committing to it: scaffold an experiment with bondstone new
+      experiment that names {node} under tests, run it, and conclude it with its result.
+  concluded-result:
+    description: >-
+      A concluded experiment says what was measured and whether its hypothesis held, so
+      that the decision to commit or discard can be checked.
+    select: { type: experiment, status: concluded }
+    require: { section: Result }
+    hint: >-
+      Add a section "## Result" to {node}: what was measured, against the threshold of
+      its hypothesis, and whether the hypothesis held.
+
+views:
+  tree:
+    file: docs/discovery/README.md
+    title: Opportunity solution tree
+    layout: tree
+    select: { type: outcome }
+    follow: [served-by, addressed-by, tested-by]

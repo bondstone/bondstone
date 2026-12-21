@@ -1,0 +1,6 @@
+description: >-
+  A planned command whose code is already tagged warns, with the fix that moves it on,
+  and so does an experimental command without a tag.
+expect:
+  - { rule: cli/planned-untagged, node: CMD-export, severity: warn }
+  - { rule: code.uncovered, node: CMD-log, severity: warn }

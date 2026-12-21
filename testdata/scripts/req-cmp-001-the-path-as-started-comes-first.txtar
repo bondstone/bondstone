@@ -1,0 +1,67 @@
+# bondstone: REQ-CMP-001
+# Scenario: The path as started comes first
+
+[!symlink] skip
+engine $WORK/.home/p
+mkdir $WORK/.home/other/bin
+symlink $WORK/.home/other/bin/bondstone$exe -> $WORK/.home/p/bin/bondstone$exe
+env PATH=$WORK/.home/other/bin${:}$PATH
+exec git init -q
+exec bondstone packs --format json
+status 0
+stdout '"library": "[^"]*/\.home/other/share/bondstone/library",'
+stdout '"version": "1\.1\.0",'
+! stdout '"version": "1\.0\.0",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .home/p/share/bondstone/library/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .home/p/share/bondstone/library/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .home/other/share/bondstone/library/packs/adr/pack.yaml --
+version: 1.1.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .home/other/share/bondstone/library/packs/adr/templates/adr.md --
+The body of a new adr.

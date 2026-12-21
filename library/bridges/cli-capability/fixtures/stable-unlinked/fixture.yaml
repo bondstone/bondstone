@@ -1,0 +1,6 @@
+description: >-
+  A stable command that implements no capability fails, and so does one that implements
+  a capability that is only a draft.
+expect:
+  - { rule: cli-capability/stable-implements, node: CMD-add, severity: error, detail: implements }
+  - { rule: cli-capability/implements-active, node: CMD-remind, severity: error, detail: CAP-reminders }

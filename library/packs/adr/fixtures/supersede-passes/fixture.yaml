@@ -1,0 +1,6 @@
+description: >-
+  Replacing an accepted decision by a new accepted one, as bondstone supersede does,
+  passes: only the old decision's status changes.
+message: |
+  Store habits locally with SQLite instead of Firebase
+expect: []

@@ -1,0 +1,64 @@
+# bondstone: REQ-CMP-008
+# Scenario: The file with a source
+
+engine $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+rev V1 v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+expand $WORK/want.yaml
+exec git init -q
+exec bondstone update
+status 0
+cmp .bondstone/pins.yaml $WORK/want.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1, path: bondstone}]
+extends: [team@^1.0]
+-- want.yaml --
+# Written by bondstone update. Do not edit: run bondstone update.
+pins:
+  - kind: pack
+    name: notes
+    version: 1.0.0
+    source: git
+    git: $WORKURL/team.git
+    ref: v1
+    path: bondstone
+    fingerprint: sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c
+  - kind: preset
+    name: team
+    version: 1.0.0
+    source: git
+    git: $WORKURL/team.git
+    ref: v1
+    path: bondstone
+    fingerprint: sha256:0c812ad4905715465e60f5f19cbf2fd1e0560f7186aada09440b37d461f26d0b
+sources:
+  - git: $WORKURL/team.git
+    ref: v1
+    path: bondstone
+    commit: $V1
+-- team.git/bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+-- team.git/bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/bondstone/packs/notes/templates/note.md --
+{{ What the note says. }}

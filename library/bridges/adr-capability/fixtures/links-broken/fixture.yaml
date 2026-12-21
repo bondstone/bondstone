@@ -1,0 +1,6 @@
+description: >-
+  A link to a decision that does not exist is reported, and so is a link written in the
+  decision under the inverse name, since links are written only in the capability.
+expect:
+  - { rule: link.broken, node: CAP-habits, severity: error, detail: ADR-009 }
+  - { rule: field.unknown, node: ADR-002, severity: error, detail: constrains }

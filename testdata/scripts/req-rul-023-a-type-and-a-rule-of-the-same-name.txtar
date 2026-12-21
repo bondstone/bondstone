@@ -1,0 +1,34 @@
+# bondstone: REQ-RUL-023
+# Scenario: A type and a rule of the same name
+
+exec git init -q
+exec bondstone explain memo
+status 0
+stdout '^memo: a document type of the pack notes$'
+exec bondstone explain profile/memo
+status 0
+stdout '^profile/memo: a node rule of the profile$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  memo:
+    description: A memo has a summary.
+    select: {type: memo}
+    require: {field: summary}
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memos/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+-- .bondstone/packs/notes/templates/memo.md --
+A memo.

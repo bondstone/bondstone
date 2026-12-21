@@ -1,0 +1,39 @@
+# bondstone: REQ-CFG-041
+# Scenario: A matrix whose path does not reach its columns
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp with-views.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "implements" in "path" in the view profile/first reaches the type capability, and "columns" names the type adr; expected a path whose last name reaches one of them'
+stdout '^1 error, 0 warnings$'
+! stdout 'profile/second'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0, cli@^1.0]
+bridges: [adr-capability@^1.0, cli-capability@^1.0]
+managed: [docs]
+-- with-views.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0, cli@^1.0]
+bridges: [adr-capability@^1.0, cli-capability@^1.0]
+managed: [docs]
+views:
+  first:
+    file: docs/first.md
+    layout: matrix
+    rows: {type: command}
+    columns: {type: adr}
+    path: [implements]
+  second:
+    file: docs/second.md
+    layout: matrix
+    rows: {type: command}
+    columns: {type: adr}
+    path: [implements, constrained-by]

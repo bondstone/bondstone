@@ -1,0 +1,18 @@
+# bondstone: REQ-HIS-003
+# Scenario: A commit id
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+rev FIRST HEAD
+exec git commit -q --allow-empty -m second
+exec git commit -q --allow-empty -m third
+exec bondstone check --base=$FIRST
+status 0
+stdout '^Compared with '$FIRST' at '$FIRST'\.$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

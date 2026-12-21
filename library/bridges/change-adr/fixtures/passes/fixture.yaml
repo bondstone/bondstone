@@ -1,0 +1,5 @@
+description: >-
+  A fixed bug that rests on an accepted decision passes, and so does one that rests on a
+  decision superseded since, and an open bug that rests on a decision that is still
+  proposed.
+expect: []

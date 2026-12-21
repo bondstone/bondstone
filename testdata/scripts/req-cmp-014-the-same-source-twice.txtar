@@ -1,0 +1,15 @@
+# bondstone: REQ-CMP-014
+# Scenario: The same source twice
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:3:63: error config\.invalid: the source https://example\.com/team\.git@v1 is listed again in the profile; '
+! stdout 'sam@|\bsam\b'
+! stderr 'sam@|\bsam\b'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "https://sam@example.com/team.git", ref: v1}, {git: "https://example.com/team.git", ref: v1}]
+

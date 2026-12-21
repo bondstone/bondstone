@@ -1,0 +1,26 @@
+# bondstone: REQ-ADP-004
+# Scenario: A name that does not fit
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "id.format",'
+stdout '"file": "specs/snooze-reminder/spec.md",'
+stdout '"message": "snooze-reminder does not fit the id pattern \{n:3\}-\{slug\}",'
+stdout '"rule": "profile/seen",'
+stdout '"node": "snooze-reminder",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [speckit@^1.0]
+rules:
+  seen:
+    description: A feature has a section Seen.
+    select: {type: feature}
+    require: {section: Seen}
+-- specs/snooze-reminder/spec.md --
+# Feature Specification: Snooze a reminder

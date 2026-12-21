@@ -1,0 +1,29 @@
+# bondstone: REQ-CFG-040
+# Scenario: Files that cannot be compared
+
+source library/packs/capability .bondstone/packs/capability
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout 'error config\.invalid: "require" in the rule profile/first has no key; expected key, the list of map keys to follow in the file Hint: '
+stdout 'error config\.invalid: "key" in "require" in the rule profile/second is empty; expected at least one map key Hint: '
+stdout 'error config\.invalid: "file" in "require" in the rule profile/third is "\{dir\}/setup\.cfg", which ends in none of \.json, \.yaml, \.yml and \.toml; expected a path that ends in one of them Hint: '
+stdout '^3 errors, 0 warnings$'
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  first:
+    description: Rule first.
+    select: {type: capability}
+    require: {file: '{dir}/package.json', field: title}
+  second:
+    description: Rule second.
+    select: {type: capability}
+    require: {file: '{dir}/package.json', key: [], field: title}
+  third:
+    description: Rule third.
+    select: {type: capability}
+    require: {file: '{dir}/setup.cfg', key: [version], field: title}

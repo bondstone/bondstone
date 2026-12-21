@@ -1,0 +1,45 @@
+# bondstone: REQ-CFG-022
+# Scenario: The key kept for known violations
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:10:13: error config\.invalid: Known-Violations-Reset is kept for resetting known violations, so no diff rule may name it under exempt Hint: Write the value as expected\.$'
+stdout '^\.bondstone/profile\.yaml:16:13: error config\.invalid: known-violations-reset is kept for resetting known violations, so no diff rule may name it under exempt Hint: Write the value as expected\.$'
+! stdout 'Spec-Impact'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [note@^1.0]
+rules:
+  first:
+    kind: diff
+    description: The first.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Known-Violations-Reset
+  second:
+    kind: diff
+    description: The second.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: known-violations-reset
+  third:
+    kind: diff
+    description: The third.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+-- .bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/note/templates/note.md --
+The body of a new note.

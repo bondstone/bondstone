@@ -1,0 +1,64 @@
+# bondstone: REQ-HIS-007
+# Scenario: Another type
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/record.md docs/records/R-1.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/records/R-1\.md:5:9: error history\.new-status: R-1 is new and filed, and a new record may only be received '
+stdout -count=1 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [a@^1.0, b@^1.0]
+managed: [docs]
+-- repo/.bondstone/packs/a/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack a.
+types:
+  memo:
+    description: A memo.
+    id: R-{n}
+    path: docs/records/{id}.md
+    traits:
+      lifecycle: {statuses: [open, closed]}
+-- repo/.bondstone/packs/a/templates/memo.md --
+The body of a new memo.
+-- repo/.bondstone/packs/b/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack b.
+types:
+  record:
+    description: A record.
+    id: R-{n}
+    path: docs/records/{id}.md
+    traits:
+      lifecycle: {statuses: [received, filed], new: [received]}
+-- repo/.bondstone/packs/b/templates/record.md --
+The body of a new record.
+-- repo/docs/records/R-1.md --
+---
+id: R-1
+type: memo
+title: A record
+status: closed
+---
+
+Text.
+-- change/record.md --
+---
+id: R-1
+type: record
+title: A record
+status: filed
+---
+
+Text.

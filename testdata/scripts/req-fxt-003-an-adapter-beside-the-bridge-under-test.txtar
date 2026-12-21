@@ -1,0 +1,65 @@
+# bondstone: REQ-FXT-003
+# Scenario: An adapter beside the bridge under test
+
+source library/packs/capability src/packs/capability
+source library/bridges/change-capability src/bridges/change-capability
+source library/adapters/speckit src/adapters/speckit
+rm src/bridges/change-capability/fixtures/built-not-activated
+rm src/bridges/change-capability/fixtures/capability-forgotten
+rm src/bridges/change-capability/fixtures/names-nothing
+rm src/bridges/change-capability/fixtures/not-built
+rm src/bridges/change-capability/fixtures/passes
+exec bondstone pack test src/bridges/change-capability
+status 0
+stdout '^pass  bridge change-capability  feature-not-built$'
+! stdout 'pin'
+! stdout '^fail'
+
+-- src/bridges/change-capability/fixtures/feature-not-built/fixture.yaml --
+description: >-
+  A finished feature that delivers a planned requirement fails, with the adapter
+  and the pack beside the bridge.
+expect:
+  - { rule: change-capability/delivered-built, node: 001-a, severity: error, detail: REQ-HAB-002 }
+-- src/bridges/change-capability/fixtures/feature-not-built/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+bridges: [change-capability@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+-- src/bridges/change-capability/fixtures/feature-not-built/head/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: draft
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-002: Log a completion
+
+status: planned
+
+The app SHALL let the user log that a habit was done today.
+
+#### Scenario: Done today
+
+- GIVEN the habit "Read"
+- WHEN the user marks "Read" as done
+- THEN "Read" shows as done for today
+-- src/bridges/change-capability/fixtures/feature-not-built/head/specs/001-a/spec.md --
+---
+modifies: [CAP-habits]
+delivers: [REQ-HAB-002]
+---
+# Feature Specification: Habits
+-- src/bridges/change-capability/fixtures/feature-not-built/head/specs/001-a/tasks.md --
+- [x] One.

@@ -1,0 +1,63 @@
+# bondstone: REQ-HIS-007
+# Scenario: An item with its default status
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+mkdir docs/lists
+cp ../change/list.md docs/lists/LIST-1.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/lists/LIST-1\.md:9:1: error history\.new-status: T-1 is new and done, and a new task may only be open '
+! stdout 'T-2'
+stdout -count=1 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [tasks@^1.0]
+managed: [docs]
+-- repo/.bondstone/packs/tasks/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack tasks.
+types:
+  list:
+    description: A list.
+    id: LIST-{n}
+    path: docs/lists/{id}.md
+    sections: [Tasks]
+  task:
+    description: A task.
+    item-of: list
+    section: Tasks
+    heading: "### {id}: {title}"
+    id: T-{n}
+    traits:
+      lifecycle:
+        statuses: [open, done]
+        new: [open]
+        default: done
+-- repo/.bondstone/packs/tasks/templates/list.md --
+The body of a new list.
+-- change/list.md --
+---
+id: LIST-1
+type: list
+title: The list
+---
+
+## Tasks
+
+### T-1: First
+
+Text.
+
+### T-2: Second
+
+status: open
+
+Text.

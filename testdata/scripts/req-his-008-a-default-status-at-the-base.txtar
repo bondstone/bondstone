@@ -1,0 +1,86 @@
+# bondstone: REQ-HIS-008
+# Scenario: A default status at the base
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/cap.md docs/capabilities/CAP-habits.md
+cp ../change/habits.py src/habits.py
+! exec bondstone check --base=main
+status 1
+stdout '^docs/capabilities/CAP-habits\.md:18:9: error history\.step: REQ-HAB-001 was active at the base and is planned now, which no steps of its lifecycle lead to; from active it may move to removed '
+stdout -count=1 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Behaviour 1
+
+The app SHALL do behaviour 1.
+
+#### Scenario: Behaviour 1
+
+- GIVEN a habit
+- WHEN the user does it
+- THEN behaviour 1 happens
+-- repo/src/habits.py --
+# bondstone: REQ-HAB-001
+def f_0():
+    pass
+-- change/cap.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+---
+
+## Purpose
+
+Users keep track of their habits.
+
+## Requirements
+
+### REQ-HAB-001: Behaviour 1
+
+status: planned
+
+The app SHALL do behaviour 1.
+
+#### Scenario: Behaviour 1
+
+- GIVEN a habit
+- WHEN the user does it
+- THEN behaviour 1 happens
+-- change/habits.py --
+# bondstone: REQ-HAB-001
+def f_0():
+    pass

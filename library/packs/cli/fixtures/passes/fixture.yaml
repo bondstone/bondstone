@@ -1,0 +1,4 @@
+description: >-
+  Commands in every status pass: a stable one with machine output, an experimental and a
+  deprecated one that are tagged, and a planned one that is not.
+expect: []

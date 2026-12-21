@@ -1,0 +1,8 @@
+description: >-
+  A replaced decision that is not superseded, one replaced twice, a superseded one that
+  nothing replaces and one replaced by a rejected decision are reported.
+expect:
+  - { rule: supersession.status, node: ADR-001, severity: error }
+  - { rule: supersession.multiple, node: ADR-003, severity: error }
+  - { rule: supersession.dangling, node: ADR-006, severity: warn }
+  - { rule: supersession.final, node: ADR-008, severity: error }

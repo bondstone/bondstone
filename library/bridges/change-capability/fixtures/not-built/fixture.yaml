@@ -1,0 +1,6 @@
+description: >-
+  A fixed bug that delivers a planned requirement fails, whether or not its code is
+  tagged yet.
+expect:
+  - { rule: change-capability/delivered-built, node: BUG-001, severity: error, detail: REQ-HAB-002 }
+  - { rule: change-capability/delivered-built, node: BUG-003, severity: error, detail: REQ-HAB-003 }

@@ -1,0 +1,181 @@
+# bondstone: REQ-HIS-007
+# Scenario: Start statuses
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+mkdir docs/adr
+cp ../change/docs/cli/CMD-export.md docs/cli/CMD-export.md
+cp ../change/docs/cli/CMD-log.md docs/cli/CMD-log.md
+cp ../change/docs/adr/ADR-001-x.md docs/adr/ADR-001-x.md
+cp ../change/docs/adr/ADR-002-x.md docs/adr/ADR-002-x.md
+cp ../change/src/cli.py src/cli.py
+! exec bondstone check --base=main --format json
+status 1
+stdout '"rule": "history\.new-status",\n      "severity": "error",\n      "file": "docs/adr/ADR-001-x\.md",\n      "line": 5,\n      "column": 9,\n      "message": "ADR-001 is new and superseded, and a new adr may only be proposed or accepted",\n      "hint": "Give ADR-001 one of the statuses proposed or accepted; it reaches superseded through the steps of its lifecycle in a later change\."'
+stdout '"rule": "history\.new-status",\n      "severity": "error",\n      "file": "docs/cli/CMD-export\.md",\n      "line": 5,\n      "column": 9,\n      "message": "CMD-export is new and stable, and a new command may only be planned or experimental",\n      "hint": "Give CMD-export one of the statuses planned or experimental; it reaches stable through the steps of its lifecycle in a later change\."'
+stdout -count=2 '"rule": "history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, cli@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: experimental
+summary: Does add
+---
+
+## Synopsis
+
+```text
+habits add
+```
+
+## Options
+
+None.
+
+## Exit codes
+
+0: done.
+
+## Examples
+
+```text
+habits add
+```
+-- repo/src/cli.py --
+# bondstone: CMD-add
+def f_0():
+    pass
+-- change/docs/cli/CMD-export.md --
+---
+id: CMD-export
+type: command
+title: export
+status: stable
+summary: Does export
+---
+
+## Synopsis
+
+```text
+habits export
+```
+
+## Options
+
+None.
+
+## Exit codes
+
+0: done.
+
+## Examples
+
+```text
+habits export
+```
+
+## Machine output
+
+One JSON object.
+-- change/docs/cli/CMD-log.md --
+---
+id: CMD-log
+type: command
+title: log
+status: planned
+summary: Does log
+---
+
+## Synopsis
+
+```text
+habits log
+```
+
+## Options
+
+None.
+
+## Exit codes
+
+0: done.
+
+## Examples
+
+```text
+habits log
+```
+-- change/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: superseded
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/src/cli.py --
+# bondstone: CMD-add
+def f_0():
+    pass
+
+# bondstone: CMD-export
+def f_1():
+    pass

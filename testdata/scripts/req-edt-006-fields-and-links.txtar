@@ -1,0 +1,67 @@
+# bondstone: REQ-EDT-006
+# Scenario: Fields and links
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone new capability Reminders --owner sam --set code=REM --set depends-on=CAP-habits
+status 0
+cmp docs/capabilities/CAP-reminders.md ../want.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+-- want.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: draft
+owner: sam
+code: REM
+depends-on: CAP-habits
+---
+## Purpose
+
+{{ What this capability lets its users do and why they need it, in two or three sentences. Describe the system as it will be once the capability is built, never a change or a plan. }}
+
+## Requirements
+
+{{ One heading per requirement, `### <id>: <title>`, with the id that bondstone context gives and a title that names the behaviour. Below a requirement that is not built yet, write `status: planned` as the first line. Then one sentence of what the system SHALL do, and at least one scenario: a heading `#### Scenario: <name>` with a GIVEN, a WHEN and a THEN line that a test can check. Write each behaviour once, here; change records name the requirement instead of repeating it. }}

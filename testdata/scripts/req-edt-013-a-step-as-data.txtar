@@ -1,0 +1,106 @@
+# bondstone: REQ-EDT-013
+# Scenario: A step as data
+
+source library/packs/capability repo/.bondstone/packs/capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone status REQ-HAB-002 active --format json
+status 0
+cmp stdout ../want.json
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Two
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+
+// bondstone: REQ-HAB-002
+func REQHAB002() {}
+-- want.json --
+{
+  "version": 1,
+  "command": "status",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "changes": [
+    {
+      "action": "edited",
+      "file": "docs/capabilities/CAP-habits.md",
+      "nodes": [
+        "REQ-HAB-002"
+      ],
+      "view": null
+    },
+    {
+      "action": "written",
+      "file": "docs/capabilities/backlog.md",
+      "nodes": [],
+      "view": "capability/backlog"
+    },
+    {
+      "action": "written",
+      "file": "docs/capabilities/requirements.md",
+      "nodes": [],
+      "view": "capability/requirements"
+    }
+  ],
+  "dry-run": false,
+  "status": {
+    "node": "REQ-HAB-002",
+    "file": "docs/capabilities/CAP-habits.md",
+    "from": "planned",
+    "to": "active"
+  },
+  "refused": null
+}

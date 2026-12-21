@@ -1,0 +1,11 @@
+# bondstone: REQ-FXT-003
+# Scenario: A bridge and the packs beside it
+
+source library/packs/adr src/packs/adr
+source library/packs/capability src/packs/capability
+source library/bridges/adr-capability src/bridges/adr-capability
+exec bondstone pack test src/bridges/adr-capability
+status 0
+stdout '^pass  bridge adr-capability  '
+! stdout 'pin'
+! stdout '^fail'

@@ -1,0 +1,22 @@
+# bondstone: REQ-HIS-002
+# Scenario: On the target branch without a remote copy
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+! exec bondstone check --base
+status 3
+! stdout .
+stderr '^bondstone: the target branch main has no remote copy to compare with, and this is main\nHint: Name a base with --base=<rev>, or run bondstone check without --base\.$'
+
+! exec bondstone check --base --format json
+status 3
+stdout '"outcome": "environment"'
+stdout '"message": "the target branch main has no remote copy to compare with, and this is main"'
+stdout '"hint": "Name a base with --base=<rev>, or run bondstone check without --base\."'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

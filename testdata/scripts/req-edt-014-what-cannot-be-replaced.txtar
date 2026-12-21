@@ -1,0 +1,148 @@
+# bondstone: REQ-EDT-014
+# Scenario: What cannot be replaced
+
+source library/packs/adr repo/.bondstone/packs/adr
+source library/packs/capability repo/.bondstone/packs/capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone supersede ADR-001 New --owner sam
+status 1
+stderr '^bondstone supersede: ADR-001 is proposed, and its lifecycle allows no step from there to superseded; the steps from there are accepted and rejected$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+! exec bondstone supersede ADR-002 New --owner sam
+status 1
+stderr '^bondstone supersede: ADR-002 is replaced by ADR-003 already$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+! exec bondstone supersede CAP-habits New --owner sam
+status 1
+stderr '^bondstone supersede: capability is not supersedable$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+! exec bondstone supersede REQ-HAB-001 New --owner sam
+status 1
+stderr '^bondstone supersede: REQ-HAB-001 is an item; only documents are replaced$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+! exec bondstone supersede ADR-003 New --owner sam --set supersedes=ADR-001
+status 1
+stderr '^bondstone supersede: supersedes names the replaced document, and bondstone supersede writes it$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: superseded
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: accepted
+owner: Sam
+date: 2026-01-01
+supersedes: ADR-002
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

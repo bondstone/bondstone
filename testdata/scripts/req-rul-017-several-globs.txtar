@@ -1,0 +1,37 @@
+# bondstone: REQ-RUL-017
+# Scenario: Several globs
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^cmd/a/main\.go: error profile/readme: cmd/a/main\.go needs cmd/a/README\.md, which the repository does not have '
+stdout '^tools/b/main\.go: error profile/readme: tools/b/main\.go needs tools/b/README\.md, which the repository does not have '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  readme:
+    kind: exists
+    description: Every program has a README.
+    files: ["cmd/*/main.go", "tools/*/main.go"]
+    require: {document: '{dir}/README.md'}
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- cmd/a/main.go --
+package main
+-- tools/b/main.go --
+package main

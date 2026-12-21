@@ -1,0 +1,21 @@
+# bondstone: REQ-SET-011
+# Scenario: No branch
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git commit -q --allow-empty -m first
+exec git checkout -q --detach
+exec git status --porcelain
+cp stdout $WORK/.home/before
+! exec bondstone init
+status 1
+stdout '^0 errors, 0 warnings$'
+stderr '^bondstone init: cannot tell the target branch: origin/HEAD names none and HEAD is detached$'
+stderr '^Hint: Give the branch that changes are merged into with --target <branch>\.$'
+! exists .bondstone
+exec git status --porcelain
+cmp stdout $WORK/.home/before

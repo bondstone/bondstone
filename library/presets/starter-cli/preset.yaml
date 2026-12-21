@@ -1,0 +1,48 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  For command-line tools: starter, with a reference for every command, releases and
+  bugs, all the bridges between them, and code changes that come with a change record
+  and keep command references current. Works without an adapter, since bugs are change
+  records; an adapter adds the change records of a tool that plans changes.
+extends: [starter@^1.0]
+packs: [cli@^1.0, release@^1.0, bug@^1.0]
+bridges:
+  - change-capability@^1.0
+  - change-adr@^1.0
+  - cli-capability@^1.0
+  - change-cli@^1.0
+  - bug-capability@^1.0
+  - release-change@^1.0
+
+rules:
+  change-recorded:
+    kind: diff
+    description: >-
+      A change to code comes with a change record that it creates or edits, such as a
+      feature or a bug, so that every change of behaviour can be found, reviewed and
+      released.
+    severity: warn
+    on: { code: true }
+    require: { changed: { role: change } }
+    exempt: Spec-Impact
+    hint: >-
+      Code changed, and no change record did. Do the work in a change record of the tool
+      that plans changes, or, when the change fixes a bug, record it with bondstone new
+      bug. If the change does not change behaviour, as in a refactoring or a new version
+      number, ask the user whether the commit may carry the trailer "Spec-Impact:
+      <reason>".
+  references-updated:
+    kind: diff
+    description: >-
+      A change to a command's code updates that command's reference, so that the
+      reference still says what the command does.
+    severity: warn
+    on: { code: true }
+    require: { traced: { type: command } }
+    exempt: Spec-Impact
+    hint: >-
+      Code tagged for {node} changed. Update {node} in this change: its synopsis,
+      options, exit codes, examples and machine output, wherever they no longer match the
+      code. If nothing that users see of the command changed, ask the user whether the
+      commit may carry the trailer "Spec-Impact: <reason>".

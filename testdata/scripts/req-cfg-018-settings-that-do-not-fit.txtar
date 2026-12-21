@@ -1,0 +1,47 @@
+# bondstone: REQ-CFG-018
+# Scenario: Settings that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:12:14: error config\.invalid: "owned" in "traits" in the type spec is "false"; expected true '
+stdout '^\.bondstone/packs/notes/pack\.yaml:13:28: error config\.invalid: "fields" in immutable of the type spec names "reviewer", which is no field of the type spec; '
+stdout '^\.bondstone/packs/notes/pack\.yaml:14:28: error config\.invalid: "link" in supersedable of the type spec names the link replaces, which does not go from spec to spec; '
+stdout '^\.bondstone/packs/notes/pack\.yaml:15:56: error config\.invalid: the status "active" is both in needs-code and in retired of code-traceable of the type spec; '
+stdout '^\.bondstone/packs/notes/pack\.yaml:15:75: error config\.invalid: "severity" in code-traceable of the type spec is "fatal"; expected one of error, warn, info, ignore '
+stdout '^5 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  spec:
+    description: A spec.
+    id: SPEC-{n}
+    path: docs/spec/{id}.md
+    traits:
+      lifecycle:
+        statuses: [draft, active]
+      owned: false
+      immutable: {fields: [reviewer]}
+      supersedable: {link: replaces, status: active}
+      code-traceable: {needs-code: [active], retired: [active], severity: fatal}
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memo/{id}.md
+links:
+  replaces:
+    description: The memo that this spec replaces.
+    from: spec
+    to: memo
+    inverse: replaced-by
+-- .bondstone/packs/notes/templates/spec.md --
+The body of a new spec.
+-- .bondstone/packs/notes/templates/memo.md --
+The body of a new memo.

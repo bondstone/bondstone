@@ -1,0 +1,124 @@
+# bondstone: REQ-EDT-001
+# Scenario: Other files keep their time
+
+source library/packs/adr repo/.bondstone/packs/adr
+source library/packs/capability repo/.bondstone/packs/capability
+source library/bridges/adr-capability repo/.bondstone/bridges/adr-capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+cp docs/adr/ADR-002-keep.md ../before-0
+settime docs/adr/ADR-002-keep.md
+cp docs/capabilities/CAP-habits.md ../before-1
+settime docs/capabilities/CAP-habits.md
+cp docs/capabilities/README.md ../before-2
+settime docs/capabilities/README.md
+cp docs/capabilities/requirements.md ../before-3
+settime docs/capabilities/requirements.md
+cp docs/capabilities/backlog.md ../before-4
+settime docs/capabilities/backlog.md
+cp .bondstone/profile.yaml ../before-5
+settime .bondstone/profile.yaml
+
+exec bondstone status ADR-001 accepted
+status 0
+stdout '^wrote docs/adr/README\.md \(view adr/decision-log\)$'
+grep '^status: accepted$' docs/adr/ADR-001-use-sqlite.md
+grep 'accepted' docs/adr/README.md
+cmp docs/adr/ADR-002-keep.md ../before-0
+sametime docs/adr/ADR-002-keep.md
+cmp docs/capabilities/CAP-habits.md ../before-1
+sametime docs/capabilities/CAP-habits.md
+cmp docs/capabilities/README.md ../before-2
+sametime docs/capabilities/README.md
+cmp docs/capabilities/requirements.md ../before-3
+sametime docs/capabilities/requirements.md
+cmp docs/capabilities/backlog.md ../before-4
+sametime docs/capabilities/backlog.md
+cmp .bondstone/profile.yaml ../before-5
+sametime .bondstone/profile.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-002]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

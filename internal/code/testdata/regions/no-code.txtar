@@ -1,0 +1,9 @@
+-- code --
+"""Habits."""
+# bondstone: REQ-HAB-001
+
+def create(): pass
+# bondstone: REQ-HAB-002
+-- regions --
+2 none
+5 none

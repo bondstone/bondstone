@@ -1,0 +1,38 @@
+# bondstone: REQ-CFG-014
+# Scenario: Paths that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/x/pack\.yaml:8:11: error config\.invalid: "path" in the type a is "docs/adr/\{id\}\.txt"; expected a path that ends in \.md '
+stdout '^\.bondstone/packs/x/pack\.yaml:12:11: error config\.invalid: "path" in the type b is "docs\\\\adr\\\\\{id\}\.md", which separates folders by a backslash; expected folders separated by / '
+stdout '^\.bondstone/packs/x/pack\.yaml:16:11: error config\.invalid: "path" in the type c is "docs/\{date\}/\{id\}\.md", which holds \{date\}; expected no placeholders but \{id\} and \{slug\} '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [x@^1.0]
+-- .bondstone/packs/x/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack x.
+types:
+  a:
+    description: An a.
+    id: A-{n}
+    path: docs/adr/{id}.txt
+  b:
+    description: A b.
+    id: B-{n}
+    path: docs\adr\{id}.md
+  c:
+    description: A c.
+    id: C-{n}
+    path: docs/{date}/{id}.md
+-- .bondstone/packs/x/templates/a.md --
+The body of a new a.
+-- .bondstone/packs/x/templates/b.md --
+The body of a new b.
+-- .bondstone/packs/x/templates/c.md --
+The body of a new c.

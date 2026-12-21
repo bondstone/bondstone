@@ -1,0 +1,44 @@
+# bondstone: REQ-RUL-015
+# Scenario: Text as written
+
+exec git init -q
+exec bondstone check
+status 0
+! stdout 'MOD-c'
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [mods@^1.0]
+managed: [modules]
+rules:
+  versioned:
+    description: A module has the version of its yaml.
+    select: {type: module}
+    require: {file: '{dir}/{stem}.yaml', key: [version], field: version}
+
+-- .bondstone/packs/mods/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack mods.
+types:
+  module:
+    description: A module.
+    id: MOD-{slug}
+    path: modules/{id}/module.md
+    fields:
+      version: {type: text, description: A version.}
+-- .bondstone/packs/mods/templates/module.md --
+A module.
+-- modules/MOD-c/module.md --
+---
+id: MOD-c
+type: module
+title: Module c
+version: 1.10
+---
+
+Text.
+-- modules/MOD-c/module.yaml --
+version: 1.10

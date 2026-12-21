@@ -1,0 +1,177 @@
+# bondstone: REQ-HIS-008
+# Scenario: Steps that are not allowed
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp ../change/adr-001.md docs/adr/ADR-001-x.md
+cp ../change/adr-002.md docs/adr/ADR-002-x.md
+cp ../change/adr-003.md docs/adr/ADR-003-x.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/adr/ADR-001-x\.md:5:9: error history\.step: ADR-001 was rejected at the base and is accepted now, which no steps of its lifecycle lead to; rejected is final Hint: Restore the status rejected of ADR-001, or move it only along the steps of its lifecycle\.$'
+stdout '^docs/adr/ADR-003-x\.md:5:9: error history\.step: ADR-003 was accepted at the base and is proposed now, which no steps of its lifecycle lead to; from accepted it may move to deprecated or superseded Hint: '
+stdout -count=2 'history\.'
+! stdout 'ADR-002-x'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: rejected
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- repo/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- repo/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-001.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-002.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: deprecated
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- change/adr-003.md --
+---
+id: ADR-003
+type: adr
+title: Store habits locally with SQLite
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

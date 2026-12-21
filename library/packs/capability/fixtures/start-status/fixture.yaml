@@ -1,0 +1,8 @@
+description: >-
+  A new capability may start as draft or active, and a new requirement as planned or
+  active, but not as deprecated or removed.
+message: |
+  Design reminders, archiving and export
+expect:
+  - { rule: history.new-status, node: REQ-HAB-003, severity: error }
+  - { rule: history.new-status, node: CAP-export, severity: error }

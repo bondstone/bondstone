@@ -1,0 +1,42 @@
+# bondstone: REQ-CMP-013
+# Scenario: A source that is not fetched
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+rev MAIN main
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec bondstone update
+status 0
+exec git add -A
+exec git commit -q -m repo
+exec git clone -q . $WORK/clone
+cd $WORK/clone
+exec bondstone packs --format json
+status 0
+stdout '"sources": \[\n    \{\n      "git": "'$WORKURL'/team\.git",\n      "ref": "main",\n      "path": null,\n      "commit": "'$MAIN'",\n      "fetched": false\n    \}\n  \],'
+! stdout '"source": "git"'
+stdout '"name": "adr",\n      "version": "1\.0\.0",\n      "source": "library",\n      "description": "[^\n]*",\n      "used": false,'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+packs: [adr@^1.0]
+-- team.git/packs/adr/pack.yaml --
+version: 1.1.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- team.git/packs/adr/templates/adr.md --
+The body of a new adr.

@@ -1,0 +1,126 @@
+# bondstone: REQ-EDT-003
+# Scenario: A wrong configuration
+
+source library/packs/adr repo/.bondstone/packs/adr
+
+cd repo
+cp ../bad.yaml .bondstone/packs/adr/pack.yaml
+exec git init -q
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone status ADR-001 accepted
+status 2
+stdout '^\.bondstone/packs/adr/pack\.yaml:\d+:\d+: error config\.invalid: unknown key "colour"'
+stdout '^1 error, 0 warnings$'
+! stderr .
+! exec bondstone status ADR-001 accepted --format json
+status 2
+stdout '"outcome": "configuration",'
+stdout '"changes": \[\],\s+"dry-run": false,\s+"status": null,\s+"refused": null'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- bad.yaml --
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Decisions that shaped the system, one document each, with context, decision and
+  consequences. A decided record is never edited; a new decision supersedes it.
+
+types:
+  adr:
+    description: >-
+      One decision that a later reader could not understand from the code alone: a
+      choice between real alternatives, with what led to it and what it costs. Write one
+      when such a choice comes up, as proposed, and accept it when it is agreed; it may be
+      accepted in the change that proposes it. Once accepted or rejected it is not edited
+      any more, except for its status and owner: replace it with bondstone supersede.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    fields:
+      date:
+        type: date
+        required: true
+        default: today
+        description: The day the decision was proposed.
+    sections: [Context, Decision, Consequences]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted, rejected, deprecated, superseded]
+        new: [proposed, accepted]
+        steps:
+          proposed: [accepted, rejected]
+          accepted: [deprecated, superseded]
+          deprecated: [superseded]
+      owned: true
+      immutable:
+        statuses: [accepted, rejected, deprecated, superseded]
+        fields: [status, owner]
+      supersedable:
+        link: supersedes
+        status: superseded
+
+links:
+  supersedes:
+    description: >-
+      The earlier decision that this one replaces. Written in the new decision, never in
+      the old one; bondstone supersede writes it and marks the old decision superseded.
+    from: adr
+    to: adr
+    max: 1
+    inverse: superseded-by
+
+rules:
+  alternatives:
+    description: >-
+      An accepted decision records the alternatives it did not take and why, so that a
+      later reader does not reopen them without new reasons.
+    severity: warn
+    select: { type: adr, status: accepted }
+    require: { section: Alternatives }
+    hint: >-
+      Add a section "## Alternatives" to {node} that names each option that was not
+      taken and why, in the change that accepts it. If {node} was accepted before this
+      change, it can no longer be edited: leave the warning, or replace the decision
+      with bondstone supersede.
+
+views:
+  decision-log:
+    file: docs/adr/README.md
+    title: Decision log
+    layout: table
+    select: { type: adr }
+    columns: [id, title, status, date, owner, supersedes, superseded-by]
+
+colour: red

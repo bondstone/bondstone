@@ -1,0 +1,18 @@
+# bondstone: REQ-SET-011
+# Scenario: A glob that cannot be read
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git status --porcelain
+cp stdout $WORK/.home/before
+! exec bondstone init --code '../src/**'
+status 1
+stdout '^\.bondstone/profile\.yaml:5:13: error config\.invalid: .*"\.\./src/\*\*", a path that leaves the repository'
+stderr '^bondstone init: the profile it would write is wrong$'
+! exists .bondstone
+exec git status --porcelain
+cmp stdout $WORK/.home/before

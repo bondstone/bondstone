@@ -1,0 +1,7 @@
+description: >-
+  A capability constrained by a superseded, a rejected and a deprecated decision fails
+  once for each of them.
+expect:
+  - { rule: adr-capability/open-decisions, node: CAP-habits, severity: error, detail: ADR-001 }
+  - { rule: adr-capability/open-decisions, node: CAP-habits, severity: error, detail: ADR-003 }
+  - { rule: adr-capability/open-decisions, node: CAP-habits, severity: error, detail: ADR-004 }

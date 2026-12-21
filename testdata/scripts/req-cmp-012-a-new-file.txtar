@@ -1,0 +1,15 @@
+# bondstone: REQ-CMP-012
+# Scenario: A new file
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exists .bondstone/pins.yaml
+! grep '\r' .bondstone/pins.yaml
+! grep '\x{FEFF}' .bondstone/pins.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]

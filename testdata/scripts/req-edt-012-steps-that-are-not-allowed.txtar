@@ -1,0 +1,117 @@
+# bondstone: REQ-EDT-012
+# Scenario: Steps that are not allowed
+
+source library/packs/adr repo/.bondstone/packs/adr
+source library/packs/capability repo/.bondstone/packs/capability
+source library/packs/cli repo/.bondstone/packs/cli
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone status ADR-001 proposed
+status 1
+stderr '^bondstone status: ADR-001 is accepted, and its lifecycle allows only deprecated and superseded from there$'
+stderr '^Hint: .+'
+! exec bondstone status REQ-HAB-002 done
+status 1
+stderr '^bondstone status: done is no status of requirement; its statuses are planned, active and removed$'
+! exec bondstone status CMD-add stable
+status 1
+stderr '^bondstone status: CMD-add is planned, and its lifecycle allows only experimental from there$'
+stderr '^Hint: Move it with bondstone status CMD-add experimental first; stable comes after experimental\.$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0, cli@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Two
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: planned
+summary: Adds a habit.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+None.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.

@@ -1,0 +1,84 @@
+# bondstone: REQ-EDT-009
+# Scenario: Nothing written
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+settime .bondstone/profile.yaml
+settime docs/adr/ADR-001-use-sqlite.md
+settime docs/adr/ADR-002-keep.md
+settime docs/adr/README.md
+
+exec bondstone new adr 'Use SQLite for storage' --owner sam --dry-run
+status 0
+stdout '^would create docs/adr/ADR-003-use-sqlite-for-storage\.md \(ADR-003\)$'
+stdout '^would write docs/adr/README\.md \(view adr/decision-log\)$'
+exec bondstone new adr 'Use SQLite for storage' --owner sam --dry-run --format json
+status 0
+stdout '"dry-run": true,'
+! exists docs/adr/ADR-003-use-sqlite-for-storage.md
+exec git status --porcelain
+! stdout .
+sametime .bondstone/profile.yaml
+sametime docs/adr/ADR-001-use-sqlite.md
+sametime docs/adr/ADR-002-keep.md
+sametime docs/adr/README.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

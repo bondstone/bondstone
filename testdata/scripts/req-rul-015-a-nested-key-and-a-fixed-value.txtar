@@ -1,0 +1,71 @@
+# bondstone: REQ-RUL-015
+# Scenario: A nested key and a fixed value
+
+exec git init -q
+! exec bondstone check
+status 1
+! stdout 'MOD-a'
+stdout '^modules/MOD-b/module\.md: error profile/managed: MOD-b expects "true" at tool\.bondstone\.managed of modules/MOD-b/pyproject\.toml, and it holds "false" '
+stdout '^modules/MOD-c/module\.md: error profile/managed: MOD-c expects "true" at tool\.bondstone\.managed of modules/MOD-c/pyproject\.toml, and it has no key tool\.bondstone\.managed '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [mods@^1.0]
+managed: [modules]
+rules:
+  managed:
+    description: A module is managed.
+    select: {type: module}
+    require: {file: '{dir}/pyproject.toml', key: [tool, bondstone, managed], value: 'true'}
+
+-- .bondstone/packs/mods/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack mods.
+types:
+  module:
+    description: A module.
+    id: MOD-{slug}
+    path: modules/{id}/module.md
+    fields:
+      version: {type: text, description: A version.}
+-- .bondstone/packs/mods/templates/module.md --
+A module.
+-- modules/MOD-a/module.md --
+---
+id: MOD-a
+type: module
+title: Module a
+version: 1
+---
+
+Text.
+-- modules/MOD-b/module.md --
+---
+id: MOD-b
+type: module
+title: Module b
+version: 1
+---
+
+Text.
+-- modules/MOD-c/module.md --
+---
+id: MOD-c
+type: module
+title: Module c
+version: 1
+---
+
+Text.
+-- modules/MOD-a/pyproject.toml --
+[tool.bondstone]
+managed = true
+-- modules/MOD-b/pyproject.toml --
+[tool.bondstone]
+managed = false
+-- modules/MOD-c/pyproject.toml --
+[project]
+name = "c"

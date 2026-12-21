@@ -1,0 +1,36 @@
+# bondstone: REQ-CMP-016
+# Scenario: A symbolic link in a component
+
+[!symlink] skip
+engine $WORK/.home/p
+mkdir team.git/packs/adr/templates
+symlink team.git/packs/adr/templates/adr.md -> ../../../outside.md
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+! exec bondstone update
+status 2
+stdout '^<'$WORKURL'/team\.git@main>/packs/adr/templates/adr\.md: error config\.invalid: .* is a symbolic link, which bondstone does not follow'
+! exists .bondstone/pins.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+packs: [adr@^1.0]
+-- team.git/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- team.git/outside.md --
+The body of a new adr.

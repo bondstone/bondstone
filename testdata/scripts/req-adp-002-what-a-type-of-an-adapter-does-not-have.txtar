@@ -1,0 +1,30 @@
+# bondstone: REQ-ADP-002
+# Scenario: What a type of an adapter does not have
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:9:5: error config\.invalid: "fields" of the type story is not allowed; a type of an adapter has only description, path, id, title, status, links and traits Hint: Remove the key: bondstone reads only the id, title, status and links of a tool.s file\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:10:5: error config\.invalid: "sections" of the type story is not allowed; a type of an adapter has only '
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:12:7: error config\.invalid: "owned" of the type story is not allowed; a type of an adapter has only the traits lifecycle, derived-status, finished and indexed Hint: Remove the trait\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:13:12: error config\.invalid: "links" of the type story is "header"; expected frontmatter or \{key: <key>\} Hint: Write links: frontmatter when the links are top-level keys, or links: \{key: <key>\} when they are under one key\.$'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  story:
+    description: A story.
+    path: "stories/{id}.md"
+    fields: {area: {}}
+    sections: [Summary]
+    traits:
+      owned: true
+    links: header

@@ -1,0 +1,41 @@
+# bondstone: REQ-CMP-003
+# Scenario: A symbolic link inside the library
+
+[!symlink] skip
+engine $WORK/.home/p
+symlink $WORK/.home/p/share/bondstone/library/packs/adr/templates/adr.md -> $WORK/outside/adr.md
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^<library>/packs/adr/templates/adr\.md: error config\.invalid: <library>/packs/adr/templates/adr\.md is a symbolic link, which bondstone does not follow; '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- outside/adr.md --
+The body of a new adr.
+-- .home/p/share/bondstone/library/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .home/p/share/bondstone/library/packs/adr/templates/.keep --
+

@@ -1,0 +1,8 @@
+-- code --
+// bondstone: REQ-HAB-001
+func Create() {}
+func Rename() {}
+
+func Delete() {}
+-- regions --
+1 2-3

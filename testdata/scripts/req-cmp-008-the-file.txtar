@@ -1,0 +1,31 @@
+# bondstone: REQ-CMP-008
+# Scenario: The file
+
+engine $WORK/.home/p
+exec git init -q
+exec bondstone update
+cmp .bondstone/pins.yaml want.txt
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .home/p/share/bondstone/library/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- .home/p/share/bondstone/library/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- want.txt --
+# Written by bondstone update. Do not edit: run bondstone update.
+pins:
+  - kind: pack
+    name: notes
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:c0df3923d3b9fed0a631299bede99631a102a9f7125b625021f7d05a2611a89c

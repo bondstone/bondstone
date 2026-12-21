@@ -1,0 +1,26 @@
+# bondstone: REQ-CFG-003
+# Scenario: Case counts
+
+exec git init -q
+exec git add .bondstone/profile.yaml .bondstone/packs/Adr/pack.yaml .bondstone/packs/Adr/templates/adr.md
+exec git ls-files
+stdout '^\.bondstone/packs/Adr/pack\.yaml$'
+! exec bondstone profile check
+status 2
+stdout 'the pack adr has no manifest: \.bondstone/packs/adr/pack\.yaml is missing'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/Adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+-- .bondstone/packs/Adr/templates/adr.md --
+The body of a new adr.

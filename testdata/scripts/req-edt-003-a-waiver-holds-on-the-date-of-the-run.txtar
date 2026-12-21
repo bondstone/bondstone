@@ -1,0 +1,83 @@
+# bondstone: REQ-EDT-003
+# Scenario: A waiver holds on the date of the run
+
+source library/packs/capability a/.bondstone/packs/capability
+cd a
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+cd $WORK
+source library/packs/capability b/.bondstone/packs/capability
+cd b
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+cd $WORK
+
+cd a
+exec bondstone status CAP-export active --date 2027-06-30
+status 0
+grep '^status: active$' docs/capabilities/CAP-export.md
+cd $WORK/b
+! exec bondstone status CAP-export active --date 2027-07-01
+status 1
+stderr '^bondstone status: the step would add 1 error; nothing was changed$'
+exec git status --porcelain
+! stdout .
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+waivers:
+  - rule: capability/active-has-requirements
+    node: CAP-export
+    until: 2027-06-30
+    reason: Requirements come next.
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+waivers:
+  - rule: capability/active-has-requirements
+    node: CAP-export
+    until: 2027-06-30
+    reason: Requirements come next.
+-- a/docs/capabilities/CAP-export.md --
+---
+id: CAP-export
+type: capability
+title: Export
+status: draft
+owner: Sam
+code: EXP
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+Nothing is required yet.
+-- b/docs/capabilities/CAP-export.md --
+---
+id: CAP-export
+type: capability
+title: Export
+status: draft
+owner: Sam
+code: EXP
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+Nothing is required yet.

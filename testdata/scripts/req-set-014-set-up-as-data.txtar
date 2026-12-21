@@ -1,0 +1,18 @@
+# bondstone: REQ-SET-014
+# Scenario: Set up as data
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset starter-cli --format json
+status 0
+stdout '^\{\n  "version": 1,\n  "command": "init",\n  "outcome": "ok",\n  "dry-run": false,\n  "diagnostics": \[\],\n  "summary": \{\n    "errors": 0,\n    "warnings": 0,\n    "infos": 0\n  \},\n  "target": \{\n    "branch": "main",\n    "from": "current"\n  \},\n  "components": \[\n    \{\n      "kind": "preset",\n      "name": "starter-cli",\n      "range": "\^1\.0",\n      "version": "1\.0\.0",\n      "source": "library"\n    \}\n  \],\n  "profile": \{\n    "file": "\.bondstone/profile\.yaml",\n    "text": "# The profile of this repository, written by bondstone init\. bondstone check reads it\.\\nengine: \^1\.0\\ntarget: main\\nextends: \[starter-cli@\^1\.0\]\\n"\n  \},\n  "changes": \[\n    \{\n      "action": "created",\n      "file": "\.bondstone/profile\.yaml",\n      "nodes": \[\],\n      "view": null\n    \},\n    \{\n      "action": "created",\n      "file": "\.bondstone/pins\.yaml",\n      "nodes": \[\],\n      "view": null\n    \},'
+stdout -count=11 '"action": "written",\n      "file": "[^"]+",\n      "nodes": \[\],\n      "view": "[^"]+"'
+stdout -count=14 '"action": "pinned",'
+stdout '"pins": \{\n    "pinned": 14,\n    "moved": 0,\n    "unpinned": 0,\n    "unchanged": 0\n  \},\n  "views": \{\n    "written": 11,\n    "deleted": 0,\n    "unchanged": 0,\n    "unwritten": 0\n  \},\n  "check": \{\n    "errors": 0,\n    "warnings": 0\n  \}\n\}\n$'
+! stdout '"refused"'
+! stdout '"error"'
+exists .bondstone/profile.yaml

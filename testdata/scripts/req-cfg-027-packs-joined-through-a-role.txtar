@@ -1,0 +1,82 @@
+# bondstone: REQ-CFG-027
+# Scenario: Packs joined through a role
+
+exec git init -q
+exec bondstone profile check
+status 0
+! stdout unconnected
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0, bug@^1.0, release@^1.0]
+bridges: [change-capability@^1.0, bug-capability@^1.0, release-change@^1.0]
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAPABILITY-{n}
+    path: docs/capability/{id}.md
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/packs/bug/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack bug.
+types:
+  bug:
+    description: A bug.
+    id: BUG-{n}
+    path: docs/bug/{id}.md
+-- .bondstone/packs/bug/templates/bug.md --
+The body of a new bug.
+-- .bondstone/packs/release/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack release.
+types:
+  release:
+    description: A release.
+    id: RELEASE-{n}
+    path: docs/release/{id}.md
+-- .bondstone/packs/release/templates/release.md --
+The body of a new release.
+-- .bondstone/bridges/change-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge change-capability.
+requires:
+  packs: [capability@^1.0]
+  roles: [change]
+links:
+  modifies:
+    description: The link modifies.
+    from: {role: change}
+    to: capability
+    inverse: modified-by
+-- .bondstone/bridges/bug-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge bug-capability.
+requires:
+  packs: [bug@^1.0, capability@^1.0]
+  bridges: [change-capability@^1.0]
+roles:
+  change: [bug]
+-- .bondstone/bridges/release-change/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge release-change.
+requires:
+  packs: [release@^1.0]
+  roles: [change]
+links:
+  includes:
+    description: The link includes.
+    from: release
+    to: {role: change}
+    inverse: included-in

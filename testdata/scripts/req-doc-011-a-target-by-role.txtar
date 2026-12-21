@@ -1,0 +1,101 @@
+# bondstone: REQ-DOC-011
+# Scenario: A target by role
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/bugs/BUG-002-y\.md:\d+:12: error link\.target-type: .*CAP-habits'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [bug@^1.0, capability@^1.0]
+bridges: [change@^1.0]
+managed: [docs]
+-- .bondstone/packs/bug/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack bug.
+types:
+  bug:
+    description: A bug.
+    id: BUG-{n:3}
+    path: docs/bugs/{id}-{slug}.md
+    fields:
+      cause: {values: [silent, wrong, right]}
+    traits:
+      lifecycle: {statuses: [open, fixed]}
+-- .bondstone/packs/bug/templates/bug.md --
+The body of a new bug.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/change/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge change.
+requires:
+  packs: [bug@^1.0, capability@^1.0]
+roles:
+  change: [bug]
+links:
+  delivers: {description: Builds., from: {role: change}, to: requirement, inverse: delivered-by}
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+The app SHALL work.
+
+-- docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: T
+status: open
+delivers: [REQ-HAB-001]
+---
+-- docs/bugs/BUG-002-y.md --
+---
+id: BUG-002
+type: bug
+title: T
+status: open
+delivers: [CAP-habits]
+---

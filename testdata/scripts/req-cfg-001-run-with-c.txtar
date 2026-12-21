@@ -1,0 +1,23 @@
+# bondstone: REQ-CFG-001
+# Scenario: Run with -C
+
+cd repo
+exec git init -q
+cd src/app
+exec bondstone profile check
+status 0
+cp stdout $WORK/in-app.txt
+cd $WORK/outside
+exec bondstone profile check -C ../repo/src/app
+status 0
+cmp stdout $WORK/in-app.txt
+exec bondstone profile check -C $WORK/repo/src/app
+cmp stdout $WORK/in-app.txt
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+-- repo/src/app/main.txt --
+app
+-- outside/readme.txt --
+not a repository

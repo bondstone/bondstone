@@ -1,0 +1,61 @@
+# bondstone: REQ-EDT-003
+# Scenario: A requirement before its capability
+
+source library/packs/capability repo/.bondstone/packs/capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone status REQ-EXP-001 active
+status 1
+stdout 'error capability/active-in-active: .*REQ-EXP-001.*activate it with bondstone status CAP-export active'
+stderr '^bondstone status: the step would add 1 error; nothing was changed$'
+exec git status --porcelain
+! stdout .
+exec bondstone status CAP-export active
+status 0
+exec bondstone status REQ-EXP-001 active
+status 0
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+-- repo/docs/capabilities/CAP-export.md --
+---
+id: CAP-export
+type: capability
+title: Export
+status: draft
+owner: Sam
+code: EXP
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-EXP-001: One
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/src/export.go --
+// bondstone: REQ-EXP-001
+func REQEXP001() {}

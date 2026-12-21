@@ -1,0 +1,84 @@
+# bondstone: REQ-RUL-003
+# Scenario: Finished
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/bugs/BUG-002-x\.md: error profile/finished: BUG-002 is fixed and does not set the field "summary" '
+! stdout 'error profile/finished: BUG-001'
+stdout '^docs/bugs/BUG-001-x\.md: error profile/unfinished: BUG-001 is open and does not set the field "summary" '
+stdout '^docs/notes/NOTE-1\.md: error profile/unfinished: NOTE-1 does not set the field "summary" '
+! stdout 'error profile/unfinished: BUG-002'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [bug@^1.0, notes@^1.0]
+managed: [docs]
+rules:
+  finished:
+    description: A finished node has a summary.
+    select: {finished: true}
+    require: {field: summary}
+  unfinished:
+    description: An unfinished node has a summary.
+    select: {finished: false}
+    require: {field: summary}
+
+-- docs/bugs/BUG-001-x.md --
+---
+id: BUG-001
+type: bug
+title: Bug 1
+status: open
+date: 2026-01-01
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- docs/bugs/BUG-002-x.md --
+---
+id: BUG-002
+type: bug
+title: Bug 2
+status: fixed
+date: 2026-01-01
+cause: silent
+---
+
+## Symptom
+
+Text.
+
+## Reproduction
+
+Text.
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      summary: {type: text, description: A summary.}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: NOTE-1
+---
+
+Text.

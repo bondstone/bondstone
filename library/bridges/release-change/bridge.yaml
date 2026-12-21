@@ -1,0 +1,50 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Releases include changes, so that every finished change reaches users in a release
+  and a released version holds only finished work. Its view is the changelog. Works on
+  the role change, whichever pack or tool records the changes.
+requires:
+  packs: [release@^1.0]
+  roles: [change]
+
+links:
+  includes:
+    description: >-
+      A change that this release brings to users. Written by hand in the planned release
+      when the change is finished.
+    from: release
+    to: { role: change }
+    inverse: included-in
+
+rules:
+  released-finished:
+    description: >-
+      A released version includes only finished changes: what it promises was built.
+    select: { type: release, status: released }
+    require: { link: includes, all: { finished: true } }
+    hint: >-
+      {node} includes {target}, which is not finished. Finish {target} before {node} is
+      released, or move it from includes in {node} to the next planned release. Once
+      the release is merged, {node} can no longer be edited.
+  change-released:
+    description: >-
+      A finished change is included in a release, so that it reaches users and the
+      changelog lists it.
+    severity: warn
+    select: { role: change, finished: true }
+    require: { link: included-in, min: 1 }
+    hint: >-
+      Add {node} to includes in the planned release, and a line for it under its
+      Highlights. If no release is planned, scaffold the next one with bondstone new
+      release and its version; a new release starts as planned and is released in a
+      later change.
+
+views:
+  changelog:
+    file: CHANGELOG.md
+    title: Changelog
+    layout: tree
+    select: { type: release }
+    follow: [includes]
+    reverse: true

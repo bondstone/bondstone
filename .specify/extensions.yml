@@ -1,0 +1,24 @@
+installed:
+- bondstone
+settings:
+  auto_execute_hooks: true
+hooks:
+  after_plan:
+  - extension: bondstone
+    command: speckit.bondstone.decide
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.bondstone.decide?
+    description: Record the choices the plan made that are worth a decision.
+    condition: null
+  after_implement:
+  - extension: bondstone
+    command: speckit.bondstone.finish
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.bondstone.finish?
+    description: 'Finish the feature: release listing, check, and what is left for
+      the user.'
+    condition: null

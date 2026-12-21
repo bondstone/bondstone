@@ -1,0 +1,55 @@
+# bondstone: REQ-RUL-005
+# Scenario: Dates and booleans
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/notes/NOTE-1\.md: error profile/noted: NOTE-1 has no section "Notes" '
+! stdout 'NOTE-2'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  noted:
+    description: A rule.
+    select: {fields: {due: 2027-01-31, urgent: true}}
+    require: {section: Notes}
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      due: {type: date, description: Due.}
+      urgent: {type: boolean, description: Urgent.}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: NOTE-1
+due: 2027-01-31
+urgent: true
+---
+
+Text.
+-- docs/notes/NOTE-2.md --
+---
+id: NOTE-2
+type: note
+title: NOTE-2
+due: "2027-01-31"
+urgent: false
+---
+
+Text.

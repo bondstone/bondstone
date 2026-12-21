@@ -1,0 +1,69 @@
+# bondstone: REQ-FXT-003
+# Scenario: Views generated first
+
+source library/packs/adr/pack.yaml src/packs/adr/pack.yaml
+source library/packs/adr/templates src/packs/adr/templates
+exec bondstone pack test src/packs/adr
+status 0
+stdout '^pass  pack adr  generated$'
+stdout '^1 fixture: 1 passed, 0 failed, 0 skipped$'
+! exists src/packs/adr/fixtures/generated/head/docs/adr/README.md
+
+-- src/packs/adr/fixtures/generated/fixture.yaml --
+description: A fixture.
+expect: []
+-- src/packs/adr/fixtures/generated/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/generated/head/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- src/packs/adr/fixtures/generated/head/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.

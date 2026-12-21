@@ -1,0 +1,29 @@
+# bondstone: REQ-CMP-005
+# Scenario: CRLF and a byte-order mark read alike
+
+engine $WORK/.home/p
+library $WORK/.home/p
+mkdir a/.bondstone
+cp profile.yaml a/.bondstone/profile.yaml
+cd a
+exec git init -q
+exec bondstone update
+exec bondstone profile check --format json
+status 0
+cp stdout $WORK/a.json
+cd ..
+mkdir b/.bondstone
+cp a/.bondstone/profile.yaml b/.bondstone/profile.yaml
+cp a/.bondstone/pins.yaml b/.bondstone/pins.yaml
+crlf b/.bondstone/pins.yaml
+bom b/.bondstone/pins.yaml
+cd b
+exec git init -q
+exec bondstone profile check --format json
+status 0
+cmp stdout $WORK/a.json
+
+-- profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]

@@ -1,0 +1,109 @@
+# bondstone: REQ-VEW-011
+# Scenario: Only what is stale
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m views
+cp changed.md docs/adr/ADR-001-use-firebase-for-storage.md
+settime docs/capabilities/README.md
+settime docs/capabilities/requirements.md
+settime docs/capabilities/backlog.md
+exec bondstone gen
+status 0
+cmp stdout want/out
+sametime docs/capabilities/README.md
+sametime docs/capabilities/requirements.md
+sametime docs/capabilities/backlog.md
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: sam
+code: HAB
+constrained-by: ADR-001
+---
+
+## Purpose
+
+What it is for.
+
+## Requirements
+
+### REQ-HAB-001: Create a habit
+
+status: planned
+
+The app SHALL do this.
+
+#### Scenario: It works
+
+- GIVEN a user
+- WHEN it runs
+- THEN it works
+-- changed.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- want/out --
+wrote docs/adr/README.md (view adr/decision-log)
+Views: 1 written, 0 deleted, 3 unchanged, 0 not written.
+0 errors, 0 warnings

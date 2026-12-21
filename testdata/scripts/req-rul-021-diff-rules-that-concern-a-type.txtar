@@ -1,0 +1,25 @@
+# bondstone: REQ-RUL-021
+# Scenario: Diff rules that concern a type
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain capability
+status 0
+stdout '^Rules: (.*, )?starter/living-specs-updated \('
+stdout '^Rules: (.*, )?change-capability/capabilities-updated \('
+stdout '^Rules: (.*, )?capability/active-has-requirements \('
+stdout '^Rules: (.*, )?adr-capability/open-decisions \('
+
+exec bondstone explain bug
+status 0
+stdout '^Rules: (.*, )?starter-cli/change-recorded \('
+stdout '^Rules: (.*, )?bug-capability/scenario-added \('
+stdout '^Rules: (.*, )?change-capability/capabilities-updated \('
+! stdout 'starter-cli/references-updated'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

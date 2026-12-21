@@ -1,0 +1,52 @@
+# bondstone: REQ-CMP-004
+# Scenario: What counts changes it
+
+engine $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp manifest-changed.yaml $WORK/.home/p/share/bondstone/library/packs/notes/pack.yaml
+! exec bondstone update --restore
+status 3
+stderr 'pack notes 1\.0\.0 in the installed library differs from its pin'
+cp orig/pack.yaml $WORK/.home/p/share/bondstone/library/packs/notes/pack.yaml
+exec bondstone update --restore
+cp template-changed.md $WORK/.home/p/share/bondstone/library/packs/notes/templates/note.md
+! exec bondstone update --restore
+status 3
+stderr 'pack notes 1\.0\.0 in the installed library differs from its pin'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- orig/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- manifest-changed.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Note.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- template-changed.md --
+{{ What the note said. }}
+-- .home/p/share/bondstone/library/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- .home/p/share/bondstone/library/packs/notes/templates/note.md --
+{{ What the note says. }}

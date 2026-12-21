@@ -1,0 +1,72 @@
+# bondstone: REQ-CFG-029
+# Scenario: A status that only another type has
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "active" in "status" in "select" in the rule profile/first is no status of the type adr; expected one of proposed, accepted '
+! stdout 'profile/second'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+rules:
+  first:
+    description: The first.
+    select: {type: adr, status: active}
+    require: {field: title}
+  second:
+    description: The second.
+    select: {status: active}
+    require: {field: title}
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+links:
+  supersedes:
+    description: The decision this one replaces.
+    from: adr
+    to: adr
+    inverse: superseded-by
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    traits:
+      lifecycle:
+        statuses: [draft, active]
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by:
+    description: A decision the capability respects.
+    from: capability
+    to: adr
+    inverse: constrains

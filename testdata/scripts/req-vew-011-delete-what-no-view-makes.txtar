@@ -1,0 +1,55 @@
+# bondstone: REQ-VEW-011
+# Scenario: Delete what no view makes
+
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -q -m views
+cp $WORK/gone.yaml .bondstone/packs/notes/pack.yaml
+exec bondstone gen
+status 0
+stdout '^deleted docs/notes/README\.md \(view notes/index\)$'
+! exists docs/notes/README.md
+exec bondstone check
+status 0
+! stdout 'docs/notes/README'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- repo/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: "docs/notes/{id}.md"
+views:
+  index:
+    file: docs/notes/README.md
+    layout: table
+    select: {type: note}
+    columns: [id]
+-- repo/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: A note
+---
+
+Text.
+-- gone.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: "docs/notes/{id}.md"

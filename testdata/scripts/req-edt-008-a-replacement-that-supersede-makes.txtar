@@ -1,0 +1,86 @@
+# bondstone: REQ-EDT-008
+# Scenario: A replacement that supersede makes
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+exec bondstone check
+stdout 'warn supersession\.dangling: ADR-002 is superseded'
+
+! exec bondstone new adr 'Store in files' --owner sam --set supersedes=ADR-001 --date 2027-01-01
+status 1
+stdout '^0 errors, 0 warnings$'
+! stdout ': (error|warn|info) '
+stderr '^bondstone new: ADR-001 is not superseded yet, so bondstone supersede replaces it, not bondstone new$'
+stderr '^Hint: Run bondstone supersede ADR-001 <title> instead: it creates the successor, names ADR-001 under supersedes, gives it the status superseded and moves the links to it\.$'
+exec git status --porcelain
+! stdout .
+
+exec bondstone new adr 'Store in files' --owner sam --set supersedes=ADR-002 --date 2027-01-01
+status 0
+stdout '^created docs/adr/ADR-003-store-in-files\.md \(ADR-003\)$'
+grep '^supersedes: ADR-002$' docs/adr/ADR-003-store-in-files.md
+exec bondstone check --format json
+status 0
+stdout -count=4 '"rule": '
+stdout -count=4 '"rule": "document\.placeholder",\s+"severity": "warn",'
+stdout -count=4 '"node": "ADR-003",'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-use-firebase.md --
+---
+id: ADR-002
+type: adr
+title: Use Firebase
+status: superseded
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

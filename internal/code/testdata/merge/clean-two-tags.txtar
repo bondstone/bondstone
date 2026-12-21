@@ -1,0 +1,35 @@
+Each parent changed under another tag, and the merge takes both.
+-- parent-1 --
+# bondstone: A
+def a():
+    a1 changed
+    a2
+    a3
+
+
+# bondstone: B
+def b():
+    b1
+-- parent-2 --
+# bondstone: A
+def a():
+    a1
+    a2
+    a3
+
+
+# bondstone: B
+def b():
+    b1 changed
+-- merge --
+# bondstone: A
+def a():
+    a1 changed
+    a2
+    a3
+
+
+# bondstone: B
+def b():
+    b1 changed
+-- touched --

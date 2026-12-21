@@ -1,0 +1,6 @@
+description: >-
+  A placeholder left from the template warns while the decision is proposed and fails once
+  it is accepted. Braces in inline code and in code blocks are no placeholder.
+expect:
+  - { rule: document.placeholder, node: ADR-001, severity: warn }
+  - { rule: document.placeholder, node: ADR-002, severity: error }

@@ -1,0 +1,6 @@
+description: >-
+  An accepted decision without alternatives warns, also when its section Alternatives
+  holds only blank lines. A proposed one needs none.
+expect:
+  - { rule: adr/alternatives, node: ADR-001, severity: warn }
+  - { rule: adr/alternatives, node: ADR-003, severity: warn }

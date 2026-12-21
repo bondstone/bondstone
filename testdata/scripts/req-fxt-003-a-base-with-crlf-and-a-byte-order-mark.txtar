@@ -1,0 +1,242 @@
+# bondstone: REQ-FXT-003
+# Scenario: A base with CRLF and a byte-order mark
+
+source library/packs/adr/pack.yaml src/packs/adr/pack.yaml
+source library/packs/adr/templates src/packs/adr/templates
+crlf src/packs/adr/fixtures/marked-head/head/docs/adr/ADR-001-x.md src/packs/adr/fixtures/marked-head/head/docs/adr/ADR-002-y.md
+bom src/packs/adr/fixtures/marked-head/head/docs/adr/ADR-001-x.md src/packs/adr/fixtures/marked-head/head/docs/adr/ADR-002-y.md
+# The other way round: CRLF and a byte-order mark at the base.
+crlf src/packs/adr/fixtures/marked-base/base/docs/adr/ADR-001-x.md src/packs/adr/fixtures/marked-base/base/docs/adr/ADR-002-y.md
+bom src/packs/adr/fixtures/marked-base/base/docs/adr/ADR-001-x.md src/packs/adr/fixtures/marked-base/base/docs/adr/ADR-002-y.md
+exec bondstone pack test src/packs/adr
+status 0
+stdout '^pass  pack adr  marked-base$'
+stdout '^pass  pack adr  marked-head$'
+stdout '^2 fixtures: 2 passed, 0 failed, 0 skipped$'
+
+-- src/packs/adr/fixtures/marked-head/fixture.yaml --
+description: A fixture.
+expect: []
+-- src/packs/adr/fixtures/marked-head/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/marked-head/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/marked-head/base/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/marked-head/base/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/marked-head/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/marked-head/head/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/marked-base/fixture.yaml --
+description: A fixture.
+expect: []
+-- src/packs/adr/fixtures/marked-base/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/marked-base/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- src/packs/adr/fixtures/marked-base/base/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/marked-base/base/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: proposed
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/marked-base/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.
+-- src/packs/adr/fixtures/marked-base/head/docs/adr/ADR-002-y.md --
+---
+id: ADR-002
+type: adr
+title: Sync habits
+status: accepted
+owner: sam
+date: 2026-11-02
+---
+
+## Context
+
+Users open the app offline, and nobody asked for sync.
+
+## Decision
+
+We store habits and completions in a local SQLite database.
+
+## Consequences
+
+The app works offline and starts fast.
+
+## Alternatives
+
+Firebase: needs a network and an account.

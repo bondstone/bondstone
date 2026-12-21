@@ -1,0 +1,55 @@
+# bondstone: REQ-EDT-004
+# Scenario: A current view with CRLF
+
+source library/packs/adr repo/.bondstone/packs/adr
+
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+rm docs/adr/README.md
+exec git checkout -q -- docs/adr/README.md
+grep '\r$' docs/adr/README.md
+exec bondstone status ADR-001 accepted
+status 0
+stdout '^wrote docs/adr/README\.md \(view adr/decision-log\)$'
+! grep '\r' docs/adr/README.md
+! grep '\x{FEFF}' docs/adr/README.md
+cp docs/adr/README.md ../written.md
+rm docs/adr/README.md
+exec bondstone gen
+cmp docs/adr/README.md ../written.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/.gitattributes --
+*.md text eol=crlf

@@ -1,0 +1,36 @@
+# bondstone: REQ-CFG-024
+# Scenario: Patterns that not every implementation reads
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"pattern" in the field ahead of the type note is the pattern "\^\(\?=A\)", which holds lookaround "\(\?=", which RE2, Go and Rust do not read; '
+stdout '"pattern" in the field broken of the type note is the pattern "\[", which has a syntax error: missing closing \]: '
+stdout '"text" in "require" in the rule notes/twice is the pattern "\(a\)\\\\1", which holds a backreference "\\\\1", which RE2, Go and Rust do not read; '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/note/{id}.md
+    fields:
+      ahead:
+        pattern: '^(?=A)'
+      broken:
+        pattern: '['
+rules:
+  twice:
+    description: A letter twice.
+    select: {type: note}
+    require: {text: '(a)\1'}
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

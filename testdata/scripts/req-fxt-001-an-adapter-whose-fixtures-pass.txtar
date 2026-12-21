@@ -1,0 +1,9 @@
+# bondstone: REQ-FXT-001
+# Scenario: An adapter whose fixtures pass
+
+source library/adapters/speckit src/adapters/speckit
+exec git init -q
+exec bondstone pack test src/adapters/speckit
+status 0
+stdout '^pass  adapter speckit  passes$'
+stdout '^1 fixture: 1 passed, 0 failed, 0 skipped$'

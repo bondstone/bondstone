@@ -1,0 +1,9 @@
+description: >-
+  A change to tagged code that does not change behaviour passes with the trailer
+  Spec-Impact; the exempted violation is listed as info.
+message: |
+  Rename a local variable in create_habit
+
+  Spec-Impact: none (rename of a local variable, no behaviour change)
+expect:
+  - { rule: starter/living-specs-updated, node: CAP-habits, severity: info, suppressed: exempted }

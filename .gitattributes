@@ -1,0 +1,3 @@
+*.txtar -text
+testdata/** -text
+install/*.sh text eol=lf

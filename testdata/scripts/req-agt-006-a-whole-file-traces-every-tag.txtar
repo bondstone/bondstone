@@ -1,0 +1,88 @@
+# bondstone: REQ-AGT-006
+# Scenario: A whole file traces every tag
+
+cd $WORK/repo
+exec git init -q
+source library/packs/capability .bondstone/packs/capability
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+exec bondstone context src/a.py --format json
+status 0
+stdout '(?s)"rule": "profile/traced",.*"nodes": \[\n        \{\n          "id": "CAP-a",\n          "changed": null,\n          "hint": "Update CAP-a\."\n        \},\n        \{\n          "id": "CAP-b",\n          "changed": null,\n          "hint": "Update CAP-b\."\n        \}\n      \]'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  traced:
+    kind: diff
+    description: A change to code updates the capabilities that the code implements.
+    on: { code: true }
+    require: { traced: { type: capability } }
+    hint: Update {node}.
+-- repo/docs/capabilities/CAP-a.md --
+---
+id: CAP-a
+type: capability
+title: Capability a
+status: active
+owner: sam
+code: A
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-A-001: First
+
+The app SHALL let the user create.
+
+#### Scenario: First
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+-- repo/docs/capabilities/CAP-b.md --
+---
+id: CAP-b
+type: capability
+title: Capability b
+status: active
+owner: sam
+code: B
+---
+
+## Purpose
+
+Something.
+
+## Requirements
+
+### REQ-B-001: Second
+
+The app SHALL let the user create.
+
+#### Scenario: Second
+
+- GIVEN nothing
+- WHEN the user asks
+- THEN it happens
+-- repo/src/a.py --
+# bondstone: REQ-A-001
+def first():
+    pass
+
+
+# bondstone: REQ-B-001
+def second():
+    pass

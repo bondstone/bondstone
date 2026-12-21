@@ -1,0 +1,106 @@
+# bondstone: REQ-FXT-003
+# Scenario: Views of a base
+
+source library/packs/adr/pack.yaml src/packs/adr/pack.yaml
+source library/packs/adr/templates src/packs/adr/templates
+exec bondstone pack test src/packs/adr
+status 0
+stdout '^pass  pack adr  log-changed$'
+
+-- src/packs/adr/fixtures/log-changed/fixture.yaml --
+description: A fixture.
+expect:
+  - { rule: profile/log-unchanged, severity: error }
+-- src/packs/adr/fixtures/log-changed/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  log-unchanged:
+    kind: diff
+    description: The decision log stays as it is.
+    on: {paths: [docs/adr/README.md], changes: [modified]}
+    require: {changed: {type: adr}, min: 0, max: 0}
+-- src/packs/adr/fixtures/log-changed/base/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- src/packs/adr/fixtures/log-changed/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  log-unchanged:
+    kind: diff
+    description: The decision log stays as it is.
+    on: {paths: [docs/adr/README.md], changes: [modified]}
+    require: {changed: {type: adr}, min: 0, max: 0}
+-- src/packs/adr/fixtures/log-changed/head/docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: accepted
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- src/packs/adr/fixtures/log-changed/head/docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: proposed
+owner: sam
+date: 2026-01-01
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.

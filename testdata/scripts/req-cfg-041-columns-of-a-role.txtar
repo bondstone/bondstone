@@ -1,0 +1,37 @@
+# bondstone: REQ-CFG-041
+# Scenario: Columns of a role
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp with-views.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "supersedes" in "columns" in the view profile/superseded is a column that none of the types with the role change \(feature\) has as a field, a link from it or an inverse of a link to it; expected a column that one of them has'
+stdout '^1 error, 0 warnings$'
+! stdout 'profile/delivered'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0, adr@^1.0]
+bridges: [change-capability@^1.0, adr-capability@^1.0]
+adapters: [speckit@^1.0]
+-- with-views.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0, adr@^1.0]
+bridges: [change-capability@^1.0, adr-capability@^1.0]
+adapters: [speckit@^1.0]
+views:
+  delivered:
+    file: docs/delivered.md
+    layout: table
+    select: {role: change}
+    columns: [id, delivers]
+  superseded:
+    file: docs/superseded.md
+    layout: table
+    select: {role: change}
+    columns: [id, supersedes]

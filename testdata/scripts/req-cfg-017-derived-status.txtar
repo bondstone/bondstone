@@ -1,0 +1,40 @@
+# bondstone: REQ-CFG-017
+# Scenario: Derived status
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout 'unknown key "done" in "when" in entry 2 of derived-status of the type feature; expected one of exists, tasks-done '
+stdout 'the type both has both lifecycle and derived-status; expected one of them only '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  feature:
+    description: A feature.
+    id: FEATURE-{n}
+    path: docs/feature/{id}.md
+    traits:
+      derived-status:
+        - {status: done, when: {tasks-done: tasks.md}}
+        - {status: ready, when: {done: plan.md}}
+  both:
+    description: A both.
+    id: BOTH-{n}
+    path: docs/both/{id}.md
+    traits:
+      lifecycle:
+        statuses: [open, done]
+      derived-status:
+        - {status: done, when: {exists: done.md}}
+-- .bondstone/packs/notes/templates/feature.md --
+The body of a new feature.
+-- .bondstone/packs/notes/templates/both.md --
+The body of a new both.

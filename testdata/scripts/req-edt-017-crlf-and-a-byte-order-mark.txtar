@@ -1,0 +1,80 @@
+# bondstone: REQ-EDT-017
+# Scenario: CRLF and a byte-order mark
+
+source library/packs/adr repo/.bondstone/packs/adr
+crlf repo/.bondstone/profile.yaml want.yaml
+bom repo/.bondstone/profile.yaml want.yaml
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone waive section.missing --node ADR-001 --until 2027-06-30 --reason Later --date 2027-01-01
+status 0
+cmp .bondstone/profile.yaml ../want.yaml
+
+-- repo/.bondstone/profile.yaml --
+# The profile.
+engine: ^1.0 # any 1.x
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  # One for now.
+  - rule: section.missing
+    node: ADR-002
+    until: 2027-06-30
+    reason: Later
+# The end.
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- repo/docs/adr/ADR-002-x.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- want.yaml --
+# The profile.
+engine: ^1.0 # any 1.x
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  # One for now.
+  - rule: section.missing
+    node: ADR-002
+    until: 2027-06-30
+    reason: Later
+  - rule: section.missing
+    node: ADR-001
+    until: 2027-06-30
+    reason: Later
+# The end.

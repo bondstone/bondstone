@@ -1,0 +1,24 @@
+# bondstone: REQ-FXT-005
+# Scenario: CRLF and a byte-order mark
+
+engine $WORK/.home/p
+library $WORK/.home/p
+# Two copies of the library, in folders of the same name, so that their outputs are alike.
+source library one/src
+source library two/src
+rm one/src/presets/starter/fixtures/passes one/src/presets/starter/fixtures/spec-forgotten
+rm two/src/presets/starter/fixtures/passes two/src/presets/starter/fixtures/spec-forgotten
+cd two/src/presets/starter/fixtures/exempted
+crlf fixture.yaml base/.bondstone/profile.yaml base/src/habits.py base/docs/capabilities/CAP-habits.md base/docs/adr/ADR-001-store-habits-locally-with-sqlite.md head/.bondstone/profile.yaml head/src/habits.py head/docs/capabilities/CAP-habits.md head/docs/adr/ADR-001-store-habits-locally-with-sqlite.md
+bom fixture.yaml base/.bondstone/profile.yaml base/src/habits.py base/docs/capabilities/CAP-habits.md base/docs/adr/ADR-001-store-habits-locally-with-sqlite.md head/.bondstone/profile.yaml head/src/habits.py head/docs/capabilities/CAP-habits.md head/docs/adr/ADR-001-store-habits-locally-with-sqlite.md
+cd $WORK/one
+exec git init -q
+exec bondstone pack test --format json src/presets/starter
+status 0
+stdout '"fixture": "exempted",\s+"result": "pass",'
+cp stdout $WORK/one.json
+cd $WORK/two
+exec git init -q
+exec bondstone pack test --format json src/presets/starter
+status 0
+cmp stdout $WORK/one.json

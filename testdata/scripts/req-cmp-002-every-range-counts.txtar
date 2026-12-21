@@ -1,0 +1,71 @@
+# bondstone: REQ-CMP-002
+# Scenario: Every range counts
+
+engine $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone profile check
+status 0
+! stdout 'config\.invalid'
+exec bondstone packs
+stdout '^pack\s+adr\s+1\.1\.0\s+library\s+in use, pinned$'
+stdout '^pack\s+adr\s+1\.0\.0\s+repository\s+available$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+packs: [adr@^1.0]
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+packs: [adr@^1.1]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .home/p/share/bondstone/library/packs/adr/pack.yaml --
+version: 1.1.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .home/p/share/bondstone/library/packs/adr/templates/adr.md --
+The body of a new adr.

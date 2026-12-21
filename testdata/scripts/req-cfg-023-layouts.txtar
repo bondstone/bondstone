@@ -1,0 +1,21 @@
+# bondstone: REQ-CFG-023
+# Scenario: Layouts
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '"layout" in the view profile/chart is "chart"; expected one of table, tree, matrix '
+stdout 'missing required key "layout" in the view profile/plain; expected one of table, tree, matrix '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+views:
+  chart:
+    file: docs/chart.md
+    layout: chart
+    select: {type: note}
+  plain:
+    file: docs/plain.md
+    select: {type: note}

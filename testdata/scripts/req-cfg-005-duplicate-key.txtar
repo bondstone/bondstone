@@ -1,0 +1,60 @@
+# bondstone: REQ-CFG-005
+# Scenario: A duplicate key
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:40:1: error config\.invalid: duplicate key "types", first at line 5; expected each key once '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+
+# line 11
+# line 12
+# line 13
+# line 14
+# line 15
+# line 16
+# line 17
+# line 18
+# line 19
+# line 20
+# line 21
+# line 22
+# line 23
+# line 24
+# line 25
+# line 26
+# line 27
+# line 28
+# line 29
+# line 30
+# line 31
+# line 32
+# line 33
+# line 34
+# line 35
+# line 36
+# line 37
+# line 38
+# line 39
+types:
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memos/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

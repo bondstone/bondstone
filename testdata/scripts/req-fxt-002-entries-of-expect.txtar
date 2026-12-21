@@ -1,0 +1,51 @@
+# bondstone: REQ-FXT-002
+# Scenario: Entries of expect
+
+exec git init -q
+! exec bondstone pack test
+status 2
+stdout 'fixtures/entries/fixture\.yaml:3:[0-9]+: error config\.invalid: entry 1 of "expect" in the fixture entries has both node and file; expected at most one of them Hint: '
+stdout 'fixtures/entries/fixture\.yaml:4:[0-9]+: error config\.invalid: "severity" in entry 2 of "expect" in the fixture entries is "fatal"; expected one of error, warn, info Hint: '
+stdout 'fixtures/entries/fixture\.yaml:5:[0-9]+: error config\.invalid: "suppressed" in entry 3 of "expect" in the fixture entries is "waived"; expected one of exempted, known Hint: '
+stdout 'fixtures/entries/fixture\.yaml:6:[0-9]+: error config\.invalid: unknown key "nodes" in entry 4 of "expect" in the fixture entries; '
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    fields:
+      signer: {type: text, description: Who signed.}
+rules:
+  signed:
+    description: A note is signed.
+    select: {type: note}
+    require: {field: signer}
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/entries/fixture.yaml --
+description: A fixture.
+expect: 
+  - { rule: notes/signed, node: NOTE-001, file: docs/notes/NOTE-001.md, severity: error }
+  - { rule: notes/signed, severity: fatal }
+  - { rule: notes/signed, severity: error, suppressed: waived }
+  - { rule: notes/signed, nodes: NOTE-001, severity: error }
+-- .bondstone/packs/notes/fixtures/entries/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- .bondstone/packs/notes/fixtures/entries/head/docs/notes/NOTE-001.md --
+---
+id: NOTE-001
+type: note
+title: Note 1
+signer: kim
+---
+
+Text.

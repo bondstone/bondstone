@@ -1,0 +1,93 @@
+# bondstone: REQ-EDT-006
+# Scenario: A decision
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone new adr 'Use SQLite for storage' --owner sam --date 2027-01-01
+status 0
+cmp docs/adr/ADR-003-use-sqlite-for-storage.md ../want.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- want.md --
+---
+id: ADR-003
+type: adr
+title: Use SQLite for storage
+status: proposed
+owner: sam
+date: 2027-01-01
+---
+## Context
+
+{{ The forces at play: the problem, the constraints, and what matters to whom. Write it for a reader who was not there, so that they understand why a decision was needed at all. }}
+
+## Decision
+
+{{ The choice in one or two sentences, in active voice: "We use …". Then what a reader must know to follow it. }}
+
+## Consequences
+
+{{ What becomes easier and what becomes harder, including the costs and the risks that are accepted. }}
+
+## Alternatives
+
+{{ Each option that was not taken, and why not. An accepted decision needs this section. }}

@@ -1,0 +1,13 @@
+# bondstone: REQ-CFG-038
+# Scenario: A date that is not valid
+
+exec git init -q
+! exec bondstone check --date 2026-02-30
+status 3
+! stdout .
+stderr '^bondstone: "2026-02-30" is not a valid date YYYY-MM-DD for --date$'
+stderr '^Hint: '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main

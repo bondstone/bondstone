@@ -1,0 +1,16 @@
+Every tag whose region covers code, and no other.
+-- code --
+# bondstone: B-2
+def one():
+    return 1
+
+
+# bondstone: A-1, B-2
+def two():
+    return 2
+
+# bondstone: C-3
+
+-- covering --
+A-1
+B-2

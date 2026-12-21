@@ -1,0 +1,54 @@
+# bondstone: REQ-AGT-005
+# Scenario: An id that needs the item's title
+
+cd $WORK/repo
+exec git init -q
+exec git add -A
+exec git commit -q -m base
+exec bondstone context docs/BOOK-001.md --format json
+status 0
+stdout '(?s)"next": \[\n        \{\n          "type": "library/chapter",\n          "id": null,\n          "pattern": "B1-\{slug\}",\n          "section": "Chapters",\n          "heading": "### \{id\}: \{title\}"\n        \}\n      \]'
+exec bondstone context docs/BOOK-001.md
+status 0
+stdout '^  next library/chapter: an id of the pattern B1-\{slug\} as "### \{id\}: \{title\}" in the section Chapters$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [library@^1.0]
+-- repo/.bondstone/packs/library/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Books and their chapters.
+types:
+  book:
+    description: A book.
+    id: BOOK-{n:3}
+    path: docs/{id}.md
+    fields:
+      code:
+        required: true
+        description: A short code.
+  chapter:
+    description: A chapter of a book.
+    item-of: book
+    section: Chapters
+    heading: "### {id}: {title}"
+    id: "{document.code}-{slug}"
+-- repo/.bondstone/packs/library/templates/book.md --
+## Chapters
+-- repo/docs/BOOK-001.md --
+---
+id: BOOK-001
+type: book
+title: The first book
+code: B1
+---
+
+## Chapters
+
+### B1-start: Start
+
+Once.

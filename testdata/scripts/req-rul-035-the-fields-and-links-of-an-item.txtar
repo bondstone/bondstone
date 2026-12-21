@@ -1,0 +1,66 @@
+# bondstone: REQ-RUL-035
+# Scenario: The fields and links of an item
+
+exec git init -q
+exec bondstone explain task --format json
+status 0
+stdout '(?s)"written": \{\n      "by": "hand",\n      "set": null,\n      "keys": \[\n        "status",\n        "effort",\n        "blocks"\n      \],\n      "tool": null\n    \}'
+exec bondstone explain task
+status 0
+stdout '^Written: by hand, as a heading "### \{id\}: \{title\}" in the section Tasks of a plan, with the id that bondstone context gives; the paragraph directly below it holds "status: open" or "status: started", and may hold the keys effort and blocks as "key: value" lines; an item without status is reported\.$'
+exec bondstone explain note
+status 0
+stdout '^Written: by hand, as a heading "### \{title\} \{id\}" in the section Notes of a plan, with the id that bondstone context gives; the paragraph directly below it may hold the keys effort as "key: value" lines\.$'
+exec bondstone explain mark
+status 0
+stdout '^Written: by hand, as a heading "#### \{id\}: \{title\}" in the section Marks of a plan, with the id that bondstone context gives\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [plans@^1.0]
+-- .bondstone/packs/plans/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Plans and their tasks.
+types:
+  plan:
+    description: A plan.
+    id: PLAN-{n:3}
+    path: docs/{id}.md
+  task:
+    description: A task.
+    item-of: plan
+    section: Tasks
+    heading: "### {id}: {title}"
+    id: T-{n:3}
+    fields:
+      effort:
+        description: How much work it is.
+    traits:
+      lifecycle:
+        statuses: [open, started, shut]
+        new: [open, started]
+  note:
+    description: A note.
+    item-of: plan
+    section: Notes
+    heading: "### {title} {id}"
+    id: N-{n:3}
+    fields:
+      effort:
+        description: How much work it is.
+  mark:
+    description: A mark.
+    item-of: plan
+    section: Marks
+    heading: "#### {id}: {title}"
+    id: M-{n:3}
+links:
+  blocks:
+    description: What it holds up.
+    from: task
+    to: task
+    inverse: blocked-by
+-- .bondstone/packs/plans/templates/plan.md --
+## Tasks

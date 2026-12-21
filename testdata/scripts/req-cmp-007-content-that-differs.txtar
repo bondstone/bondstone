@@ -1,0 +1,22 @@
+# bondstone: REQ-CMP-007
+# Scenario: Content that differs
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp changed.md $WORK/.home/p/share/bondstone/library/packs/adr/templates/adr.md
+! exec bondstone profile check --format json
+status 3
+stdout '"outcome": "environment",'
+stdout '"diagnostics": \[\],'
+stdout '"message": "pack adr 1\.0\.0 in the installed library differs from its pin",'
+stdout '"hint": "Install the library that holds the pinned versions, or, if the user agrees to move the pins, run bondstone update\."'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- changed.md --
+The body of a changed adr.

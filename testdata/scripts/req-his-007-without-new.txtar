@@ -1,0 +1,53 @@
+# bondstone: REQ-HIS-007
+# Scenario: Without new
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+mkdir docs/notes
+cp ../change/note-1.md docs/notes/NOTE-1.md
+cp ../change/note-2.md docs/notes/NOTE-2.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/notes/NOTE-1\.md:5:9: error history\.new-status: NOTE-1 is new and filed, and a new note may only be draft '
+stdout -count=1 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+-- repo/.bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    traits:
+      lifecycle: {statuses: [draft, filed]}
+-- repo/.bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- change/note-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+status: filed
+---
+
+Text.
+-- change/note-2.md --
+---
+id: NOTE-2
+type: note
+title: Note 2
+status: draft
+---
+
+Text.

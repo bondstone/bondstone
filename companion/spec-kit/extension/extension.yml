@@ -1,0 +1,48 @@
+schema_version: "1.0"
+
+extension:
+  id: bondstone
+  name: "Bondstone"
+  version: "1.0.0"
+  description: "Keeps living docs true while Spec Kit plans changes: design, decide, cli, bug, release and finish, one per pack of bondstone's library."
+  author: "bondstone"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=1.4.5,<1.5"
+
+provides:
+  commands:
+    - name: speckit.bondstone.design
+      file: commands/speckit.bondstone.design.md
+      description: "Design new or changed behaviour as requirements in the living specs, before it is built. Changes documents only."
+    - name: speckit.bondstone.decide
+      file: commands/speckit.bondstone.decide.md
+      description: "Record a choice worth keeping as a decision, link it, and accept it when the user agrees."
+    - name: speckit.bondstone.cli
+      file: commands/speckit.bondstone.cli.md
+      description: "Write or update a command's reference before its code."
+    - name: speckit.bondstone.bug
+      file: commands/speckit.bondstone.bug.md
+      description: "Reproduce, record and fix a bug, and sharpen the spec that let it through."
+    - name: speckit.bondstone.release
+      file: commands/speckit.bondstone.release.md
+      description: "Release the planned version and scaffold the next one."
+    - name: speckit.bondstone.finish
+      file: commands/speckit.bondstone.finish.md
+      description: "Finish a feature or a bug: list it in the planned release where the profile reads it, and check until nothing is left."
+
+hooks:
+  after_plan:
+    command: speckit.bondstone.decide
+    optional: false
+    description: "Record the choices the plan made that are worth a decision."
+  after_implement:
+    command: speckit.bondstone.finish
+    optional: false
+    description: "Finish the feature: release listing, check, and what is left for the user."
+
+tags:
+  - "docs"
+  - "traceability"
+  - "living-docs"

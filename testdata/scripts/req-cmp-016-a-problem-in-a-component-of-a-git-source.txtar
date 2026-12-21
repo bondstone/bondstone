@@ -1,0 +1,77 @@
+# bondstone: REQ-CMP-016
+# Scenario: A problem in a component of a git source
+
+engine $WORK/.home/p
+crlf crlf.git/bondstone/packs/adr/pack.yaml
+bom crlf.git/bondstone/packs/adr/pack.yaml
+cd $WORK/lf.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/first
+expand .bondstone/profile.yaml
+exec git init -q
+! exec bondstone update
+status 2
+stdout '^<'$WORKURL'/lf\.git@main>/bondstone/packs/adr/pack\.yaml:14:5: error config\.invalid: .*descripton'
+! exists .bondstone/pins.yaml
+cd $WORK/crlf.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/second
+expand .bondstone/profile.yaml
+exec git init -q
+! exec bondstone update
+status 2
+stdout '^<'$WORKURL'/crlf\.git@main>/bondstone/packs/adr/pack\.yaml:14:5: error config\.invalid: .*descripton'
+! exists .bondstone/pins.yaml
+
+-- first/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/lf.git", ref: main, path: bondstone}]
+packs: [adr@^1.0]
+-- lf.git/bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    descripton: Relates.
+    to: adr
+-- lf.git/bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- second/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/crlf.git", ref: main, path: bondstone}]
+packs: [adr@^1.0]
+-- crlf.git/bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    descripton: Relates.
+    to: adr
+-- crlf.git/bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

@@ -1,0 +1,24 @@
+# bondstone: REQ-OUT-002
+# Scenario: Nothing wrong as data
+
+exec git init -q
+exec bondstone profile check --format json
+status 0
+stdout '"outcome": "ok"'
+stdout '"diagnostics": \[\]'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

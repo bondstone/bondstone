@@ -1,0 +1,6 @@
+description: >-
+  A bug fixed in this change that delivers the requirement that holds again, and adds
+  to it the scenario that would have caught the bug, passes.
+message: |
+  Log a completion for the local day, not the UTC day
+expect: []

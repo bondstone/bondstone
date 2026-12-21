@@ -1,0 +1,82 @@
+# bondstone: REQ-VEW-010
+# Scenario: A README written by hand
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+settime docs/adr/README.md
+! exec bondstone gen
+status 1
+stdout '^docs/adr/README\.md: error view\.blocked: the view adr/decision\-log writes docs/adr/README\.md, which holds a file that bondstone did not generate Hint: Move or rename docs/adr/README\.md, or give the view adr/decision\-log another file in its configuration; bondstone never writes over a file that it did not generate\.$'
+! stdout 'Fix:'
+! exec bondstone check
+status 1
+stdout '^docs/adr/README\.md: error view\.blocked: the view adr/decision\-log writes docs/adr/README\.md, which holds a file that bondstone did not generate Hint: Move or rename docs/adr/README\.md, or give the view adr/decision\-log another file in its configuration; bondstone never writes over a file that it did not generate\.$'
+! stdout 'Fix:'
+! exec bondstone check --format json
+status 1
+stdout '"rule": "view.blocked",\s+"severity": "error",\s+"file": "docs/adr/README.md",\s+"line": null,\s+"column": null,[^{}]*"fix": null,\s+"node": null,\s+"detail": "adr/decision-log"'
+sametime docs/adr/README.md
+cmp docs/adr/README.md copy
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-use-firebase-for-storage.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase for storage
+status: superseded
+owner: sam
+date: 2026-01-05
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+-- docs/adr/ADR-002-store-habits-locally-with-sqlite.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally with SQLite
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Text of the context.
+
+## Decision
+
+Text of the decision.
+
+## Consequences
+
+Text of the consequences.
+
+## Alternatives
+
+Text of the alternatives.
+-- docs/adr/README.md --
+# Decisions
+
+Written by hand.
+-- copy --
+# Decisions
+
+Written by hand.

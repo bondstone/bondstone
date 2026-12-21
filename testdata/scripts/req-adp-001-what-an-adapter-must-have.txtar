@@ -1,0 +1,42 @@
+# bondstone: REQ-ADP-001
+# Scenario: What an adapter must have
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/a/adapter\.yaml:1:1: error config\.invalid: missing required key "tool" in the adapter a Hint: '
+stdout '^\.bondstone/adapters/b/adapter\.yaml:6:7: error config\.invalid: missing required key "tested" in "tool" in the adapter b Hint: '
+stdout '^\.bondstone/adapters/c/adapter\.yaml:6:32: error config\.invalid: the range "2\.x" of "tested" in the adapter c cannot be read: .*; expected a range such as \^1\.0 Hint: '
+stdout '^\.bondstone/adapters/d/adapter\.yaml:5:8: error config\.invalid: "types" in the adapter d holds no type; expected at least one type of the tool.s files Hint: Declare the type of the tool.s files that the adapter reads\.$'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [a@^1.0, b@^1.0, c@^1.0, d@^1.0]
+-- .bondstone/adapters/a/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter a.
+types:
+  story: {description: A story., path: "stories/{id}.md"}
+-- .bondstone/adapters/b/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter b.
+types:
+  story: {description: A story., path: "stories/{id}.md"}
+tool: {name: tracker}
+-- .bondstone/adapters/c/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter c.
+types:
+  story: {description: A story., path: "stories/{id}.md"}
+tool: {name: tracker, tested: [2.x]}
+-- .bondstone/adapters/d/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter d.
+tool: {name: tracker, tested: ["^2.0"]}
+types: {}

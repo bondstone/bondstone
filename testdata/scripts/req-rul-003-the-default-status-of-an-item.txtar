@@ -1,0 +1,60 @@
+# bondstone: REQ-RUL-003
+# Scenario: The default status of an item
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-habits\.md:\d+:1: error profile/tagged: REQ-HAB-001 is active and is not tagged in code '
+! stdout 'error profile/tagged: REQ-HAB-002'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  tagged:
+    description: An active requirement is tagged.
+    select: {type: requirement, status: active}
+    require: {tagged: true}
+
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Something
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

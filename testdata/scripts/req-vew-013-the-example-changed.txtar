@@ -1,0 +1,100 @@
+# bondstone: REQ-VEW-013
+# Scenario: The example changed
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp $WORK/change/SOL-2.md docs/discovery/SOL-2-streak-freeze.md
+cp $WORK/change/reminders.py src/reminders.py
+cp $WORK/change/ADR-003.md docs/adr/ADR-003-schedule-reminders-with-local-notifications.md
+! exec bondstone check --base=main --date 2027-01-01 --format json
+status 1
+stdout '"rule": "link\.broken",(\n[^\n]*){0,11}?\s+"node": "SOL-2",\s+"detail": "OPP-9"'
+stdout '"rule": "code\.unknown-node",(\n[^\n]*){0,11}?\s+"detail": "REQ-REM-009"'
+stdout -count=1 '"rule": "view\.'
+stdout '"rule": "view\.stale",\s+"severity": "error",\s+"file": "docs/discovery/README\.md",'
+stdout '"rule": "history\.immutable",(\n[^\n]*){0,11}?\s+"node": "ADR-003",'
+stdout '"rule": "profile/specs-updated",\s+"severity": "warn",(\n[^\n]*){0,11}?\s+"node": "CAP-reminders",'
+stdout '"errors": 4,\s+"warnings": 1,'
+
+-- change/SOL-2.md --
+---
+id: SOL-2
+type: solution
+title: Streak freeze
+status: idea
+addresses: OPP-9
+---
+
+## Idea
+
+A user can freeze a streak for one day a week, so that one missed day does not reset it.
+
+## Assumptions
+
+Users who keep their streak keep their habit. A freeze does not make the streak feel worthless. It is untested.
+-- change/reminders.py --
+"""Reminders: a local notification at each habit's usual time."""
+
+from datetime import date, datetime
+
+from store import Habit, Store
+
+
+def notify(title: str, body: str) -> None:
+    """Hand a notification to the operating system."""
+    print(f"[notification] {title}: {body}")
+
+
+# bondstone: REQ-REM-001
+def send_due_reminders(store: Store, now: datetime) -> list[str]:
+    """Remind of every habit whose usual time is now, and return their names."""
+    sent: list[str] = []
+    for habit in store.habits_at(now.strftime("%H:%M")):
+        if skip_reminder(store, habit, now.date()):
+            continue
+        notify("Time to " + habit.name, "Log it once you are done.")
+        sent.append(habit.name)
+    return sent
+
+
+# bondstone: REQ-REM-002
+def skip_reminder(store: Store, habit: Habit, day: date) -> bool:
+    """A habit that is already done that day gets no reminder."""
+    return store.is_done(habit, day)
+
+
+# bondstone: REQ-REM-009
+def snooze(habit: Habit) -> None:
+    """Remind again later."""
+-- change/ADR-003.md --
+---
+id: ADR-003
+type: adr
+title: Schedule reminders with local notifications
+status: accepted
+owner: sam
+date: 2026-11-05
+---
+
+## Context
+
+A reminder must arrive at a habit's usual time, also when the app is closed and the phone is offline.
+
+## Decision
+
+Reminders may also come from a server. We schedule reminders as local notifications of the operating system, one per habit and day.
+
+## Consequences
+
+Reminders work offline and need no server. The app must schedule them again whenever a habit or its usual time changes.
+
+## Alternatives
+
+Push notifications from a server: needs a server and an account, which ADR-002 avoids. An alarm inside the app: does not fire while the app is closed.

@@ -1,0 +1,45 @@
+# bondstone: REQ-CFG-033
+# Scenario: Names and values
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:5:3: error config\.invalid: "alternatives" is a short name; expected the full name adr/alternatives Hint: '
+stdout '^\.bondstone/profile\.yaml:6:3: error config\.invalid: "adr/colour" is no rule in use and no built-in check Hint: '
+stdout '^\.bondstone/profile\.yaml:7:3: error config\.invalid: "config\.invalid" cannot be set: the severity of config\.invalid never changes Hint: '
+stdout '^\.bondstone/profile\.yaml:8:21: error config\.invalid: "adr/alternatives" in "severities" in the profile is "off", which is no severity; expected one of error, warn, info, ignore Hint: '
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+severities:
+  alternatives: warn
+  adr/colour: warn
+  config.invalid: warn
+  adr/alternatives: off
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context, Consequences]
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

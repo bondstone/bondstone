@@ -1,0 +1,17 @@
+# Written by bondstone update. Do not edit: run bondstone update.
+pins:
+  - kind: pack
+    name: adr
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:d2098d0ec670a8eaac4b966f78b7d81323a6886c6cf7a9d0c1341bd54c6da294
+  - kind: pack
+    name: capability
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:9e36c89f9c90cd9df0e07dc25496e5a67354e605b0b6cf104f54bb52b170a6b3
+  - kind: bridge
+    name: adr-capability
+    version: 1.0.0
+    source: library
+    fingerprint: sha256:8728f28701ab7cf1ef28922b5a75dc03446039b47855bcdf65c924f09e814f85

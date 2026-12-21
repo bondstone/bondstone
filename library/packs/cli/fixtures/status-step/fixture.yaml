@@ -1,0 +1,8 @@
+description: >-
+  A stable command cannot go back to experimental, nor a deprecated one to stable. A
+  planned command may become experimental and stable in one change.
+message: |
+  Build log and settle the commands
+expect:
+  - { rule: history.step, node: CMD-add, severity: error }
+  - { rule: history.step, node: CMD-import, severity: error }

@@ -1,0 +1,32 @@
+# bondstone: REQ-CFG-011
+# Scenario: Names that are not well-formed
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/adr/pack\.yaml:5:3: error config\.invalid: "Decision" is not a well-formed type name; expected lowercase ASCII letters, digits and -, starting with a letter '
+stdout '^\.bondstone/packs/adr/pack\.yaml:10:7: error config\.invalid: "2fa" is not a well-formed field name; '
+stdout '^\.bondstone/packs/adr/pack\.yaml:14:30: error config\.invalid: "in_progress" is not a well-formed status name; '
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  Decision:
+    description: A decision.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+    fields:
+      2fa:
+        type: boolean
+    traits:
+      lifecycle:
+        statuses: [proposed, in_progress, accepted]
+-- .bondstone/packs/adr/templates/Decision.md --
+The body of a new Decision.

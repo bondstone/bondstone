@@ -1,0 +1,93 @@
+# bondstone: REQ-EDT-003
+# Scenario: Errors that were there before
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone check
+stdout 'error link\.broken'
+stdout 'error section\.missing'
+exec bondstone status ADR-001 accepted
+status 0
+! stdout 'error '
+stdout '^ADR-001: proposed -> accepted$'
+stdout '^0 errors, 0 warnings$'
+grep '^status: accepted$' docs/adr/ADR-001-use-sqlite.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-broken.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: proposed
+owner: Sam
+date: 2026-01-01
+supersedes: ADR-999
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-003-short.md --
+---
+id: ADR-003
+type: adr
+title: Decision 3
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.

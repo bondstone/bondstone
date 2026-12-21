@@ -1,0 +1,95 @@
+# Publishes one package of bondstone from a tag that the user pushes: v<version> the engine,
+# library-v<version> the library. Nothing else runs this workflow, and nothing is published before
+# the package was installed from its archives on Linux, macOS and Windows.
+#
+# Settings, neither of them needed to publish for real:
+#   vars.RELEASE_REPOSITORY  where the release is created; this repository by default
+#   secrets.RELEASE_TOKEN    a token that can create releases, only needed for another repository
+name: release
+
+on:
+  push:
+    tags: ['v*', 'library-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.tag.outputs.package }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+      engine-version: ${{ steps.versions.outputs.engine-version }}
+      library-version: ${{ steps.versions.outputs.library-version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Read the tag
+        id: tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          out=$(go run ./cmd/dist tag "$TAG")
+          printf '%s\n' "$out" >> "$GITHUB_OUTPUT"
+      - name: Refuse a tag whose release exists
+        env:
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ vars.RELEASE_REPOSITORY || github.repository }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          if found=$(gh release view "$TAG" --repo "$REPOSITORY" 2>&1); then
+            echo "the release $TAG exists already in $REPOSITORY; nothing is published" >&2
+            exit 1
+          elif ! grep -q "release not found" <<<"$found"; then
+            echo "whether the release $TAG exists in $REPOSITORY cannot be told: $found" >&2
+            exit 1
+          fi
+      - name: Choose the versions of both packages
+        id: versions
+        env:
+          PACKAGE: ${{ steps.tag.outputs.package }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          engine=$(sed -n 's/^const Engine = "\(.*\)"$/\1/p' internal/version/version.go)
+          library=$engine
+          if [ "$PACKAGE" = library ]; then library=$VERSION; fi
+          echo "engine-version=$engine" >> "$GITHUB_OUTPUT"
+          echo "library-version=$library" >> "$GITHUB_OUTPUT"
+
+  packages:
+    needs: plan
+    uses: ./.github/workflows/packages.yml
+    with:
+      engine-version: ${{ needs.plan.outputs.engine-version }}
+      library-version: ${{ needs.plan.outputs.library-version }}
+
+  publish:
+    needs: [plan, packages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.package }}
+          path: ${{ runner.temp }}/package
+      - name: Create the release
+        env:
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          REPOSITORY: ${{ vars.RELEASE_REPOSITORY || github.repository }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          FILES: ${{ runner.temp }}/package
+          SCRIPTS: ${{ runner.temp }}/scripts
+        run: |
+          mkdir -p "$SCRIPTS"
+          sed "s|^repository=.*|repository=$REPOSITORY|" install/install.sh > "$SCRIPTS/install.sh"
+          sed "s|^\$Repository = .*|\$Repository = '$REPOSITORY'|" install/install.ps1 > "$SCRIPTS/install.ps1"
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" --repo "$REPOSITORY" --title "$TAG" --notes "" "${flags[@]}" \
+            "$FILES"/bondstone-* "$FILES/SHA256SUMS" "$SCRIPTS/install.sh" "$SCRIPTS/install.ps1"

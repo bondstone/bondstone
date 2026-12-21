@@ -1,0 +1,6 @@
+description: >-
+  An active capability whose only requirement is removed fails, and so does a draft
+  capability with a requirement that writes no status, which makes it active.
+expect:
+  - { rule: capability/active-has-requirements, node: CAP-export, severity: error, detail: requirement }
+  - { rule: capability/active-in-active, node: REQ-REM-001, severity: error }

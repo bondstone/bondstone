@@ -1,0 +1,180 @@
+# bondstone: REQ-EDT-020
+# Scenario: Nothing forgotten
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+exec git add -A
+exec git commit -q -m design
+exec git checkout -q -b work
+mkdir src specs/004-snooze
+cp $WORK/change/snooze.go src/snooze.go
+cp $WORK/change/spec.md specs/004-snooze/spec.md
+cp $WORK/change/plan.md specs/004-snooze/plan.md
+cp $WORK/change/tasks.md specs/004-snooze/tasks.md
+exec bondstone gen
+exec git add -A
+exec git commit -q -m build
+
+! exec bondstone check --base=main --format json
+status 1
+stdout '"rule": "change-adr/decided",\n(.*\n){6,12}?\s+"node": "004-snooze",'
+stdout '"rule": "change-capability/delivered-built",\n(.*\n){6,12}?\s+"node": "004-snooze",'
+stdout '"rule": "change-cli/commands-built",\n(.*\n){6,12}?\s+"node": "004-snooze",'
+stdout '"rule": "cli/planned-untagged",\n(.*\n){6,12}?\s+"node": "CMD-snooze",'
+stdout '"rule": "release-change/change-released",\n(.*\n){6,12}?\s+"node": "004-snooze",'
+stdout '"rule": "starter/living-specs-updated",\n(.*\n){6,12}?\s+"node": "CAP-reminders",'
+stdout '"rule": "change-capability/capabilities-updated",\n(.*\n){6,12}?\s+"node": "CAP-reminders",'
+stdout '"rule": "starter-cli/references-updated",\n(.*\n){6,12}?\s+"node": "CMD-snooze",'
+stdout -count=8 '"rule": '
+stdout '"hint": "[^\n]*bondstone status ADR-002 accepted[^\n]*",\s+"fix": null,\s+"node": "004-snooze",'
+stdout '"fix": \[\s+"bondstone",\s+"status",\s+"CMD-snooze",\s+"experimental"\s+\],\s+"node": "CMD-snooze",'
+exec bondstone status ADR-002 accepted
+status 0
+exec bondstone status REQ-REM-003 active
+status 0
+exec bondstone status CMD-snooze experimental
+status 0
+exec bondstone status CMD-snooze experimental
+status 0
+stdout '^CMD-snooze is experimental already\.$'
+cp $WORK/change/release.md docs/releases/1.1.0.md
+exec bondstone gen
+exec bondstone check --base=main
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/adr/ADR-002-snooze.md --
+---
+id: ADR-002
+type: adr
+title: Snooze in the app
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-reminders.md --
+---
+id: CAP-reminders
+type: capability
+title: Reminders
+status: active
+owner: Sam
+code: REM
+constrained-by: [ADR-002]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-REM-003: Snooze
+
+status: planned
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/docs/cli/CMD-snooze.md --
+---
+id: CMD-snooze
+type: command
+title: snooze
+status: planned
+summary: Snoozes a reminder.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+None.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.
+-- repo/docs/releases/1.1.0.md --
+---
+id: 1.1.0
+type: release
+title: Snoozing
+status: planned
+version: 1.1.0
+---
+
+## Highlights
+
+Nothing yet.
+-- change/snooze.go --
+// bondstone: REQ-REM-003
+func Snooze() {}
+
+// bondstone: CMD-snooze
+func RunSnooze() {}
+-- change/spec.md --
+---
+decided-by: [ADR-002]
+modifies: [CAP-reminders]
+delivers: [REQ-REM-003]
+delivers-commands: [CMD-snooze]
+---
+# Feature Specification: Snooze
+-- change/plan.md --
+# Plan
+-- change/tasks.md --
+- [x] Build it.
+-- change/release.md --
+---
+id: 1.1.0
+type: release
+title: Snoozing
+status: planned
+version: 1.1.0
+includes: [004-snooze]
+---
+
+## Highlights
+
+Nothing yet.

@@ -1,0 +1,17 @@
+# bondstone: REQ-OUT-007
+# Scenario: Paths as URIs
+exec git init -q
+! exec bondstone check --format sarif
+status 1
+stdout '"uri": "src/my%20caf%C3%A9\.go",'
+stdout '"startLine": 3,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+code: {include: ["src/**"]}
+-- src/my café.go --
+package a
+
+// bondstone: REQ-X-9
+func f() {}

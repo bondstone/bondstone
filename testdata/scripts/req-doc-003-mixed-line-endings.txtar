@@ -1,0 +1,124 @@
+# bondstone: REQ-DOC-003
+# Scenario: Mixed line endings
+
+mixedeol crlf/docs/capabilities/CAP-habits.md
+cd lf
+exec git init -q
+! exec bondstone check --format json
+status 1
+cp stdout ../lf.out
+cd ../crlf
+exec git init -q
+! exec bondstone check --format json
+status 1
+cp stdout ../crlf.out
+cd ..
+cmp lf.out crlf.out
+grep '"rule": "document.placeholder"' crlf.out
+grep '"rule": "field.missing"' crlf.out
+grep '"line": 11,' crlf.out
+
+-- lf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- lf/.bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- lf/.bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- lf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+code: HAB
+---
+
+## Purpose
+
+{{ What it
+is for }}
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+
+-- crlf/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- crlf/.bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- crlf/.bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- crlf/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+code: HAB
+---
+
+## Purpose
+
+{{ What it
+is for }}
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+status: planned
+
+The app SHALL work.
+

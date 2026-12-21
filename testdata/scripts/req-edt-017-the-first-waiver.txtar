@@ -1,0 +1,49 @@
+# bondstone: REQ-EDT-017
+# Scenario: The first waiver
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone waive section.missing --node ADR-001 --until 2027-06-30 --reason 'Written with the next release' --date 2027-01-01
+status 0
+cmp .bondstone/profile.yaml ../want.yaml
+exec bondstone check --date 2027-01-01
+status 0
+stdout '^0 errors, 0 warnings$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- want.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - rule: section.missing
+    node: ADR-001
+    until: 2027-06-30
+    reason: Written with the next release

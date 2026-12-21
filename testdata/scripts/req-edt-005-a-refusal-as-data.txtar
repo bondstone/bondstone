@@ -1,0 +1,41 @@
+# bondstone: REQ-EDT-005
+# Scenario: A refusal as data
+
+source library/packs/capability repo/.bondstone/packs/capability
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone status CAP-export active --format json
+status 1
+! stderr .
+stdout '"outcome": "violations",'
+stdout '"rule": "capability/active-has-requirements",\s+"severity": "error",'
+stdout '"changes": \[\],\s+"dry-run": false,\s+"status": null,\s+"refused": \{\s+"message": "the step would add 1 error; nothing was changed",\s+"hint": "[^"]+"\s+\}\s+\}'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+-- repo/docs/capabilities/CAP-export.md --
+---
+id: CAP-export
+type: capability
+title: Export
+status: draft
+owner: Sam
+code: EXP
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+Nothing is required yet.

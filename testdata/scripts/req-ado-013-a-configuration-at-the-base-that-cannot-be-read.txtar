@@ -1,0 +1,75 @@
+# bondstone: REQ-ADO-013
+# Scenario: A configuration at the base that cannot be read
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+source library/packs/adr .bondstone/packs/adr
+cp .bondstone/profile.yaml broken.yaml
+cp change/profile.yaml .bondstone/profile.yaml
+exec bondstone gen
+cp broken.yaml .bondstone/profile.yaml
+rm broken.yaml
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+cp change/profile.yaml .bondstone/profile.yaml
+cp change/ADR-001-x.md docs/adr/ADR-001-x.md
+exec bondstone baseline
+status 0
+! exec bondstone check --base=main
+status 1
+! stdout 'known\.added'
+stdout 'error history\.immutable: '
+
+-- .bondstone/profile.yaml --
+engine: [
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- change/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+-- change/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]

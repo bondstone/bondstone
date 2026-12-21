@@ -1,0 +1,49 @@
+# bondstone: REQ-OUT-002
+# Scenario: A fix as data
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/needs-output",'
+stdout '"fix": \[\s+"bondstone",\s+"explain",\s+"Machine output"\s+\],'
+stdout '"rule": "cli/machine-output",\s+"severity": "error",\s+"file": "docs/cli/CMD-add\.md",\s+"line": null,\s+"column": null,\s+"message": ".*",\s+"hint": ".*",\s+"fix": null,'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0]
+managed: [docs]
+rules:
+  needs-output:
+    description: A stable command documents its output.
+    select: {type: command, status: stable}
+    require: {section: Machine output}
+    fix: bondstone explain {section}
+
+-- docs/cli/CMD-add.md --
+---
+id: CMD-add
+type: command
+title: add
+status: stable
+summary: Does add.
+---
+
+## Synopsis
+
+Text.
+
+## Options
+
+Text.
+
+## Exit codes
+
+Text.
+
+## Examples
+
+Text.

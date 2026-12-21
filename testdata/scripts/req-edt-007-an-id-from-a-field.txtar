@@ -1,0 +1,43 @@
+# bondstone: REQ-EDT-007
+# Scenario: An id from a field
+
+source library/packs/release repo/.bondstone/packs/release
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone new release Snoozing --set version=1.1.0
+status 0
+exists docs/releases/1.1.0.md
+exec git add -A
+exec git commit -qm second
+! exec bondstone new release Again --set version=1.0.0
+status 1
+stderr '^bondstone new: 1\.0\.0 is the id of 1\.0\.0 in docs/releases/1\.0\.0\.md already$'
+stderr '^Hint: .+'
+! exec bondstone new release Nothing
+status 1
+stderr '^bondstone new: the type release needs the field version, which has no default$'
+stderr '^Hint: .+'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [release@^1.0]
+managed: [docs]
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: First
+status: planned
+version: 1.0.0
+---
+
+## Highlights
+
+Nothing yet.

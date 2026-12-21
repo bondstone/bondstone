@@ -1,0 +1,26 @@
+# bondstone: REQ-CFG-039
+# Scenario: A target without all
+
+source library/packs/cli .bondstone/packs/cli
+source library/packs/capability .bondstone/packs/capability
+source library/packs/adr .bondstone/packs/adr
+source library/bridges/cli-capability .bondstone/bridges/cli-capability
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: the hint of profile/implemented uses \{target\}, which only a link requirement with all gives; expected no placeholders but \{node\}, \{document\}, \{file\}, \{status\} and \{link\} Hint: Remove the placeholder, or change the requirement to one that gives it\.$'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0, capability@^1.0, adr@^1.0]
+bridges: [cli-capability@^1.0]
+managed: [docs]
+severities: {config.unconnected: ignore}
+rules:
+  implemented:
+    description: A command implements something.
+    select: {type: command}
+    require: {link: implements, min: 1}
+    hint: Remove {target} from {link} in {node}.

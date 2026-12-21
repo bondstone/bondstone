@@ -1,0 +1,61 @@
+# bondstone: REQ-RUL-017
+# Scenario: A document of a type
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^src/b\.go: error profile/memo-beside: src/b\.go needs a document of the type memo at docs/memos/b\.md, and it is a document of the type note '
+stdout '^src/c\.go: error profile/memo-beside: src/c\.go needs docs/memos/c\.md, which the repository does not have '
+! stdout 'src/a\.go'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+rules:
+  memo-beside:
+    kind: exists
+    description: Every source has a memo.
+    files: src/*.go
+    require: {document: 'docs/memos/{stem}.md', type: memo}
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  memo:
+    description: A memo.
+    id: "{slug}"
+    path: docs/memos/{id}.md
+  note:
+    description: A note.
+    id: "{slug}"
+    path: docs/memos/{id}.md
+-- .bondstone/packs/notes/templates/memo.md --
+A memo.
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- src/a.go --
+package a
+-- src/b.go --
+package b
+-- src/c.go --
+package c
+-- docs/memos/a.md --
+---
+id: a
+type: memo
+title: A
+---
+
+Text.
+-- docs/memos/b.md --
+---
+id: b
+type: note
+title: B
+---
+
+Text.

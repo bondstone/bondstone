@@ -1,0 +1,57 @@
+# bondstone: REQ-ADO-007
+# Scenario: Keys and values
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout -count=4 'error config\.invalid: '
+stdout '^\.bondstone/known\.yaml:2:\d+: error config\.invalid: .*both node and file'
+stdout '^\.bondstone/known\.yaml:5:\d+: error config\.invalid: missing required key "rule"'
+stdout '^\.bondstone/known\.yaml:7:\d+: error config\.invalid: unknown key "nodes"'
+stdout '^\.bondstone/known\.yaml:10:\d+: error config\.invalid: "detail" in '
+! exec bondstone check
+status 2
+stdout -count=4 'error config\.invalid: '
+! stdout '^Checked'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- .bondstone/known.yaml --
+known:
+  - rule: section.missing
+    node: ADR-001
+    file: docs/a.md
+  - node: ADR-001
+  - rule: section.missing
+    nodes: [ADR-001]
+  - rule: section.missing
+    node: ADR-001
+    detail: [a, b]

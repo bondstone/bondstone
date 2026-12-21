@@ -1,0 +1,181 @@
+# bondstone: REQ-RUL-015
+# Scenario: CRLF and a byte-order mark
+
+crlf b/modules/MOD-a/package.json b/modules/MOD-b/package.json b/modules/MOD-c/module.yaml b/modules/MOD-d/pyproject.toml b/modules/MOD-a/module.md b/modules/MOD-b/module.md b/modules/MOD-c/module.md b/modules/MOD-d/module.md
+bom b/modules/MOD-a/package.json b/modules/MOD-b/package.json b/modules/MOD-c/module.yaml b/modules/MOD-d/pyproject.toml b/modules/MOD-a/module.md b/modules/MOD-b/module.md b/modules/MOD-c/module.md b/modules/MOD-d/module.md
+cd a
+exec git init -q
+! exec bondstone check --format json
+cp stdout ../a.json
+cd ../b
+exec git init -q
+! exec bondstone check --format json
+cp stdout ../b.json
+cd ..
+cmp a.json b.json
+grep -count=1 '"rule": "profile/json",' a.json
+! grep 'MOD-c' a.json
+! grep 'MOD-d' a.json
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [mods@^1.0]
+managed: [modules]
+rules:
+  json:
+    description: Json version.
+    select: {type: module, fields: {id: [MOD-a, MOD-b]}}
+    require: {file: '{dir}/package.json', key: [version], field: version}
+  yaml:
+    description: Yaml version.
+    select: {type: module, fields: {id: [MOD-c]}}
+    require: {file: '{dir}/{stem}.yaml', key: [version], field: version}
+  toml:
+    description: Toml version.
+    select: {type: module, fields: {id: [MOD-d]}}
+    require: {file: '{dir}/pyproject.toml', key: [tool, version], value: "1.2\n.0"}
+
+-- a/.bondstone/packs/mods/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack mods.
+types:
+  module:
+    description: A module.
+    id: MOD-{slug}
+    path: modules/{id}/module.md
+    fields:
+      version: {type: text, description: A version.}
+-- a/.bondstone/packs/mods/templates/module.md --
+A module.
+-- a/modules/MOD-a/module.md --
+---
+id: MOD-a
+type: module
+title: Module a
+version: 1.2.0
+---
+
+Text.
+-- a/modules/MOD-b/module.md --
+---
+id: MOD-b
+type: module
+title: Module b
+version: 1.3.0
+---
+
+Text.
+-- a/modules/MOD-c/module.md --
+---
+id: MOD-c
+type: module
+title: Module c
+version: "1.2 .0"
+---
+
+Text.
+-- a/modules/MOD-d/module.md --
+---
+id: MOD-d
+type: module
+title: Module d
+version: 1.2.0
+---
+
+Text.
+-- a/modules/MOD-d/pyproject.toml --
+[tool]
+version = """
+1.2
+.0"""
+-- a/modules/MOD-a/package.json --
+{"version": "1.2.0"}
+-- a/modules/MOD-b/package.json --
+{"version": "1.2.9"}
+-- a/modules/MOD-c/module.yaml --
+version: >-
+  1.2
+  .0
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [mods@^1.0]
+managed: [modules]
+rules:
+  json:
+    description: Json version.
+    select: {type: module, fields: {id: [MOD-a, MOD-b]}}
+    require: {file: '{dir}/package.json', key: [version], field: version}
+  yaml:
+    description: Yaml version.
+    select: {type: module, fields: {id: [MOD-c]}}
+    require: {file: '{dir}/{stem}.yaml', key: [version], field: version}
+  toml:
+    description: Toml version.
+    select: {type: module, fields: {id: [MOD-d]}}
+    require: {file: '{dir}/pyproject.toml', key: [tool, version], value: "1.2\n.0"}
+
+-- b/.bondstone/packs/mods/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack mods.
+types:
+  module:
+    description: A module.
+    id: MOD-{slug}
+    path: modules/{id}/module.md
+    fields:
+      version: {type: text, description: A version.}
+-- b/.bondstone/packs/mods/templates/module.md --
+A module.
+-- b/modules/MOD-a/module.md --
+---
+id: MOD-a
+type: module
+title: Module a
+version: 1.2.0
+---
+
+Text.
+-- b/modules/MOD-b/module.md --
+---
+id: MOD-b
+type: module
+title: Module b
+version: 1.3.0
+---
+
+Text.
+-- b/modules/MOD-c/module.md --
+---
+id: MOD-c
+type: module
+title: Module c
+version: "1.2 .0"
+---
+
+Text.
+-- b/modules/MOD-d/module.md --
+---
+id: MOD-d
+type: module
+title: Module d
+version: 1.2.0
+---
+
+Text.
+-- b/modules/MOD-d/pyproject.toml --
+[tool]
+version = """
+1.2
+.0"""
+-- b/modules/MOD-a/package.json --
+{"version": "1.2.0"}
+-- b/modules/MOD-b/package.json --
+{"version": "1.2.9"}
+-- b/modules/MOD-c/module.yaml --
+version: >-
+  1.2
+  .0

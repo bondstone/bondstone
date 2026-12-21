@@ -1,0 +1,11 @@
+# bondstone: REQ-CFG-001
+# Scenario: Outside a git working tree
+
+! exec bondstone profile check
+status 3
+! stdout .
+stderr '^bondstone: bondstone runs outside a git working tree$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main

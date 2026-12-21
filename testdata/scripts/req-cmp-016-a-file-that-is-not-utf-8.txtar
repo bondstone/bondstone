@@ -1,0 +1,35 @@
+# bondstone: REQ-CMP-016
+# Scenario: A file that is not UTF-8
+
+engine $WORK/.home/p
+latin1 team.git/packs/notes/pack.yaml
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+! exec bondstone update
+status 2
+stdout '^<'$WORKURL'/team\.git@main>/packs/notes/pack\.yaml: error config\.invalid: the file is not UTF-8; expected UTF-8 text Hint: Save the file as UTF-8\.$'
+stdout '^1 error, 0 warnings$'
+! exists .bondstone/pins.yaml
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+packs: [notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notés.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}

@@ -1,0 +1,35 @@
+# bondstone: REQ-ADO-001
+# Scenario: A value that exists
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add readme.txt
+exec git commit -q -m first
+rev FIRST HEAD
+expand .bondstone/profile.yaml
+exec git add .bondstone
+exec git commit -q -m adopt
+rev A HEAD
+exec bondstone baseline --adopted=HEAD
+status 0
+stdout '^edited \.bondstone/profile\.yaml$'
+stdout '^Recorded the adoption commit '$A' in \.bondstone/profile\.yaml\.$'
+stdout '^0 errors, 0 warnings$'
+expand want.yaml
+cmp .bondstone/profile.yaml want.yaml
+# Recorded again, nothing changes.
+exec bondstone baseline --adopted=HEAD
+! stdout '^edited '
+cmp .bondstone/profile.yaml want.yaml
+
+-- readme.txt --
+x
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adopted: $FIRST
+# The commit above.
+-- want.yaml --
+engine: ^1.0
+target: main
+adopted: $A
+# The commit above.

@@ -1,0 +1,31 @@
+# bondstone: REQ-CMP-004
+# Scenario: Other files do not count
+
+engine $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp other.txt $WORK/.home/p/share/bondstone/library/packs/notes/README.md
+cp other.txt $WORK/.home/p/share/bondstone/library/packs/notes/.DS_Store
+mkdir $WORK/.home/p/share/bondstone/library/packs/notes/fixtures
+cp other.txt $WORK/.home/p/share/bondstone/library/packs/notes/fixtures/case.md
+exec bondstone update --restore
+status 0
+stdout '^Every pinned component is installed as pinned: 1 component\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- other.txt --
+Something else.
+-- .home/p/share/bondstone/library/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- .home/p/share/bondstone/library/packs/notes/templates/note.md --
+{{ What the note says. }}

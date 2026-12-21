@@ -1,0 +1,44 @@
+# bondstone: REQ-CMP-004
+# Scenario: CRLF and a byte-order mark count for nothing
+
+engine $WORK/.home/p
+exec git init -q
+exec bondstone update
+crlf $WORK/.home/p/share/bondstone/library/packs/notes/pack.yaml $WORK/.home/p/share/bondstone/library/packs/notes/templates/note.md
+bom $WORK/.home/p/share/bondstone/library/packs/notes/pack.yaml $WORK/.home/p/share/bondstone/library/packs/notes/templates/note.md
+exec bondstone update --restore
+status 0
+stdout '^Every pinned component is installed as pinned: 1 component\.$'
+cp orig/pack.yaml $WORK/.home/p/share/bondstone/library/packs/notes/pack.yaml
+cp orig/note.md $WORK/.home/p/share/bondstone/library/packs/notes/templates/note.md
+cr $WORK/.home/p/share/bondstone/library/packs/notes/pack.yaml $WORK/.home/p/share/bondstone/library/packs/notes/templates/note.md
+exec bondstone update --restore
+status 0
+stdout '^Every pinned component is installed as pinned: 1 component\.$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- orig/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- orig/note.md --
+{{ What the note says. }}
+-- .home/p/share/bondstone/library/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- .home/p/share/bondstone/library/packs/notes/templates/note.md --
+{{ What the note says. }}

@@ -1,0 +1,12 @@
+-- code --
+// bondstone: REQ-HAB-001
+func Create(name string) Habit {
+    h := Habit{Name: name}
+    // bondstone: REQ-HAB-002
+    h.Log()
+
+    return h
+}
+-- regions --
+1 2-8
+4 5-5

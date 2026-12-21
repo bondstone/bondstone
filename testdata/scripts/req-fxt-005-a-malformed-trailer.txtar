@@ -1,0 +1,77 @@
+# bondstone: REQ-FXT-005
+# Scenario: A malformed trailer
+
+exec git init -q
+exec bondstone pack test
+status 0
+stdout '^pass  pack notes  malformed$'
+stdout '^1 fixture: 1 passed, 0 failed, 0 skipped$'
+
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- .bondstone/packs/notes/templates/note.md --
+A note.
+-- .bondstone/packs/notes/fixtures/malformed/fixture.yaml --
+description: Code changes, and no note does.
+message: |
+  Change the code
+
+  Spec-Impact: [] rename
+expect:
+  - { rule: exemption.malformed, severity: error, detail: "Spec-Impact: [] rename" }
+  - { rule: profile/specs-updated, severity: error }
+-- .bondstone/packs/notes/fixtures/malformed/base/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+-- .bondstone/packs/notes/fixtures/malformed/base/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/malformed/base/src/a.py --
+a = 1
+-- .bondstone/packs/notes/fixtures/malformed/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+managed: [docs]
+code:
+  include: ["src/**"]
+rules:
+  specs-updated:
+    kind: diff
+    description: Code changes update the specs.
+    on: {code: true}
+    require: {changed: {type: note}}
+    exempt: Spec-Impact
+-- .bondstone/packs/notes/fixtures/malformed/head/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- .bondstone/packs/notes/fixtures/malformed/head/src/a.py --
+a = 2

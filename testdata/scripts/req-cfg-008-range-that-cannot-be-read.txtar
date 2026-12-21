@@ -1,0 +1,24 @@
+# bondstone: REQ-CFG-008
+# Scenario: A range that cannot be read
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:3:9: error config\.invalid: the range "1\.x" of "adr@1\.x" cannot be read: '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@1.x]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

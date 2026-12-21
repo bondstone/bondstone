@@ -1,0 +1,53 @@
+# bondstone: REQ-DOC-013
+# Scenario: A task file that cannot be read
+
+latin1 docs/memos/M-1/tasks.md
+exec git init -q
+gitlink docs/memos/M-2/tasks.md ../M-1/tasks.md
+! exec bondstone check
+status 1
+stdout '^docs/memos/M-1/tasks\.md: error document\.unreadable: .*is not UTF-8'
+stdout '^docs/memos/M-2/tasks\.md: error document\.unreadable: .*is a symbolic link'
+! stdout 'supersession'
+stdout '^2 errors, 0 warnings$'
+! exec bondstone check --format json
+stdout -count=1 '"node": "M-1",'
+stdout -count=1 '"node": "M-2",'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [memo@^1.0]
+managed: [docs]
+not-documents: ["docs/memos/*/tasks.md"]
+-- .bondstone/packs/memo/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack memo.
+types:
+  memo:
+    description: A memo.
+    id: M-{n}
+    path: docs/memos/{id}/memo.md
+    traits:
+      derived-status:
+        - {status: retired, when: {tasks-done: tasks.md}}
+      supersedable: {link: replaces, status: retired}
+links:
+  replaces: {description: Replaces., from: memo, to: memo, inverse: replaced-by}
+-- .bondstone/packs/memo/templates/memo.md --
+The body of a new memo.
+-- docs/memos/M-1/memo.md --
+---
+id: M-1
+type: memo
+title: T
+---
+-- docs/memos/M-1/tasks.md --
+- [x] café
+-- docs/memos/M-2/memo.md --
+---
+id: M-2
+type: memo
+title: T
+---

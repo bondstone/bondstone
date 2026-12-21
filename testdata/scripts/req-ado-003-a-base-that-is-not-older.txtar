@@ -1,0 +1,84 @@
+# bondstone: REQ-ADO-003
+# Scenario: A base that is not older
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+cp adopt/profile.yaml .bondstone/profile.yaml
+source library/packs/adr .bondstone/packs/adr
+mkdir docs/adr
+cp adopt/ADR-001-x.md docs/adr/ADR-001-x.md
+exec bondstone gen
+exec git add .bondstone docs
+exec git commit -q -m A
+rev A HEAD
+exec git checkout -q -b work
+cp adopt/recorded.yaml .bondstone/profile.yaml
+expand .bondstone/profile.yaml
+cp change/ADR-001-x.md docs/adr/ADR-001-x.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/adr/ADR-001-x\.md:\d+:\d+: error history\.immutable: ADR-001 was accepted at the base'
+
+-- readme.txt --
+x
+-- .bondstone/keep --
+-- adopt/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- adopt/recorded.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+adopted: $A
+-- adopt/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- change/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: accepted
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Another.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

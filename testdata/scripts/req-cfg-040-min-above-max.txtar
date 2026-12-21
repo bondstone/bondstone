@@ -1,0 +1,24 @@
+# bondstone: REQ-CFG-040
+# Scenario: min above max
+
+source library/packs/capability .bondstone/packs/capability
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "require" in the rule profile/first has max 0 and no min, which is 1 unless given; expected max at least 1, or min: 0, which allows none Hint: Change the requirement so that a node or a file can satisfy it, as the message says\.$'
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "require" in the rule profile/second has min 3 above max 2; expected min at most max Hint: '
+stdout '^2 errors, 0 warnings$'
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  first:
+    description: Rule first.
+    select: {type: capability}
+    require: {link: depends-on, max: 0}
+  second:
+    description: Rule second.
+    select: {type: capability}
+    require: {items: requirement, min: 3, max: 2}

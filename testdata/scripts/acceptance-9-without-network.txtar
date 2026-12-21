@@ -1,0 +1,201 @@
+# Acceptance: 9. Offline
+# Every command but an update, with the git source out of reach: without-network
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+exec git tag v1
+cd $WORK/repo
+expand .bondstone/profile.yaml
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+status 0
+exec bondstone gen
+status 0
+exec git add -A
+exec git commit -q -m base
+mkdir $WORK/out
+exec bondstone check --format json
+status 0
+cp stdout $WORK/out/0
+exec bondstone check --base=HEAD
+status 0
+cp stdout $WORK/out/1
+exec bondstone gen
+status 0
+cp stdout $WORK/out/2
+exec bondstone profile check
+status 0
+cp stdout $WORK/out/3
+exec bondstone packs
+status 0
+cp stdout $WORK/out/4
+exec bondstone rules
+status 0
+cp stdout $WORK/out/5
+exec bondstone explain note
+status 0
+cp stdout $WORK/out/6
+exec bondstone context notes/NOTE-1.md
+status 0
+cp stdout $WORK/out/7
+exec bondstone report
+status 0
+cp stdout $WORK/out/8
+exec bondstone update --restore
+status 0
+cp stdout $WORK/out/9
+exec bondstone graph --format json
+status 0
+cp stdout $WORK/out/10
+mv $WORK/team.git $WORK/gone.git
+# git writes every command that bondstone runs from here on to the trace.
+env GIT_TRACE=$WORK/.home/trace
+exec bondstone check --format json
+status 0
+cmp stdout $WORK/out/0
+exec bondstone check --base=HEAD
+status 0
+cmp stdout $WORK/out/1
+exec bondstone gen
+status 0
+cmp stdout $WORK/out/2
+exec bondstone profile check
+status 0
+cmp stdout $WORK/out/3
+exec bondstone packs
+status 0
+cmp stdout $WORK/out/4
+exec bondstone rules
+status 0
+cmp stdout $WORK/out/5
+exec bondstone explain note
+status 0
+cmp stdout $WORK/out/6
+exec bondstone context notes/NOTE-1.md
+status 0
+cmp stdout $WORK/out/7
+exec bondstone report
+status 0
+cmp stdout $WORK/out/8
+exec bondstone update --restore
+status 0
+cmp stdout $WORK/out/9
+exec bondstone graph --format json
+status 0
+cmp stdout $WORK/out/10
+exec bondstone check --format json
+cmp stdout $WORK/want.json
+# The commands that edit, record or run fixtures work without the source too.
+exec bondstone new note Offline
+status 0
+exists notes/NOTE-2.md
+exec bondstone status ADR-001 accepted
+status 0
+exec bondstone supersede ADR-001 'Keep reminders on the device'
+status 0
+exists docs/adr/ADR-002-keep-reminders-on-the-device.md
+exec bondstone waive adr/alternatives --node ADR-002 --until 2099-01-01 --reason 'Written offline.'
+status 0
+exec bondstone baseline
+status 0
+source library/packs/adr $WORK/lib/packs/adr
+exec bondstone pack test $WORK/lib/packs/adr
+status 0
+# init refuses where a profile exists, without looking for the source.
+! exec bondstone init
+status 1
+# None of them started a fetch or reached the source.
+exists $WORK/.home/trace
+! grep '(ls-remote|fetch|upload-pack)' $WORK/.home/trace
+cp .bondstone/pins.yaml $WORK/pins.yaml
+! exec bondstone update
+status 3
+cmp .bondstone/pins.yaml $WORK/pins.yaml
+# The update alone tried to reach the source, and the trace shows it.
+grep 'built-in: git ls-remote ' $WORK/.home/trace
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: v1}]
+extends: [team@^1.0]
+packs: [adr@^1.0]
+-- repo/docs/adr/ADR-001-keep-reminders-offline.md --
+---
+id: ADR-001
+type: adr
+title: Keep reminders offline
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: Note 1
+---
+
+Text.
+-- team.git/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The team's preset.
+packs: [notes@^1.0]
+bridges: [decision-notes@^1.0]
+-- team.git/bridges/decision-notes/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Decisions and notes.
+requires:
+  packs: [adr@^1.0, notes@^1.0]
+-- team.git/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+-- team.git/packs/notes/templates/note.md --
+{{ What the note says. }}
+-- want.json --
+{
+  "version": 1,
+  "command": "check",
+  "outcome": "ok",
+  "diagnostics": [],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "checked": {
+    "documents": 2,
+    "items": 0
+  },
+  "base": null
+}

@@ -1,0 +1,113 @@
+# bondstone: REQ-EDT-007
+# Scenario: More digits
+
+source library/packs/adr repo/.bondstone/packs/adr
+cd repo
+exec git init -q
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+exec bondstone new adr Next --owner sam
+status 0
+grep '^id: ADR-1000$' docs/adr/ADR-1000-next.md
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, note@^1.0]
+managed: [docs]
+-- repo/.bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- repo/.bondstone/packs/note/templates/note.md --
+Text.
+-- repo/docs/notes/NOTE-5000.md --
+---
+id: NOTE-5000
+type: note
+title: One
+---
+
+Text.
+-- repo/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-007-x.md --
+---
+id: ADR-007
+type: adr
+title: Decision 7
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-999-x.md --
+---
+id: ADR-999
+type: adr
+title: Decision 999
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.

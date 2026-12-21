@@ -1,0 +1,48 @@
+# bondstone: REQ-CFG-030
+# Scenario: Two views, one file
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/adr/pack\.yaml:\d+:\d+: error config\.invalid: "file" in the view adr/decision-log is docs/adr/README\.md, which the view profile/log writes too; expected a file that no other view writes '
+stdout '^\.bondstone/profile\.yaml:\d+:\d+: error config\.invalid: "file" in the view profile/log is docs/adr/README\.md, which the view adr/decision-log writes too; expected a file that no other view writes '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+views:
+  log:
+    file: docs/adr/README.md
+    layout: table
+    select: {type: adr}
+    columns: [id, title]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}.md
+    fields:
+      date: {type: date, description: The day.}
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+links:
+  supersedes:
+    description: The decision this one replaces.
+    from: adr
+    to: adr
+    inverse: superseded-by
+views:
+  decision-log:
+    file: docs/adr/README.md
+    layout: table
+    select: {type: adr}
+    columns: [id, title, status]
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.

@@ -1,0 +1,29 @@
+# bondstone: REQ-CMP-011
+# Scenario: A problem of the configuration
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+! exec bondstone update
+status 2
+stdout '^\.bondstone/packs/mine/pack\.yaml:9:5: error config\.invalid: unknown key "colour" '
+! stdout 'pinned'
+! exists .bondstone/pins.yaml
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter@^1.0]
+packs: [mine@^1.0]
+-- .bondstone/packs/mine/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack mine.
+types:
+  mine:
+    description: Mine.
+    id: MINE-{n}
+    path: mine/{id}.md
+    colour: red
+-- .bondstone/packs/mine/templates/mine.md --
+Mine.

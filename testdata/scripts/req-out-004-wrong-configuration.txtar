@@ -1,0 +1,38 @@
+# bondstone: REQ-OUT-004
+# Scenario: A wrong configuration
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout ': warn config\.unconnected: '
+stdout ': error config\.invalid: '
+! stdout 'Configuration is valid'
+stdout '^1 error, 1 warning$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, cli@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A adr.
+    id: ADR-{n}
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: COMMAND-{n}
+    path: docs/command/{id}.md
+    colour: red
+-- .bondstone/packs/cli/templates/command.md --
+The body of a new command.

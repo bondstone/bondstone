@@ -1,0 +1,36 @@
+# bondstone: REQ-CMP-008
+# Scenario: From the library to a git source
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source library/packs/adr team.git/packs/adr
+cd $WORK/team.git
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m one
+rev MAIN main
+cd $WORK/repo
+exec git init -q
+exec bondstone update
+status 0
+cp $WORK/profile.yaml .bondstone/profile.yaml
+expand .bondstone/profile.yaml $WORK/want.txt
+exec bondstone update
+status 0
+cmp stdout $WORK/want.txt
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- profile.yaml --
+engine: ^1.0
+target: main
+sources: [{git: "$WORKURL/team.git", ref: main}]
+packs: [adr@^1.0]
+-- want.txt --
+pinned source $WORKURL/team.git@main at $MAIN_SHORT
+moved pack adr 1.0.0, now from $WORKURL/team.git@main
+Pins: 0 pinned, 1 moved, 0 unpinned, 0 unchanged.
+Sources: 1 pinned, 0 moved, 0 unpinned, 0 unchanged.

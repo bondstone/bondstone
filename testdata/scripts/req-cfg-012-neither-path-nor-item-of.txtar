@@ -1,0 +1,23 @@
+# bondstone: REQ-CFG-012
+# Scenario: Neither path nor item-of
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:6:5: error config\.invalid: the type note has neither path nor item-of; expected path for a document type, or item-of for an item type '
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.

@@ -1,0 +1,57 @@
+# bondstone: REQ-OUT-001
+# Scenario: One line per problem, then a summary
+
+exec git init -q
+! exec bondstone profile check
+status 2
+cmp stdout want.txt
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+# The pack adr, with a typo in its type.
+#
+#
+#
+#
+#
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    descripton: A decision.
+    path: docs/adr/{id}.md
+-- .bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAPABILITY-{n}
+    path: docs/capability/{id}.md
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by:
+    description: A decision that the capability respects.
+    from: capability
+    to: adr
+    inverse: constrains
+-- want.txt --
+.bondstone/bridges/adr-capability/bridge.yaml:1:1: error config.invalid: missing required key "description" in the bridge adr-capability Hint: Add the key with a value.
+.bondstone/packs/adr/pack.yaml:14:5: error config.invalid: unknown key "descripton" in the type adr; expected one of description, id, path, fields, sections, traits Hint: Correct the key to one of those expected, or remove it.
+2 errors, 0 warnings

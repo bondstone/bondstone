@@ -1,0 +1,38 @@
+# bondstone: REQ-ADP-002
+# Scenario: Titles that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:9:22: error config\.invalid: "heading" in "title" of the type one is 7; expected a level from 1 to 6 Hint: Give the level of the heading that holds the title, from 1 to 6\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:13:34: error config\.invalid: "pattern" in "title" of the type two is "\^Story", which has no group; expected a group around the title, such as \(\.\+\) Hint: Put parentheses around the part of the heading that is the title\.$'
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:17:34: error config\.invalid: "pattern" in "title" of the type three is the pattern "\^\(\?=S\)\(\.\+\)\$", which '
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:21:13: error config\.invalid: "name" in "title" of the type four is not allowed; expected key or heading Hint: Write title as \{key: <key>\}, the frontmatter key that holds it, or \{heading: <level>, pattern: <pattern>\}\.$'
+stdout '^4 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+types:
+  one:
+    description: One.
+    path: "one/{id}.md"
+    title: {heading: 7, pattern: "^(.+)$"}
+  two:
+    description: Two.
+    path: "two/{id}.md"
+    title: {heading: 1, pattern: "^Story"}
+  three:
+    description: Three.
+    path: "three/{id}.md"
+    title: {heading: 1, pattern: "^(?=S)(.+)$"}
+  four:
+    description: Four.
+    path: "four/{id}.md"
+    title: {name: x}

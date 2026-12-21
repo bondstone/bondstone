@@ -1,0 +1,17 @@
+# bondstone: REQ-CMP-013
+# Scenario: Who names a component
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone packs --format json
+status 0
+stdout '(?s)"name": "adr",\s+"version": "1\.0\.0",\s+"source": "library",.*?"used": true,\s+"pin": "pinned",\s+"named-by": \[\s+"starter"\s+\]'
+stdout '(?s)"name": "starter",\s+"version": "1\.0\.0",\s+"source": "library",.*?"used": true,\s+"pin": "pinned",\s+"named-by": \[\s+"starter-cli"\s+\]'
+stdout '(?s)"name": "starter-cli",\s+"version": "1\.0\.0",\s+"source": "library",.*?"used": true,\s+"pin": "pinned",\s+"named-by": \[\s+"profile"\s+\]'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]

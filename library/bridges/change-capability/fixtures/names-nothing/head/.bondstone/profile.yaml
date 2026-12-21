@@ -1,0 +1,9 @@
+engine: ^1.0
+target: main
+packs: [capability@^1.0, bug@^1.0]
+bridges: [change-capability@^1.0]
+roles:
+  change: [bug]
+managed: [docs]
+code:
+  include: ["src/**"]

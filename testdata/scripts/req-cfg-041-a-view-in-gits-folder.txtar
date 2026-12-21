@@ -1,0 +1,36 @@
+# bondstone: REQ-CFG-041
+# Scenario: A view in git's folder
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp with-views.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:7:11: error config\.invalid: "file" in the view profile/inside is \.git/views\.md, which lies in \.git, a folder that git never tracks; expected a file outside every folder \.git Hint: Give the view another file in its configuration, outside \.bondstone/, which holds configuration only, and outside every folder \.git, which git never tracks\.$'
+stdout '^\.bondstone/profile\.yaml:12:11: error config\.invalid: "file" in the view profile/nested is docs/\.Git/views\.md, which lies in docs/\.Git, a folder that git never tracks; expected a file outside every folder \.git '
+stdout '^2 errors, 0 warnings$'
+! exists .git/views.md
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- with-views.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+views:
+  inside:
+    file: .git/views.md
+    layout: table
+    select: {type: adr}
+    columns: [id]
+  nested:
+    file: docs/.Git/views.md
+    layout: table
+    select: {type: adr}
+    columns: [id]

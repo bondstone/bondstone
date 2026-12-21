@@ -1,0 +1,37 @@
+# bondstone: REQ-CMP-007
+# Scenario: The environment wins
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+cp changed.md $WORK/.home/p/share/bondstone/library/packs/adr/templates/adr.md
+cp with-mine.yaml .bondstone/profile.yaml
+! exec bondstone profile check
+status 3
+! stdout .
+stderr 'pack adr 1\.0\.0 in the installed library differs from its pin'
+! stderr colour
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+-- changed.md --
+The body of a changed adr.
+-- with-mine.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, mine@^1.0]
+-- .bondstone/packs/mine/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack mine.
+types:
+  mine:
+    description: Mine.
+    id: MINE-{n}
+    path: mine/{id}.md
+    colour: red
+-- .bondstone/packs/mine/templates/mine.md --
+Mine.

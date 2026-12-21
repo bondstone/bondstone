@@ -1,0 +1,45 @@
+# bondstone: REQ-REP-005
+# Scenario: Violations do not fail it
+source library/packs/adr .bondstone/packs/adr
+exec git init -q
+exec bondstone report --date 2027-01-01
+status 0
+stdout '^Waivers: 0 holding, 0 of them dropping nothing, 0 expiring within 30 days; 1 expired; 0 invalid$'
+stdout '^Known violations: 1 entry, 0 matched, 1 matching nothing$'
+! stdout ': (error|warn|info) '
+! stdout ' errors?, '
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+  - {rule: adr/alternatives, node: ADR-001, until: 2026-06-01, reason: Old}
+-- docs/adr/ADR-001-a.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Alternatives
+
+Text.
+-- .bondstone/known.yaml --
+# Written by bondstone baseline. Do not edit: run bondstone baseline.
+known:
+  - rule: section.missing
+    node: ADR-001
+    detail: Context

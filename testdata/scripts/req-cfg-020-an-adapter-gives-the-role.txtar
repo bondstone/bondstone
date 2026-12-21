@@ -1,0 +1,40 @@
+# bondstone: REQ-CFG-020
+# Scenario: An adapter gives the role
+
+source library/adapters/speckit .bondstone/adapters/speckit
+exec git init -q
+exec bondstone profile check
+status 0
+! stdout role
+stdout '^0 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [release@^1.0]
+bridges: [release-change@^1.0]
+adapters: [speckit@^1.0]
+-- .bondstone/packs/release/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack release.
+types:
+  release:
+    description: A release.
+    id: RELEASE-{n}
+    path: docs/release/{id}.md
+-- .bondstone/packs/release/templates/release.md --
+The body of a new release.
+-- .bondstone/bridges/release-change/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge release-change.
+requires:
+  packs: [release@^1.0]
+  roles: [change]
+links:
+  includes:
+    description: The link includes.
+    from: release
+    to: {role: change}
+    inverse: included-in

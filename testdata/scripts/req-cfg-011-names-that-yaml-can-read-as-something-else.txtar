@@ -1,0 +1,56 @@
+# bondstone: REQ-CFG-011
+# Scenario: Names that YAML can read as something else
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/profile\.yaml:3:19: error config\.invalid: "true" is a name that YAML can read as a boolean or a null; '
+stdout 'error config\.invalid: "yes" is a name that YAML can read as a boolean or a null; '
+stdout 'error config\.invalid: "no" is a name that YAML can read as a boolean or a null; '
+stdout 'error config\.invalid: "on" is a name that YAML can read as a boolean or a null; '
+stdout 'error config\.invalid: "null" is a name that YAML can read as a boolean or a null; '
+stdout 'error config\.invalid: "off" is a name that YAML can read as a boolean or a null; '
+stdout '^6 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, "true@^1.0"]
+-- .bondstone/packs/true/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack true.
+types:
+  other:
+    description: Other.
+    id: OTHER-{n}
+    path: other/{id}.md
+-- .bondstone/packs/true/templates/other.md --
+Other.
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: notes/{id}.md
+    fields:
+      on: {type: text, description: Whether.}
+    traits:
+      lifecycle:
+        statuses: [open, yes, no]
+links:
+  null:
+    description: Nothing.
+    from: note
+    to: note
+    inverse: nothing-by
+rules:
+  off:
+    description: Nothing is off.
+    select: {type: note}
+    require: {section: Off}
+-- .bondstone/packs/adr/templates/note.md --
+A note.

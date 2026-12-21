@@ -1,0 +1,41 @@
+# bondstone: REQ-CFG-029
+# Scenario: Names in the view of an adapter
+
+source library/packs/capability .bondstone/packs/capability
+source library/bridges/change-capability .bondstone/bridges/change-capability
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:[0-9:]+ error config\.invalid: "feature" names no type of the adapter tracker; an adapter names only its own types, which are story Hint: '
+stdout '^\.bondstone/adapters/tracker/adapter\.yaml:[0-9:]+ error config\.invalid: "delivers" in "columns" in the view tracker/stories names a link; an adapter names no link, since its types have only the links that bridges declare Hint: Remove the column or the name; show links in a view of the profile or a bridge\.$'
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+bridges: [change-capability@^1.0]
+adapters: [tracker@^1.0]
+-- .bondstone/adapters/tracker/adapter.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The adapter tracker.
+tool: {name: tracker, tested: ["^2.0"]}
+roles: {change: [story]}
+types:
+  story:
+    description: A story.
+    path: stories/{id}.md
+    id: "ST-{n}"
+    title: {key: name}
+    status: {key: state}
+    links: {key: refs}
+    traits:
+      lifecycle: {statuses: [open, done]}
+      finished: [done]
+views:
+  stories:
+    file: stories/README.md
+    layout: table
+    select: {type: feature}
+    columns: [id, title, status, delivers]

@@ -1,0 +1,6 @@
+description: >-
+  A fixed bug that delivers no requirement fails, and warns as a change that names
+  nothing.
+expect:
+  - { rule: bug-capability/fix-delivers, node: BUG-001, severity: error, detail: delivers }
+  - { rule: change-capability/names-something, node: BUG-001, severity: warn }

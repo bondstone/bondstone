@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify
+        env:
+          # The branch a pull request goes to, and the target branch on a push. A pull request
+          # from the target branch into another one is checked without a base.
+          BASE: ${{ github.head_ref != 'bondstone-v01' && (github.base_ref || 'bondstone-v01') || '' }}
+        run: bash scripts/verify.sh ${BASE:+"$BASE"}
+
+  git-2-25:
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install git from the distribution
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+          git --version
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify
+        env:
+          # The branch a pull request goes to, and the target branch on a push. A pull request
+          # from the target branch into another one is checked without a base.
+          BASE: ${{ github.head_ref != 'bondstone-v01' && (github.base_ref || 'bondstone-v01') || '' }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git --version
+          bash scripts/verify.sh ${BASE:+"$BASE"}
+
+  packages:
+    uses: ./.github/workflows/packages.yml

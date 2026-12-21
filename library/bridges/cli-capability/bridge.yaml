@@ -1,0 +1,48 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Commands implement capabilities, so that every stable command gives users behaviour
+  that a living spec describes.
+requires:
+  packs: [cli@^1.0, capability@^1.0]
+
+links:
+  implements:
+    description: >-
+      A capability whose behaviour users reach through this command. Written in the
+      command's reference. A command that serves several capabilities names each of
+      them.
+    from: command
+    to: capability
+    inverse: implemented-by
+
+rules:
+  stable-implements:
+    description: >-
+      A stable command implements at least one capability, so that what it promises is
+      specified somewhere other than in its reference.
+    select: { type: command, status: stable }
+    require: { link: implements, min: 1 }
+    hint: >-
+      Name under implements in {node} the active capabilities whose behaviour users
+      reach through {node}. If that behaviour is in no capability yet, describe it in
+      one before {node} is made stable.
+  implements-active:
+    description: >-
+      A stable command implements only active capabilities: it promises behaviour that
+      exists today, not a draft or behaviour on its way out.
+    select: { type: command, status: stable }
+    require: { link: implements, all: { status: active } }
+    hint: >-
+      {node} is stable but implements {target}, which is not active. If {target} is
+      built, activate it with bondstone status {target} active; otherwise remove it from
+      implements in {node}.
+
+views:
+  command-capabilities:
+    file: docs/cli/capabilities.md
+    title: Commands and the capabilities they implement
+    layout: matrix
+    rows: { type: command }
+    columns: { type: capability }
+    path: [implements]

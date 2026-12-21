@@ -1,0 +1,197 @@
+# bondstone: REQ-EDT-021
+# Scenario: History stays valid
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+exec git add -A
+exec git commit -qm base
+exec git checkout -q -b work
+cp specs/001-habits/spec.md ../feature-0
+cp specs/001-habits/plan.md ../feature-1
+cp specs/001-habits/tasks.md ../feature-2
+
+exec bondstone supersede ADR-001 'Store habits in files' --owner sam
+status 0
+stdout '^kept decided-by of 001-habits in specs/001-habits/spec\.md: finished$'
+cp $WORK/change/cap.md docs/capabilities/CAP-habits.md
+exec bondstone status ADR-002 deprecated
+status 0
+exec bondstone status REQ-HAB-001 removed
+status 0
+cmp specs/001-habits/spec.md ../feature-0
+cmp specs/001-habits/plan.md ../feature-1
+cmp specs/001-habits/tasks.md ../feature-2
+exec bondstone check --base=main --format json
+status 0
+stdout -count=5 '"rule": '
+stdout -count=4 '"rule": "document\.placeholder",\s+"severity": "warn",'
+stdout '"rule": "code\.retired",\s+"severity": "warn",'
+stdout '"errors": 0,'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/adr/ADR-001-use-sqlite.md --
+---
+id: ADR-001
+type: adr
+title: Use SQLite
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/adr/ADR-002-keep.md --
+---
+id: ADR-002
+type: adr
+title: Decision 2
+status: accepted
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.
+
+## Alternatives
+
+Text.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-001, ADR-002]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Two
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/specs/001-habits/spec.md --
+---
+decided-by: [ADR-001, ADR-002]
+delivers: [REQ-HAB-001]
+---
+# Feature Specification: Habits
+-- repo/specs/001-habits/plan.md --
+# Plan
+-- repo/specs/001-habits/tasks.md --
+- [x] Habits.
+-- repo/docs/releases/1.0.0.md --
+---
+id: 1.0.0
+type: release
+title: Version 1.0.0
+status: released
+version: 1.0.0
+date: 2026-06-01
+includes: [001-habits]
+---
+
+## Highlights
+
+Text.
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}
+
+// bondstone: REQ-HAB-002
+func REQHAB002() {}
+-- change/cap.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+constrained-by: [ADR-003]
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+
+### REQ-HAB-002: Two
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c

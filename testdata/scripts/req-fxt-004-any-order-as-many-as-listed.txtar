@@ -1,0 +1,108 @@
+# bondstone: REQ-FXT-004
+# Scenario: Any order, as many as listed
+
+exec git init -q
+! exec bondstone pack test
+status 1
+stdout '^pass  pack adr  in-any-order$'
+stdout '^fail  pack adr  one-too-many$'
+stdout '^  expected, not reported: \{rule: adr/alternatives, node: ADR-001, severity: warn\}$'
+stdout '^2 fixtures: 1 passed, 1 failed, 0 skipped$'
+
+-- .bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: A decision.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+    sections: [Context]
+    traits:
+      lifecycle:
+        statuses: [proposed, accepted]
+      owned: true
+links:
+  relates:
+    description: Relates.
+    from: adr
+    to: adr
+    inverse: related-by
+rules:
+  alternatives:
+    description: A decision has alternatives.
+    severity: warn
+    select: {type: adr, status: accepted}
+    require: {section: Alternatives}
+-- .bondstone/packs/adr/templates/adr.md --
+A decision.
+-- .bondstone/packs/adr/fixtures/in-any-order/fixture.yaml --
+description: A fixture.
+expect: 
+  - { rule: adr/alternatives, node: ADR-003, severity: warn }
+  - { rule: adr/alternatives, node: ADR-001, severity: warn }
+-- .bondstone/packs/adr/fixtures/in-any-order/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/fixtures/in-any-order/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: D1
+status: accepted
+owner: kim
+---
+
+## Context
+
+Text.
+-- .bondstone/packs/adr/fixtures/in-any-order/head/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: D3
+status: accepted
+owner: kim
+---
+
+## Context
+
+Text.
+-- .bondstone/packs/adr/fixtures/one-too-many/fixture.yaml --
+description: A fixture.
+expect: 
+  - { rule: adr/alternatives, node: ADR-003, severity: warn }
+  - { rule: adr/alternatives, node: ADR-001, severity: warn }
+  - { rule: adr/alternatives, node: ADR-001, severity: warn }
+-- .bondstone/packs/adr/fixtures/one-too-many/head/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+-- .bondstone/packs/adr/fixtures/one-too-many/head/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: D1
+status: accepted
+owner: kim
+---
+
+## Context
+
+Text.
+-- .bondstone/packs/adr/fixtures/one-too-many/head/docs/adr/ADR-003-x.md --
+---
+id: ADR-003
+type: adr
+title: D3
+status: accepted
+owner: kim
+---
+
+## Context
+
+Text.

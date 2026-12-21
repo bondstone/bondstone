@@ -1,0 +1,48 @@
+# bondstone: REQ-RUL-018
+# Scenario: A fix this engine has
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+! exec bondstone check --format json
+status 1
+stdout '"rule": "profile/dated",'
+stdout '"fix": \[\s+"bondstone",\s+"explain",\s+"date"\s+\],\s+"node": "ADR-001",'
+
+! exec bondstone check
+stdout '^docs/adr/ADR-001-x\.md: error profile/dated: .* Hint: Add the date to ADR-001\. Fix: bondstone explain date$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  dated:
+    description: A decision has a date.
+    select: {type: adr}
+    require: {field: date}
+    hint: Add the date to {node}.
+    fix: bondstone explain {field}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

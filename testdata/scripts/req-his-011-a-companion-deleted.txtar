@@ -1,0 +1,49 @@
+# bondstone: REQ-HIS-011
+# Scenario: A companion deleted
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+rm docs/memos/M-3/tasks.md
+! exec bondstone check --base=main
+status 1
+stdout '^docs/memos/M-3/tasks\.md: error history\.immutable: M-3 was closed at the base and docs/memos/M-3/tasks\.md was deleted; only status may change in that status '
+stdout -count=1 'history\.'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [memo@^1.0]
+not-documents: ["docs/memos/*/tasks.md"]
+-- repo/.bondstone/packs/memo/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack memo.
+types:
+  memo:
+    description: A memo.
+    id: M-{n}
+    path: docs/memos/{id}/memo.md
+    traits:
+      derived-status:
+        - {status: closed, when: {tasks-done: tasks.md}}
+        - {status: open, when: {exists: memo.md}}
+      immutable: {statuses: [closed]}
+-- repo/.bondstone/packs/memo/templates/memo.md --
+The body of a new memo.
+-- repo/docs/memos/M-3/memo.md --
+---
+id: M-3
+type: memo
+title: Memo 3
+---
+
+Text.
+-- repo/docs/memos/M-3/tasks.md --
+- [x] a
+- [x] b
+- [x] c
+- [x] d

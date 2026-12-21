@@ -1,0 +1,12 @@
+# bondstone: REQ-CFG-001
+# Scenario: No profile
+
+exec git init -q
+! exec bondstone profile check
+status 3
+! stdout .
+stderr '^bondstone: missing \.bondstone/profile\.yaml at the root of the repository$'
+stderr '^Hint: Create \.bondstone/profile\.yaml'
+
+-- readme.txt --
+no profile

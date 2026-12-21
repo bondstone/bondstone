@@ -1,0 +1,69 @@
+# bondstone: REQ-EDT-010
+# Scenario: Every type of the library
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'
+exec bondstone new adr 'Use SQLite' --owner sam
+status 0
+exec bondstone new capability Export --owner sam --set code=EXP
+status 0
+exec bondstone new command export --owner sam --set 'summary=Exports the habits'
+status 0
+exec bondstone new release Export --set version=1.1.0
+status 0
+exec bondstone new bug 'Export fails' --owner sam
+status 0
+exec bondstone check --format json
+status 0
+stdout -count=14 '"rule": '
+stdout -count=14 '"rule": "document\.placeholder",\s+"severity": "warn",'
+stdout -count=4 '"node": "ADR-001",'
+stdout -count=2 '"node": "CAP-export",'
+stdout -count=5 '"node": "CMD-export",'
+stdout -count=1 '"node": "1\.1\.0",'
+stdout -count=2 '"node": "BUG-001",'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: One
+
+The app SHALL work.
+
+#### Scenario: Works
+
+- GIVEN a
+- WHEN b
+- THEN c
+-- repo/src/habits.go --
+// bondstone: REQ-HAB-001
+func REQHAB001() {}

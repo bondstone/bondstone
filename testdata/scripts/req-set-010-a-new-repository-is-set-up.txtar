@@ -1,0 +1,49 @@
+# bondstone: REQ-SET-010
+# Scenario: A new repository is set up
+
+engine $WORK/.home
+library $WORK/.home
+mkdir repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone init --preset starter-cli
+status 0
+cp stdout $WORK/.home/said
+stdout '^created \.bondstone/profile\.yaml$'
+stdout '^pinned pack adr 1\.0\.0$'
+stdout '^pinned pack bug 1\.0\.0$'
+stdout '^pinned pack capability 1\.0\.0$'
+stdout '^pinned pack cli 1\.0\.0$'
+stdout '^pinned pack release 1\.0\.0$'
+stdout '^pinned bridge adr-capability 1\.0\.0$'
+stdout '^pinned bridge bug-capability 1\.0\.0$'
+stdout '^pinned bridge change-adr 1\.0\.0$'
+stdout '^pinned bridge change-capability 1\.0\.0$'
+stdout '^pinned bridge change-cli 1\.0\.0$'
+stdout '^pinned bridge cli-capability 1\.0\.0$'
+stdout '^pinned bridge release-change 1\.0\.0$'
+stdout '^pinned preset starter 1\.0\.0$'
+stdout '^pinned preset starter-cli 1\.0\.0$'
+stdout -count=14 '^pinned '
+stdout '^Pins: 14 pinned, 0 moved, 0 unpinned, 0 unchanged\.$'
+stdout '^created \.bondstone/pins\.yaml$'
+stdout -count=11 '^wrote [^ ]+ \(view [^ ]+\)$'
+stdout '^Views: 11 written, 0 deleted, 0 unchanged, 0 not written\.$'
+
+# The pins are those that update writes for this profile.
+mkdir $WORK/byhand/.bondstone
+cp .bondstone/profile.yaml $WORK/byhand/.bondstone/profile.yaml
+exec git -C $WORK/byhand init -q
+exec bondstone update -C $WORK/byhand
+cmp .bondstone/pins.yaml $WORK/byhand/.bondstone/pins.yaml
+
+# No hook is installed: only the samples of git, if its templates have any.
+[unix] exec sh -c 'for f in .git/hooks/*; do case "$f" in *.sample|".git/hooks/*") ;; *) echo "$f"; exit 1 ;; esac; done'
+[unix] ! stdout .
+
+exec git add -A
+exec git commit -qm 'chore: adopt bondstone'
+exec bondstone check
+status 0
+stdout '^0 errors, 0 warnings$'

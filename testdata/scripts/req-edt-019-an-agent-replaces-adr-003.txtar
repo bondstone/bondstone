@@ -1,0 +1,29 @@
+# bondstone: REQ-EDT-019
+# Scenario: An agent replaces ADR-003
+
+engine $WORK/.home/p
+library $WORK/.home/p
+source example repo
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+exec git checkout -q -b work
+exec bondstone supersede ADR-003 'Schedule reminders with a background job' --owner sam --date 2027-01-01 --format json
+status 0
+stdout '"id": "ADR-004",'
+stdout '"file": "docs/adr/ADR-004-schedule-reminders-with-a-background-job\.md",'
+stdout '"view": "adr/decision-log"'
+grep '^supersedes: ADR-003$' docs/adr/ADR-004-schedule-reminders-with-a-background-job.md
+# Where git checks the example out with CRLF, as on Windows, the files that supersede edits keep it.
+grep '^status: superseded\r?$' docs/adr/ADR-003-schedule-reminders-with-local-notifications.md
+grep '^constrained-by: \[ADR-002, ADR-004\]\r?$' docs/capabilities/CAP-reminders.md
+exec bondstone check --base=main --date 2027-01-01 --format json
+status 0
+stdout -count=4 '"rule": '
+stdout -count=4 '"rule": "document\.placeholder",\s+"severity": "warn",'
+stdout -count=4 '"node": "ADR-004",'
+
+-- notes.txt --
+The repository is the example of this repository.

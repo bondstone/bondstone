@@ -1,0 +1,80 @@
+# bondstone: REQ-DOC-011
+# Scenario: A link of an item
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-habits\.md:28:10: error link\.broken: .*REQ-HAB-099'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+bridges: [refine@^1.0]
+managed: [docs]
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/refine/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge refine.
+requires:
+  packs: [capability@^1.0]
+links:
+  refines: {description: Refines., from: requirement, to: requirement, inverse: refined-by}
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+The app SHALL work.
+
+### REQ-HAB-002: Something
+
+refines: REQ-HAB-001
+
+The app SHALL work.
+
+### REQ-HAB-003: Something
+
+refines: REQ-HAB-099
+
+The app SHALL work.
+

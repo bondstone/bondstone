@@ -1,0 +1,63 @@
+# bondstone: REQ-RUL-021
+# Scenario: Rules that concern a type
+
+engine $WORK/.home/p
+library $WORK/.home/p
+exec git init -q
+exec bondstone update
+exec bondstone explain adr
+status 0
+stdout '^Rules: .*profile/first \(error\)'
+stdout '^Rules: .*profile/second \(error\)'
+stdout '^Rules: .*profile/fourth \(error\)'
+! stdout 'profile/third'
+! stdout 'profile/fifth'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+rules:
+  first:
+    description: Rule first.
+    select: {type: adr}
+    require: {section: Notes}
+  second:
+    description: Rule second.
+    select: {status: accepted}
+    require: {section: Notes}
+  third:
+    description: Rule third.
+    select: {not: {type: adr}}
+    require: {section: Notes}
+  fourth:
+    description: Rule fourth.
+    select: {fields: {owner: kim}}
+    require: {section: Notes}
+  fifth:
+    description: Rule fifth.
+    select: {type: adr, trait: indexed}
+    require: {section: Notes}
+
+-- docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: kim
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+
+## Consequences
+
+Text.

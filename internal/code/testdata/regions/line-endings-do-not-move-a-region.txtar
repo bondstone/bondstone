@@ -1,0 +1,13 @@
+-- code --
+#!/usr/bin/env python3
+# Habits.
+# bondstone: REQ-HAB-001
+
+import json
+
+# bondstone: REQ-HAB-002
+def log(habit):
+    habit["done"] = True
+-- regions --
+3 1-9
+7 8-9

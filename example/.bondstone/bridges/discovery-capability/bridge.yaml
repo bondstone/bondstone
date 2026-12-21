@@ -1,0 +1,37 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Hands a committed solution over to the capability that realises it, so that every
+  active capability can be traced back to the discovery that led to it.
+requires:
+  packs: [discovery@^1.0, capability@^1.0]
+
+links:
+  realised-by:
+    description: >-
+      The capability that builds this solution. Written in the solution when the team
+      commits to it: the solution is then handed over to that capability.
+    from: solution
+    to: capability
+    inverse: realises
+
+rules:
+  committed-realised:
+    description: >-
+      A committed solution names the capability that realises it, so that the team can
+      see where it is built.
+    select: { type: solution, status: committed }
+    require: { link: realised-by, min: 1 }
+    hint: >-
+      Name under realised-by in {node} the capability that builds it. If none exists
+      yet, scaffold one as a draft with bondstone new capability.
+  realised:
+    description: >-
+      An active capability is realised by a committed solution, so that what is built
+      can be traced to an outcome it serves.
+    select: { type: capability, status: active }
+    require: { link: realises, where: { status: committed }, min: 1 }
+    hint: >-
+      Name {node} under realised-by in the committed solution that led to it. If no
+      solution led to it, because it was built before discovery, ask the user whether to
+      waive this rule for {node}.

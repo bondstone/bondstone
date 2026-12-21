@@ -1,0 +1,98 @@
+# bondstone: REQ-EDT-017
+# Scenario: A list that exists
+
+source library/packs/adr a/.bondstone/packs/adr
+cd a
+exec git init -q
+exec bondstone gen
+cd $WORK
+source library/packs/adr b/.bondstone/packs/adr
+cd b
+exec git init -q
+exec bondstone gen
+cd $WORK
+cd $WORK/a
+exec bondstone waive link.broken --all --until 2027-06-30 --reason Migrating --date 2027-01-01
+status 0
+cmp .bondstone/profile.yaml ../want-a.yaml
+cd $WORK/b
+exec bondstone waive link.broken --all --until 2027-06-30 --reason Migrating --date 2027-01-01
+status 0
+cmp .bondstone/profile.yaml ../want-b.yaml
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+- rule: section.missing
+  node: ADR-001
+  until: 2027-06-30
+  reason: Later
+# How severe each one is.
+severities:
+  waiver.unused: warn
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers: []
+-- a/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- b/docs/adr/ADR-001-x.md --
+---
+id: ADR-001
+type: adr
+title: Decision 1
+status: proposed
+owner: Sam
+date: 2026-01-01
+---
+
+## Context
+
+Text.
+
+## Decision
+
+Text.
+-- want-a.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers:
+- rule: section.missing
+  node: ADR-001
+  until: 2027-06-30
+  reason: Later
+- rule: link.broken
+  all: true
+  until: 2027-06-30
+  reason: Migrating
+# How severe each one is.
+severities:
+  waiver.unused: warn
+-- want-b.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0]
+managed: [docs]
+waivers: [{rule: link.broken, all: true, until: 2027-06-30, reason: Migrating}]

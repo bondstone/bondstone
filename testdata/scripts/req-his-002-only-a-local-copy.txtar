@@ -1,0 +1,20 @@
+# bondstone: REQ-HIS-002
+# Scenario: Only a local copy
+
+cd repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add -A
+exec git commit -q -m base
+rev FIRST HEAD
+exec git branch work
+exec git commit -q --allow-empty -m second
+exec git checkout -q work
+exec git commit -q --allow-empty -m own
+exec bondstone check --base
+status 0
+stdout '^Compared with main at '$FIRST'\.$'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main

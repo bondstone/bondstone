@@ -1,0 +1,115 @@
+# bondstone: REQ-GRA-001
+# Scenario: A document that cannot be loaded
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd $WORK/repo
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -q -m base
+cp $WORK/change/ADR-003-x.md docs/adr/ADR-003-x.md
+exec git add -A
+exec bondstone graph --format json
+status 0
+! stdout 'ADR-003-x'
+stdout '"diagnostics": \[\]'
+stdout '(?s)"id": "ADR-002".*"id": "CAP-habits"'
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+code:
+  include: ["src/**"]
+-- repo/docs/adr/ADR-001-use-firebase.md --
+---
+id: ADR-001
+type: adr
+title: Use Firebase
+status: superseded
+owner: sam
+date: 2026-01-10
+---
+
+## Context
+
+Habits need a store.
+
+## Decision
+
+We use Firebase.
+
+## Consequences
+
+Habits live in the cloud.
+
+## Alternatives
+
+Nothing else was weighed.
+-- repo/docs/adr/ADR-002-store-habits-locally.md --
+---
+id: ADR-002
+type: adr
+title: Store habits locally
+status: accepted
+owner: sam
+date: 2026-02-01
+supersedes: ADR-001
+---
+
+## Context
+
+Users open the app offline.
+
+## Decision
+
+We store habits locally.
+
+## Consequences
+
+Nothing syncs.
+
+## Alternatives
+
+Firebase: nobody asked for sync.
+-- repo/docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habit tracking
+status: active
+owner: sam
+code: HAB
+constrained-by: [ADR-002]
+---
+## Purpose
+
+Track habits.
+
+## Requirements
+### REQ-HAB-001: Create a habit
+
+The app SHALL let the user create a habit.
+
+#### Scenario: Create a habit
+- GIVEN a user WHEN they create a habit THEN it is listed
+### REQ-HAB-002: Log a completion
+status: planned
+
+The app SHALL let the user log a completion.
+
+#### Scenario: Log a completion
+
+- GIVEN a habit WHEN the user logs it THEN it counts
+-- repo/src/habits.py --
+# bondstone: REQ-HAB-001
+def create():
+    pass
+-- change/ADR-003-x.md --
+## Context
+
+This file has no frontmatter.

@@ -1,0 +1,55 @@
+# bondstone: REQ-EDT-012
+# Scenario: Statuses that are not written
+
+engine $WORK/.home/p
+library $WORK/.home/p
+cd repo
+exec git init -q
+exec bondstone update
+exec bondstone gen
+exec git add -A
+exec git commit -qm base
+
+! exec bondstone status 001-export implemented
+status 1
+stderr '^bondstone status: the status of 001-export is derived from its files, and 001-export is a file of spec-kit, which bondstone does not write$'
+! exec bondstone status NOTE-1 done
+status 1
+stderr '^bondstone status: note has no lifecycle, so NOTE-1 has no status to change$'
+! exec bondstone status ADR-404 accepted
+status 1
+stderr '^bondstone status: ADR-404 names no node$'
+exec git status --porcelain
+! stdout .
+
+-- repo/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [starter-cli@^1.0]
+adapters: [speckit@^1.0]
+managed: [docs]
+code: {include: ["src/**"]}
+packs: [note@^1.0]
+-- repo/.bondstone/packs/note/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: Notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+-- repo/.bondstone/packs/note/templates/note.md --
+Text.
+-- repo/docs/notes/NOTE-1.md --
+---
+id: NOTE-1
+type: note
+title: One
+---
+
+Text.
+-- repo/specs/001-export/spec.md --
+# Feature Specification: Export
+-- repo/specs/001-export/plan.md --
+# Plan

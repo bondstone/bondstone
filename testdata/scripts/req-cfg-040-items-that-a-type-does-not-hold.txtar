@@ -1,0 +1,26 @@
+# bondstone: REQ-CFG-040
+# Scenario: Items that a type does not hold
+
+source library/packs/adr .bondstone/packs/adr
+source library/packs/capability .bondstone/packs/capability
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout 'error config\.invalid: "require" in the rule profile/first asks for items of requirement, which are items of capability, and the rule profile/first selects only adr; expected items that one of those types holds Hint: '
+! stdout 'profile/second'
+stdout '^1 error, 0 warnings$'
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+managed: [docs]
+severities: {config.unconnected: ignore}
+rules:
+  first:
+    description: Rule first.
+    select: {type: adr}
+    require: {items: requirement}
+  second:
+    description: Rule second.
+    select: {}
+    require: {items: requirement}

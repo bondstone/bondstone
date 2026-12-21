@@ -1,0 +1,104 @@
+# bondstone: REQ-DOC-014
+# Scenario: Items of a document that is not loaded
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/capabilities/CAP-old\.md:3:7: error document\.unknown-type: '
+stdout '^docs/capabilities/CAP-new\.md: error document\.no-frontmatter: '
+stdout '^docs/capabilities/CAP-habits\.md:\d+:\d+: error link\.broken: .*names REQ-OLD-002,'
+! stdout 'names REQ-OLD-001'
+! stdout 'names REQ-NEW-001'
+stdout '^3 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+bridges: [refine@^1.0]
+managed: [docs]
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code: {required: true, pattern: '^[A-Z][A-Z0-9]{1,5}$'}
+    sections: [Purpose, Requirements]
+    traits:
+      lifecycle: {statuses: [draft, active, deprecated]}
+      owned: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+    traits:
+      lifecycle: {statuses: [planned, active, removed], default: active}
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/refine/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge refine.
+requires:
+  packs: [capability@^1.0]
+links:
+  refines: {description: Refines., from: requirement, to: requirement, inverse: refined-by}
+-- docs/capabilities/CAP-old.md --
+---
+id: CAP-old
+type: capabilty
+title: Old
+status: active
+owner: Sam
+code: OLD
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-OLD-001: Archive
+
+The app SHALL archive.
+-- docs/capabilities/CAP-new.md --
+# New
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-NEW-001: Export
+
+The app SHALL export.
+-- docs/capabilities/CAP-habits.md --
+---
+id: CAP-habits
+type: capability
+title: Habits
+status: active
+owner: Sam
+code: HAB
+---
+
+## Purpose
+
+Text.
+
+## Requirements
+
+### REQ-HAB-001: Something
+
+refines: [REQ-OLD-001, REQ-NEW-001, REQ-OLD-002]
+
+The app SHALL work.

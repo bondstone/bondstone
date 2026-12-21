@@ -1,0 +1,42 @@
+version: 1.0.0
+engine: ^1.0
+description: >-
+  Bugs are changes: a bug takes the role change and delivers the requirement that holds
+  again once it is fixed, and its fix adds the scenario that would have caught it, so
+  that every bug leaves the spec sharper.
+requires:
+  packs: [bug@^1.0, capability@^1.0]
+  bridges: [change-capability@^1.0]
+
+roles:
+  change: [bug]
+
+rules:
+  fix-delivers:
+    description: >-
+      A fixed bug delivers the requirement that holds again thanks to the fix, so that
+      the bug is tied to the behaviour it broke.
+    select: { type: bug, status: fixed }
+    require: { link: delivers, min: 1 }
+    hint: >-
+      Name under delivers in {node} the requirement that holds again now that the bug is
+      fixed. When no requirement covered the behaviour, the spec was silent: add one,
+      with the scenario that would have caught the bug, and tag the fixed code for it.
+  scenario-added:
+    kind: diff
+    description: >-
+      A fix adds the scenario that would have caught the bug: the change in which a bug
+      becomes fixed changes the capability of every requirement the bug delivers. When
+      the spec was right and a scenario already covers the bug, the change can be
+      exempted.
+    on: { nodes: { type: bug, status: fixed, not: { base: { status: fixed } } } }
+    require:
+      linked:
+        select: { type: bug, status: fixed, not: { base: { status: fixed } } }
+        link: delivers
+    exempt: Spec-Impact
+    hint: >-
+      A bug fixed in this change delivers {node}, but {node} did not change. Add to {node}
+      the scenario that would have caught the bug. If the spec was right and a scenario
+      already covers the bug, ask the user whether the commit may carry the trailer
+      "Spec-Impact: [{node}] <reason>".

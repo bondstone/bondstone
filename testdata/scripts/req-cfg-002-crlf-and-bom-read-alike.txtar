@@ -1,0 +1,99 @@
+# bondstone: REQ-CFG-002
+# Scenario: CRLF and a byte-order mark read alike
+
+crlf b/.bondstone/profile.yaml b/.bondstone/packs/adr/pack.yaml b/.bondstone/packs/adr/templates/adr.md b/.bondstone/packs/capability/pack.yaml b/.bondstone/packs/capability/templates/capability.md b/.bondstone/bridges/adr-capability/bridge.yaml
+bom b/.bondstone/profile.yaml b/.bondstone/packs/adr/pack.yaml b/.bondstone/packs/adr/templates/adr.md b/.bondstone/packs/capability/pack.yaml b/.bondstone/packs/capability/templates/capability.md b/.bondstone/bridges/adr-capability/bridge.yaml
+cd a
+exec git init -q
+exec bondstone profile check --format json
+status 0
+cp stdout $WORK/a.json
+cd ../b
+exec git init -q
+exec bondstone profile check --format json
+status 0
+cmp stdout $WORK/a.json
+stdout '"outcome": "ok"'
+
+-- a/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+-- a/.bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: >-
+      One decision, with its context
+      and its consequences.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- a/.bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- a/.bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: One capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+-- a/.bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- a/.bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by:
+    description: A decision that the capability respects.
+    from: capability
+    to: adr
+    inverse: constrains
+-- b/.bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [adr@^1.0, capability@^1.0]
+bridges: [adr-capability@^1.0]
+-- b/.bondstone/packs/adr/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack adr.
+types:
+  adr:
+    description: >-
+      One decision, with its context
+      and its consequences.
+    id: ADR-{n:3}
+    path: docs/adr/{id}-{slug}.md
+-- b/.bondstone/packs/adr/templates/adr.md --
+The body of a new adr.
+-- b/.bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: One capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+-- b/.bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- b/.bondstone/bridges/adr-capability/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge adr-capability.
+requires:
+  packs: [adr@^1.0, capability@^1.0]
+links:
+  constrained-by:
+    description: A decision that the capability respects.
+    from: capability
+    to: adr
+    inverse: constrains

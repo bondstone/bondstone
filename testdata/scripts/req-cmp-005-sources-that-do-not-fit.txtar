@@ -1,0 +1,32 @@
+# bondstone: REQ-CMP-005
+# Scenario: Sources that do not fit
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/pins\.yaml:2:3: error config\.invalid: the pack adr is pinned from https://example\.com/other\.git@v1, which no entry of sources pins '
+stdout '^\.bondstone/pins\.yaml:12:13: error config\.invalid: "commit" in entry 1 of sources is "abc123"; '
+stdout '^\.bondstone/pins\.yaml:13:10: error config\.invalid: pins hold no user name or password in a URL '
+stdout '^3 errors, 0 warnings$'
+! stdout '\bsam\b'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+
+-- .bondstone/pins.yaml --
+pins:
+  - kind: pack
+    name: adr
+    version: 1.0.0
+    source: git
+    git: https://example.com/other.git
+    ref: v1
+    fingerprint: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+sources:
+  - git: https://example.com/team.git
+    ref: v1
+    commit: abc123
+  - git: https://sam@example.com/team.git
+    ref: v2
+    commit: 0123456789012345678901234567890123456789

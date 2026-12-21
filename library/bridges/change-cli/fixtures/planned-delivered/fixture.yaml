@@ -1,0 +1,5 @@
+description: >-
+  A fixed bug that delivers a command that is still planned fails: what a finished
+  change delivers exists.
+expect:
+  - { rule: change-cli/commands-built, node: BUG-001, severity: error, detail: CMD-log }

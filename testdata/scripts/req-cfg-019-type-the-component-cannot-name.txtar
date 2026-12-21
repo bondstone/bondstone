@@ -1,0 +1,61 @@
+# bondstone: REQ-CFG-019
+# Scenario: A type that the component cannot name
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/bridges/cli-only/bridge\.yaml:\d+:9: error config\.invalid: "capability" is a type of the pack capability, which the bridge cli-only does not require; expected a type of the packs that the bridge cli-only requires: command '
+stdout '^\.bondstone/packs/cli/pack\.yaml:\d+:9: error config\.invalid: "capability" is a type of the pack capability, which the pack cli may not name; expected a type of the pack cli itself: command '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [cli@^1.0, capability@^1.0]
+bridges: [cli-only@^1.0, join@^1.0]
+-- .bondstone/packs/cli/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack cli.
+types:
+  command:
+    description: A command.
+    id: COMMAND-{n}
+    path: docs/command/{id}.md
+links:
+  serves:
+    description: The link serves.
+    from: command
+    to: capability
+    inverse: served-by
+-- .bondstone/packs/cli/templates/command.md --
+The body of a new command.
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAPABILITY-{n}
+    path: docs/capability/{id}.md
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/bridges/cli-only/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge cli-only.
+requires:
+  packs: [cli@^1.0]
+links:
+  implements:
+    description: The link implements.
+    from: command
+    to: capability
+    inverse: implemented-by
+-- .bondstone/bridges/join/bridge.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The bridge join.
+requires:
+  packs: [cli@^1.0, capability@^1.0]

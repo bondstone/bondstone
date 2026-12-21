@@ -1,0 +1,28 @@
+# bondstone: REQ-ADO-001
+# Scenario: Recorded after the merge
+exec git init -q
+exec git symbolic-ref HEAD refs/heads/main
+exec git add readme.txt
+exec git commit -q -m first
+rev FIRST HEAD
+exec git add .bondstone
+exec git commit -q -m adopt
+rev A HEAD
+exec bondstone baseline --adopted=HEAD
+status 0
+stdout '^edited \.bondstone/profile\.yaml$'
+stdout '^Recorded the adoption commit '$A' in \.bondstone/profile\.yaml\.$'
+stdout '^0 errors, 0 warnings$'
+expand want.yaml
+cmp .bondstone/profile.yaml want.yaml
+! exists .bondstone/known.yaml
+
+-- readme.txt --
+x
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+-- want.yaml --
+engine: ^1.0
+target: main
+adopted: $A

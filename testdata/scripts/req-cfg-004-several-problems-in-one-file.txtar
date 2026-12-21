@@ -1,0 +1,33 @@
+# bondstone: REQ-CFG-004
+# Scenario: Several problems in one file
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/notes/pack\.yaml:9:5: error config\.invalid: unknown key "colour" in the type note; '
+stdout '^\.bondstone/packs/notes/pack\.yaml:14:5: error config\.invalid: unknown key "size" in the type memo; '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [notes@^1.0]
+-- .bondstone/packs/notes/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack notes.
+types:
+  note:
+    description: A note.
+    id: NOTE-{n}
+    path: docs/notes/{id}.md
+    colour: red
+  memo:
+    description: A memo.
+    id: MEMO-{n}
+    path: docs/memos/{id}.md
+    size: big
+-- .bondstone/packs/notes/templates/note.md --
+The body of a new note.
+-- .bondstone/packs/notes/templates/memo.md --
+The body of a new memo.

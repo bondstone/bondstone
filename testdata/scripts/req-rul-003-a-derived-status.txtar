@@ -1,0 +1,60 @@
+# bondstone: REQ-RUL-003
+# Scenario: A derived status
+
+exec git init -q
+! exec bondstone check
+status 1
+stdout '^docs/features/FEAT-1/feature\.md: error profile/summarised: FEAT-1 is done and does not set the field "summary" '
+! stdout 'FEAT-2'
+stdout '^1 error, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [feat@^1.0]
+managed: [docs]
+not-documents: ["docs/features/*/tasks.md"]
+rules:
+  summarised:
+    description: A rule.
+    select: {type: feature, status: done}
+    require: {field: summary}
+
+-- .bondstone/packs/feat/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack feat.
+types:
+  feature:
+    description: A feature.
+    id: FEAT-{n}
+    path: docs/features/{id}/feature.md
+    fields:
+      summary: {type: text, description: A summary.}
+    traits:
+      derived-status:
+        - {status: done, when: {tasks-done: tasks.md}}
+-- .bondstone/packs/feat/templates/feature.md --
+A feature.
+-- docs/features/FEAT-1/feature.md --
+---
+id: FEAT-1
+type: feature
+title: FEAT-1
+---
+
+Text.
+-- docs/features/FEAT-2/feature.md --
+---
+id: FEAT-2
+type: feature
+title: FEAT-2
+---
+
+Text.
+-- docs/features/FEAT-1/tasks.md --
+- [x] one
+- [X] two
+-- docs/features/FEAT-2/tasks.md --
+- [x] one
+- [ ] two

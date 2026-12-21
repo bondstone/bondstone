@@ -1,0 +1,6 @@
+description: >-
+  An open bug that delivers a planned requirement whose code is already tagged warns,
+  with the fix that activates the requirement. A planned requirement without a tag is
+  fine.
+expect:
+  - { rule: change-capability/built-activated, node: BUG-003, severity: warn, detail: REQ-HAB-003 }

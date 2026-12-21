@@ -1,0 +1,22 @@
+# bondstone: REQ-CFG-031
+# Scenario: What a preset does not have
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/presets/team/preset\.yaml:4:1: error config\.invalid: "types" in the preset team is not allowed; expected no types, links, roles or views, since a preset has none Hint: '
+stdout '^\.bondstone/presets/team/preset\.yaml:6:1: error config\.invalid: "views" in the preset team is not allowed; '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+extends: [team@^1.0]
+-- .bondstone/presets/team/preset.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The preset team.
+types:
+  x: {}
+views:
+  v: {}

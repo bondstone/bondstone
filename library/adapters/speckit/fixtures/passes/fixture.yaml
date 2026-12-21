@@ -1,0 +1,5 @@
+description: >-
+  Three features pass, one in each status: implemented when every task is ticked,
+  planned with a plan and open tasks, specified with a spec only. Their other files,
+  such as research notes and checklists, are no documents.
+expect: []

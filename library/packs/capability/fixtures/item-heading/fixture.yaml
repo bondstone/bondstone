@@ -1,0 +1,7 @@
+description: >-
+  A heading at the level of requirements that has no id fails, so that the requirement
+  is not silently left unchecked, and so does a requirement id that carries the code of
+  another capability.
+expect:
+  - { rule: document.item-heading, node: CAP-habits, severity: error }
+  - { rule: id.format, node: REQ-REM-001, severity: error }

@@ -1,0 +1,38 @@
+# bondstone: REQ-CFG-026
+# Scenario: A template for no document type
+
+exec git init -q
+! exec bondstone profile check
+status 2
+stdout '^\.bondstone/packs/capability/templates/notes\.md: error config\.invalid: \.bondstone/packs/capability/templates/notes\.md is a template of no document type of the pack capability; expected templates/<type>\.md for each document type: capability '
+stdout '^\.bondstone/packs/capability/templates/requirement\.md: error config\.invalid: '
+stdout '^2 errors, 0 warnings$'
+
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+-- .bondstone/packs/capability/pack.yaml --
+version: 1.0.0
+engine: ^1.0
+description: The pack capability.
+types:
+  capability:
+    description: A capability.
+    id: CAP-{slug}
+    path: docs/capabilities/{id}.md
+    fields:
+      code:
+        required: true
+  requirement:
+    description: A requirement.
+    item-of: capability
+    section: Requirements
+    heading: "### {id}: {title}"
+    id: REQ-{document.code}-{n:3}
+-- .bondstone/packs/capability/templates/capability.md --
+The body of a new capability.
+-- .bondstone/packs/capability/templates/requirement.md --
+The body of a new requirement.
+-- .bondstone/packs/capability/templates/notes.md --
+The body of a new notes.

@@ -1,0 +1,29 @@
+# bondstone: REQ-CFG-040
+# Scenario: The document of something that is no item
+
+source library/packs/capability .bondstone/packs/capability
+exec git init -q
+! exec bondstone profile check
+status 2
+! stdout 'profile/first'
+stdout 'error config\.invalid: "require" in the rule profile/second asks for the document of the node, and the rule profile/second selects the types requirement, capability; expected a select whose type names only item types, since only an item has a document Hint: '
+stdout 'error config\.invalid: "require" in the rule profile/third asks for the document of the node, and the rule profile/third selects nodes of any type; expected a select '
+stdout '^2 errors, 0 warnings$'
+-- .bondstone/profile.yaml --
+engine: ^1.0
+target: main
+packs: [capability@^1.0]
+managed: [docs]
+rules:
+  first:
+    description: Rule first.
+    select: {type: requirement}
+    require: {document: {status: active}}
+  second:
+    description: Rule second.
+    select: {type: [requirement, capability]}
+    require: {document: {status: active}}
+  third:
+    description: Rule third.
+    select: {status: active}
+    require: {document: {status: active}}
