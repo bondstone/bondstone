@@ -1,62 +1,69 @@
+# Verifies every pull request, and main after a merge, on each platform once. A branch without a
+# pull request runs nothing, and neither does a tag, whose release.yml installs what it publishes.
+# packages.yml builds and installs the packages, on a pull request only when it touches them.
 name: ci
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the one before. Each commit of main runs to its end.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   verify:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          # The oldest git that bondstone supports, 2.25. The other two have a current one.
+          - name: linux, git 2.25
+            os: ubuntu-latest
+            container: ubuntu:20.04
+          - name: macos
+            os: macos-latest
+          - name: windows
+            os: windows-latest
+    name: verify (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
     steps:
+      - name: Install git from the distribution
+        if: matrix.container
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Trust the checkout, which another user owns in a container
+        if: matrix.container
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git --version | grep -F 'git version 2.25.'
+      - name: Put temporary files on the drive of the checkout, which is faster than C
+        if: runner.os == 'Windows'
+        run: |
+          echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Verify
         env:
           # The branch a pull request goes to, and the target branch on a push. A pull request
           # from the target branch into another one is checked without a base.
           BASE: ${{ github.head_ref != 'main' && (github.base_ref || 'main') || '' }}
         run: bash scripts/verify.sh ${BASE:+"$BASE"}
-
-  git-2-25:
-    runs-on: ubuntu-latest
-    container: ubuntu:20.04
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Install git from the distribution
-        env:
-          DEBIAN_FRONTEND: noninteractive
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates
-          git --version
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Verify
-        env:
-          # The branch a pull request goes to, and the target branch on a push. A pull request
-          # from the target branch into another one is checked without a base.
-          BASE: ${{ github.head_ref != 'main' && (github.base_ref || 'main') || '' }}
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git --version
-          bash scripts/verify.sh ${BASE:+"$BASE"}
-
-  packages:
-    uses: ./.github/workflows/packages.yml
