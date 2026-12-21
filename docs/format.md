@@ -37,7 +37,7 @@ A **component** is a folder:
 
 - **Name.** The component's name is its folder's name. It is unique per kind within a source. `profile` and `bondstone` are reserved.
 - **Fingerprint.** It covers the manifest and every file under `templates/`, and nothing else.
-- **Manifest keys.** Every manifest has `version` (a semantic version), `engine` (the range of engine versions it is made for) and `description`.
+- **Manifest keys.** Every manifest has `version` (a semantic version, written exactly `MAJOR.MINOR.PATCH`, with no pre-release part and no build metadata), `engine` (the range of engine versions it is made for) and `description`.
 
 **Qualified names.** A type, link, rule or view that a component declares can be named as `component/name`. A short name is enough where it is unambiguous. Severities, locks, waivers, known violations and fixtures always use the full name of a rule. The profile's own rules and views are `profile/<name>`. Built-in checks are named `area.check`, such as `link.broken` ([section 14](#14-built-in-checks)). Roles are shared names and are never qualified.
 
@@ -89,7 +89,7 @@ Ids are unique in the repository.
 
 | Key | Value |
 | --- | --- |
-| `type` | `text` (the default), `date`, `integer`, `boolean` or `version` (a semantic version). |
+| `type` | `text` (the default), `date`, `integer`, `boolean` or `version` (a semantic version, written exactly `MAJOR.MINOR.PATCH` as that of a component). |
 | `required` | `true` or `false` (the default). |
 | `values` | The values allowed. |
 | `pattern` | A pattern that text must match ([section 7.3](#73-patterns)). |
@@ -129,7 +129,7 @@ An item type can have `fields` and the traits `lifecycle`, `finished`, `code-tra
 | Key | Value |
 | --- | --- |
 | `description` | Required. What the link means, and when to write it. |
-| `from`, `to` | A type name, `{role: <role>}`, or a list of these. |
+| `from`, `to` | Required. A type name, `{role: <role>}`, or a list of these. |
 | `min`, `max` | The number of targets per source node: 0 and unbounded by default. |
 | `inverse` | Required. The name of the link read backwards. Rules and views can use it, but documents never write it. |
 
@@ -153,8 +153,8 @@ A bridge defines no types.
 | Key | Value |
 | --- | --- |
 | `version`, `engine`, `description` | [Section 2](#2-where-things-are). |
-| `tool` | `name`, and `tested`: the ranges of the tool's versions that the adapter was tested with. |
-| `types` | Map from a type name to an adapter type (below). |
+| `tool` | Required. `name`, and `tested`: the ranges of the tool's versions that the adapter was tested with. |
+| `types` | Required. Map from a type name to an adapter type (below). |
 | `roles` | Map from a role to the adapter's types. |
 | `views` | As in packs. |
 
@@ -182,7 +182,7 @@ Adapters have no fields, sections, links or rules; the links and rules on a tool
 | `packs`, `bridges`, `adapters` | References. |
 | `rules` | As in packs. Named `<preset>/<rule>`. |
 | `severities` | Map from a full rule name or a built-in check, other than `config.invalid`, to `error`, `warn`, `info` or `ignore`. |
-| `locks` | Map from a full rule name to `{}`, or to `{known: false}` when the rule also refuses known violations. |
+| `locks` | Map from a full rule name or a built-in check to `{}`, or to `{known: false}` when it also refuses known violations. |
 
 A preset has no types, links, roles or views. The presets are applied in the order the profile names them, each after the presets it extends and only once, and the profile comes last.
 
@@ -193,10 +193,10 @@ A preset has no types, links, roles or views. The presets are applied in the ord
 | `kind` | `node` (the default), `exists` or `diff`. |
 | `description` | Required. What the rule asks, and why. |
 | `severity` | `error` (the default), `warn`, `info` or `ignore`. |
-| `select` | Node rules: which nodes the rule asks something of. |
-| `files` | Existence rules: a glob of files. |
-| `on` | Diff rules: what sets the rule off. |
-| `require` | What must hold: one requirement, or a list of requirements that must all hold. |
+| `select` | Node rules, required there: which nodes the rule asks something of. |
+| `files` | Existence rules, required there: a glob of files. |
+| `on` | Diff rules, required there: what sets the rule off. |
+| `require` | Required. What must hold: one requirement, or a list of requirements that must all hold. |
 | `hint` | How to satisfy the rule, without running into another rule. |
 | `fix` | One bondstone command that resolves the violation. |
 | `lock` | `true` to lock the rule where it is declared. |
@@ -270,9 +270,9 @@ Patterns are regular expressions in the syntax that RE2, Go and Rust share: no l
 
 | Key | Value |
 | --- | --- |
-| `file` | Required. The path of the generated file in the repository. |
+| `file` | Required. The path of the generated file in the repository, a Markdown file ending in `.md`. |
 | `title` | The heading of the view. |
-| `layout` | `table`, `tree` or `matrix`. |
+| `layout` | Required. `table`, `tree` or `matrix`. The keys below that name a layout are all required with it. |
 | `select` | Table and tree: the rows, or the roots of the tree. |
 | `columns` | Table: the list of columns. Each is `id`, `title`, `status`, a field, `document`, a link name (its targets) or an inverse name (its sources). Matrix: a selector for the columns. |
 | `follow` | Tree: one link or inverse name per level. |
@@ -301,8 +301,8 @@ Every view has the generated line, a blank line, `# <title>` and a blank line wh
 
 | Key | Value |
 | --- | --- |
-| `engine` | The range of engine versions the repository accepts. |
-| `target` | The target branch. |
+| `engine` | Required. The range of engine versions the repository accepts. |
+| `target` | Required. The target branch. |
 | `extends`, `sources`, `packs`, `bridges`, `adapters` | As in presets. |
 | `managed` | Folders in which every Markdown file must be a document. |
 | `not-documents` | Globs of Markdown files in managed folders or places that are not documents, such as a README. |
@@ -406,7 +406,7 @@ fixtures/<name>/
 | `date` | The date of the run, which decides whether waivers have expired. Required when there are waivers. |
 | `message` | With `base/` only: the commit message of the change. |
 | `gen` | `true` by default: views are generated before each state is committed, so fixtures hold no views. Set it to `false` to test the view checks. |
-| `expect` | The violations, as a list of `{rule, node \| file, severity, suppressed, detail}`, `rule` and `severity` required. Without `node` and `file`, a violation lies on the change as a whole. `suppressed` is `exempted` or `known`. `detail` is compared only when it is given. |
+| `expect` | Required. The violations, as a list of `{rule, node \| file, severity, suppressed, detail}`, `rule` and `severity` required. Without `node` and `file`, a violation lies on the change as a whole. `suppressed` is `exempted` or `known`. `detail` is compared only when it is given. |
 
 **How `pack test` runs a fixture:**
 

@@ -638,7 +638,7 @@ A commit that is the ref is found among those that the branches and tags of its 
 #### Scenario: Offline after the update
 
 - GIVEN the repository of *The first pins from a git source* of REQ-CMP-008 after its update, committed, with a note `notes/NOTE-1.md` of its own, after which `<tmp>/team.git` was moved away, so that its URL reaches nothing
-- WHEN `bondstone check`, `bondstone check --base=HEAD`, `bondstone gen`, `bondstone profile check`, `bondstone packs`, `bondstone rules`, `bondstone explain note`, `bondstone context notes/NOTE-1.md`, `bondstone report`, `bondstone new note Offline --dry-run` and `bondstone update --restore` run
+- WHEN `bondstone check`, `bondstone check --base=HEAD`, `bondstone gen`, `bondstone profile check`, `bondstone packs`, `bondstone rules`, `bondstone explain note`, `bondstone context notes/NOTE-1.md`, `bondstone report`, `bondstone graph`, `bondstone new note Offline --dry-run` and `bondstone update --restore` run
 - THEN each writes what it wrote before `team.git` was moved, reports nothing about the source, and exits with the status it had then; `bondstone update` alone stops with an environment error that names `file://<tmp>/team.git@v1`, leaves `.bondstone/pins.yaml` as it was, and its exit status is 3
 
 #### Scenario: Every worktree shares what was fetched

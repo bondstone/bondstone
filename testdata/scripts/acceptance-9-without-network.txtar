@@ -50,6 +50,9 @@ cp stdout $WORK/out/8
 exec bondstone update --restore
 status 0
 cp stdout $WORK/out/9
+exec bondstone graph --format json
+status 0
+cp stdout $WORK/out/10
 mv $WORK/team.git $WORK/gone.git
 # git writes every command that bondstone runs from here on to the trace.
 env GIT_TRACE=$WORK/.home/trace
@@ -83,6 +86,9 @@ cmp stdout $WORK/out/8
 exec bondstone update --restore
 status 0
 cmp stdout $WORK/out/9
+exec bondstone graph --format json
+status 0
+cmp stdout $WORK/out/10
 exec bondstone check --format json
 cmp stdout $WORK/want.json
 # The commands that edit, record or run fixtures work without the source too.
@@ -101,6 +107,9 @@ status 0
 source library/packs/adr $WORK/lib/packs/adr
 exec bondstone pack test $WORK/lib/packs/adr
 status 0
+# init refuses where a profile exists, without looking for the source.
+! exec bondstone init
+status 1
 # None of them started a fetch or reached the source.
 exists $WORK/.home/trace
 ! grep '(ls-remote|fetch|upload-pack)' $WORK/.home/trace
