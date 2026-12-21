@@ -1,20 +1,20 @@
 # Bondstone: format reference
 
-This reference is for people who write their own packs, bridges, adapters and presets ([section 14 of the design](design.md#14-integration)). It also describes the profile, fixtures, and how documents, code tags and commit trailers are written. [docs/design.md](design.md) explains what each part means and why it exists. This file only says how each part is written. The library's [`adr` pack](../library/packs/adr/pack.yaml), [`adr-capability` bridge](../library/bridges/adr-capability/bridge.yaml) and [`starter` preset](../library/presets/starter/preset.yaml) are complete examples.
+This reference is for people who write their own packs, bridges, adapters and presets. It also describes the profile, fixtures, and how documents, code tags and commit trailers are written. `bondstone explain` says what a rule, a type or a built-in check of a repository means. The library's [`adr` pack](../library/packs/adr/pack.yaml), [`adr-capability` bridge](../library/bridges/adr-capability/bridge.yaml) and [`starter` preset](../library/presets/starter/preset.yaml) are complete examples.
 
 ## 1. Syntax
 
 All configuration is YAML 1.2: one document per file, with the extension `.yaml`, in UTF-8.
 
 - **Values are read as the key expects them.** Where text is expected, a value without quotes is taken exactly as written, so `1.0`, `no`, `on` and `2026-12-31` are text there. A date is written `YYYY-MM-DD`, with or without quotes. A boolean is `true` or `false` only. Numbers are decimal integers.
-- **Names** are the names of components, types, fields, statuses, links, roles, rules and views. A name uses lowercase ASCII letters, digits and `-`, and starts with a letter. A name that YAML 1.1 or 1.2 could read as a boolean, a null or a number, such as `yes`, `no`, `on`, `off`, `y`, `n`, `null` or `true`, is a configuration error (D2).
+- **Names** are the names of components, types, fields, statuses, links, roles, rules and views. A name uses lowercase ASCII letters, digits and `-`, and starts with a letter. A name that YAML 1.1 or 1.2 could read as a boolean, a null or a number, such as `yes`, `no`, `on`, `off`, `y`, `n`, `null` or `true`, is a configuration error.
 - These are configuration errors: an unknown key, a duplicate key, an anchor, an alias, a merge key (`<<`) and a tag (`!x`).
 - Put quotes around any value that starts with `{`, `[`, `>`, `|`, `*`, `&`, `!`, `%`, `@` or a backtick, or that contains `: ` or ` #`, for example `id: "{version}"`. In a flow list such as `[a, b]`, also quote any value that contains a comma.
 
 ## 2. Where things are
 
 ```text
-.bondstone/                      all configuration of a repository (D1)
+.bondstone/                      all configuration of a repository
   profile.yaml                   the profile; the only file a repository must have
   pins.yaml                      written only by bondstone update
   known.yaml                     written only by bondstone baseline
@@ -264,7 +264,7 @@ A link requirement sees only targets that exist, each once, and a node without t
 
 ### 7.3 Patterns
 
-Patterns are regular expressions in the syntax that RE2, Go and Rust share: no lookaround and no backreferences, so that every implementation gives the same result. They are matched against text read as principle 5 says, with `^` and `$` matching at the start and end of each line.
+Patterns are regular expressions in the syntax that RE2, Go and Rust share: no lookaround and no backreferences, so that every implementation gives the same result. They are matched against text read with every line ending as LF and without a byte-order mark, with `^` and `$` matching at the start and end of each line.
 
 ## 8. Views
 
@@ -358,7 +358,7 @@ The body is read as CommonMark. Headings, placeholders and field blocks inside c
 A code tag is a line that holds, in this order:
 
 1. optional indentation, spaces and tabs;
-2. one or more comment marks, separated by spaces or tabs or not at all: `#`, `//`, `--`, `;`, `%`, `*`, `/*`, `*/`, `<!--` and `-->` (those of [section 6 of the design](design.md#6-code-traceability)), and the `marks` of each entry of the profile's `code.comments` whose `files` glob matches the file;
+2. one or more comment marks, separated by spaces or tabs or not at all: `#`, `//`, `--`, `;`, `%`, `*`, `/*`, `*/`, `<!--` and `-->`, and the `marks` of each entry of the profile's `code.comments` whose `files` glob matches the file;
 3. `bondstone:` in lowercase;
 4. one or more ids, separated by commas, spaces, tabs or any of them;
 5. optionally, closing comment marks, which are the runs at the end of the line that are made of marks alone.
@@ -444,7 +444,7 @@ These are errors unless the table says otherwise. All can be overridden except `
 | Choice | Taken | Not taken, and why |
 | --- | --- | --- |
 | Syntax | YAML, read as each key expects | **TOML**: nested selectors are awkward, and frontmatter would use a second syntax. **JSON**: has no comments, and `waive` edits the profile. **Plain YAML typing**: `no` and `1.0` would silently change type. |
-| Layout | A folder per component with a `<kind>.yaml` manifest, and templates found by convention | **One file per component**: leaves no place for templates and fixtures. **Files per concern** (`rules.yaml`, `views.yaml`): more files to find for small packs. **A `template` key**: a second declaration of what the type's name already says (D7). |
+| Layout | A folder per component with a `<kind>.yaml` manifest, and templates found by convention | **One file per component**: leaves no place for templates and fixtures. **Files per concern** (`rules.yaml`, `views.yaml`): more files to find for small packs. **A `template` key**: a second declaration of what the type's name already says. |
 | Fingerprint | The manifest and `templates/` | **The whole folder**: caches and editor files would break pins. |
 | Title | The frontmatter `title` | **The first H1**: more natural Markdown, but `new` and renames would edit the body, and it could drift from what views show. Adapters can still read an H1, because they read files they do not own. |
 | Links in documents | Top-level frontmatter keys | **A `links:` map**: separated more clearly, but more verbose, and adapters can still choose a key of their own. |
@@ -454,5 +454,5 @@ These are errors unless the table says otherwise. All can be overridden except `
 | Fixtures | Full `base/` and `head/` trees, and views generated first | **`head/` as an overlay on `base/`**: less duplication, but it cannot be run on its own. **One YAML file with the files inline**: Markdown in YAML is hard to edit and review. **Views committed in fixtures**: their exact text would fix the engine's output before it exists. |
 | References | `name@range` in lists | **Maps `{adr: ^1.0}`**: `extends` would still need a list for its order, so the profile would use two forms. |
 | Rule names | Keys of a map, qualified as `component/rule`; built-in checks as `area.check` | **A list with `id:`**: more verbose, and duplicates are just as detectable. **One separator for both**: a component named like an area would clash with a built-in check. |
-| Fix | One string, split before the values are filled in | **An argument list**: placeholders such as `{node}` would need quotes in YAML. **A shell command**: forbidden by section 7 of the design. |
+| Fix | One string, split before the values are filled in | **An argument list**: placeholders such as `{node}` would need quotes in YAML. **A shell command**: agents run a fix without reading it, and components can come from other repositories. |
 | Inverse names | Required, and usable in rules and views | **A `backlink` requirement and a `direction` key**: they say the same thing less readably ("an accepted decision *constrains* a capability"). |
